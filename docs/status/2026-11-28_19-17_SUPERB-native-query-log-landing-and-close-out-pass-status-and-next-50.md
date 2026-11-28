@@ -56,7 +56,7 @@
 | 21 | go-appkit TODO row for the cqrs adoption                                      | `8c1e679`: three legs (re-pin, one writer, retention) and the two cqrs-htmx legs (a real-engine sweep test for signals, the `TrackerScriptTag` gap).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | 22 | cqrs-htmx TODO row for the `TrackerScriptTag` gap                             | One row under the stage-2 row. Todo hygiene clean (139 rows, 0 dead). Daemon commit `a307540c`; not pushed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | 23 | Every log of this pass lives off `/tmp`                                       | `/home/lars/.cache/superb-query-log/logs-2026-11-28b/` holds the per-step logs and six scripts: `ch-s2-verify.sh`, `gcl-verify.sh`, `gcl-land.sh`, `gcl-ff-local.sh`, `demo-smoke.sh`, `ch-restore-templ.sh`.                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| 24 | A foreign junk commit on my own push path, proven and reverted                | `d785749` (daemon, 19:18) added 52 go.mod-hash lines to `go.sum`, `flightrecorder/go.sum`, `security/go.sum` and `systemd/go.sum`. Hermetic `go mod tidy -diff` in each of the four modules removes exactly 52 lines and adds none: the junk class of the AGENTS gotcha. Pushed as they were, the `go-tidy-stable` job would go red. Reverted in its own commit; the four files are back at the state of `8c1e679`. I did not find what wrote them: no go command of mine ran in that checkout after 17:12.                                                                                                                                                               |
+| 24 | A foreign junk commit on my own push path, proven and reverted                | `d785749` (daemon, 19:18) added 52 go.mod-hash lines to `go.sum`, `flightrecorder/go.sum`, `security/go.sum` and `systemd/go.sum`. Hermetic `go mod tidy -diff` in each of the four modules removes exactly 52 lines and adds none: the junk class of the AGENTS gotcha. Pushed as they were, the `go-tidy-stable` job would go red. Reverted in its own commit (`bb4b9d2`); the four files are back at the state of `8c1e679`. I did not find what wrote them: no go command of mine ran in that checkout after 17:12.                                                                                                                                                   |
 
 ## b) PARTIALLY DONE
 
@@ -145,13 +145,15 @@
 **go-appkit: T23 close-out remainder (the P2 row)**
 
 4. Plan header: one status line with the two open landings.
-5. Plan section 10: one row per task, T01 to T23, each with a state and a commit or run.
+5. Plan section 10, the execution log: one row per task, T01 to T23, each with a state and a
+   commit or run (the close-out remainder row).
 6. Plan section 8: the verification table with results instead of "pending".
 7. Plan section 9: D11 (staged landing), the deviations of T05, T10, T11, T12 and T17, the tracker
    rulings, the recipe number, the landing decisions of today.
 8. `docs/agents/module-details.md` line 305: the additions are on go-cqrs-lite master `9d5d3014c`,
    unreleased; re-pin at the tag wave.
-9. Annotate items 12, 16 and 23 of the 13:58 report (done, done, TODO row).
+9. Annotate the three open items (12, 16, 23) of the 13:58 report: done, done, TODO row (part of
+   the close-out remainder).
 10. After the edits: `docs-gates freshness .`, `check-status-index.sh`,
     `check-routed-destinations.sh`, commit, push.
 
