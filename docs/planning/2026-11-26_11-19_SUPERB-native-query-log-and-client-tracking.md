@@ -6,7 +6,12 @@
 > (v1). Nothing of v1 was executed.
 > **Repos:** go-cqrs-lite (native expansion), go-appkit (`cqrs` module), cqrs-htmx (transport and
 > tracking), SKILLS (documentation). Each task carries a Repo column.
-> **Status:** EXECUTING. The execution log is section 10.
+> **Status:** EXECUTED, two landings wait for owner tags (2026-11-29). Everything that needs no
+> tag is done and on master: the go-cqrs-lite expansion (2026-11-28), the go-appkit `cqrs` docs, the
+> cqrs-htmx root stage (2026-11-28 09:32). Open: cqrs-htmx stage 2 (`feat/client-tracking-setup`,
+> `ebd71bbe`) waits for root `v4.20.0`; the go-appkit `cqrs` re-pin waits for the go-cqrs-lite tag
+> wave; T12 is deferred (section 9.5). The execution log is section 10; the reports are the nine
+> `docs/status/*SUPERB-native-query-log*` files of 2026-11-26 to 2026-11-28.
 
 ## 0. The ask, the verdict, what changed
 
@@ -528,20 +533,29 @@ Micro-tasks are at most 12 minutes each. 116 micro-tasks.
 
 Results are filled in as each command runs. "Pending" is the only honest state before that.
 
-| Scope                        | Command                                                                                                                            | Result  |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| go-appkit `cqrs`             | `cd cqrs && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1`                                                          | pending |
-| go-appkit `cqrs` lint        | `cd cqrs && golangci-lint run ./...`                                                                                               | pending |
-| cqrs-htmx root               | `GOEXPERIMENT=jsonv2 go test ./... -count=1 -race` from the module directory                                                       | pending |
-| cqrs-htmx setup, dashboardui | the same command from each module directory                                                                                        | pending |
-| cqrs-htmx lint               | `GOEXPERIMENT=jsonv2 golangci-lint run` from each module directory, one at a time                                                  | pending |
-| cqrs-htmx gates              | the T20 list, from each script's own usage header                                                                                  | pending |
-| cqrs-htmx e2e                | `cd e2e && ./node_modules/.bin/playwright test tracker.spec.ts`                                                                    | pending |
-| go-cqrs-lite modules         | after `source scripts/go-env.sh`: `go test ./... -count=1` in `query/v4`, `core/v5/...`, `system/v4`, `metaengine/sqliteengine/v4` | pending |
-| go-cqrs-lite API surface     | `cd cmd/api-stability/v4 && GOWORK=off go run . --update`, then `go test -run TestMirrorLockstep .`                                | pending |
-| go-cqrs-lite gates           | `check-changelog-symbols`, `check-md-go`, doc-check, `check-file-size`, scoped lint                                                | pending |
+Results are the last measured value on the tip that was pushed (reports 1 to 9 in
+`docs/status/`, 2026-11-26 to 2026-11-28). A report number is the n-th of the nine files in name
+order.
+
+| Scope                        | Command                                                                                                                            | Result                                                                                                                                                                                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| go-appkit `cqrs`             | `cd cqrs && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1`                                                          | rc 0 after the last `cqrs` edit (report 2); CI `test (./cqrs)` and `cqrs-lint` green on `92adc07`, run 46072625554 (report 6)                                                                                                                                              |
+| go-appkit `cqrs` lint        | `cd cqrs && golangci-lint run ./...`                                                                                               | 0 issues (report 2)                                                                                                                                                                                                                                                     |
+| cqrs-htmx root               | `GOEXPERIMENT=jsonv2 go test ./... -count=1 -race` from the module directory                                                       | 9 packages ok, root 94.5 percent, coverage gate 92.1 against 90; twice on `ebd71bbe`, 14:39 and 19:12 (report 9)                                                                                                                                                         |
+| cqrs-htmx setup, dashboardui | the same command from each module directory                                                                                        | setup ok 16.7 s, 93.9 percent (gate 80); dashboardui 74.7 percent (gate 60); tracking-demo ok (report 9)                                                                                                                                                                 |
+| cqrs-htmx lint               | `GOEXPERIMENT=jsonv2 golangci-lint run` from each module directory, one at a time                                                  | 0 issues in setup, dashboardui and root (report 9)                                                                                                                                                                                                                      |
+| cqrs-htmx gates              | the T20 list, from each script's own usage header                                                                                  | 20 green (release-train 1,137 requires, 0 lag; go-mod-tidy 33 modules). Composite `check-modules`: 109 PASS, 6 FAIL of 115 until root `v4.20.0` (hermetic setup resolves `v4.19.1`) (report 9)                                                                            |
+| cqrs-htmx e2e                | `cd e2e && ./node_modules/.bin/playwright test tracker.spec.ts`                                                                    | Chromium battery 122 passed in 3.3 min; Firefox tracker spec 3 passed; kill-strays self-test 5 of 5 (report 9)                                                                                                                                                           |
+| go-cqrs-lite modules         | after `source scripts/go-env.sh`: `go test ./... -count=1` in `query/v4`, `core/v5/...`, `system/v4`, `metaengine/sqliteengine/v4` | `-race` suites of all four plus `cmd/doc-check/v4` green on `9d5d3014c`; coverage query 87.3, system 77.6, sqliteengine 77.5 (report 9)                                                                                                                                   |
+| go-cqrs-lite API surface     | `cd cmd/api-stability/v4 && GOWORK=off go run . --update`, then `go test -run TestMirrorLockstep .`                                | golden regenerates with no diff, 10 new symbols; mirror lockstep green, no allowlist row (reports 2, 9)                                                                                                                                                                 |
+| go-cqrs-lite gates           | `check-changelog-symbols`, `check-md-go`, doc-check, `check-file-size`, scoped lint                                                | green: doc-check 1,446 references, 92 symbol citations, gosec 0 findings, erraudit equal to master. Red, also on the master before the landing: untested-exports, test-skips, error-taxonomy-tests, lint-config (report 9)                                                 |
 
 Probe (re-run from a scratch module with `go mod tidy` then `go run .`):
+
+Measured once, 2026-11-26 against the published pins (report 1): audit write 56 to 59 µs per
+query, about 500 bytes a row; full read of 30,000 rows in 594 ms; one subject read of 150 values
+in 489 µs; the sweep removed 0 query rows and 1 event row (the control). T11 then made the sweep
+work without a wire change, so the last line of the probe would now count removed query rows.
 
 ```go
 // skip-validate: probe scaffold; module path and pins are in the go.mod described above
@@ -610,6 +624,7 @@ func check(err error) {
 | D7  | No recommendation algorithm ships                                                                     | Co-view or popularity helpers       | The ask is the data foundation.                                                                              |
 | D8  | Audit rows get a typed timestamp through the wire envelope                                            | A new engine capability             | The column, the index-free sweep and the contract already exist.                                             |
 | D9  | HTTP requests are not re-recorded                                                                     | `ActivityMiddleware` (v1)           | The request log line, the query journal and the command journal already cover them.                          |
+| D11 | cqrs-htmx lands in two stages: root, root tag, then the consumers (`setup`, e2e, demo)                                                                                                  | One landing with six red hermetic checks | Hermetic `setup` resolves the published root tag; the API must be on a tag first (2026-11-28, report 6).|
 | D10 | No tags. Master pushes only                                                                           | Tagging go-cqrs-lite                | Consumers keep published pins; tagging is the owner's release train.                                         |
 
 ### 9.2 Owner-reversible choices (each is one revert)
@@ -643,13 +658,69 @@ func check(err error) {
 | Re-pin go-appkit and cqrs-htmx onto the go-cqrs-lite tags that carry T08 to T12                                        | The owner's next tag wave.                                                              |
 | Formal HTML deep-dive for the native query log                                                                         | None required; section 1 is the record.                                                 |
 
+### 9.5 Deviations record (what was built against what section 7 says)
+
+| Task   | Plan said                                                        | Built                                                                                                                     | Why                                                                                                                   |
+| ------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| T05    | `setup.Config.CommandJournal`, `QueryJournal`                    | `setup.Config.CommandStore`, `QueryStore`; they mount the two audit panels and a store that cannot list its trail is rejected | The stores are recorders, and mounting is the job the dashboard needed (report 2)                                     |
+| T10    | `system.WithQueryAudit(level, logger)` and `System.UseQueryMiddleware` | `system.DomainConfig.QueryAudit` (`query.AuditLevel`, zero value off); `New` installs the native middleware outermost       | The package-surface ratchet holds `system/v4` at 235 symbols; a field adds none. `QueryDispatcher().Use` already exists (report 2) |
+| T11    | `occurred_at` on both wire envelopes                             | No wire change: the SQLite extractor takes a row's time from the first stamp that parses (event, else audit `received_at`) | Same outcome in one file, no stored-bytes pin, no mixed-version reader question (report 2)                            |
+| T12    | `TrimQueryLogBefore`, `TrimCommandLogBefore`                     | Not built; the sweep is recipe 2.53 in the go-cqrs-lite skill, over the exported adapter fields and `JournalSweeper` | The ratchet again (two methods would raise it). Needs an owner ruling; the go-appkit TODO row "cqrs: adopt the native query log" carries the retention leg |
+| T15    | `fetch` with `keepalive`; CSRF token from the meta tag (T15.4, T15.6) | `fetchLater` with `activateAfter` and a keepalive shim; the CSRF header is sent when the meta tag exists and the endpoint refuses cross-site POSTs | modern-web-guidance (`batch-analytics-events`); the first-party proof covers what the token was for (reports 2, 5, 9) |
+| T17    | pointer adapter core; tracking in every bundle                  | value-typed `system.AdapterCore[cqrshtmx.TrackedEvent]`, `NewSignalsJournal` returns an error; the `DisableService` shell mounts no tracking | The shell stays free of the session stack (ADR-0054) (reports 4, 5)                                                    |
+| T22    | one authored commit per logical group in every repo             | true for go-cqrs-lite and the cqrs-htmx branches; go-appkit's edits were committed by the auto-commit daemon                  | I ran gates between editing and committing (report 9)                                                                  |
+
+The owner's nine rulings on the tracker's deviations from the T15 spec (all accepted, none
+changed) are in report 4, the table under section a: script size, `enable()` emitting a page view,
+`disable()` without an engagement signal, the liftable `data-tracking="off"`, bfcache restores,
+`pagehide` in the keepalive shim, the impression threshold, client-side clamps, referrer on
+engagement events.
+
+The go-cqrs-lite recipe is number 2.53, "The Query Audit Trail": 2.52 was taken by another
+session's search recipe between plan and landing (report 8).
+
+### 9.6 Landing decisions taken alone on 2026-11-28 (owner question 2 is open)
+
+- The go-cqrs-lite branch was pushed to origin master as a pure fast-forward while a sibling
+  session held uncommitted edits in three files of that branch. The three-way merges were proven
+  clean on copies first; the sibling's checkout was left behind for its session to pull (report 9).
+- A daemon commit that added 52 junk `go.sum` lines in go-appkit was reverted in its own commit
+  after a hermetic `go mod tidy -diff` showed exactly 52 removals (`bb4b9d2`).
+- A foreign red is fixed only when it blocks a landing, in its own commit (report 7).
+- 2026-11-29: `TrackerScriptTag(path, endpoint)` lands on cqrs-htmx master before root `v4.20.0`
+  freezes the signature, so an app with another mount path no longer writes the tag by hand
+  (`0b6a172c`). The e2e toolchain pin was healed the same way (`564d22d4`): a `go 1.27` floor is a
+  language version, not a toolchain.
+
 ## 10. Execution log
 
-| Task            | State       | Evidence                                                                 |
-| --------------- | ----------- | ------------------------------------------------------------------------ |
-| T01.1           | done        | Probe run 2026-11-26 07:53 to 07:56 CET, scratch module `/tmp/cql-probe` |
-| T01.2           | in progress | This file                                                                |
-| everything else | pending     |                                                                          |
+One row per task; the report number is the n-th of the nine files in name order (section 8).
+
+| Task  | State                               | Evidence                                                                                                                                                                                                                                     |
+| ----- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T01   | done                                | Plan written and self-checked, v1 superseded (`1f22467`, `042a542`, `c65b1c4`); probe numbers in section 1 and section 8 (report 1)                                                                                                            |
+| T02   | done                                | Native `query.AuditMiddleware` replaces `queryAuditor` (`fbe3eb9`); `test (./cqrs)` and `cqrs-lint` green in CI, run 46072625554 (reports 1, 6)                                                                                               |
+| T03   | done                                | `EventConfig.AuditPayload`, example, README section (report 1)                                                                                                                                                                               |
+| T04   | done                                | Device key under `client.id` on every query (`151f5079`); pipeline test fixed (`1d17ecd9`), CI green on `5afc85fd` (reports 1 to 3)                                                                                                           |
+| T05   | done, other names (9.5)             | `CommandStore`/`QueryStore`, dep budget 24 to 25; lint tail closed (reports 2, 8)                                                                                                                                                             |
+| T06   | done                                | README "User-mapped queries", root and setup CHANGELOGs (report 2)                                                                                                                                                                           |
+| T07   | done                                | `cqrs/CHANGELOG.md`, `FEATURES.md`, `docs/agents/module-details.md` (report 3; the line was brought up to date 2026-11-29)                                                                                                                    |
+| T08   | done                                | `MetadataKeyClientID`, `WithClientID` and the `core/v5` twin (`a76ded1c7`), landed in `9d5d3014c` (reports 2, 9)                                                                                                                              |
+| T09   | done                                | `ForUser`, `ForActor`, `ErrJournalRequired`, `core/v5` takes `record.Actor` (report 2)                                                                                                                                                         |
+| T10   | done, other shape (9.5)             | `DomainConfig.QueryAudit`; `UseQueryMiddleware` cut (report 2)                                                                                                                                                                                |
+| T11   | done, no wire change (9.5)          | SQLite extractor, sweepable audit rows (report 2)                                                                                                                                                                                            |
+| T12   | deferred                            | Recipe 2.53 documents the sweep; owner ruling open (reports 2, 5)                                                                                                                                                                             |
+| T13   | done                                | Landed 2026-11-28 16:58, `9e1c62d7f..9d5d3014c`, two commits, 25 files; CI 138 of 142 jobs, four reds also on the tip before; no tag (D10) (report 9)                                                                                          |
+| T14   | done                                | `tracking.go`, landed on cqrs-htmx master as `d5405139` (reports 3, 5, 8)                                                                                                                                                                    |
+| T15   | done                                | `tracker.js`, 23 Node cases; nine rulings accepted (reports 4, 5)                                                                                                                                                                             |
+| T16   | done                                | Embed, script handler, Node suite run from Go (`ca2b49c5`) (reports 4, 5)                                                                                                                                                                     |
+| T17   | done, on the branch                 | `setup/tracking_journal.go`, `setup/tracking.go`; `origin/feat/client-tracking-setup` = `ebd71bbe`; lands after root `v4.20.0` (reports 4, 5, 9)                                                                                             |
+| T18   | done, on the branch                 | `tracker.spec.ts`; Chromium battery 122, Firefox 3 (reports 5, 9)                                                                                                                                                                             |
+| T19   | done, on the branch                 | tracking-demo, smoke on port 8094: 7 probes, SIGTERM exit 0 (reports 4, 9)                                                                                                                                                                    |
+| T20   | done                               | 20 gates green; composite 109 of 115, the six red ones need the root tag (reports 8, 9)                                                                                                                                                       |
+| T21   | done                                | cqrs-htmx skill section, go-cqrs-lite module row and recipe 2.53 (`16f1d5fe`, `c1966db57`) (reports 5, 8)                                                                                                                                     |
+| T22   | done, one deviation (9.5)           | go-cqrs-lite landed; cqrs-htmx stage 1 landed 09:32, run `46126292470` green; stage 2 waits for the tag (reports 8, 9)                                                                                                                       |
+| T23   | done 2026-11-29                     | This header, sections 8, 9 and 10, `module-details.md`, the report annotations. What is left rides the TODO rows "cqrs: adopt the native query log" and the cqrs-htmx stage-2 row                                                      |
 
 ## 11. Errata
 
@@ -663,3 +734,7 @@ func check(err error) {
   change and document it. The core tag `v0.13.1` versus CHANGELOG state noted in v1 is untouched.
 - go-cqrs-lite has an active concurrent session. Its work is not touched; the native expansion
   lands from an isolated worktree in one fast-forward.
+- Sections 8, 9 and 10 stayed "pending" through nine reports (2026-11-26 to 2026-11-28) while the
+  reports themselves carried the facts. Written 2026-11-29. Lesson recorded in report 6: write the
+  record when a decision is made.
+- The scratch module of the T01 probe lived under `/tmp` and is gone; its numbers are in section 8.
