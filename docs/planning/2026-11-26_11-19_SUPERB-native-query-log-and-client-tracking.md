@@ -689,7 +689,8 @@ session's search recipe between plan and landing (report 8).
 - A foreign red is fixed only when it blocks a landing, in its own commit (report 7).
 - 2026-11-29: `TrackerScriptTag(path, endpoint)` lands on cqrs-htmx master before root `v4.20.0`
   freezes the signature, so an app with another mount path no longer writes the tag by hand
-  (`0b6a172c`). The e2e toolchain pin was healed the same way (`564d22d4`): a `go 1.27` floor is a
+  (`0b6a172c`, `807ce003`, `930e5d73`: the endpoint is an optional second argument, empty keeps
+  the default). The e2e toolchain pin was healed the same way (`564d22d4`): a `go 1.27` floor is a
   language version, not a toolchain.
 
 ## 10. Execution log

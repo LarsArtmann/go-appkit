@@ -166,13 +166,13 @@ the close-out remainder).
 
 **cqrs-htmx, after the root tag**
 
-14. Rebase `feat/client-tracking-setup` onto master. <!-- fresh:skip -->
+~~14. Rebase `feat/client-tracking-setup` onto master. <!-- fresh:skip -->~~ done 2026-11-29: rebased onto master `930e5d73`, tip `3864c612` on origin
 15. Bump the pins of setup, `e2e/server` and the demo to root `v4.20.0`; hermetic builds green. <!-- fresh:skip -->
 16. Re-verify: suites, three lints, the gate list, battery (122), Firefox (3), composite (expect
     115 of 115). <!-- fresh:skip -->
 17. Fast-forward master, `nix run .#push-and-watch`, read CI. <!-- fresh:skip -->
 18. Setup's own tag; close the stage-2 TODO row. <!-- fresh:skip -->
-19. `TrackerScriptTag`: an endpoint argument, used by setup for a non-default path (TODO row
+~~19. `TrackerScriptTag`: an endpoint argument, used by setup for a non-default path (TODO row~~ done 2026-11-29 on cqrs-htmx master: `TrackerScriptTag(path, endpoint...)` (`807ce003`, `930e5d73`) and `Bundle.TrackerScriptTag()` on the stage-2 branch (`3864c612`)
     `a307540c`). <!-- fresh:skip -->
 20. A real-engine sweep test for aged `signals` rows (after the go-cqrs-lite tags). <!-- fresh:skip -->
 21. A Node parity test for the device-key block shared by `tracker.js` and `sync-client.js`. <!-- fresh:skip -->
