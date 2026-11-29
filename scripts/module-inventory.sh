@@ -67,7 +67,9 @@ for short in "${shorts[@]}"; do
 
 	latest="${origin_latest:-$local_latest}"
 	local_only="—"
-	if [[ -n "$local_latest" && "$local_latest" != "$origin_latest" ]]; then
+	# Degraded (origin unreachable): every local tag would read as
+	# local-only against an empty origin list, so the column stays unknown.
+	if [[ "$origin_reachable" == 1 && -n "$local_latest" && "$local_latest" != "$origin_latest" ]]; then
 		local_only="$local_latest"
 	fi
 
@@ -99,19 +101,25 @@ content="# Module inventory — newest tags per module
 $rows
 "
 
+# normalize: inventory TRUTH only. The committed file is dprint-aligned
+# (table padding, one trailing newline) and carries a generation timestamp;
+# the generator emits compact separator dashes and a closing blank line.
+# Neither is inventory truth — collapse pipes and whitespace, fold the
+# separator row, drop the As-of line and empty lines, then compare rows.
+# (Before 2026-11-28 the separator/blank-line difference failed --check on
+# every run and made regen rewrite the file — timestamp included — always.)
+normalize() {
+	grep -v '^\*\*As of:\*\*' |
+		sed 's/[[:space:]]*|[[:space:]]*/|/g; s/^[[:space:]]*//; s/[[:space:]]*$//' |
+		sed -E 's/^\|(-+\|)+$/|---|/' |
+		grep -v '^$'
+}
+
 if [[ "$mode" == "--check" ]]; then
 	if [[ ! -f "$out" ]]; then
 		echo "FAIL: $out missing — run ./scripts/module-inventory.sh and commit the result"
 		exit 1
 	fi
-
-	# Normalize before diffing: the committed file is dprint-aligned (table
-	# padding) and carries a generation timestamp — neither is inventory
-	# truth. Compare ROW CONTENT only (pipes collapsed, As-of line dropped).
-	normalize() {
-		grep -v '^\*\*As of:\*\*' |
-			sed 's/[[:space:]]*|[[:space:]]*/|/g; s/^[[:space:]]*//; s/[[:space:]]*$//'
-	}
 
 	if diff -u <(normalize <"$out") <(printf '%s' "$content" | normalize) >/tmp/module-inventory.diff 2>&1; then
 		echo "OK:   module inventory current ($(grep -c '^| `' "$out") module rows)"
@@ -126,10 +134,7 @@ else
 	# Row-unchanged detection: the As-of timestamp alone is NOT a change —
 	# regenerating after a no-tag window must not dirty the file (the daemon
 	# would fossilize timestamp churn forever).
-	if [[ -f "$out" ]] && diff -q \
-		<(grep -v '^\*\*As of:\*\*' "$out" | sed 's/[[:space:]]*|[[:space:]]*/|/g; s/^[[:space:]]*//; s/[[:space:]]*$//') \
-		<(printf '%s' "$content" | grep -v '^\*\*As of:\*\*' | sed 's/[[:space:]]*|[[:space:]]*/|/g; s/^[[:space:]]*//; s/[[:space:]]*$//') \
-		>/dev/null 2>&1; then
+	if [[ -f "$out" ]] && diff -q <(normalize <"$out") <(printf '%s' "$content" | normalize) >/dev/null 2>&1; then
 		echo "OK:   $out unchanged (rows identical; timestamp left alone)"
 	else
 		printf '%s' "$content" >"$out"

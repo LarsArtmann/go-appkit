@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Dependency sweep: `go-cqrs-lite/catalog/v4` v4.15.0 → v4.15.1
+  (templ-components v1.27.2, `a-h/templ` v0.3.1100).
 - Go directive lowered to the tidy-stable minimum `go 1.27.2` (was
   `go 1.27.4`): the 2026-11-22 owner floor reset made `go 1.27` the
   published floor (root go.mod) and `go mod tidy` is the authority for each
@@ -42,7 +44,6 @@
 ### Changed
 
 - Bumped templ-components family v1.19.4 → v1.20.1 (root/htmx/icons/utils — heals the v1.20.0 zero-pseudo go.mod) and catalog v4.6.1 → v4.7.1 (the templ-components v1.20.1 pin carrier; v4.6.1's generated code does not compile against v1.20.1). Dependency-only.
-
 
 ## [0.3.1] - 2026-09-29
 

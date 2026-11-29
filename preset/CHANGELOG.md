@@ -4,6 +4,37 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `Config.NoDashboard: true` no longer panics at boot once go-health >= v0.9
+  is in the graph (go-appkit#85). Two causes, both removed: the preset never
+  stamped the probe, and the dashboard-less mount rode go-health's
+  `DefaultRoutes()`, whose `GET /version` panics at registration on an
+  unstamped probe (and collides with the spine's own `GET /version` on a
+  stamped one). `preset.New` now stamps the probe with `Config.Version` —
+  every probe response carries the build and the dashboard's version card
+  lights up — and requests the probe routes without the version endpoint, so
+  `/version` stays the spine's route. Pinned by `TestNew_NoDashboard`.
+- `APPKIT_SECURITY=strict` no longer boots the standard profile
+  (go-appkit#84). The env grammar resolved the profile but never passed it
+  to the middleware builder, so an env-selected strict boot was
+  byte-identical to a standard one — no OriginCheck, and the
+  origins-required Rejection never fired. The resolved profile now reaches
+  the builder: strict via env owes `Config.Security.Origins` exactly like
+  strict via code (`preset.strict_origins_missing` otherwise, naming the
+  code path that can supply origins — the frozen env grammar carries none).
+  Ruling recorded on `SecurityConfig.Profile`: `Enabled: false` turns the
+  leg off and leaves the profile inert. Pinned by
+  `TestSecurity_EnvStrict_RejectsWithoutOrigins`.
+
+### Changed
+
+- Dependency sweep: `httputil` v1.8.0 → v1.9.0, `go-sse` v0.6.2 → v0.7.0,
+  `go-health` v0.10.0 (now a direct require, for the version stamp),
+  `go-health-dashboard` v0.13.3, `templ-components` v1.27.2.
+
 ## [0.1.1] - 2026-11-13
 
 ### Fixed — realtime hub drains in DrainHooks, not ShutdownHooks (graceful-shutdown deadlock with open SSE streams)

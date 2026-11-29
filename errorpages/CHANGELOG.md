@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Dependency sweep: `templ-components/errorpage` v1.26.0 → v1.27.2
+  (`a-h/templ` v0.3.1100 — the generated code is migrated off the removed
+  `templ.ResolveAttributeValue`).
+
 ## [0.1.3] - 2026-11-07
 
 ### Changed

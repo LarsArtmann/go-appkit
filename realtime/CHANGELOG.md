@@ -3,6 +3,11 @@
 ## [Unreleased]
 ### Changed
 
+- Dependency sweep: `go-sse` v0.6.2 → v0.7.0. The API surface this module uses
+  is unchanged and the suite (SSE replay E2Es included) is green on it. v0.7.0
+  pulls `a-h/templ` v0.3.1100 into the graph transitively, so a consumer still
+  on templ-components <= v1.26.0 generated code must bump templ-components
+  together with this module.
 - Go directive lowered to the tidy-stable minimum `go 1.27` (was
   `go 1.27.4`): the 2026-11-22 owner floor reset made `go 1.27` the
   published floor (root go.mod) and `go mod tidy` is the authority for each
@@ -75,7 +80,6 @@
   store — a reconnect storm. Pinned by
   `TestHandler_StoreFailure_SendsErrorEventBeforeAbort`.
 - Resolved all golangci-lint findings: extracted `forwardLive` to bring `Handler` under the gocognit threshold, context-aware HTTP test helper (`httpGetURL`), array-based read buffers (makezero), justified nolint directives on store pass-throughs and the recover-dependent named return.
-
 
 ## [0.1.0] - 2026-08-16
 

@@ -13,17 +13,15 @@ import (
 //
 //	standard: SecurityHeaders(Production) + BodyLimit(1 MiB default)
 //	strict:   standard + OriginCheck(Origins) — Origins REQUIRED
-func securityMiddlewares(cfg *SecurityConfig) ([]httputil.Middleware, error) {
-	profile := SecurityStandard
+//
+// profile is the resolved selection (resolveLegs defaults an empty one), so a
+// profile picked through APPKIT_SECURITY composes exactly like one set in code.
+func securityMiddlewares(cfg *SecurityConfig, profile SecurityProfile) ([]httputil.Middleware, error) {
 	bodyLimit := defaultBodyLimitBytes
 
 	var origins []string
 
 	if cfg != nil {
-		if cfg.Profile != "" {
-			profile = cfg.Profile
-		}
-
 		if cfg.BodyLimitBytes > 0 {
 			bodyLimit = cfg.BodyLimitBytes
 		}
@@ -34,7 +32,7 @@ func securityMiddlewares(cfg *SecurityConfig) ([]httputil.Middleware, error) {
 	if profile == SecurityStrict && len(origins) == 0 {
 		return nil, errorfamily.NewRejection(
 			"preset.strict_origins_missing",
-			"strict security profile requires Config.Security.Origins (an empty allowlist would reject every browser request)",
+			"strict security profile requires Config.Security.Origins — an empty allowlist would reject every browser request; supply them with Config.Security{Enabled: true, Profile: strict, Origins: [...]}",
 		)
 	}
 

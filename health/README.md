@@ -77,6 +77,14 @@ Routes served: `/healthz`, `/readyz`, `/startupz` (JSON probes), `/health`
 `/health/metrics`, `/favicon.svg`. Without `WithDashboard`, only the probe
 routes are registered and appkit's default endpoints can stay enabled.
 
+No build-version endpoint is mounted on that dashboard-less path: go-health's
+default route set includes `GET /version`, which would collide with appkit's
+own `/version`. To serve one from the probe anyway, stamp it
+(`NewProbe(checks, health.WithVersion(v))`) and ask for the route explicitly
+with `WithProbeRoutes(health.Routes{Version: "GET /build-info"})` — on an
+unstamped probe go-health refuses that registration at boot rather than
+serving an empty version.
+
 A runnable demo (critical check + flapping non-critical check) lives in
 [`example/`](example/): `GOWORK=off GOEXPERIMENT=jsonv2 go run ./example`.
 

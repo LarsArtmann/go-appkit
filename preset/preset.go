@@ -13,6 +13,7 @@ import (
 	"github.com/larsartmann/go-appkit/realtime"
 	"github.com/larsartmann/go-appkit/systemd"
 	errorfamily "github.com/larsartmann/go-error-family"
+	gohealth "github.com/larsartmann/go-health"
 	"github.com/larsartmann/httputil"
 )
 
@@ -93,7 +94,7 @@ func New(cfg Config) (*appkit.Service, error) {
 	}
 
 	if legs.hasSecurity {
-		if err := applySecurity(&svcConfig, cfg.Security); err != nil {
+		if err := applySecurity(&svcConfig, cfg.Security, legs.security); err != nil {
 			return nil, bootFail(provider, err)
 		}
 	}
@@ -106,7 +107,10 @@ func New(cfg Config) (*appkit.Service, error) {
 		return nil, bootFail(provider, err)
 	}
 
-	probe := health.NewProbe(cfg.HealthChecks)
+	// The spine's version stamp reaches the probe: go-health >= v0.9 serves
+	// the build version from it on every probe surface and the dashboard's
+	// version card.
+	probe := health.NewProbe(cfg.HealthChecks, gohealth.WithVersion(cfg.Version))
 
 	mounted, err = health.Mount(svc.Mux, probe, dashboardOpts(cfg.NoDashboard)...)
 	if err != nil {
@@ -214,11 +218,13 @@ func mountRealtime(mux *http.ServeMux, cfg *Config) *realtime.Hub {
 }
 
 // applySecurity resolves the profile's middlewares onto the service config.
+// The profile is the one resolveLegs settled on, so the env-selected and the
+// code-selected shape compose identically.
 // ExtraMiddlewares run inside the default stack; httputil's header writes
 // use Set semantics, so the profile's environment-tuned values are
 // authoritative over the default stack's basic set.
-func applySecurity(svcConfig *appkit.ServiceConfig, secCfg *SecurityConfig) error {
-	middlewares, err := securityMiddlewares(secCfg)
+func applySecurity(svcConfig *appkit.ServiceConfig, secCfg *SecurityConfig, profile SecurityProfile) error {
+	middlewares, err := securityMiddlewares(secCfg, profile)
 	if err != nil {
 		return err
 	}
@@ -228,13 +234,27 @@ func applySecurity(svcConfig *appkit.ServiceConfig, secCfg *SecurityConfig) erro
 	return nil
 }
 
-// dashboardOpts mounts the real-time dashboard unless opted out.
+// dashboardOpts mounts the real-time dashboard unless opted out. Without it
+// the probe routes are requested by name: go-health's DefaultRoutes adds a
+// build-version endpoint that collides with the spine's own GET /version on a
+// stamped probe, and panics at registration on an unstamped one (go-health
+// >= v0.9).
 func dashboardOpts(noDashboard bool) []health.MountOption {
 	if noDashboard {
-		return nil
+		return []health.MountOption{health.WithProbeRoutes(probeRoutesWithoutVersion())}
 	}
 
 	return []health.MountOption{health.WithDashboard()}
+}
+
+// probeRoutesWithoutVersion is go-health's conventional probe set minus the
+// build-version endpoint, which the spine's GET /version already serves.
+func probeRoutesWithoutVersion() gohealth.Routes {
+	//art-dupl:accept mirrors health.probeOnlyRoutes deliberately: preset pins the PUBLISHED health tag, so it cannot call the unreleased helper
+	routes := gohealth.DefaultRoutes()
+	routes.Version = ""
+
+	return routes
 }
 
 // mountErrorPages mounts the pretty-error catch-all with the consumer's

@@ -4,6 +4,7 @@ import (
 	"encoding/json/v2"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/larsartmann/go-appkit/httpx"
@@ -127,5 +128,92 @@ func TestResultHandler_ClassifiedErrorMapsStatus(t *testing.T) {
 
 	if body.Code == "" {
 		t.Error("code empty: classified errors must carry their code on the wire")
+	}
+}
+
+// TestResultHandler_WithStatus pins the success-status override: a Status
+// result serializes its body under the code it names, defaulting to nothing.
+func TestResultHandler_WithStatus(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name       string
+		result     httpx.Status[*thing]
+		wantCode   int
+		wantBody   string
+		wantNoBody bool
+	}{
+		{
+			name:     "accepted with payload",
+			result:   httpx.WithStatus(http.StatusAccepted, &thing{ID: "7"}),
+			wantCode: http.StatusAccepted,
+			wantBody: `{"id":"7","name":""}`,
+		},
+		{
+			name:     "created with payload",
+			result:   httpx.WithStatus(http.StatusCreated, &thing{ID: "9"}),
+			wantCode: http.StatusCreated,
+			wantBody: `{"id":"9","name":""}`,
+		},
+		{
+			name:       "no content with payload writes no body",
+			result:     httpx.WithStatus(http.StatusNoContent, &thing{ID: "1"}),
+			wantCode:   http.StatusNoContent,
+			wantNoBody: true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			handler := httpx.ResultHandler(func(_ *httpx.Context) (httpx.Status[*thing], error) {
+				return tc.result, nil
+			})
+
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/things", nil))
+
+			if rec.Code != tc.wantCode {
+				t.Fatalf("status = %d, want %d", rec.Code, tc.wantCode)
+			}
+
+			if tc.wantNoBody {
+				if rec.Body.Len() != 0 {
+					t.Errorf("body = %q, want none under 204", rec.Body.String())
+				}
+
+				return
+			}
+
+			if got := strings.TrimSpace(rec.Body.String()); got != tc.wantBody {
+				t.Errorf("body = %s, want %s", got, tc.wantBody)
+			}
+
+			if got := rec.Header().Get("Content-Type"); got != "application/json" {
+				t.Errorf("Content-Type = %q, want application/json", got)
+			}
+		})
+	}
+}
+
+// TestResultHandler_WithStatusRejectsNon2xx: failure statuses belong to the
+// error side; a non-2xx code in WithStatus is a handler bug and answers 500.
+func TestResultHandler_WithStatusRejectsNon2xx(t *testing.T) {
+	t.Parallel()
+
+	handler := httpx.ResultHandler(func(_ *httpx.Context) (httpx.Status[*thing], error) {
+		return httpx.WithStatus(http.StatusNotFound, &thing{ID: "404"}), nil
+	})
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/things/404", nil))
+
+	if rec.Code != http.StatusInternalServerError {
+		t.Fatalf("status = %d, want 500", rec.Code)
+	}
+
+	if strings.Contains(rec.Body.String(), "404") {
+		t.Errorf("body %q echoes the payload of an invalid success status", rec.Body.String())
 	}
 }

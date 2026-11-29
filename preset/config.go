@@ -113,6 +113,9 @@ type SecurityConfig struct {
 
 	// Profile selects the composed batteries. Empty defaults to Standard
 	// when Enabled (explicit code, explicit shape).
+	//
+	// With Enabled false the leg is off and the profile is inert — it stays
+	// recorded for the day the leg is turned back on, so keep it truthful.
 	Profile SecurityProfile
 
 	// Origins is the OriginCheck allowlist — required for Strict.

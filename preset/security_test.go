@@ -199,6 +199,28 @@ func TestSecurity_StrictWithoutOrigins_Rejects(t *testing.T) {
 	}
 }
 
+// TestSecurity_EnvStrict_RejectsWithoutOrigins: APPKIT_SECURITY=strict arms
+// the strict profile, so it owes Origins exactly like the config path — a
+// silent standard-profile boot is the bug this pins (go-appkit#84).
+func TestSecurity_EnvStrict_RejectsWithoutOrigins(t *testing.T) {
+	t.Setenv("APPKIT_SECURITY", "strict")
+
+	_, err := preset.New(testConfig())
+	if err == nil {
+		t.Fatal("New succeeded with APPKIT_SECURITY=strict and no origins, want Rejection")
+	}
+
+	if errorfamily.Code(err) != "preset.strict_origins_missing" {
+		t.Errorf("error %v carries code %q, want preset.strict_origins_missing", err, errorfamily.Code(err))
+	}
+
+	// The env grammar carries no origins, so the rejection must name the
+	// code path that can supply them.
+	if !strings.Contains(err.Error(), "Config.Security") {
+		t.Errorf("error %q does not name the Config.Security remedy", err)
+	}
+}
+
 // TestSecurity_EnvStandard: APPKIT_SECURITY=standard composes the same
 // profile without code.
 func TestSecurity_EnvStandard(t *testing.T) {

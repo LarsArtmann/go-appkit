@@ -1,7 +1,9 @@
 package health
 
 import (
+	"bytes"
 	"context"
+	"encoding/json/v2"
 	"net/http"
 	"sync"
 
@@ -17,6 +19,7 @@ type mountConfig struct {
 	dashboardEnabled bool
 	dashboardOptions []dashboard.Option
 	probeRoutes      health.Routes
+	strictReadiness  string
 }
 
 // WithDashboard opts into the real-time HTML dashboard (SSE updates, trend
@@ -38,8 +41,39 @@ func WithDashboard(opts ...dashboard.Option) MountOption {
 // WithProbeRoutes overrides the Kubernetes probe paths. Only used when the
 // dashboard is disabled (the default): the dashboard registers probe
 // endpoints from its own route configuration.
+//
+// Routes.Version is the one route this option adds: go-health's DefaultRoutes
+// mounts a build-version endpoint, and since go-health v0.9 that mount panics
+// at registration on a probe without a WithVersion stamp. The dashboard-less
+// default therefore leaves it unmounted (see probeOnlyRoutes); an explicit
+// Version route here is a request for the endpoint and keeps go-health's
+// boot-time contract — stamp the probe (NewProbe forwards go-health's
+// WithVersion) or the registration panics.
 func WithProbeRoutes(routes health.Routes) MountOption {
 	return func(c *mountConfig) { c.probeRoutes = routes }
+}
+
+// probeOnlyRoutes is the default route set of the dashboard-less mount:
+// go-health's conventional probe paths WITHOUT the build-version endpoint.
+// An unstamped probe must boot there — consumers of this module never asked
+// for a version endpoint, and before go-health v0.9 none existed — while a
+// service that wants one still gets go-health's honest-or-nothing behavior
+// by asking for it through [WithProbeRoutes].
+func probeOnlyRoutes() health.Routes {
+	routes := health.DefaultRoutes()
+	routes.Version = ""
+
+	return routes
+}
+
+// WithStrictReadiness mounts a second readiness surface at path beside the
+// graded one: 503 when ANY check is not passing — non-critical failures
+// included, which the graded /readyz only downgrades to a warn — while the
+// dashboard and the probe routes keep their lenient view. One probe, two
+// gradings, for probers that must see every configured check. The response
+// body is the probe's own; only the status tightens.
+func WithStrictReadiness(path string) MountOption {
+	return func(c *mountConfig) { c.strictReadiness = path }
 }
 
 // New creates the health surface lifecycle handle without registering any
@@ -67,15 +101,16 @@ func New(probe *health.Probe, opts ...MountOption) (*Mounted, error) {
 	}
 
 	cfg := mountConfig{ //nolint:exhaustruct_v5 // dashboard fields default to disabled
-		probeRoutes: health.DefaultRoutes(),
+		probeRoutes: probeOnlyRoutes(),
 	}
 	for _, opt := range opts {
 		opt(&cfg)
 	}
 
 	m := &Mounted{ //nolint:exhaustruct_v5 // dashboard, mu, started are deliberate zero values
-		probe:       probe,
-		probeRoutes: cfg.probeRoutes,
+		probe:           probe,
+		probeRoutes:     cfg.probeRoutes,
+		strictReadiness: cfg.strictReadiness,
 	}
 
 	if cfg.dashboardEnabled {
@@ -111,7 +146,9 @@ func Mount(mux *http.ServeMux, probe *health.Probe, opts ...MountOption) (*Mount
 // endpoints (/healthz, /readyz, /startupz by default), plus the dashboard's
 // routes when mounted with [WithDashboard] — the dashboard then owns the
 // probe endpoints too, so its WithBasePath / WithRoutes options apply
-// uniformly. Register exactly once; the mux panics on duplicate patterns.
+// uniformly. Without the dashboard no build-version endpoint is mounted
+// unless [WithProbeRoutes] asks for one. Register exactly once; the mux
+// panics on duplicate patterns.
 func (m *Mounted) RegisterRoutes(mux *http.ServeMux) {
 	if m.dashboard != nil {
 		m.dashboard.RegisterRoutes(mux)
@@ -120,6 +157,85 @@ func (m *Mounted) RegisterRoutes(mux *http.ServeMux) {
 	}
 
 	m.probe.RegisterRoutes(mux, m.probeRoutes)
+
+	m.registerStrictReadiness(mux)
+}
+
+// registerStrictReadiness mounts the strict surface when one was requested.
+// It is independent of the dashboard: both mount modes can carry it.
+func (m *Mounted) registerStrictReadiness(mux *http.ServeMux) {
+	if m.strictReadiness == "" {
+		return
+	}
+
+	mux.HandleFunc(m.strictReadiness, m.strictReadinessHandler())
+}
+
+// strictReadinessHandler regrades the probe's readiness response: go-health
+// keeps 200 for a warn roll-up (only non-critical checks failing); the
+// strict surface answers 503 for everything but pass. The upstream handler
+// still owns evaluation, throttling and the shutdown overlay — only the
+// status line is rewritten, the body is the probe's own.
+func (m *Mounted) strictReadinessHandler() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		//nolint:exhaustruct_v5 // capture buffer and wrote-flag start zeroed
+		rec := &strictRecorder{
+			ResponseWriter: w,
+			status:         http.StatusOK,
+		}
+
+		m.probe.ReadinessHandler()(rec, r)
+
+		if rec.status != http.StatusOK || strictAllPassing(rec.body.Bytes()) {
+			w.WriteHeader(rec.status)
+			_, _ = w.Write(rec.body.Bytes())
+
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = w.Write(rec.body.Bytes())
+	}
+}
+
+// strictAllPassing reports whether a readiness body rolled up to pass.
+func strictAllPassing(body []byte) bool {
+	var rollup struct {
+		Status string `json:"status"`
+	}
+
+	if err := json.Unmarshal(body, &rollup); err != nil {
+		return false
+	}
+
+	return rollup.Status == string(health.StatusPass)
+}
+
+// strictRecorder captures the upstream readiness response (status, headers,
+// body) so the strict surface can regrade it before anything reaches the
+// client.
+type strictRecorder struct {
+	http.ResponseWriter
+
+	status int
+	body   bytes.Buffer
+	wrote  bool
+}
+
+func (s *strictRecorder) WriteHeader(status int) {
+	if !s.wrote {
+		s.status = status
+		s.wrote = true
+	}
+}
+
+func (s *strictRecorder) Write(b []byte) (int, error) {
+	s.WriteHeader(http.StatusOK)
+	_, _ = s.body.Write(b)
+
+	return len(b), nil
 }
 
 // Mounted is the lifecycle handle for a health surface created by [New] and
@@ -131,6 +247,8 @@ type Mounted struct {
 	dashboard *dashboard.Dashboard
 
 	probeRoutes health.Routes
+
+	strictReadiness string
 
 	mu      sync.Mutex
 	started bool

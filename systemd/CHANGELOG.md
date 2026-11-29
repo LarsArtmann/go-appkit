@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Dependency sweep: `httputil` v1.9.0 and `go-etag/entitytag` +
+  `go-etag/server` v0.6.2 (indirect).
+
 ## [0.2.0] - 2026-11-08
 
 ### Changed

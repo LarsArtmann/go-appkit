@@ -26,6 +26,15 @@
 //	    },
 //	))
 //
+// A success status other than 200 rides WithStatus (the handler's result
+// type becomes httpx.Status[T]):
+//
+//	mux.Handle("POST /api/jobs", httpx.ResultHandler(
+//	    func(c *httpx.Context) (httpx.Status[*Job], error) {
+//	        return httpx.WithStatus(http.StatusAccepted, job), nil
+//	    },
+//	))
+//
 // # One taxonomy, two renderings
 //
 // Errors flow through go-error-family exactly like errorpages: same

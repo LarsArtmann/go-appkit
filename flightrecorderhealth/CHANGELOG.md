@@ -3,6 +3,8 @@
 ## [Unreleased]
 ### Changed
 
+- Dependency sweep: `go-health` v0.8.1 → v0.10.0 — aligned with the health
+  module and integration again (frh = health = integration at v0.10.0).
 - Go directive lowered to the tidy-stable minimum `go 1.27` (was
   `go 1.27.4`): the 2026-11-22 owner floor reset made `go 1.27` the
   published floor (root go.mod) and `go mod tidy` is the authority for each

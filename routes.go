@@ -104,7 +104,7 @@ func (s *Service) registerMetricsRoute() (*metricsCollector, error) {
 		return nil, err
 	}
 
-	collector := newMetricsCollector(s.cfg.Version)
+	collector := newMetricsCollector(s.cfg.Version, s.cfg.Metrics.AggregatesOnly)
 
 	err = s.Handle(
 		"GET "+s.cfg.Metrics.Path,

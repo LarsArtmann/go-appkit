@@ -237,19 +237,14 @@ done <<<"$pins"
 #     held_pins: DELIBERATE holds, not drift — a recorded decision with an
 #     unblock trigger. Green only while the pin is EXACTLY the held version:
 #     bumping the pin without removing the hold (or vice versa) goes red, so
-#     the two can never drift apart silently. 2026-11-06 hold, empirically
-#     proven in scratch runs: go-sse v0.7.0 (and cqrs-htmx v4.16.0, which
-#     requires it) pull a-h/templ v0.3.1100, whose removed
-#     templ.ResolveAttributeValue breaks generated code in templ-components
-#     <= v1.26.0 AND go-cqrs-lite catalog <= v4.12.0 (latest). templ-components
-#     v1.27.0 shipped the migration; catalog has not. Unblock trigger: catalog
-#     ships a migrated tag AND cqrs-htmx requires templ-components >= v1.27.0 —
-#     then bump cqrs-htmx + go-sse + templ-components together and delete the
-#     hold entries here (keep the documentedPins comment in sync).
-declare -A held_pins=(
-	[github.com/larsartmann/cqrs-htmx/v4]=v4.15.0
-	[github.com/larsartmann/go-sse]=v0.6.2
-)
+#     two can never drift apart silently. EMPTY since 2026-11-28: the
+#     2026-11-06 hold on cqrs-htmx + go-sse (go-sse v0.7.0 pulls a-h/templ
+#     v0.3.1100, whose removed templ.ResolveAttributeValue broke generated
+#     code in templ-components <= v1.26.0 and catalog <= v4.12.0) met its
+#     recorded unblock trigger (catalog v4.15.1 is migrated) and the pair
+#     bumped together with templ-components. Quote module-path keys when a
+#     new hold is recorded: shfmt reads an unquoted subscript as arithmetic.
+declare -A held_pins=()
 for mod in github.com/larsartmann/cqrs-htmx/v4 github.com/larsartmann/go-sse github.com/larsartmann/go-sse/ssetest github.com/larsartmann/httputil; do
 	want="$(awk '/^require \(/,/^\)/' "$go_mod" | awk -v m="$mod" '$1 == m && $0 !~ /\/\/ indirect/ {print $2}')"
 	if [[ -z "$want" ]]; then

@@ -11,6 +11,10 @@
 //	APPKIT_ERRORPAGES  on|off      absent = on (spine member)
 //	APPKIT_SECURITY    none|standard|strict   absent = none
 //
+// strict carries an allowlist the env cannot express: APPKIT_SECURITY=strict
+// without Config.Security.Origins (set Enabled, Profile and Origins together
+// in code) rejects at New instead of silently serving the standard profile.
+//
 // A nil leg field in Config means the env switch decides; a non-nil leg
 // decides itself via its Enabled field and the env var is ignored. Invalid
 // values fail fast at New with a Rejection naming the variable and the valid

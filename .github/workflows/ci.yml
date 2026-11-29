@@ -44,8 +44,15 @@ jobs:
     # regression. It retires entirely when the secret lands.
     name: "ci-preflight (designed red until the SSH secret is restored)"
     runs-on: ubuntu-latest
+    # ssh_key_present tells structure-linter whether the private-repo key is
+    # wired into this run. A job-level `if:` cannot read the env context, so
+    # the flag travels as an output; on pull requests the check step is
+    # skipped and the output stays empty (structure-linter skips too).
+    outputs:
+      ssh_key_present: ${{ steps.check.outputs.ssh_key_present }}
     steps:
       - name: Check SSH_PRIVATE_KEY secret is present
+        id: check
         if: github.event_name != 'pull_request'
         env:
           SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
@@ -55,6 +62,8 @@ jobs:
             echo "::error::SSH_PRIVATE_KEY resolves empty - restore the repo secret (Settings -> Secrets -> Actions). The test matrix runs unauthenticated (all deps public); only the structure-linter job (private binary) and the SSH fallback steps wait on this secret."
             exit 1
           fi
+
+          echo "ssh_key_present=true" >> "$GITHUB_OUTPUT"
 
   # Per-module build + vet + test + race, mirroring the documented local
   # commands in AGENTS.md ("Sub-module Build Commands"). The root core module
@@ -394,14 +403,23 @@ jobs:
   # script fails on any findings total > 0 or a missing config file.
   structure-linter:
     # The linter binary is PRIVATE (github.com/LarsArtmann/go-structure-linter
-    # is the one family repo not public), so installing it needs the SSH key:
-    # this job alone still rides ci-preflight — skipped (not broken, and not
-    # vacuously green) until the secret is restored. The equivalent check runs
-    # locally via scripts/check-structure-linter.sh on every session.
+    # is the one family repo not public), so installing it needs the SSH key.
+    # The job runs only when that key is wired into the run — never on pull
+    # requests, same rule as the test matrix's SSH fallback steps — and SKIPS
+    # otherwise: skipped, not broken, and not vacuously green (before the
+    # 2026-11-28 fix it ran on every pull request and died at the install, so
+    # no PR could go green). The equivalent check runs locally via
+    # scripts/check-structure-linter.sh on every session.
     needs: ci-preflight
+    if: needs.ci-preflight.outputs.ssh_key_present == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Configure Git for private repos
+        run: git config --global url."ssh://git@github.com/LarsArtmann/".insteadOf "https://github.com/LarsArtmann/"
+      - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod

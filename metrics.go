@@ -63,6 +63,13 @@ type MetricsConfig struct {
 	// use it when a proxy in front enforces authentication, or for
 	// loopback-only services.
 	AllowUnauthenticated bool
+
+	// AggregatesOnly drops the method and route labels and folds the status
+	// into a class (2xx, 4xx, ...): the same series names, one series per
+	// status class. For tenant-facing deployments where per-route labels
+	// are a data-minimization liability regardless of who can scrape — the
+	// label set itself reveals route topology and traffic shape.
+	AggregatesOnly bool
 }
 
 // applyMetricsDefaults fills zero values.
@@ -107,6 +114,9 @@ type metricsCollector struct {
 	inFlight  int64
 	version   string
 	startTime time.Time
+
+	// aggregatesOnly: series carry a status class and no method/route.
+	aggregatesOnly bool
 }
 
 // routeSeries holds the histogram + counter for one
@@ -118,11 +128,12 @@ type routeSeries struct {
 	sum     float64
 }
 
-func newMetricsCollector(version string) *metricsCollector {
+func newMetricsCollector(version string, aggregatesOnly bool) *metricsCollector {
 	return &metricsCollector{ //nolint:exhaustruct_v5 // mu zero value is ready; inFlight starts at 0
-		byRoute:   make(map[seriesKey]*routeSeries),
-		startTime: time.Now(),
-		version:   version,
+		byRoute:        make(map[seriesKey]*routeSeries),
+		startTime:      time.Now(),
+		version:        version,
+		aggregatesOnly: aggregatesOnly,
 	}
 }
 
@@ -157,6 +168,13 @@ func (m *metricsCollector) middleware(next http.Handler) http.Handler {
 		m.inFlight--
 
 		key := seriesKey{method: r.Method, route: route, status: strconv.Itoa(rec.status)}
+		if m.aggregatesOnly {
+			key = seriesKey{
+				method: "",
+				route:  "",
+				status: statusClass(rec.status),
+			}
+		}
 
 		series, ok := m.byRoute[key]
 		if !ok {
@@ -181,6 +199,16 @@ func (m *metricsCollector) middleware(next http.Handler) http.Handler {
 
 		series.buckets[len(durationBuckets)]++
 	})
+}
+
+// statusClass folds a status code into its class label ("2xx", "4xx").
+func statusClass(code int) string {
+	class := code / 100
+	if class < 1 || class > 5 {
+		class = 5
+	}
+
+	return strconv.Itoa(class) + "xx"
 }
 
 // statusRecorder captures the response status without buffering the body.
@@ -240,44 +268,81 @@ func (m *metricsCollector) writeInFlight(b *strings.Builder) {
 
 // seriesKey identifies one per-route series. A struct keeps the three axes
 // first-class instead of a pipe-joined string that every scrape has to
-// SplitN back apart.
+// SplitN back apart. An aggregates-only series leaves method and route
+// empty and carries the status class in status.
 type seriesKey struct {
 	method string
 	route  string
 	status string
 }
 
+// labels renders the series' label set: `{method, route}` plus the status
+// label for a per-route series, nothing plus `status_class` for an
+// aggregates-only one.
+func (k seriesKey) labels() (string, string) {
+	if k.method == "" && k.route == "" {
+		return "", `status_class="` + k.status + `"`
+	}
+
+	return `method="` + escapeLabelValue(k.method) + `",route="` + escapeLabelValue(k.route) + `"`,
+		`status="` + k.status + `"`
+}
+
+// labelSet renders the series labels as one brace-ready list: the route
+// identity prefix joined to the status label, or the status label alone for
+// aggregate series.
+func (k seriesKey) labelSet() string {
+	prefix, statusLabel := k.labels()
+	if prefix == "" {
+		return statusLabel
+	}
+
+	return prefix + "," + statusLabel
+}
+
 func (m *metricsCollector) writeHistogram(b *strings.Builder) {
-	b.WriteString("# HELP appkit_http_request_duration_seconds HTTP request duration by route.\n")
+	help := m.helpLine("HTTP request duration by route.", "HTTP request duration by status class.")
+
+	b.WriteString("# HELP appkit_http_request_duration_seconds " + help + "\n")
 	b.WriteString("# TYPE appkit_http_request_duration_seconds histogram\n")
 
 	for _, key := range m.sortedRoutes() {
 		series := m.byRoute[key]
 
-		labels := `method="` + escapeLabelValue(key.method) + `",route="` + escapeLabelValue(key.route) + `"`
-		statusLabel := `,status="` + key.status + `"`
+		labels := key.labelSet()
 
 		var cumulative uint64
 		for i, bound := range durationBuckets {
 			cumulative = series.buckets[i]
-			fmt.Fprintf(b, "appkit_http_request_duration_seconds_bucket{%s%s,le=\"%s\"} %d\n",
-				labels, statusLabel, formatBound(bound), cumulative)
+			fmt.Fprintf(b, "appkit_http_request_duration_seconds_bucket{%s,le=\"%s\"} %d\n",
+				labels, formatBound(bound), cumulative)
 		}
 
-		fmt.Fprintf(b, "appkit_http_request_duration_seconds_bucket{%s%s,le=\"+Inf\"} %d\n",
-			labels, statusLabel, series.buckets[len(durationBuckets)])
-		fmt.Fprintf(b, "appkit_http_request_duration_seconds_sum{%s%s} %g\n", labels, statusLabel, series.sum)
-		fmt.Fprintf(b, "appkit_http_request_duration_seconds_count{%s%s} %d\n", labels, statusLabel, series.count)
+		fmt.Fprintf(b, "appkit_http_request_duration_seconds_bucket{%s,le=\"+Inf\"} %d\n",
+			labels, series.buckets[len(durationBuckets)])
+		fmt.Fprintf(b, "appkit_http_request_duration_seconds_sum{%s} %g\n", labels, series.sum)
+		fmt.Fprintf(b, "appkit_http_request_duration_seconds_count{%s} %d\n", labels, series.count)
 	}
 }
 
+// helpLine picks the HELP wording that matches the exposed label set, so a
+// scrape reader never sees route vocabulary over status-class series.
+func (m *metricsCollector) helpLine(byRoute, byStatusClass string) string {
+	if m.aggregatesOnly {
+		return byStatusClass
+	}
+
+	return byRoute
+}
+
 func (m *metricsCollector) writeResponseTotals(b *strings.Builder) {
-	b.WriteString("# HELP appkit_http_responses_total HTTP responses by route and status.\n")
+	help := m.helpLine("HTTP responses by route and status.", "HTTP responses by status class.")
+
+	b.WriteString("# HELP appkit_http_responses_total " + help + "\n")
 	b.WriteString("# TYPE appkit_http_responses_total counter\n")
 
 	for _, key := range m.sortedRoutes() {
-		fmt.Fprintf(b, "appkit_http_responses_total{method=%q,route=%q,status=%q} %d\n",
-			escapeLabelValue(key.method), escapeLabelValue(key.route), key.status, m.byRoute[key].count)
+		fmt.Fprintf(b, "appkit_http_responses_total{%s} %d\n", key.labelSet(), m.byRoute[key].count)
 	}
 }
 

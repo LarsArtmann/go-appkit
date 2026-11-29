@@ -136,10 +136,16 @@ func TestNew_VersionPassthrough(t *testing.T) {
 }
 
 // TestNew_NoDashboard keeps core's own /health family: the probe endpoints
-// still mount and coexist (no pattern collision).
+// still mount and coexist (no pattern collision). The spine's version stamp
+// also reaches the probe — go-health >= v0.9 refuses to register a
+// build-version route on an unstamped probe, and this boot path panicked
+// exactly that way before the stamp (go-appkit#85).
 func TestNew_NoDashboard(t *testing.T) {
+	const version = "preset-nodashboard-1.0.0"
+
 	cfg := testConfig()
 	cfg.NoDashboard = true
+	cfg.Version = version
 
 	svc, err := preset.New(cfg)
 	if err != nil {
@@ -152,5 +158,19 @@ func TestNew_NoDashboard(t *testing.T) {
 		if status, _ := getURL(t, ts.FullChainURL+path); status != http.StatusOK {
 			t.Errorf("%s = %d, want 200", path, status)
 		}
+	}
+
+	// /version stays core's route: the dashboard-less health mount leaves
+	// go-health's version endpoint unmounted, so the two never collide.
+	status, body := getURL(t, ts.FullChainURL+"/version")
+	if status != http.StatusOK || !strings.Contains(body, version) {
+		t.Errorf("/version = %d %q, want 200 carrying %q", status, body, version)
+	}
+
+	// The probe carries the stamp too, so its JSON names the build on every
+	// kubelet surface.
+	status, body = getURL(t, ts.FullChainURL+"/readyz")
+	if status != http.StatusOK || !strings.Contains(body, version) {
+		t.Errorf("/readyz = %d %q, want 200 carrying the build stamp %q", status, body, version)
 	}
 }

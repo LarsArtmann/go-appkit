@@ -72,8 +72,12 @@ func main() {
 				return nil
 			}
 			for _, f := range inspectFile(path) {
-				fmt.Printf("%s: %s.Body closed without being read (undrained bodies hold server connections open through Shutdown — drain with io.Copy(io.Discard, %s.Body) or a testkit helper)\n",
-					f.pos, f.ident, f.ident)
+				fmt.Printf(
+					"%s: %s.Body closed without being read (undrained bodies hold server connections open through Shutdown — drain with io.Copy(io.Discard, %s.Body) or a testkit helper)\n",
+					f.pos,
+					f.ident,
+					f.ident,
+				)
 				status = 1
 			}
 			return nil

@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- `go` directive lowered from `go 1.27.4` to the published `go 1.27` floor
+  (#106): no dependency needs the patch, so consumers are no longer forced up
+  on tidy.
+- Dependency sweep: `httputil` v1.8.0 → v1.9.0 (`go-etag/entitytag` +
+  `go-etag/server` v0.6.2 indirect).
+
 ## [0.4.0] - 2026-11-07
 
 ### Changed

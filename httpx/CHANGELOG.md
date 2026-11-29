@@ -7,6 +7,17 @@ semantic versioning.
 ## [Unreleased]
 ### Changed
 
+- `WithStatus(code, body)` + `Status[T]`: a success-status override for
+  `ResultHandler` (go-appkit#61). 202-accepted and 201-created lanes ride
+  the battery instead of writing the response by hand — the handler's
+  result type becomes `httpx.Status[T]` and the battery serializes the
+  body under the named 2xx code. Default behavior is byte-identical for
+  unwrapped results; a non-2xx code is a handler bug and answers 500
+  through the classified error contract (`httpx.success_status_invalid`).
+  Pinned by `TestResultHandler_WithStatus` and
+  `TestResultHandler_WithStatusRejectsNon2xx`.
+- Dependency sweep: `go-codec` v0.3.3 → v0.3.4 (`fxamacker/cbor/v2` v2.10.0
+  indirect).
 - Go directive lowered to the tidy-stable minimum `go 1.27.3` (was
   `go 1.27.4`): the 2026-11-22 owner floor reset made `go 1.27` the
   published floor (root go.mod) and `go mod tidy` is the authority for each

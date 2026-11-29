@@ -4,6 +4,8 @@ import (
 	"encoding/json/v2"
 	"net/http"
 	"reflect"
+
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // resultWriter wraps the ResponseWriter to record whether the wrapped
@@ -45,6 +47,11 @@ func (w *resultWriter) Unwrap() http.ResponseWriter {
 // A handler function that writes to c.ResponseWriter directly (file
 // download, SSE stream, custom encoding) takes ownership: the battery
 // skips its own serialization once any write has gone through.
+//
+// A success status other than 200 rides [WithStatus]: return
+// httpx.WithStatus(http.StatusAccepted, job) from a handler whose result
+// type is httpx.Status[*Job]. Everything else about the happy path —
+// serialization, the direct-write ownership rule — is unchanged.
 func ResultHandler[T any](fn func(c *Context) (T, error)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		recWriter := &resultWriter{ResponseWriter: w, didWrite: false}
@@ -65,16 +72,58 @@ func ResultHandler[T any](fn func(c *Context) (T, error)) http.Handler {
 	})
 }
 
+// Status is a ResultHandler result carrying its own success status — the
+// 202-accepted job dispatch, the 201 create — with the payload the battery
+// serializes exactly as it does for the default 200. Build it with
+// [WithStatus].
+type Status[T any] struct {
+	Code int
+	Body T
+}
+
+// WithStatus pairs a 2xx status with the payload ResultHandler serializes.
+func WithStatus[T any](code int, body T) Status[T] {
+	return Status[T]{Code: code, Body: body}
+}
+
+// statusBearer is the type-erased view of a Status result at the writeResult
+// boundary.
+type statusBearer interface {
+	SuccessStatus() (int, any)
+}
+
+// SuccessStatus implements the internal unwrapping seam.
+func (s Status[T]) SuccessStatus() (int, any) { return s.Code, any(s.Body) }
+
 // writeResult serializes the happy path: 204 for nil-pointer payloads,
-// JSON 200 otherwise. Called only when the handler function has not
-// written its own response (the caller checks the recording writer).
+// JSON 200 otherwise, or the status a [Status] result names. Called only
+// when the handler function has not written its own response (the caller
+// checks the recording writer).
 func writeResult(ctx *Context, result any) {
-	if isNilValue(result) {
+	status := http.StatusOK
+
+	if wrapped, ok := result.(statusBearer); ok {
+		status, result = wrapped.SuccessStatus()
+
+		// A non-2xx code is a handler bug: the error side of the battery
+		// owns failure statuses, so answer 500 without echoing the payload.
+		if status < 200 || status > 299 {
+			WriteError(ctx.ResponseWriter, ctx.Request, errorfamily.NewCorruption(
+				"httpx.success_status_invalid",
+				"WithStatus needs a 2xx code; return an error for any failure status",
+			))
+
+			return
+		}
+	}
+
+	if isNilValue(result) || status == http.StatusNoContent {
 		ctx.ResponseWriter.WriteHeader(http.StatusNoContent)
 
 		return
 	}
 
+	ctx.ResponseWriter.WriteHeader(status)
 	ctx.ResponseWriter.Header().Set("Content-Type", "application/json")
 
 	// Serialization of an in-memory value cannot fail on valid input; a

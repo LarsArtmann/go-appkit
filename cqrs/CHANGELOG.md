@@ -31,6 +31,12 @@
 
 ### Changed
 
+- Dependency sweep: the go-cqrs-lite patch wave — `command/v4` v4.14.2,
+  `event/v4` v4.15.3, `id/v4` v4.7.6, `metaengine/v4` v4.26.1,
+  `metaengine/sqliteengine/v4` v4.9.2, `otel/v4` v4.5.4,
+  `projectionhost/v4` v4.7.2, `system/v4` v4.19.1,
+  `systemscenario/v4` v4.3.1 — plus `go-idempotency` v0.6.0 and `go-codec`
+  v0.3.4 (indirect).
 - Go directive lowered to the tidy-stable minimum `go 1.27.2` (was
   `go 1.27.4`): the 2026-11-22 owner floor reset made `go 1.27` the
   published floor (root go.mod) and `go mod tidy` is the authority for each
@@ -380,7 +386,6 @@
 ### Fixed
 
 - Resolved all golangci-lint findings: Go 1.26 blank-assignment fix (`_, _ = fmt.Fprint`), noinlineerr conversions in tests, `init()` replaced by a constructor for the recorder mutex, package doc reordered so the cqrs-lint directive folds into the godoc block, justified nolint directives on interface-mirroring returns and pure delegation.
-
 
 ## [0.3.0] - 2026-08-16
 

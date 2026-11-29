@@ -8,6 +8,13 @@ Module changes live in their module CHANGELOGs' `[Unreleased]` sections (the
 
 ### Added
 
+- **Metrics aggregates-only mode (2026-11-29, closes #60).**
+  `MetricsConfig.AggregatesOnly: true` keeps the stable series names and
+  drops the `method`/`route` labels, folding the status into
+  `status_class="2xx"` — one series per class, so a privacy-sensitive or
+  tenant-facing deployment can expose `/metrics` without publishing route
+  topology or traffic shape. Default exposition is byte-identical. Pinned by
+  `TestMetrics_AggregatesOnly`.
 - **Route registry seam + opt-in endpoint listing (H8 answered, 2026-11-27).**
   The core service now owns a `httputil/endpoints` registry:
   `Service.Handle` / `Service.HandleFunc` mount a route on the mux AND record
@@ -29,6 +36,8 @@ Module changes live in their module CHANGELOGs' `[Unreleased]` sections (the
 
 ### Changed
 
+- Dependency sweep: `httputil` v1.8.0 → v1.9.0 (`go-etag/entitytag` +
+  `go-etag/server` v0.6.2 indirect).
 - **A rejected framework route is a construction error, not a panic.**
   `NewService` used to let `http.ServeMux` panic on a malformed
   `Metrics.Path`; the registry translates the mux's panic into an error, so
@@ -438,7 +447,6 @@ therefore already part of v0.13.0; it was recorded after that tag.
 ### Fixed
 
 - Resolved all golangci-lint findings (exhaustruct, gochecknoinits, noctx, noinlineerr, wrapcheck, varnamelen): context-aware `net.ListenConfig`/`NewRequestWithContext` in code and tests, removed the httpspec `init()` workaround, justified nolint directives on deliberate zero-value structs, depguard allowlist now covers the module family.
-
 
 ## [0.3.0] - 2026-08-16
 

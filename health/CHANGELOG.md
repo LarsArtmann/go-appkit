@@ -1,3 +1,29 @@
+## [Unreleased]
+
+### Fixed
+
+- The dashboard-less mount no longer asks go-health for a build-version
+  endpoint. `New`/`Mount` defaulted to `health.DefaultRoutes()`, which since
+  go-health v0.9 also mounts `GET /version` and panics at registration on a
+  probe without a `WithVersion` stamp — so any consumer whose graph picked up
+  go-health >= v0.9 (MVS, via a newer go-health-dashboard) crashed at boot on
+  the plain probe mount (`health: Routes.Version mounts the build-version
+  endpoint, but the probe has no build stamp`). The default is now the
+  conventional probe paths with `Version` cleared; an explicit
+  `WithProbeRoutes` carrying a `Version` route keeps go-health's
+  honest-or-nothing contract (served on a stamped probe, boot-time panic on
+  an unstamped one). No API change. Pinned by
+  `TestMount_ProbeOnlyRegistersKubeletRoutes` and
+  `TestMount_ExplicitVersionRouteKeepsGoHealthContract`.
+
+### Changed
+
+- Dependency sweep: `go-health` v0.8.1 → v0.10.0, `go-health-dashboard`
+  v0.12.2 → v0.13.3 (templ-components v1.27.2, a-h/templ v0.3.1100).
+- The sweep brings go-health v0.10.0's breaking `DefaultRoutes()` with it:
+  probe routes are method-qualified now (`GET /healthz`, `GET /readyz`,
+  `GET /startupz`) — HEAD still matches, other methods answer 405.
+
 ## [0.3.2] - 2026-11-07
 
 ### Added

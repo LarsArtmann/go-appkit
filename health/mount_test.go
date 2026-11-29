@@ -133,6 +133,14 @@ func TestMount_ProbeOnlyRegistersKubeletRoutes(t *testing.T) {
 		t.Errorf("GET /health without dashboard = %d, want 404 (must not collide with appkit's route)", code)
 	}
 
+	// The probe carries no build stamp, so the dashboard-less default must
+	// not ask go-health for a version endpoint (it panics on that pair since
+	// v0.9) — and does not mount one either way.
+	code, _, _ = getBody(t, server.URL+"/version", nil)
+	if code != http.StatusNotFound {
+		t.Errorf("GET /version without dashboard = %d, want 404 (no build-version endpoint by default)", code)
+	}
+
 	mounted.Drain()
 
 	code, _, body := getBody(t, server.URL+"/readyz", nil)
@@ -148,6 +156,71 @@ func TestMount_ProbeOnlyRegistersKubeletRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("shutdown: %v", err)
 	}
+}
+
+// TestMount_ExplicitVersionRouteKeepsGoHealthContract pins both halves of
+// the opt-in: a Routes.Version set through WithProbeRoutes is served when the
+// probe carries a build stamp, and go-health's boot-time panic survives when
+// it does not. The dashboard-less default never sets the route, so only a
+// consumer who asked for the endpoint can meet the panic.
+func TestMount_ExplicitVersionRouteKeepsGoHealthContract(t *testing.T) {
+	t.Parallel()
+
+	versionRoutes := func() health.Routes {
+		return health.Routes{Version: "GET /build-info"}
+	}
+
+	t.Run("unstamped probe panics at registration", func(t *testing.T) {
+		t.Parallel()
+
+		mounted, err := New(NewProbe(nil), WithProbeRoutes(versionRoutes()))
+		if err != nil {
+			t.Fatalf("New: %v", err)
+		}
+
+		defer func() {
+			if recover() == nil {
+				t.Error("RegisterRoutes must panic on an explicit Version route over an unstamped probe")
+			}
+		}()
+
+		mounted.RegisterRoutes(http.NewServeMux())
+	})
+
+	t.Run("stamped probe serves the stamp", func(t *testing.T) {
+		t.Parallel()
+
+		mounted, err := New(
+			NewProbe(healthyChecks(), health.WithVersion("v-stamped")),
+			WithProbeRoutes(versionRoutes()),
+		)
+		if err != nil {
+			t.Fatalf("New: %v", err)
+		}
+
+		mux := http.NewServeMux()
+		mounted.RegisterRoutes(mux)
+
+		server := httptest.NewServer(mux)
+		defer server.Close()
+
+		if err := mounted.Start(t.Context()); err != nil {
+			t.Fatalf("start: %v", err)
+		}
+
+		code, _, body := getBody(t, server.URL+"/build-info", nil)
+		if code != http.StatusOK {
+			t.Errorf("GET /build-info = %d, want 200", code)
+		}
+
+		if !strings.Contains(body, "v-stamped") {
+			t.Errorf("build-info body = %s, want the build stamp", body)
+		}
+
+		if err := mounted.Shutdown(t.Context()); err != nil {
+			t.Fatalf("shutdown: %v", err)
+		}
+	})
 }
 
 func TestMount_CustomProbeRoutes(t *testing.T) {

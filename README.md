@@ -268,6 +268,11 @@ paths — cardinality stays bounded; unmatched paths collapse to
 explicitly (proxy-fronted or loopback-only deployments) — an unauthenticated
 config is rejected at construction.
 
+For tenant-facing deployments, `AggregatesOnly: true` keeps the series names
+but drops the `method`/`route` labels and folds the status into a class
+(`status_class="2xx"`): one series per class, nothing that reveals route
+topology or traffic shape.
+
 The OTEL `_ratio` exporter trap: OTEL's Prometheus exporter appends `_ratio`
 to unit-1 metrics — names from the otel module's exporter do NOT match this
 surface's names, and vice versa. Diff metric names when migrating between

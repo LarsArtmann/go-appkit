@@ -1,9 +1,13 @@
 package health_test
 
 import (
+	"context"
+	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/larsartmann/go-appkit/health"
 	gohealth "github.com/larsartmann/go-health"
@@ -146,3 +150,118 @@ func TestDashboardHardenedPreset_BundlesBasePathAndNonce(t *testing.T) {
 		t.Errorf("GET /ops/health: status = %d, want 200 (preset keeps uniform base path)", rec.Code)
 	}
 }
+
+// TestWithStrictReadiness_RegradesNonCriticalFailures pins the second,
+// stricter readiness surface: a non-critical failure keeps the graded
+// /readyz at 200 (warn) while /healthz-strict answers 503 — one probe, two
+// gradings (go-appkit#59). Drain fails both.
+func TestWithStrictReadiness_RegradesNonCriticalFailures(t *testing.T) {
+	t.Parallel()
+
+	checks := map[string]health.CheckFunc{
+		"database": func(context.Context) error { return nil },
+		"crm":      func(context.Context) error { return errCRMDown },
+	}
+
+	mounted, err := health.New(
+		health.NewProbe(checks, gohealth.WithCriticalServices("database")),
+		health.WithStrictReadiness("GET /healthz-strict"),
+	)
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+
+	mux := http.NewServeMux()
+	mounted.RegisterRoutes(mux)
+
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	if err := mounted.Start(t.Context()); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+
+	code, _, _ := get(t, server.URL+"/readyz")
+	if code != http.StatusOK {
+		t.Fatalf("graded /readyz = %d, want 200 (non-critical failure only warns)", code)
+	}
+
+	if strict, strictHeader, body := get(t, server.URL+"/healthz-strict"); strict != http.StatusServiceUnavailable {
+		t.Fatalf(
+			"strict readiness = %d, want 503 (any failing check fails it); header=%v body=%s",
+			strict,
+			strictHeader,
+			body,
+		)
+	} else if strictHeader.Get("Content-Type") != "application/json" {
+		t.Errorf("strict Content-Type = %q, want application/json", strictHeader.Get("Content-Type"))
+	}
+
+	mounted.Drain()
+
+	if strict, _, _ := get(t, server.URL+"/healthz-strict"); strict != http.StatusServiceUnavailable {
+		t.Errorf("strict readiness after drain = %d, want 503", strict)
+	}
+}
+
+// TestWithStrictReadiness_PassesWhenEveryCheckPasses: the strict surface
+// serves the probe's own 200 once nothing fails.
+func TestWithStrictReadiness_PassesWhenEveryCheckPasses(t *testing.T) {
+	t.Parallel()
+
+	mounted, err := health.New(
+		health.NewProbe(nil),
+		health.WithStrictReadiness("GET /healthz-strict"),
+	)
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+
+	mux := http.NewServeMux()
+	mounted.RegisterRoutes(mux)
+
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	if err := mounted.Start(t.Context()); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+
+	if strict, _, body := get(t, server.URL+"/healthz-strict"); strict != http.StatusOK {
+		t.Errorf("strict readiness = %d, want 200; body=%s", strict, body)
+	}
+
+	if graded, _, _ := get(t, server.URL+"/readyz"); graded != http.StatusOK {
+		t.Errorf("graded /readyz = %d, want 200", graded)
+	}
+}
+
+var errCRMDown = errors.New("crm token revoked")
+
+// get fetches url and returns status, header and body.
+func get(t *testing.T, url string) (int, http.Header, string) {
+	t.Helper()
+
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		t.Fatalf("build request: %v", err)
+	}
+
+	resp, err := serverCL.Do(req)
+	if err != nil {
+		t.Fatalf("GET %s: %v", url, err)
+	}
+
+	body, err := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if err != nil {
+		t.Fatalf("read %s: %v", url, err)
+	}
+
+	return resp.StatusCode, resp.Header, string(body)
+}
+
+var serverCL = &http.Client{Timeout: 5 * time.Second}
