@@ -135,27 +135,27 @@
 **Unpushed work, now**
 
 ~~1. cqrs-htmx: push master; `a307540c` rides with the other session's `f00dc607`:~~ done 2026-11-28: the sibling session pushed both commits; CI run 46177807812
-   `cd ~/projects/cqrs-htmx && nix run .#push-and-watch`. <!-- fresh:skip -->
+`cd ~/projects/cqrs-htmx && nix run .#push-and-watch`. <!-- fresh:skip -->
 ~~2. go-cqrs-lite: when `CHANGELOG.md`, `FEATURES.md` and `docs/api_surface.txt` are clean in the main~~ done: the main checkout is level with origin master
-   checkout, run `bash ~/.cache/superb-query-log/logs-2026-11-28b/gcl-ff-local.sh`. If their master
-   has diverged by then, leave it to them. <!-- fresh:skip -->
+checkout, run `bash ~/.cache/superb-query-log/logs-2026-11-28b/gcl-ff-local.sh`. If their master
+has diverged by then, leave it to them. <!-- fresh:skip -->
 ~~3. go-cqrs-lite: delete the merged remote branch (`git push origin --delete feat/query-audit-trail`)~~ done 2026-11-28: remote branch, worktree and local branch deleted, `ls-remote` empty
-   and the worktree `/home/lars/.cache/gcl-audit/wt`. <!-- fresh:skip -->
+and the worktree `/home/lars/.cache/gcl-audit/wt`. <!-- fresh:skip -->
 
 **go-appkit: T23 close-out remainder (the P2 row)**
 
 ~~4. Plan header: one status line with the two open landings.~~ done 2026-11-29 in the plan of record
 ~~5. Plan section 10, the execution log: one row per task, T01 to T23, each with a state and a~~ done 2026-11-29 in the plan of record
-   commit or run (the close-out remainder row).
+commit or run (the close-out remainder row).
 ~~6. Plan section 8: the verification table with results instead of "pending".~~ done 2026-11-29 in the plan of record
 ~~7. Plan section 9: D11 (staged landing), the deviations of T05, T10, T11, T12 and T17, the tracker~~ done 2026-11-29 in the plan of record, section 9.5
-   rulings, the recipe number, the landing decisions of today.
+rulings, the recipe number, the landing decisions of today.
 ~~8. `docs/agents/module-details.md` line 305: the additions are on go-cqrs-lite master `9d5d3014c`,~~ done 2026-11-29
-   unreleased; re-pin at the tag wave.
+unreleased; re-pin at the tag wave.
 ~~9. Annotate the three open items (12, 16, 23) of the 13:58 report: done, done, TODO row (part of~~ done 2026-11-29 in the 13:58 report
-   the close-out remainder).
+the close-out remainder).
 ~~10. After the edits: `docs-gates freshness .`, `check-status-index.sh`,~~ done 2026-11-29
-    `check-routed-destinations.sh`, commit, push.
+`check-routed-destinations.sh`, commit, push.
 
 **Owner**
 

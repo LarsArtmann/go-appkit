@@ -139,14 +139,14 @@
     recipe 2.53.
 11. Part 1 again (five race suites, API golden, lockstep, doc-check, recipes, changelog symbols
     and coverage, scoped lint).
-~~12. Part 2 again; expect the two older reds only (error-taxonomy-tests, lint-config).~~ done 2026-11-28: part 2 is 9 of 13 green, the four reds are identical on the master before (report 2026-11-28_19-17, section a item 16)
-13. `#check-gosec`, `#check-test-runtime`, `#verify` (the serial variant on a loud box).
-14. Master baseline for `#erraudit`: the same command in a detached worktree at master; diff the
+    ~~12. Part 2 again; expect the two older reds only (error-taxonomy-tests, lint-config).~~ done 2026-11-28: part 2 is 9 of 13 green, the four reds are identical on the master before (report 2026-11-28_19-17, section a item 16)
+12. `#check-gosec`, `#check-test-runtime`, `#verify` (the serial variant on a loud box).
+13. Master baseline for `#erraudit`: the same command in a detached worktree at master; diff the
     finding sets; fix anything new in the 25 files of this branch.
-15. Land in one daemon cycle: fast-forward master in the main checkout (their four uncommitted
+14. Land in one daemon cycle: fast-forward master in the main checkout (their four uncommitted
     files must not overlap), push, read CI.
-~~16. Delete the two backup branches and the worktree.~~ done 2026-11-28: both backup branches and the baseline worktree are gone (report 2026-11-28_19-17, section a)
-17. Foreign, under five minutes each: add `go-atomic-write` and `go-health` to the depguard allow
+    ~~16. Delete the two backup branches and the worktree.~~ done 2026-11-28: both backup branches and the baseline worktree are gone (report 2026-11-28_19-17, section a)
+15. Foreign, under five minutes each: add `go-atomic-write` and `go-health` to the depguard allow
     list and refresh the config hash golden; give the two projectionhost `dlq_corrupt_*` codes a
     test.
 
@@ -166,11 +166,11 @@
 
 22. Look at the two indirect requires the flightrecorder sweep brought into 16 cqrs-htmx modules
     (license, provenance).
-~~23. `TrackerScriptTag(path)` cannot express `data-track-url`: an API gap for the TODO list.~~ done 2026-11-29: `TrackerScriptTag(path, endpoint)` on cqrs-htmx master, commit `0b6a172c`
-24. The device-key block duplicated between `tracker.js` and `sync-client.js`: a Node parity test.
-25. One AGENTS line per repo on the pre-tag window (which six checks go red, what heals them) and
+    ~~23. `TrackerScriptTag(path)` cannot express `data-track-url`: an API gap for the TODO list.~~ done 2026-11-29: `TrackerScriptTag(path, endpoint)` on cqrs-htmx master, commit `0b6a172c`
+23. The device-key block duplicated between `tracker.js` and `sync-client.js`: a Node parity test.
+24. One AGENTS line per repo on the pre-tag window (which six checks go red, what heals them) and
     one on logs under `/tmp`.
-26. Re-run the go-cqrs-lite snippet check after the rebase.
+25. Re-run the go-cqrs-lite snippet check after the rebase.
 
 ## g) Questions I cannot answer myself
 
