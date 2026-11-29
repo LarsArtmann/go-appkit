@@ -14,18 +14,18 @@ wiped overnight and rebuilt everything from scratch.
 
 ## Scope and what was found
 
-| Item | Verdict |
-| ---- | ------- |
-| Master CI | red on every push since at least 2026-11-24: `pin-drift` (integration pins httputil v1.9.0, v1.9.1 is published) |
-| Every open PR | shows `structure-linter` FAILURE: the job ran on pull requests and died installing the private binary (no SSH on PR events by design) — no PR could go green |
-| PR #106 | merged by the owner at 19:40 CET (otel `go 1.27` floor) while this session was in recon |
-| PR #99 | sibling of #106 carrying 13 more files (pin bump, shfmt quoting, seven `// skip-validate` fences, link fixes, AGENTS/TODO lines) under a misleading title |
-| PR #98 / #104 | `test (./health)` red: go-health v0.10.0 panics registering `GET /version` on an unstamped probe (same class as issue #85) |
-| PR #102 / #98 | `test (./preset)` red: go-sse v0.7.0 pulls a-h/templ v0.3.1100, preset still had templ-components v1.26.0 (the recorded go-sse hold's root cause) |
-| PR #98 | `agents-deps` red: AGENTS.md table said httputil v1.8.0 |
-| PR #97 | `test (./integration)` red only on `TestGoModPinsMatchDocumentedPins` |
-| go-sse hold | recorded unblock trigger is MET: catalog v4.15.1 requires templ v0.3.1100 with zero `ResolveAttributeValue` uses; integration suite green on cqrs-htmx v4.19.1 + go-sse v0.7.0 |
-| `scripts/check-module-inventory.sh` | pre-existing red: separator/blank-line formatting drift and a degraded-mode bug (origin unreachable marks every tag local-only) |
+| Item                                | Verdict                                                                                                                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Master CI                           | red on every push since at least 2026-11-24: `pin-drift` (integration pins httputil v1.9.0, v1.9.1 is published)                                                               |
+| Every open PR                       | shows `structure-linter` FAILURE: the job ran on pull requests and died installing the private binary (no SSH on PR events by design) — no PR could go green                   |
+| PR #106                             | merged by the owner at 19:40 CET (otel `go 1.27` floor) while this session was in recon                                                                                        |
+| PR #99                              | sibling of #106 carrying 13 more files (pin bump, shfmt quoting, seven `// skip-validate` fences, link fixes, AGENTS/TODO lines) under a misleading title                      |
+| PR #98 / #104                       | `test (./health)` red: go-health v0.10.0 panics registering `GET /version` on an unstamped probe (same class as issue #85)                                                     |
+| PR #102 / #98                       | `test (./preset)` red: go-sse v0.7.0 pulls a-h/templ v0.3.1100, preset still had templ-components v1.26.0 (the recorded go-sse hold's root cause)                              |
+| PR #98                              | `agents-deps` red: AGENTS.md table said httputil v1.8.0                                                                                                                        |
+| PR #97                              | `test (./integration)` red only on `TestGoModPinsMatchDocumentedPins`                                                                                                          |
+| go-sse hold                         | recorded unblock trigger is MET: catalog v4.15.1 requires templ v0.3.1100 with zero `ResolveAttributeValue` uses; integration suite green on cqrs-htmx v4.19.1 + go-sse v0.7.0 |
+| `scripts/check-module-inventory.sh` | pre-existing red: separator/blank-line formatting drift and a degraded-mode bug (origin unreachable marks every tag local-only)                                                |
 
 ## a) Fully done (in the worktree, verified)
 
