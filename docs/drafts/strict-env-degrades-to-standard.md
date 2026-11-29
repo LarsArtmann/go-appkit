@@ -1,5 +1,7 @@
 # `APPKIT_SECURITY=strict` via env silently boots the standard profile
 
+> **RESOLVED 2026-11-29 (go-appkit#84, preset `[Unreleased]`):** `applySecurity` now receives the resolved leg, so the env-selected profile is what boots; `APPKIT_SECURITY=strict` without `Config.Security.Origins` fails fast at boot with a Rejection naming the missing configuration (`TestSecurity_EnvStrict_RejectsWithoutOrigins`). Kept as the record of the symptom.
+
 ## Why
 
 The env grammar documents `APPKIT_SECURITY none|standard|strict` (`preset/doc.go:12`), and `resolveLegs` honors it: `parseSecurityProfile` returns strict, `legs.hasSecurity = legs.security != SecurityNone` becomes true (`preset/env.go:102`). But the profile value never reaches the middleware builder, so a strict boot and a standard boot are byte-identical except for the extra boolean.
