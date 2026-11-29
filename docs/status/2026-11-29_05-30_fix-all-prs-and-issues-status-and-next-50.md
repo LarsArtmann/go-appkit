@@ -1,5 +1,7 @@
 # Fix-all pass: 15 open PRs and 6 open issues — status and next 50
 
+> **CLOSED 2026-11-29 06:55 CET:** everything below is resolved. The whole change set landed on master as `7adc8f3` (+ FEATURES/TODO pass `5aca449`, `9c7ac95`), pushed; CI on `9c7ac95` = 44 green, `pin-drift` green, the only red is the designed `ci-preflight` SSH-secret gate (`structure-linter` now skips there instead of failing). All 14 open PRs closed as superseded (#99 included) and all 6 issues closed with fix references; go-sse/cqrs-htmx hold lifted; nextd queue marked done.
+
 **2026-11-29 05:30 CET · Executor: Crush (fix-all session, started 2026-11-28 19:15) ·
 Input:** the owner's `gh pr list` / `gh issue list` output and "fix all".
 
