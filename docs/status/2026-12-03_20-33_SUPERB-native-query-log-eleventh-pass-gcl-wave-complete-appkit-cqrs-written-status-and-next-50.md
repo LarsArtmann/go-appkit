@@ -78,104 +78,203 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 ## f) Next steps
 
 <!-- fresh:skip -->
+
 1. Re-check go-cqrs-lite `CI` run `47138610305` on `2040b55f2`; name every red job and its cause.
+
 <!-- fresh:skip -->
+
 2. Decide the fate of the go-cqrs-lite `Benchmarks` workflow (iroh LTO build failure, noise gate).
+
 <!-- fresh:skip -->
+
 3. Check background shell 089 (cqrs-htmx quiet-run preflight); read `rel/ch-*.exit`, rerun whatever did not run.
+
 <!-- fresh:skip -->
+
 4. Settle the quiet-run ceiling question (question 2) and write the answer into the recipe.
+
 <!-- fresh:skip -->
+
 5. go-appkit: rerun `GOWORK=off golangci-lint run ./...` in `integration/` under the quiet gate.
+
 <!-- fresh:skip -->
+
 6. go-appkit: `git log origin/master..HEAD`, confirm every commit compiles for the modules it touches, or land a fix-up commit before pushing.
+
 <!-- fresh:skip -->
+
 7. go-appkit: run `./scripts/pre-tag-checks.sh cqrs/v0.11.0`; the gosum-canonical integration leg is expected to fail until the tag is on the proxy.
+
 <!-- fresh:skip -->
+
 8. go-appkit: push only the tag `cqrs/v0.11.0`; wait for the proxy `.zip`; rerun `./scripts/check-gosum-canonical.sh integration` until green; then push master.
+
 <!-- fresh:skip -->
+
 9. go-appkit: fresh-`GOMODCACHE` `go get github.com/larsartmann/go-appkit/cqrs@v0.11.0` in a scratch module.
+
 <!-- fresh:skip -->
+
 10. go-appkit: full `integration` suite hermetic after the tag is public (`GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1`).
+
 <!-- fresh:skip -->
+
 11. go-appkit: update `AGENTS.md` (latest per module, Release State bullet) to `cqrs v0.11.0`.
+
 <!-- fresh:skip -->
+
 12. go-appkit: close the `TODO_LIST.md` row "cqrs: adopt the native query log" with receipts.
+
 <!-- fresh:skip -->
+
 13. go-appkit: correct the plan of record (`docs/planning/2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md`): the wave is four modules, `system.DomainConfig.QueryAudit` and the trim methods exist as published at v4.20.0.
+
 <!-- fresh:skip -->
+
 14. go-appkit: the two AGENTS lines still owed from the earlier passes (client-id stamping has no site in this module; `audit.go` top comment now names the native writer).
+
 <!-- fresh:skip -->
+
 15. go-appkit: snippet check on recipe 2.53 (cqrs-htmx cookbook) against the new pins.
+
 <!-- fresh:skip -->
+
 16. cqrs-htmx root: finish the preflight on the rebased tree (`release/root-v4.20.0`), restore hook churn with `git show HEAD:<path> > <path>`.
+
 <!-- fresh:skip -->
+
 17. cqrs-htmx root: push `HEAD:master`, CI green on the exact tagged commit.
+
 <!-- fresh:skip -->
+
 18. cqrs-htmx root: `verify-tag.sh . v4.20.0 --dry-run`, then `--push`; proxy and `go get` check; `bump-dep` carrier sweep.
+
 <!-- fresh:skip -->
+
 19. cqrs-htmx stage 2: rebase `feat/client-tracking-setup` in `/home/lars/.cache/ch-tracking/wt`, receipts under `[Unreleased]`.
+
 <!-- fresh:skip -->
+
 20. cqrs-htmx stage 2: hermetic builds, `GOEXPERIMENT=jsonv2 nix run .#check-modules` (115 of 115), push, CI.
+
 <!-- fresh:skip -->
+
 21. cqrs-htmx stage 2: setup tag `v4.19.0`, close the TODO row, remove the two tracking worktrees.
+
 <!-- fresh:skip -->
+
 22. cqrs-htmx: real-engine `signals` sweep test (an aged row is removed on SQLite).
+
 <!-- fresh:skip -->
+
 23. cqrs-htmx: Node parity test for the embedded tracker.
+
 <!-- fresh:skip -->
+
 24. cqrs-htmx: `TrackerScriptTag(path)` cannot emit `data-track-url` (filed in their TODO list).
+
 <!-- fresh:skip -->
+
 25. go-cqrs-lite: `pin-sweep.sh --no-build` must not refresh the cqrs-lint golden before tidy.
+
 <!-- fresh:skip -->
+
 26. go-cqrs-lite: Benchmarks workflow, the iroh LTO build (skip or exclude the iroh-dependent bench).
+
 <!-- fresh:skip -->
+
 27. go-cqrs-lite: Benchmarks workflow, the noise gate under runner variance.
+
 <!-- fresh:skip -->
+
 28. go-cqrs-lite: decide the `[Unreleased]` drain (90 bullets, question 3 of the tenth pass still open).
+
 <!-- fresh:skip -->
+
 29. go-cqrs-lite: the lint-config dispute (sibling's slimmed `.golangci.yml` versus the guard that heals it; question 1 of the tenth pass still open).
+
 <!-- fresh:skip -->
+
 30. go-cqrs-lite: main checkout is one commit behind origin with two modified skill reference files (`.agents/skills/go-cqrs-lite/references/modules.md`, `recipes.md`); owner or sibling to commit or discard.
+
 <!-- fresh:skip -->
+
 31. go-appkit: the sibling's appshell design files ride the same unpushed master; a push of mine publishes them. Tell that session before pushing.
+
 <!-- fresh:skip -->
+
 32. go-appkit: `docs/agents/module-details.md` dependency table still lists older versions for rows I did not touch (command v4.14.1 versus go.mod v4.14.2, id v4.7.5 versus v4.7.6, event v4.15.2 versus v4.15.3, projectionhost v4.7.1 versus v4.7.2, systemscenario v4.3.0 versus v4.3.1); trued from `cqrs/go.mod` in one pass.
+
 <!-- fresh:skip -->
+
 33. go-appkit: add a runnable godoc Example for `QueriesForUser` beside `ExampleNewEventService_queryAudit`.
+
 <!-- fresh:skip -->
+
 34. go-appkit: `cqrs/README.md` retention recipe could name a concrete schedule (for example a daily shutdown-hook trim); decide whether the module should offer it.
+
 <!-- fresh:skip -->
+
 35. go-appkit: integration test for the trim on a SQLite DSN through the published tags (today only the unit test covers it).
+
 <!-- fresh:skip -->
+
 36. go-appkit: CI check on the final pushed code-bearing commit after the release.
+
 <!-- fresh:skip -->
+
 37. go-appkit: trash `/home/lars/.cache/appkit-apidiff` (old and new `go doc` dumps of this pass).
+
 <!-- fresh:skip -->
+
 38. cqrs-htmx: the tag window race rule from go-appkit AGENTS (tag pushed, then docs) applies to `verify-tag.sh --push` too: date first, tag last.
+
 <!-- fresh:skip -->
+
 39. go-appkit: after the release, `docs-gates freshness .` and `bash scripts/check-routed-destinations.sh` on the two living docs I will edit.
+
 <!-- fresh:skip -->
+
 40. Fleet: write the "one `go get` per module in a multi-module checkout" lesson into the release ritual text.
+
 <!-- fresh:skip -->
+
 41. Fleet: write the "commit the integration pin and its test together, after the local tag" ordering into the release ritual text.
+
 <!-- fresh:skip -->
+
 42. Fleet: quiet-run gate in front of every lint run; document the ceiling problem.
+
 <!-- fresh:skip -->
+
 43. cqrs-htmx: confirm on origin that `setup/v4.19.0` and root `v4.20.0` still do not exist before cutting (they did not at 17:10).
+
 <!-- fresh:skip -->
+
 44. cqrs-htmx: after the root tag, sweep the consumers that pin the root module (the carrier sweep) and record the commit.
+
 <!-- fresh:skip -->
+
 45. go-appkit: consumer heads-up to cqrs-htmx once `cqrs/v0.11.0` is public (their `setup` can read one user's queries through `QueriesForUser`).
+
 <!-- fresh:skip -->
+
 46. go-appkit: re-read `cqrs/audit.go` top comment and `eventservice.go` build-system comment after the daemon commits, to confirm the wording matches the shipped behavior (I wrote them before the trim methods existed).
+
 <!-- fresh:skip -->
+
 47. go-appkit: `integration/README.md` documented pins table, if it lists `cqrs v0.10.0`.
+
 <!-- fresh:skip -->
+
 48. go-appkit: the tenth-pass report's "next" list beyond the release chain (client tracking quality items) is not re-harvested here; harvest after the tags.
+
 <!-- fresh:skip -->
+
 49. Monitoring: a standing check that prints load and refuses lint and bench runs outside the gate, so this failure class cannot repeat silently.
+
 <!-- fresh:skip -->
+
 50. Session close: status report for the release completion, indexed, guards green, pushed on the final code-bearing commit.
 
 ## g) Questions I can not answer myself

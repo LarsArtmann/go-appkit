@@ -1,40 +1,40 @@
 direction: down
 
 contributors: "Contributors (compile-time Go modules)" {
-	app: "App feature packages\npages + nav entries"
-	health: "appkit legs\nhealth dashboard, endpoints"
-	dashboardui: "cqrs-htmx dashboardui\nvia Config.Layout"
-	loginpage: "cqrs-htmx loginpage\nvia Option B"
-	adminui: "cqrs-htmx adminui\nBLOCKED: no Frame seam yet" {
-		style.stroke-dash: 3
-	}
+  app: "App feature packages\npages + nav entries"
+  health: "appkit legs\nhealth dashboard, endpoints"
+  dashboardui: "cqrs-htmx dashboardui\nvia Config.Layout"
+  loginpage: "cqrs-htmx loginpage\nvia Option B"
+  adminui: "cqrs-htmx adminui\nBLOCKED: no Frame seam yet" {
+    style.stroke-dash: 3
+  }
 }
 
 module: "go-appkit/appshell (proposed module)" {
-	style.stroke-dash: 3
-	builder: "Builder (boot, mutable)" {
-		pages: "Page descriptors\nid, pattern, title, icon, nav, requires"
-		freeze: "Build(): validate + freeze\nunique ids and patterns\nknown gates, ordered sections"
-	}
-	shell: "Shell (frozen, concurrent-safe)" {
-		mount: "Mount(Router)\nregisters page patterns"
-		handler: "Handler\ndocument = shell + content\nfragment = content only"
-		projections: "Projections\nsidebar | mobile nav | palette | title"
-	}
-	builder.freeze -> shell: "produces"
+  style.stroke-dash: 3
+  builder: "Builder (boot, mutable)" {
+    pages: "Page descriptors\nid, pattern, title, icon, nav, requires"
+    freeze: "Build(): validate + freeze\nunique ids and patterns\nknown gates, ordered sections"
+  }
+  shell: "Shell (frozen, concurrent-safe)" {
+    mount: "Mount(Router)\nregisters page patterns"
+    handler: "Handler\ndocument = shell + content\nfragment = content only"
+    projections: "Projections\nsidebar | mobile nav | palette | title"
+  }
+  builder.freeze -> shell: "produces"
 }
 
 policies: "Policies (independent axes)" {
-	transport: "wire.Transport\nhtmx | datastar"
-	theme: "Theme\nscript | cookie | preload"
-	csp: "CSP\nnonce | no-inline"
-	mobile: "Mobile nav\ndrawer | rail | strip"
-	fragment: "Fragment detection\nheader | query | sec-fetch"
-	gates: "Gate set\nallow | hide | lock"
+  transport: "wire.Transport\nhtmx | datastar"
+  theme: "Theme\nscript | cookie | preload"
+  csp: "CSP\nnonce | no-inline"
+  mobile: "Mobile nav\ndrawer | rail | strip"
+  fragment: "Fragment detection\nheader | query | sec-fetch"
+  gates: "Gate set\nallow | hide | lock"
 }
 
 primitives: "templ-components v1.28.0" {
-	views: "Base, AppShell, SidebarNav\nwire, CommandPalette, Toast"
+  views: "Base, AppShell, SidebarNav\nwire, CommandPalette, Toast"
 }
 
 router: "Router\n*http.ServeMux | svc.Mux"
@@ -44,7 +44,7 @@ contributors.health -> module.builder.pages: "declare"
 contributors.dashboardui -> module.builder.pages: "PageMeta.Nav"
 contributors.loginpage -> module.builder.pages: "Page component"
 contributors.adminui -> module.builder.pages: "no seam today" {
-	style.stroke-dash: 3
+  style.stroke-dash: 3
 }
 policies -> module.shell: "composed into"
 module.shell.mount -> router: "registers"
