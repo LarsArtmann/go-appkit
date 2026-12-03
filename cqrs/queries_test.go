@@ -126,7 +126,7 @@ func TestMergeDomain_QueryAudit(t *testing.T) {
 		},
 		{
 			name: "opt-out passes the consumer level through",
-			cfg:  EventConfig{Audit: &off, Domain: &system.DomainConfig{}},
+			cfg:  EventConfig{Audit: &off},
 			//nolint:exhaustruct_v5 // the merge contract under test copies the consumer's declarations
 			domain: &system.DomainConfig{QueryAudit: query.AuditFull},
 			want:   query.AuditFull,

@@ -89,7 +89,10 @@ level := queryAuditLevel(cfg)
 
 	domain := *cfg.Domain // shallow copy: declarations are immutable once built
 
-	domain.QueryAudit = level
+	if cfg.Audit == nil || *cfg.Audit {
+		domain.QueryAudit = level
+	}
+
 	domain.Middleware = concatCommandMiddleware(head, domain.Middleware, cfg.CommandMiddleware)
 	domain.ProjectionHostOptions = append(
 		slices.Clone(domain.ProjectionHostOptions), derivedHostOptions...)
