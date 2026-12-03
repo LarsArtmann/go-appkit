@@ -600,10 +600,14 @@ Example drift apart.
 ### Audit records: every query and command mapped to its user
 
 Every dispatched command and query is recorded into the system's audit
-stores, default on. The query side installs go-cqrs-lite's native
-`query.AuditMiddleware`; the command side is a local recorder, because
-upstream ships no command audit middleware. A persistence failure is logged
-and never fails the operation. `EventConfig.Audit` turns both off.
+stores, default on. The query side is go-cqrs-lite's native recorder:
+`cqrs` switches it on through `DomainConfig.QueryAudit` (system v4.20.0), so
+`system.New` installs `query.AuditMiddleware` as the outermost query
+middleware, the one writer of the query log in every go-cqrs-lite consumer.
+The command side is a local recorder, because upstream ships no command audit
+middleware. A persistence failure is logged and never fails the operation.
+`EventConfig.Audit` turns both off; with it off, a `Domain.QueryAudit` you
+set yourself passes through unchanged.
 
 By default a query record holds its type, its request ID, the time it was
 received, and the metadata the transport stamped onto it: user, actor, and
@@ -625,15 +629,28 @@ es, err := cqrs.NewEventService(cqrs.EventConfig{
 })
 ```
 
-Read the trail through `es.QueryStore()` and `es.CommandStore()` (both nil on
-deployments without the matching audit role). The cqrs-htmx dashboard
-renders the same records on its command and query audit panels.
+Read the trail by who issued it:
 
-Retention has a limit at the published go-cqrs-lite pins: an audit row carries
-no typed timestamp, so the SQLite journal sweeper keeps it. Budget disk for
-the `commands` and `queries` collections, or turn `Audit` off, until
-go-cqrs-lite ships age-based trimming for those collections and this module
-re-pins onto that tag.
+```go
+reads, err := es.QueriesForUser(ctx, userID)
+```
+
+`QueriesForUser` and `QueriesForActor` return the audit records of one user
+or actor, oldest first; a zero ID matches the anonymous reads. One call
+reads the whole log, so it suits an interactive request on a log of tens of
+thousands of records. `es.QueryStore()` and `es.CommandStore()` expose the
+raw stores (nil on deployments without the matching audit role); the
+cqrs-htmx dashboard renders the same records on its command and query audit
+panels.
+
+The log grows until it is trimmed. On an engine that implements
+`metaengine.JournalSweeper` (SQLite and Turso), age records out through the
+system: `es.System().TrimQueryLogBefore(ctx, cutoff)` and
+`es.System().TrimCommandLogBefore(ctx, cutoff)` remove every audit record
+older than the cutoff and return how many went. Remaining rows still fold to
+the same state, so nothing else is touched. On any other engine both answer
+`system.ErrTrimUnavailable`, and a deployment without the matching store
+answers the same: budget disk there, or turn `Audit` off.
 
 This recipe runs verbatim-equivalent as `ExampleNewEventService_queryAudit`
 in `example_test.go`; `readme_sync_test.go` fails if a README recipe and its

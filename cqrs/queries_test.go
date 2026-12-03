@@ -3,7 +3,9 @@ package cqrs
 import (
 	"context"
 	"errors"
+	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/larsartmann/go-cqrs-lite/id/v4"
 	"github.com/larsartmann/go-cqrs-lite/query/v4"
@@ -127,7 +129,6 @@ func TestMergeDomain_QueryAudit(t *testing.T) {
 		{
 			name: "opt-out passes the consumer level through",
 			cfg:  EventConfig{Audit: &off},
-			//nolint:exhaustruct_v5 // the merge contract under test copies the consumer's declarations
 			domain: &system.DomainConfig{QueryAudit: query.AuditFull},
 			want:   query.AuditFull,
 		},
@@ -162,4 +163,36 @@ func dispatchAuditedAs(t *testing.T, eventSvc *EventService, userID id.UserID, o
 	}
 
 	return requestID
+}
+
+// TestEventService_QueryLogTrim pins the retention recipe on a real engine:
+// on SQLite, TrimQueryLogBefore removes the audit records older than the
+// cutoff, so the query log does not grow without bound.
+func TestEventService_QueryLogTrim(t *testing.T) {
+	t.Parallel()
+
+	eventSvc := newFacadeServiceCfg(t, EventConfig{Driver: "sqlite", DSN: filepath.Join(t.TempDir(), "events.db")})
+	registerAuditedQuery(t, eventSvc)
+
+	userID := id.NewUserID()
+	dispatchAuditedAs(t, eventSvc, userID)
+	dispatchAuditedAs(t, eventSvc, userID)
+
+	removed, err := eventSvc.System().TrimQueryLogBefore(context.Background(), time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatalf("TrimQueryLogBefore: %v", err)
+	}
+
+	if removed != 2 {
+		t.Errorf("removed = %d, want 2", removed)
+	}
+
+	records, err := eventSvc.QueriesForUser(context.Background(), userID)
+	if err != nil {
+		t.Fatalf("QueriesForUser after the trim: %v", err)
+	}
+
+	if len(records) != 0 {
+		t.Errorf("records after the trim: got %d, want 0", len(records))
+	}
 }

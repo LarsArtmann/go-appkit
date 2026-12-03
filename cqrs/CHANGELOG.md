@@ -20,9 +20,29 @@
   trail through the new `CommandStore()` and `QueryStore()` accessors (or
   `System()`); the cqrs-htmx dashboard renders the same records. Pinned by the
   eight `TestEventService_Audit*` tests in `audit_test.go` and the runnable
-  `ExampleNewEventService_queryAudit`. Known limit at the published
-  go-cqrs-lite pins: an audit row carries no typed timestamp, so the SQLite
-  journal sweeper keeps it (budget disk for the two collections, or opt out).
+  `ExampleNewEventService_queryAudit`.
+- The query side of that trail is go-cqrs-lite's native writer: `cqrs` feeds
+  `system.DomainConfig.QueryAudit` (system v4.20.0) from `EventConfig.Audit`
+  and `AuditPayload`, and `system.New` installs `query.AuditMiddleware` as
+  the outermost query middleware. There is one writer of the query log in
+  every go-cqrs-lite consumer; a query is recorded even when consumer
+  middleware rejects it; with `Audit` off, a consumer-set
+  `Domain.QueryAudit` passes through unchanged. The local correlation guard
+  stays as the first consumer middleware, so every record correlates with
+  its request. Re-pinned onto metaengine v4.27.0,
+  metaengine/sqliteengine v4.10.0, query v4.11.0 and system v4.20.0.
+- `EventService.QueriesForUser(ctx, userID)` and
+  `QueriesForActor(ctx, actorID)`: the audit records of one user or actor,
+  oldest first; a zero ID matches the anonymous reads. A deployment without
+  a query store answers `query.ErrJournalRequired`. Pinned by
+  `TestEventService_QueriesFor*` and `TestMergeDomain_QueryAudit` in
+  `queries_test.go`.
+- The audit log can be aged out at the published pins: the SQLite engine's
+  typed-WAL fix lets `metaengine.JournalSweeper` remove command and query
+  audit rows, and `System.TrimQueryLogBefore` / `TrimCommandLogBefore`
+  (reached through `EventService.System()`) expose it. The earlier "known
+  limit" (an audit row carries no typed timestamp, so the sweeper keeps it)
+  no longer holds.
 - `EventConfig.AuditPayload *bool`: `&true` records each audited query's
   payload beside its type, request ID and time (go-cqrs-lite's
   `query.AuditFull` level). Off by default, so a read-side record never holds
