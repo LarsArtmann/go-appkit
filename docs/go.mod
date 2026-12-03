@@ -2,11 +2,11 @@ module github.com/larsartmann/go-appkit/docs
 
 go 1.27.2
 
-require github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.15.1
+require github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0
 
 require (
 	github.com/Oudwins/tailwind-merge-go v0.2.3 // indirect
-	github.com/a-h/templ v0.3.1100 // indirect
+	github.com/a-h/templ v0.3.1118 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/fxamacker/cbor/v2 v2.10.0 // indirect
 	github.com/go-faster/errors v0.8.0 // indirect
@@ -31,5 +31,5 @@ require (
 	github.com/segmentio/asm v1.2.1 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 )

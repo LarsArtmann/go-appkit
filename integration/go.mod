@@ -17,7 +17,7 @@ require (
 	github.com/larsartmann/go-appkit/realtime v0.2.0
 	github.com/larsartmann/go-appkit/security v0.3.0
 	github.com/larsartmann/go-appkit/systemd v0.2.0
-	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.15.1
+	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
 	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.0
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
@@ -45,7 +45,7 @@ require (
 require (
 	github.com/Oudwins/tailwind-merge-go v0.2.3 // indirect
 	github.com/ThreeDotsLabs/watermill v1.5.3 // indirect
-	github.com/a-h/templ v0.3.1100 // indirect; held by go-health-dashboard v0.13.3+ (its generated templ code targets v0.3.1100; dashboard v0.12.x predates the rename and does not compile here)
+	github.com/a-h/templ v0.3.1118 // indirect; held by go-health-dashboard v0.13.3+ (its generated templ code targets v0.3.1100; dashboard v0.12.x predates the rename and does not compile here)
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/aymerick/douceur v0.2.0 // indirect
 	github.com/bits-and-blooms/bitset v1.29.0 // indirect
