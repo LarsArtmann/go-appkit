@@ -24,13 +24,13 @@ The missing layer is **composition**, not components: one place that declares th
 
 ### 1.1 Evidence (five apps, 2026-12-03)
 
-| App             | Registry                              | Shell                             | Nav wiring                                  | Partial detection                                                 | Theme                            | Runtime (version)                  | CSP posture                    |
-| --------------- | ------------------------------------- | --------------------------------- | ------------------------------------------- | ----------------------------------------------------------------- | -------------------------------- | ---------------------------------- | ------------------------------ |
-| dnsblockd       | hardcoded slices (`sidebar.go:15-42`) | hand `<aside>`, 1,829-line page   | plain links (MPA)                           | separate fragment routes                                          | library `ThemeScript`            | htmx 2.0.10 inline (`HTMXSelfHost`) | nonce; script-free block pages |
-| webphone        | `Tab` enum + `navGroups`              | 462-line `layout.templ`, hand rail | explicit `hx-get=/partials…`, `hx-push-url` | URL prefix `/partials`                                            | external preload (`NoThemeScript`) | htmx 2.0.11 (cqrs-htmx)            | zero-inline-script             |
-| bank-sync       | `dashboardPageSpec`                   | hand aside + mobile strip         | plain links + `data-nav-params` allowlist   | `Sec-Fetch-Mode: navigate` inverse (`deep_link.go:16-18`)         | dark classes only                | htmx 2.0.11 **and** Datastar 1.0.3 | nonce + `'unsafe-eval'` (Datastar) |
-| CV              | `brainPage`                           | `screen_base` + `console_shell`   | `hx-boost` + `hx-target` + sidebar OOB swap | boosted-by-construction; `htmx.RenderPartial`                     | library `ThemeScript` + toggle   | htmx 2.0.3 vendored                | nonce; script-free fragments   |
-| browser-history | `appPage`                             | `shell.templ` on `AppShell`       | plain links                                 | `wire.IsHTMX(r) \|\| ?partial=1` (`render.go:14-16`)              | cookie `bh-theme`                | htmx 2.0.4                         | nonce; script-free partials    |
+| App             | Registry                              | Shell                              | Nav wiring                                  | Partial detection                                         | Theme                              | Runtime (version)                   | CSP posture                        |
+| --------------- | ------------------------------------- | ---------------------------------- | ------------------------------------------- | --------------------------------------------------------- | ---------------------------------- | ----------------------------------- | ---------------------------------- |
+| dnsblockd       | hardcoded slices (`sidebar.go:15-42`) | hand `<aside>`, 1,829-line page    | plain links (MPA)                           | separate fragment routes                                  | library `ThemeScript`              | htmx 2.0.10 inline (`HTMXSelfHost`) | nonce; script-free block pages     |
+| webphone        | `Tab` enum + `navGroups`              | 462-line `layout.templ`, hand rail | explicit `hx-get=/partials…`, `hx-push-url` | URL prefix `/partials`                                    | external preload (`NoThemeScript`) | htmx 2.0.11 (cqrs-htmx)             | zero-inline-script                 |
+| bank-sync       | `dashboardPageSpec`                   | hand aside + mobile strip          | plain links + `data-nav-params` allowlist   | `Sec-Fetch-Mode: navigate` inverse (`deep_link.go:16-18`) | dark classes only                  | htmx 2.0.11 **and** Datastar 1.0.3  | nonce + `'unsafe-eval'` (Datastar) |
+| CV              | `brainPage`                           | `screen_base` + `console_shell`    | `hx-boost` + `hx-target` + sidebar OOB swap | boosted-by-construction; `htmx.RenderPartial`             | library `ThemeScript` + toggle     | htmx 2.0.3 vendored                 | nonce; script-free fragments       |
+| browser-history | `appPage`                             | `shell.templ` on `AppShell`        | plain links                                 | `wire.IsHTMX(r) \|\| ?partial=1` (`render.go:14-16`)      | cookie `bh-theme`                  | htmx 2.0.4                          | nonce; script-free partials        |
 
 Divergence counts: four htmx versions (2.0.3 / 2.0.4 / 2.0.10 / 2.0.11); three nav-wiring styles; four partial-detection mechanisms; three theme policies; four CSRF wirings (body `hx-headers` JSON in webphone + browser-history, none in CV, token auth in bank-sync, hidden inputs + `X-Csrf-Token` in dnsblockd).
 
@@ -38,29 +38,29 @@ Provenance: the registry types, `SidebarNav*`, `PageProps` fields, `wire` header
 
 ## 2. What the first draft got wrong
 
-| #  | v1 said                                               | Ground truth                                                                        | Consequence in v2                                                                                      |
+| # | v1 said | Ground truth | Consequence in v2 |
 | -- | ----------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| 1  | API sketched from a summary                           | Two apps already share the identical `Page` shape                                   | The descriptor is taken from the three real registries, not invented                                   |
-| 2  | `Gate func(*http.Request) bool`                       | CV renders a **locked** page (`chrome.Locked`), browser-history hides flag-gated pages | Gates are a tri-state `Access` (Hide / Lock / Allow), declared by name                                 |
-| 3  | "sections render in declared order"                   | Registration order is init order — the cordis anti-pattern the scouts warned about  | Sections carry an explicit `Order`; freeze sorts                                                       |
-| 4  | one `datastar-request` header claim, unverified       | Pinned `datastar.js`: `"Datastar-Request":!0`                                       | Verified; `wire.HeaderDatastarRequest` already exists                                                 |
-| 5  | transport mentioned once                              | four nav wirings, a hybrid htmx+Datastar app, four htmx versions                    | Seven independent policy axes; runtimes loaded ≠ nav wiring                                            |
-| 6  | "`*appkit.Service` satisfies `Router` via `HandleFunc`" | `Service.HandleFunc` is UNRELEASED core API; published v0.13.1 exposes `svc.Mux`     | Router is satisfied by `*http.ServeMux` and `svc.Mux`                                                  |
-| 7  | every registration returns an undo                    | registrations are boot-time; undo is YAGNI                                          | Builder → `Build()` → frozen Shell; no undo, no locks                                                 |
-| 8  | "the three cqrs-htmx panels become contributors"      | dashboardui has the seam, loginpage half, adminui none                              | Readiness table in §4.6; adminui is a cross-repo ask                                                  |
-| 9  | one global shell per app                              | CV has a public page, a console shell and chip-row dashboards; dnsblockd has script-free public pages | Shells are values, scoped by prefix; an app can build several                                          |
-| 10 | sidebar is the projection                             | browser-history also feeds a command palette and the document title from the registry | Sidebar, mobile nav, palette and `<title>` are all shell projections                                   |
-| 11 | dashboard tiles and settings cards in v1              | no surveyed app receives tiles from another module                                  | Page-scoped regions deferred with an explicit trigger (§6)                                            |
+| 1 | API sketched from a summary | Two apps already share the identical `Page` shape | The descriptor is taken from the three real registries, not invented |
+| 2 | `Gate func(*http.Request) bool` | CV renders a **locked** page (`chrome.Locked`), browser-history hides flag-gated pages | Gates are a tri-state `Access` (Hide / Lock / Allow), declared by name |
+| 3 | "sections render in declared order" | Registration order is init order — the cordis anti-pattern the scouts warned about | Sections carry an explicit `Order`; freeze sorts |
+| 4 | one `datastar-request` header claim, unverified | Pinned `datastar.js`: `"Datastar-Request":!0` | Verified; `wire.HeaderDatastarRequest` already exists |
+| 5 | transport mentioned once | four nav wirings, a hybrid htmx+Datastar app, four htmx versions | Seven independent policy axes; runtimes loaded ≠ nav wiring |
+| 6 | "`*appkit.Service` satisfies `Router` via `HandleFunc`" | `Service.HandleFunc` is UNRELEASED core API; published v0.13.1 exposes `svc.Mux` | Router is satisfied by `*http.ServeMux` and `svc.Mux` |
+| 7 | every registration returns an undo | registrations are boot-time; undo is YAGNI | Builder → `Build()` → frozen Shell; no undo, no locks |
+| 8 | "the three cqrs-htmx panels become contributors" | dashboardui has the seam, loginpage half, adminui none | Readiness table in §4.6; adminui is a cross-repo ask |
+| 9 | one global shell per app | CV has a public page, a console shell and chip-row dashboards; dnsblockd has script-free public pages | Shells are values, scoped by prefix; an app can build several |
+| 10 | sidebar is the projection | browser-history also feeds a command palette and the document title from the registry | Sidebar, mobile nav, palette and `<title>` are all shell projections |
+| 11 | dashboard tiles and settings cards in v1 | no surveyed app receives tiles from another module | Page-scoped regions deferred with an explicit trigger (§6) |
 
 Also missed in v1 and now load-bearing: **partials must be script-free** under a per-request nonce (browser-history `behaviors_templ.go:15-29`, CV fragments) — a CSP consequence that shapes the handler and the test plan.
 
 ## 3. Prior art consulted
 
-| Source                   | What transfers                                                                                                                     | What does not                                                                                             |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `monitor365-ui-sdk` v0.4.0 | Registry as the composition source of truth; placement as data; gating checked before render; modules ship plain metadata merged host-side; requirements declared, host schedules | Generic view-type parameters (templ components are the view); WASM mount scopes; theming (none, by design) |
-| `plugmarket` v0.3.0      | Audience shells as types, not `if` (ADR-0003); reverse routes; props-struct injection                                             | WASM runtime, event-sourced install lifecycle, `effect.Stack` undo (boot-time composition has nothing to unwind) |
-| `cordis` go/v0.1.0       | "Rendered UI is a pure function of installed modules"; list-valued ordered registries (never one value per key); deterministic settle; golden tests | The DI tree, isolate realms, HMR — composition needs a fraction                                           |
+| Source                     | What transfers                                                                                                                                                                    | What does not                                                                                                    |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `monitor365-ui-sdk` v0.4.0 | Registry as the composition source of truth; placement as data; gating checked before render; modules ship plain metadata merged host-side; requirements declared, host schedules | Generic view-type parameters (templ components are the view); WASM mount scopes; theming (none, by design)       |
+| `plugmarket` v0.3.0        | Audience shells as types, not `if` (ADR-0003); reverse routes; props-struct injection                                                                                             | WASM runtime, event-sourced install lifecycle, `effect.Stack` undo (boot-time composition has nothing to unwind) |
+| `cordis` go/v0.1.0         | "Rendered UI is a pure function of installed modules"; list-valued ordered registries (never one value per key); deterministic settle; golden tests                               | The DI tree, isolate realms, HMR — composition needs a fraction                                                  |
 
 ## 4. Design
 
@@ -171,15 +171,15 @@ func (s *Shell) PageMeta(id PageID) (PageMeta, error)
 
 ### 4.3 Policies (seven independent axes in `Config`)
 
-| Axis               | Type               | Built-ins                                                                                                  | Evidence                                  |
-| ------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Runtimes loaded    | `Runtimes`         | htmx, datastar, both, none                                                                                 | bank-sync hybrid; dnsblockd script-free pages |
-| Nav wiring         | `NavWiring`        | `Plain` (MPA), `Boost` (`hx-boost` on the sidebar wrapper), `PartialSwap` (explicit `hx-get` + `hx-push-url`) | dnsblockd / browser-history / bank-sync; CV; webphone |
-| Partial detection  | `PartialDetector`  | `ByRuntimeHeader` (`wire.IsHTMX \|\| wire.IsDatastar`), `ByQueryParam`, `NotSecFetchNavigate`, `ByURLPrefix` | browser-history; bank-sync; webphone      |
-| Theme              | `ThemePolicy`      | `Script`, `Cookie`, `Preload`                                                                               | library default; browser-history; webphone |
-| CSP posture        | `CSPPosture`       | `Nonce`, `NoInline`                                                                                        | four apps; webphone                       |
-| Mobile navigation  | `MobileNav`        | `Drawer`, `Rail`, `Strip`                                                                                  | browser-history / CV; webphone; bank-sync |
-| Identity           | gate set           | declared by the app: `signed-in`, `admin`, feature flags                                                   | browser-history `ShowAdmin` / `AIEnabled`; CV lock |
+| Axis              | Type              | Built-ins                                                                                                     | Evidence                                              |
+| ----------------- | ----------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Runtimes loaded   | `Runtimes`        | htmx, datastar, both, none                                                                                    | bank-sync hybrid; dnsblockd script-free pages         |
+| Nav wiring        | `NavWiring`       | `Plain` (MPA), `Boost` (`hx-boost` on the sidebar wrapper), `PartialSwap` (explicit `hx-get` + `hx-push-url`) | dnsblockd / browser-history / bank-sync; CV; webphone |
+| Partial detection | `PartialDetector` | `ByRuntimeHeader` (`wire.IsHTMX \|\| wire.IsDatastar`), `ByQueryParam`, `NotSecFetchNavigate`, `ByURLPrefix`  | browser-history; bank-sync; webphone                  |
+| Theme             | `ThemePolicy`     | `Script`, `Cookie`, `Preload`                                                                                 | library default; browser-history; webphone            |
+| CSP posture       | `CSPPosture`      | `Nonce`, `NoInline`                                                                                           | four apps; webphone                                   |
+| Mobile navigation | `MobileNav`       | `Drawer`, `Rail`, `Strip`                                                                                     | browser-history / CV; webphone; bank-sync             |
+| Identity          | gate set          | declared by the app: `signed-in`, `admin`, feature flags                                                      | browser-history `ShowAdmin` / `AIEnabled`; CV lock    |
 
 Plus request hooks for what no policy can derive: `Nonce(r)`, `CSRFHeaders(r)` (JSON for body `hx-headers`; empty omits — the webphone/browser-history pattern through `PageProps.BodyDataAttrs`), `HeadExtra(r)` (webphone's `htmx-config` meta, browser-history's `allowEval=false`) and `BodyClass(r)` (bank-sync kiosk).
 
@@ -194,22 +194,22 @@ Reuse, not re-creation: the shell renders through `layout.Base` (`HTMXSrc`, `NoT
 
 ### 4.5 Validation layer
 
-| Invalid state                   | When caught   | How                                                                                             |
-| ------------------------------- | ------------- | ----------------------------------------------------------------------------------------------- |
-| Duplicate page ID or pattern    | `Build`       | one Rejection listing every problem                                                             |
-| Unknown gate, section, or icon  | `Build`       | set lookup, `icons.NameIsValid`                                                                 |
-| Nil render function             | `Build`       | Rejection                                                                                       |
-| Mutation after mount            | compile time  | `Shell` has no mutators                                                                         |
-| Nav row without a page          | compile time  | rows are reached through `PageID`                                                               |
-| Script inside a partial         | test time     | `appshell.TestPartialsScriptFree(t, shell)` renders every page as a partial and fails on `<script` |
+| Invalid state                  | When caught  | How                                                                                                |
+| ------------------------------ | ------------ | -------------------------------------------------------------------------------------------------- |
+| Duplicate page ID or pattern   | `Build`      | one Rejection listing every problem                                                                |
+| Unknown gate, section, or icon | `Build`      | set lookup, `icons.NameIsValid`                                                                    |
+| Nil render function            | `Build`      | Rejection                                                                                          |
+| Mutation after mount           | compile time | `Shell` has no mutators                                                                            |
+| Nav row without a page         | compile time | rows are reached through `PageID`                                                                  |
+| Script inside a partial        | test time    | `appshell.TestPartialsScriptFree(t, shell)` renders every page as a partial and fails on `<script` |
 
 ### 4.6 Contributor readiness (verified per module, 2026-12-03)
 
-| Module        | Seam today                                                                                                                                            | Verdict                                                                       |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `dashboardui` | `Config.Layout LayoutFunc` — `func(meta PageMeta, content templ.Component) templ.Component` (`dashboardui/layoutfunc.go:40`), `PageMeta.Nav`, `CSSURLs`, `ScriptURLs` | works in a foreign shell today; `appshell.Frame` mirrors the signature         |
-| `loginpage`   | exported `NewPageData` + `Page` ("Option B", `loginpage/handler.go:31-33`)                                                                            | works at component level; no nav, mounting stays with the host                 |
-| `adminui`     | unexported `Layout` templ hard-called by every page; only `Config.ExtraNav` appends                                                                   | **blocked** — needs a Frame hook, an exported nav model and asset URLs         |
+| Module        | Seam today                                                                                                                                                            | Verdict                                                                |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `dashboardui` | `Config.Layout LayoutFunc` — `func(meta PageMeta, content templ.Component) templ.Component` (`dashboardui/layoutfunc.go:40`), `PageMeta.Nav`, `CSSURLs`, `ScriptURLs` | works in a foreign shell today; `appshell.Frame` mirrors the signature |
+| `loginpage`   | exported `NewPageData` + `Page` ("Option B", `loginpage/handler.go:31-33`)                                                                                            | works at component level; no nav, mounting stays with the host         |
+| `adminui`     | unexported `Layout` templ hard-called by every page; only `Config.ExtraNav` appends                                                                                   | **blocked** — needs a Frame hook, an exported nav model and asset URLs |
 
 All three pin templ-components v1.28.0; `setup` pins go-appkit v0.13.1 (published).
 
@@ -221,24 +221,24 @@ Compile-time Go contributors only: the app's feature packages, appkit's own legs
 
 Decision: satellite module `github.com/larsartmann/go-appkit/appshell`.
 
-| Gate      | Verdict    | Evidence                                                                             |
-| --------- | ---------- | ------------------------------------------------------------------------------------ |
-| Purpose   | pass       | "compose declared pages into one navigable shell"                                    |
-| Payoff    | pass (pipe) | five apps named by the owner; the TODO row                                           |
-| Direction | pass       | appshell → templ-components + go-error-family + stdlib; imports no app, no core      |
-| Surface   | pass       | one package; exported set pinned by a freeze test                                    |
-| Solo build | pass       | sole runtime dep is a published tag (v1.28.0)                                        |
+| Gate       | Verdict     | Evidence                                                                        |
+| ---------- | ----------- | ------------------------------------------------------------------------------- |
+| Purpose    | pass        | "compose declared pages into one navigable shell"                               |
+| Payoff     | pass (pipe) | five apps named by the owner; the TODO row                                      |
+| Direction  | pass        | appshell → templ-components + go-error-family + stdlib; imports no app, no core |
+| Surface    | pass        | one package; exported set pinned by a freeze test                               |
+| Solo build | pass        | sole runtime dep is a published tag (v1.28.0)                                   |
 
 Dismissed: a templ-components submodule (the view-primitives library would grow request, routing and gating concerns — not domain-shaped); a standalone repo (passes the gates, but there is no second host and the satellite carries the composition-mission ruling of 2026-11-03). Recorded risk: apps outside appkit may not look for a UI shell under the appkit name — mitigated by the zero-core dependency and registration in `meta`.
 
 ## 6. Out of scope (with the trigger that reopens it)
 
-| Deferred                                                         | Trigger                                                                              |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Page-scoped regions (tiles on a dashboard, settings cards)       | the first module that must contribute a tile to another module's page                |
-| Runtime plugin loading                                           | never for this fleet (in-process modules only)                                       |
-| Theming tokens, routing framework, i18n framework                | owned by templ-components, stdlib patterns, the `Label` hook respectively             |
-| Per-item transport attributes on `SidebarNavItem`                | the first app needing `PartialSwap` on the library sidebar (webphone)                |
+| Deferred                                                   | Trigger                                                                   |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Page-scoped regions (tiles on a dashboard, settings cards) | the first module that must contribute a tile to another module's page     |
+| Runtime plugin loading                                     | never for this fleet (in-process modules only)                            |
+| Theming tokens, routing framework, i18n framework          | owned by templ-components, stdlib patterns, the `Label` hook respectively |
+| Per-item transport attributes on `SidebarNavItem`          | the first app needing `PartialSwap` on the library sidebar (webphone)     |
 
 ## 7. Cross-repo asks this design depends on
 
@@ -247,13 +247,13 @@ Dismissed: a templ-components submodule (the view-primitives library would grow 
 
 ## 8. Migration order
 
-| #   | App             | What it validates                                                                                       |
-| --- | --------------- | ------------------------------------------------------------------------------------------------------- |
-| 1   | browser-history | already on `AppShell`; cookie theme, `ByRuntimeHeader ∨ query` detection, body `hx-headers`             |
-| 2   | CV              | `Boost` wiring, sidebar OOB, the `AccessLock` gate state, htmx 2.0.3 → shell-pinned                    |
-| 3   | bank-sync       | both runtimes, `Plain` wiring, `CarryParams`, `NotSecFetchNavigate`, kiosk body class                   |
-| 4   | dnsblockd       | `HTMXSelfHost`, script-free public pages as a second shell, hidden-input CSRF (empty hook)             |
-| 5   | webphone        | `NoInline`, `Preload` theme, `PartialSwap`, `HeadExtra` config meta                                    |
+| # | App             | What it validates                                                                           |
+| - | --------------- | ------------------------------------------------------------------------------------------- |
+| 1 | browser-history | already on `AppShell`; cookie theme, `ByRuntimeHeader ∨ query` detection, body `hx-headers` |
+| 2 | CV              | `Boost` wiring, sidebar OOB, the `AccessLock` gate state, htmx 2.0.3 → shell-pinned         |
+| 3 | bank-sync       | both runtimes, `Plain` wiring, `CarryParams`, `NotSecFetchNavigate`, kiosk body class       |
+| 4 | dnsblockd       | `HTMXSelfHost`, script-free public pages as a second shell, hidden-input CSRF (empty hook)  |
+| 5 | webphone        | `NoInline`, `Preload` theme, `PartialSwap`, `HeadExtra` config meta                         |
 
 ## 9. Test plan
 

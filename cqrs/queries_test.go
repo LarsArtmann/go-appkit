@@ -94,11 +94,23 @@ func TestEventService_QueriesForUserWithoutStore(t *testing.T) {
 
 	t.Cleanup(func() { _ = eventSvc.Shutdown(context.Background()) })
 
-	if _, err = eventSvc.QueriesForUser(context.Background(), id.NewUserID()); !errors.Is(err, query.ErrJournalRequired) {
+	if _, err = eventSvc.QueriesForUser(
+		context.Background(),
+		id.NewUserID(),
+	); !errors.Is(
+		err,
+		query.ErrJournalRequired,
+	) {
 		t.Errorf("QueriesForUser error = %v, want query.ErrJournalRequired", err)
 	}
 
-	if _, err = eventSvc.QueriesForActor(context.Background(), id.NewActorID(id.ActorUser, "x")); !errors.Is(err, query.ErrJournalRequired) {
+	if _, err = eventSvc.QueriesForActor(
+		context.Background(),
+		id.NewActorID(id.ActorUser, "x"),
+	); !errors.Is(
+		err,
+		query.ErrJournalRequired,
+	) {
 		t.Errorf("QueriesForActor error = %v, want query.ErrJournalRequired", err)
 	}
 }
@@ -112,13 +124,18 @@ func TestMergeDomain_QueryAudit(t *testing.T) {
 	on, off, payload := true, false, true
 
 	cases := []struct {
-		name       string
-		cfg        EventConfig
-		domain     *system.DomainConfig
-		want       query.AuditLevel
+		name   string
+		cfg    EventConfig
+		domain *system.DomainConfig
+		want   query.AuditLevel
 	}{
 		{name: "default records metadata", cfg: EventConfig{}, want: query.AuditMetadata},
-		{name: "payload opt-in records the payload", cfg: EventConfig{AuditPayload: &payload}, domain: nil, want: query.AuditFull},
+		{
+			name:   "payload opt-in records the payload",
+			cfg:    EventConfig{AuditPayload: &payload},
+			domain: nil,
+			want:   query.AuditFull,
+		},
 		{name: "explicit on records metadata", cfg: EventConfig{Audit: &on}, domain: nil, want: query.AuditMetadata},
 		{
 			name:   "wrapper default wins over a consumer level",
@@ -127,8 +144,8 @@ func TestMergeDomain_QueryAudit(t *testing.T) {
 			want:   query.AuditMetadata,
 		},
 		{
-			name: "opt-out passes the consumer level through",
-			cfg:  EventConfig{Audit: &off},
+			name:   "opt-out passes the consumer level through",
+			cfg:    EventConfig{Audit: &off},
 			domain: &system.DomainConfig{QueryAudit: query.AuditFull},
 			want:   query.AuditFull,
 		},
@@ -178,7 +195,7 @@ func TestEventService_QueryLogTrim(t *testing.T) {
 	dispatchAuditedAs(t, eventSvc, userID)
 	dispatchAuditedAs(t, eventSvc, userID)
 
-	removed, err := eventSvc.System().TrimQueryLogBefore(context.Background(), time.Now().Add(time.Hour))
+	removed, err := eventSvc.TrimQueryLogBefore(context.Background(), time.Now().Add(time.Hour))
 	if err != nil {
 		t.Fatalf("TrimQueryLogBefore: %v", err)
 	}
@@ -194,5 +211,28 @@ func TestEventService_QueryLogTrim(t *testing.T) {
 
 	if len(records) != 0 {
 		t.Errorf("records after the trim: got %d, want 0", len(records))
+	}
+}
+
+// TestEventService_LogTrimUnavailable pins the engine contract: the memory
+// engine cannot sweep, so both trim methods answer system.ErrTrimUnavailable
+// instead of failing somewhere else.
+func TestEventService_LogTrimUnavailable(t *testing.T) {
+	t.Parallel()
+
+	eventSvc := newFacadeService(t)
+	ctx := context.Background()
+
+	removed, err := eventSvc.TrimQueryLogBefore(ctx, time.Now())
+	if !errors.Is(err, system.ErrTrimUnavailable) {
+		t.Errorf("TrimQueryLogBefore error = %v, want system.ErrTrimUnavailable", err)
+	}
+
+	if removed != 0 {
+		t.Errorf("TrimQueryLogBefore removed = %d, want 0", removed)
+	}
+
+	if _, err = eventSvc.TrimCommandLogBefore(ctx, time.Now()); !errors.Is(err, system.ErrTrimUnavailable) {
+		t.Errorf("TrimCommandLogBefore error = %v, want system.ErrTrimUnavailable", err)
 	}
 }

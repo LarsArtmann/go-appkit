@@ -75,7 +75,7 @@ func mergeDomain(
 		head = append(head, cmdAudit.middleware())
 	}
 
-level := queryAuditLevel(cfg)
+	level := queryAuditLevel(cfg)
 
 	if cfg.Domain == nil {
 		return system.DomainConfig{ //nolint:exhaustruct_v5 // domain registration is the consumer's job

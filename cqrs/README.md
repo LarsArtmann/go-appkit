@@ -644,13 +644,17 @@ cqrs-htmx dashboard renders the same records on its command and query audit
 panels.
 
 The log grows until it is trimmed. On an engine that implements
-`metaengine.JournalSweeper` (SQLite and Turso), age records out through the
-system: `es.System().TrimQueryLogBefore(ctx, cutoff)` and
-`es.System().TrimCommandLogBefore(ctx, cutoff)` remove every audit record
+`metaengine.JournalSweeper` (SQLite and Turso), age records out:
+
+```go
+removed, err := es.TrimQueryLogBefore(ctx, time.Now().Add(-30*24*time.Hour))
+```
+
+`TrimQueryLogBefore` and `TrimCommandLogBefore` remove every audit record
 older than the cutoff and return how many went. Remaining rows still fold to
 the same state, so nothing else is touched. On any other engine both answer
-`system.ErrTrimUnavailable`, and a deployment without the matching store
-answers the same: budget disk there, or turn `Audit` off.
+an error matching `system.ErrTrimUnavailable`, and a deployment without the
+matching store answers the same: budget disk there, or turn `Audit` off.
 
 This recipe runs verbatim-equivalent as `ExampleNewEventService_queryAudit`
 in `example_test.go`; `readme_sync_test.go` fails if a README recipe and its

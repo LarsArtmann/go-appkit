@@ -137,7 +137,7 @@ func (svc *EventService) QueryStore() query.QueryStore { //nolint:ireturn // ups
 // records, not an unbounded one (trim with the system's TrimQueryLogBefore).
 // A deployment without a query store answers query.ErrJournalRequired; a
 // read failure is returned as the journal reported it.
-func (svc *EventService) QueriesForUser( //nolint:ireturn // upstream type
+func (svc *EventService) QueriesForUser(
 	ctx context.Context,
 	userID id.UserID,
 ) ([]*query.PersistedQuery, error) {
@@ -151,7 +151,7 @@ func (svc *EventService) QueriesForUser( //nolint:ireturn // upstream type
 
 // QueriesForActor is QueriesForUser for the actor on the record. The cost
 // and error contract are the same.
-func (svc *EventService) QueriesForActor( //nolint:ireturn // upstream type
+func (svc *EventService) QueriesForActor(
 	ctx context.Context,
 	actorID id.ActorID,
 ) ([]*query.PersistedQuery, error) {
@@ -161,6 +161,22 @@ func (svc *EventService) QueriesForActor( //nolint:ireturn // upstream type
 	}
 
 	return query.ForActor(ctx, journal, actorID)
+}
+
+// TrimQueryLogBefore erases every query audit record older than cutoff and
+// returns how many went. It is the retention knob for the log the default
+// audit trail writes: what remains folds to the same state, so nothing else
+// is touched. The engine must implement metaengine.JournalSweeper (the
+// SQLite and Turso engines do); any other engine, and a deployment without
+// a query store, answers an error matching system.ErrTrimUnavailable.
+func (svc *EventService) TrimQueryLogBefore(ctx context.Context, cutoff time.Time) (int64, error) {
+	return svc.sys.TrimQueryLogBefore(ctx, cutoff) //nolint:wrapcheck // delegation
+}
+
+// TrimCommandLogBefore is TrimQueryLogBefore for the command audit records,
+// with the same contract.
+func (svc *EventService) TrimCommandLogBefore(ctx context.Context, cutoff time.Time) (int64, error) {
+	return svc.sys.TrimCommandLogBefore(ctx, cutoff) //nolint:wrapcheck // delegation
 }
 
 // inFlightTracker counts commands executing through the outermost

@@ -39,8 +39,9 @@
   `queries_test.go`.
 - The audit log can be aged out at the published pins: the SQLite engine's
   typed-WAL fix lets `metaengine.JournalSweeper` remove command and query
-  audit rows, and `System.TrimQueryLogBefore` / `TrimCommandLogBefore`
-  (reached through `EventService.System()`) expose it. The earlier "known
+  audit rows, and `EventService.TrimQueryLogBefore` /
+  `TrimCommandLogBefore` expose it (any other engine answers
+  `system.ErrTrimUnavailable`). The earlier "known
   limit" (an audit row carries no typed timestamp, so the sweeper keeps it)
   no longer holds.
 - `EventConfig.AuditPayload *bool`: `&true` records each audited query's
