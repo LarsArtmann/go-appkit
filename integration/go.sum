@@ -160,8 +160,8 @@ github.com/larsartmann/cqrs-htmx/v4 v4.19.1 h1:u4YY6f5ac80z2AcHUEM5gSd8chiHGiBGJ
 github.com/larsartmann/cqrs-htmx/v4 v4.19.1/go.mod h1:RAUelVslR9FSQxi5KMmS/Di4TPC2D/2iAbaleA0eYSQ=
 github.com/larsartmann/go-appkit v0.13.1 h1:kmKucyICV5L6GAU2ZcprarfS4qRGnNmp1J7mwDMXscU=
 github.com/larsartmann/go-appkit v0.13.1/go.mod h1:I3p2Fn1OmjFaG9Eepeu9MmUfzByS7vlBNj7u0GAJQxw=
-github.com/larsartmann/go-appkit/cqrs v0.10.0 h1:oX07oWonU7HB2vOsmbHOqbqGNAUhkRMCkUYaVc4Rk44=
-github.com/larsartmann/go-appkit/cqrs v0.10.0/go.mod h1:zIUJt08tqqjhi1pCSywAab7ojOlseIsnG7ph9/1o4eg=
+github.com/larsartmann/go-appkit/cqrs v0.11.0 h1:yGcKfZ3PThEqGiUUHCwE9uVejTGq12IA+W/9lTS8BCQ=
+github.com/larsartmann/go-appkit/cqrs v0.11.0/go.mod h1:2HchdRLpEvE3cQtsNABO65Vw4fmt0aP9nuHCqyy+DxQ=
 github.com/larsartmann/go-appkit/docs v0.3.4 h1:LE6VCxgY6kWPFxkPfoyi9pFmFAH8QGyOqF2Ip3BIFr4=
 github.com/larsartmann/go-appkit/docs v0.3.4/go.mod h1:RsEX2WSTt9SAC30kLMwXdt9LTfLjQI2wnJKGyhZgYAU=
 github.com/larsartmann/go-appkit/errorpages v0.1.3 h1:BPrCMl9qpCUpjVHDI/o/WqivZkdnGXj/xEi3anzY+Wc=
