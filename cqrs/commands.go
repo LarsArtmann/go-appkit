@@ -8,6 +8,7 @@ import (
 
 	"github.com/larsartmann/go-cqrs-lite/command/v4"
 	"github.com/larsartmann/go-cqrs-lite/decider/v4"
+	"github.com/larsartmann/go-cqrs-lite/id/v4"
 	"github.com/larsartmann/go-cqrs-lite/middleware/v4"
 	cqrsotel "github.com/larsartmann/go-cqrs-lite/otel/v4"
 	"github.com/larsartmann/go-cqrs-lite/query/v4"
@@ -126,6 +127,40 @@ func (svc *EventService) CommandStore() command.Store { //nolint:ireturn // upst
 // read it to feed journals or the cqrs-htmx /cqrs/queries panel.
 func (svc *EventService) QueryStore() query.QueryStore { //nolint:ireturn // upstream interface
 	return svc.sys.QueryStore()
+}
+
+// QueriesForUser returns the audit records of the queries a user was
+// recorded issuing, oldest first; a zero userID matches the anonymous reads.
+// It answers from the query log the default audit trail writes, so it
+// returns nothing when EventConfig.Audit is off. One call reads the whole
+// log, so it suits an interactive request on a log of tens of thousands of
+// records, not an unbounded one (trim with the system's TrimQueryLogBefore).
+// A deployment without a query store answers query.ErrJournalRequired; a
+// read failure is returned as the journal reported it.
+func (svc *EventService) QueriesForUser( //nolint:ireturn // upstream type
+	ctx context.Context,
+	userID id.UserID,
+) ([]*query.PersistedQuery, error) {
+	journal, ok := svc.sys.QueryStore().(query.QueryJournal)
+	if !ok {
+		return nil, query.ErrJournalRequired
+	}
+
+	return query.ForUser(ctx, journal, userID)
+}
+
+// QueriesForActor is QueriesForUser for the actor on the record. The cost
+// and error contract are the same.
+func (svc *EventService) QueriesForActor( //nolint:ireturn // upstream type
+	ctx context.Context,
+	actorID id.ActorID,
+) ([]*query.PersistedQuery, error) {
+	journal, ok := svc.sys.QueryStore().(query.QueryJournal)
+	if !ok {
+		return nil, query.ErrJournalRequired
+	}
+
+	return query.ForActor(ctx, journal, actorID)
 }
 
 // inFlightTracker counts commands executing through the outermost

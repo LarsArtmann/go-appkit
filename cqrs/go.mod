@@ -8,14 +8,14 @@ require (
 	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.0
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
 	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.6
-	github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.9.2
-	github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.26.1
+	github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.10.0
+	github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.27.0
 	github.com/larsartmann/go-cqrs-lite/middleware/v4 v4.7.2
-	github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.4
+	github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.5
 	github.com/larsartmann/go-cqrs-lite/projection/v4 v4.4.2
 	github.com/larsartmann/go-cqrs-lite/projectionhost/v4 v4.7.2
-	github.com/larsartmann/go-cqrs-lite/query/v4 v4.10.1
-	github.com/larsartmann/go-cqrs-lite/system/v4 v4.19.1
+	github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0
+	github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0
 	github.com/larsartmann/go-cqrs-lite/systemscenario/v4 v4.3.1
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-flightrecorder v0.2.1
@@ -89,8 +89,8 @@ require (
 	go.opentelemetry.io/otel/log v1.47.0 // indirect
 	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/sync v0.24.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.43.0 // indirect
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect

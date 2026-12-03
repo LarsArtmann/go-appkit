@@ -20,11 +20,12 @@ import (
 // are default-ON (EventConfig.Audit) and best-effort: a persistence failure
 // is logged and never fails the business operation.
 //
-// The two sides are wired differently, because go-cqrs-lite ships only one of
-// the two writers. The query side installs the native query.AuditMiddleware
-// (one writer for the query log everywhere; EventConfig.AuditPayload selects
-// its level). The command side is a local recorder, because no native
-// command audit middleware exists yet.
+// Both sides are go-cqrs-lite's native writers. The query side is switched
+// on through DomainConfig.QueryAudit (system v4.20.0): system.New installs
+// query.AuditMiddleware as the outermost query middleware (one writer for
+// the query log everywhere; EventConfig.AuditPayload selects its level). The
+// command side is a local recorder, because no native command audit
+// middleware exists yet.
 //
 // Tracing metadata is stamped into every persisted record: the source
 // record's metadata is propagated and request IDs are minted when absent.
@@ -157,26 +158,25 @@ func commandAuditMetadata(ctx context.Context, cmd command.Command) command.Meta
 	return out
 }
 
-// installQueryAudit records every dispatched query into the system's query
-// audit store through go-cqrs-lite's native query.AuditMiddleware: one
-// writer for the query log, here and in every other go-cqrs-lite consumer.
-// The audit middleware is outermost, so a query is recorded even when
-// consumer middleware rejects it; the correlation guard runs directly inside
-// it and stamps a correlation ID onto the query before anything else sees it,
-// so the record always correlates with the request. A deployment without a
-// query store installs nothing.
-func installQueryAudit(sys *system.System, level query.AuditLevel, logger *slog.Logger) {
-	store := sys.QueryStore()
-	if store == nil {
-		return
-	}
-
-	sys.QueryDispatcher().Use(query.AuditMiddleware(store, level, logger), ensureQueryCorrelation())
+// installQueryCorrelation guarantees the one field an audit record must
+// never lack: the correlation ID. go-cqrs-lite's system.New installs the
+// native query recorder (the one writer of the query log) as the outermost
+// query middleware when DomainConfig.QueryAudit asks for it; this guard is
+// the first consumer middleware, directly inside the recorder. The recorder
+// reads the query's metadata after the handler ran, so the ID stamped here
+// lands in the record.
+func installQueryCorrelation(sys *system.System) {
+	sys.QueryDispatcher().Use(ensureQueryCorrelation())
 }
 
-// queryAuditLevel maps the config onto the native audit level: metadata only
-// by default, payload included when EventConfig.AuditPayload opts in.
+// queryAuditLevel maps the config onto go-cqrs-lite's native audit level:
+// off when EventConfig.Audit opts out, metadata only by default, payload
+// included when EventConfig.AuditPayload opts in.
 func queryAuditLevel(cfg EventConfig) query.AuditLevel {
+	if cfg.Audit != nil && !*cfg.Audit {
+		return query.AuditOff
+	}
+
 	if cfg.AuditPayload != nil && *cfg.AuditPayload {
 		return query.AuditFull
 	}
@@ -184,8 +184,9 @@ func queryAuditLevel(cfg EventConfig) query.AuditLevel {
 	return query.AuditMetadata
 }
 
-// ensureQueryCorrelation is installed inside the audit middleware. The
-// native middleware carries a query's own metadata verbatim, so this guard
+// ensureQueryCorrelation is the first consumer query middleware, directly
+// inside the native recorder. The native middleware carries a query's own
+// metadata verbatim, so this guard
 // guarantees the one field an audit record must never lack: the correlation
 // ID. An OTel baggage correlation ID wins; otherwise one is minted.
 func ensureQueryCorrelation() query.Middleware {

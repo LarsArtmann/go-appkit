@@ -41,6 +41,9 @@ func bootstrapProjections() []system.ProjectionDeclaration {
 //   - Domain.Middleware + CommandMiddleware — the tracker stays outermost
 //     so drain times the whole chain; the auditor sits directly beneath it
 //     so even downstream-rejected commands are audited.
+//   - QueryAudit: set from EventConfig.Audit and AuditPayload (default ON:
+//     the native recorder is the one writer of the query log). With Audit
+//     off, the consumer's own Domain.QueryAudit passes through untouched.
 //   - Projections: the wrapper's host-bootstrap declaration is appended ONLY
 //     when the consumer declares none (system.New builds the projection host
 //     exclusively when DomainConfig.Projections is non-empty).
@@ -72,17 +75,21 @@ func mergeDomain(
 		head = append(head, cmdAudit.middleware())
 	}
 
+level := queryAuditLevel(cfg)
+
 	if cfg.Domain == nil {
 		return system.DomainConfig{ //nolint:exhaustruct_v5 // domain registration is the consumer's job
 			Middleware:            append(head, cfg.CommandMiddleware...),
 			Projections:           bootstrapProjections(),
 			ProjectionHostOptions: derivedHostOptions,
 			CheckpointStore:       cfg.CheckpointStore,
+			QueryAudit:            level,
 		}
 	}
 
 	domain := *cfg.Domain // shallow copy: declarations are immutable once built
 
+	domain.QueryAudit = level
 	domain.Middleware = concatCommandMiddleware(head, domain.Middleware, cfg.CommandMiddleware)
 	domain.ProjectionHostOptions = append(
 		slices.Clone(domain.ProjectionHostOptions), derivedHostOptions...)

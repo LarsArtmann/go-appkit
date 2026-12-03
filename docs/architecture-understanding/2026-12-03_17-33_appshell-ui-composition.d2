@@ -1,0 +1,39 @@
+direction: down
+
+primitives: "templ-components v1.28.0 (shared view primitives)" {
+	base: "layout.Base"
+	appshell: "layout.AppShell"
+	sidenav: "navigation.SidebarNav"
+	wire: "utils/wire (htmx | datastar)"
+}
+
+dnsblockd: "dnsblockd" {
+	shell: "hand-rolled <aside> + header pills\nnav: hardcoded Go slices\ntheme: library script"
+}
+webphone: "webphone" {
+	shell: "462-line layout.templ\nnav: Tab enum + navGroups\ntheme: CSP-safe preload"
+}
+banksync: "bank-sync" {
+	shell: "hand aside + mobile strip\nnav: dashboardPageSpec registry\ntransport: datastar"
+}
+cv: "CV" {
+	shell: "screen_base + dashboard_header\nnav: brainPage registry\nlock state per page"
+}
+bh: "browser-history" {
+	shell: "232-line shell.templ\nnav: appPage registry\ntheme: cookie"
+}
+
+dnsblockd.shell -> primitives: "re-assembles"
+webphone.shell -> primitives: "re-assembles"
+banksync.shell -> primitives: "re-assembles"
+cv.shell -> primitives: "re-assembles"
+bh.shell -> primitives: "re-assembles"
+
+panels: "cqrs-htmx panels (own shells)" {
+	adminui: "adminui\nunexported Layout, no frame seam"
+	dashboardui: "dashboardui\nConfig.Layout LayoutFunc"
+	loginpage: "loginpage\nOption B component"
+}
+
+panels.adminui -> primitives: "renders own shell"
+panels.dashboardui -> primitives: "renders own shell"

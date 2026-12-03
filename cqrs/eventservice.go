@@ -493,10 +493,11 @@ func buildSystem(
 		cmdAudit.bind(sys.CommandStore())
 	}
 
+	// Query correlation runs first, directly inside the native recorder that
+	// system.New installed (DomainConfig.QueryAudit), so every audited record
+	// correlates with its request. Consumer middleware is added after it.
 	if auditOn {
-		// Installed BEFORE the consumer's QueryMiddleware so queries are
-		// audited even when downstream middleware rejects them.
-		installQueryAudit(sys, queryAuditLevel(cfg), logger)
+		installQueryCorrelation(sys)
 	}
 
 	if len(cfg.QueryMiddleware) > 0 {
