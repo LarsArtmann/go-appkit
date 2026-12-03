@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.11.0] - 2026-12-03
 ### Added
 
 - Default-on command and query audit trail (`EventConfig.Audit` opts out with

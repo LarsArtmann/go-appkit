@@ -288,7 +288,7 @@ context, NOT user documentation — each module's user-facing docs live in its o
 | `github.com/larsartmann/go-flightrecorder`                            | v0.2.1  | Flight recorder (atomic-latch fix; shared with appkit/flightrecorder)                                                                                     |
 | `github.com/larsartmann/go-error-family`                              | v0.12.0 | Error classification (shared with core)                                                                                                                   |
 
-Versions above are the `cqrs/go.mod` requires, re-read 2026-11-26 (the table had drifted to the 2026-10-12 sweep; the 2026-11-22 train is recorded in the module CHANGELOG; `storage/v4` left the require graph entirely, system wires it internally). README cookbook re-verified 2026-10-12 against scenario/v4 v4.4.3 + testutil/v4 v4.3.4 (scratch-module compile+run; fold now returns `(State, error)`) and cqrs-lint 4.16.x (2 new-rule suppressions added; scorecard: Modernity Modern, 0 deprecated surfaces).
+Versions above are the `cqrs/go.mod` requires, re-read 2026-12-03 for the five rows the native query-log adoption re-pinned, the rest 2026-11-26 (the table had drifted to the 2026-10-12 sweep; the 2026-11-22 train is recorded in the module CHANGELOG; `storage/v4` left the require graph entirely, system wires it internally). README cookbook re-verified 2026-10-12 against scenario/v4 v4.4.3 + testutil/v4 v4.3.4 (scratch-module compile+run; fold now returns `(State, error)`) and cqrs-lint 4.16.x (2 new-rule suppressions added; scorecard: Modernity Modern, 0 deprecated surfaces).
 
 ### Notes
 
