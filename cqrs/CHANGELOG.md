@@ -30,7 +30,9 @@
   `Domain.QueryAudit` passes through unchanged. The local correlation guard
   stays as the first consumer middleware, so every record correlates with
   its request. Re-pinned onto metaengine v4.27.0,
-  metaengine/sqliteengine v4.10.0, query v4.11.0 and system v4.20.0.
+  metaengine/sqliteengine v4.10.0, query v4.11.0 and system v4.20.0. The
+  cqrs-lint scorecard after the re-pin: 10/32 relevant modules, Modernity
+  Modern.
 - `EventService.QueriesForUser(ctx, userID)` and
   `QueriesForActor(ctx, actorID)`: the audit records of one user or actor,
   oldest first; a zero ID matches the anonymous reads. A deployment without

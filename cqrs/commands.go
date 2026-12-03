@@ -146,7 +146,7 @@ func (svc *EventService) QueriesForUser(
 		return nil, query.ErrJournalRequired
 	}
 
-	return query.ForUser(ctx, journal, userID)
+	return query.ForUser(ctx, journal, userID) //nolint:wrapcheck // delegation
 }
 
 // QueriesForActor is QueriesForUser for the actor on the record. The cost
@@ -160,7 +160,7 @@ func (svc *EventService) QueriesForActor(
 		return nil, query.ErrJournalRequired
 	}
 
-	return query.ForActor(ctx, journal, actorID)
+	return query.ForActor(ctx, journal, actorID) //nolint:wrapcheck // delegation
 }
 
 // TrimQueryLogBefore erases every query audit record older than cutoff and
