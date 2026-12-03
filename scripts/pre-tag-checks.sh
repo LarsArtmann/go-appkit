@@ -42,7 +42,14 @@
 #      hand-fixed eight instances of); golangci-configs joined so schema
 #      drift cannot ship in a tag either (it was CI-only since SUPERB v7).
 #   2. Each TAGGED ARTIFACT's go.mod (git show <tag>:…, not the working tree):
-#      go directive == the go.work floor, no `toolchain` directive, and no
+#      go directive at or above the PUBLISHED floor (the root go.mod line,
+#      `go 1.27` since the 2026-11-22 owner reset; same floor source as
+#      check-go-directives.sh, fixed there 2026-11-23). Patch levels above
+#      the floor are dependency-forced by tidy: check-go-tidy-stable.sh is
+#      the authority for the exact value. Until 2026-12-03 this gate read
+#      the floor from go.work (the max member directive, 1.27.4) and
+#      falsely failed every tidy-stable satellite below it, cqrs/v0.11.0
+#      at `go 1.27.2` included. No `toolchain` directive, and no
 #      filesystem `replace` (tag hygiene: working-tree replaces used for
 #      cross-repo debugging must never ship).
 #   3. Each TAGGED ARTIFACT's CHANGELOG (its own tree) carries a
@@ -96,13 +103,20 @@ for tag in "${tags[@]}"; do
 	gomod_path="${module_dir:+$module_dir/}go.mod"
 
 	tagged_go="$(git show "$tag:$gomod_path" 2>/dev/null | sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' | head -n1 || true)"
-	floor="$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' go.work | head -n1)"
+	# PUBLISHED floor = the root go.mod directive (owner reset 2026-11-22), NOT
+	# go.work: go.work carries the max member directive and would reject every
+	# tidy-stable satellite below it. Mirrors check-go-directives.sh.
+	floor="$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' go.mod | head -n1)"
+	if [[ -z "$floor" ]]; then
+		fail "root go.mod has no parseable 'go <version>' directive (the published floor)"
+		continue
+	fi
 	if [[ -z "$tagged_go" ]]; then
 		fail "$tag:$gomod_path has no parseable 'go <version>' directive"
 	elif [[ "$(printf '%s\n%s\n' "$floor" "$tagged_go" | sort -V | head -n1)" != "$floor" ]]; then
-		fail "$tag:$gomod_path declares go $tagged_go, BELOW the floor go $floor — raise it to the floor (above-floor patch levels are dependency-forced by tidy and allowed)"
+		fail "$tag:$gomod_path declares go $tagged_go, BELOW the published floor go $floor (root go.mod); raise it to the floor (above-floor patch levels are dependency-forced by tidy and allowed)"
 	else
-		echo "OK:   $tag:$gomod_path declares go $tagged_go (floor $floor)"
+		echo "OK:   $tag:$gomod_path declares go $tagged_go (published floor $floor)"
 	fi
 
 	tagged_toolchain="$(git show "$tag:$gomod_path" 2>/dev/null | sed -n 's/^toolchain go\([0-9][0-9.]*\)$/\1/p' | head -n1 || true)"
