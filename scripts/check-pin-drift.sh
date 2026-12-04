@@ -548,9 +548,11 @@ done <<<"$pins"
 #     against the public repo gives the published list. Verdict per direct
 #     pin: tag published = OK, newer published tag of the same module = a
 #     loud NOTE (upgrade available, never a failure), tag published
-#     nowhere = FAIL. Offline rule: an empty origin list degrades to this
-#     repository's local tags in the go-cqrs-lite grammar with a loud
-#     NOTE; no tag source at all skips with a loud NOTE and never fails.
+#     nowhere = FAIL. Offline rule: an empty origin list degrades to
+#     local tags of the pinned go-cqrs-lite module paths with a loud
+#     NOTE; when even that list is empty (the normal clean checkout)
+#     the section is skipped with a loud NOTE and a "check skipped
+#     (offline)" summary. Offline never fails a pin.
 cqrs_pins="$(go_cqrs_lite_direct_pins "$go_mod")"
 if [[ -z "$cqrs_pins" ]]; then
 	fail "no direct go-cqrs-lite requires found in $go_mod"
@@ -558,13 +560,13 @@ fi
 cqrs_origin_tags="$(git ls-remote --tags https://github.com/LarsArtmann/go-cqrs-lite.git 2>/dev/null | sed -n 's|.*refs/tags/\([^^]*\)$|\1|p' || true)"
 cqrs_local_tags=""
 if [[ -z "$cqrs_origin_tags" ]]; then
-	# Offline: this repository's own tags in the go-cqrs-lite grammar stand
-	# in for the origin list (the 2026-12-03/04 incident tags were imported
-	# into this checkout once, so local tags can still catch a
-	# nowhere-published pin). The family tags of THIS repository
-	# (cqrs/v..., systemd/v...) match the same grammar; the fallback is
-	# best effort by design.
-	cqrs_local_tags="$(git tag -l | grep -E '/v[0-9]+\.[0-9]+\.[0-9]+([-+][^/]*)?$' || true)"
+	# Offline fallback: ONLY local tags of the pinned go-cqrs-lite module
+	# paths count as a tag source. This repository's own family tags
+	# (systemd/v0.2.0, cqrs/v1.0.0) share the surface grammar but are
+	# not go-cqrs-lite tags; counting them would make the normal clean
+	# checkout look like it has a tag source and fail every pin
+	# offline. An empty fallback list skips the section entirely.
+	cqrs_local_tags="$(go_cqrs_lite_local_tags "$cqrs_pins")"
 fi
 check_go_cqrs_lite_pins "$cqrs_pins" "$cqrs_origin_tags" "$cqrs_local_tags"
 
