@@ -214,3 +214,39 @@ Harvest state when this file was written: items 5, 6, 34 and 41 to 44 landed in 
 - `docs-gates run` at about 04:55: freshness PASS, audit-all FAIL (156 reports, 100 unharvested lines, none from an appshell report), annotate FAIL (8 findings, all in the other session's 01-15 report), routing PASS, cadence FAIL (37 unarchived reports, threshold 15), stub, citations, stamps, vocabulary and agents PASS.
 - `docs/status/`: 38 unarchived reports before this one; this is the 39th.
 - Scratch: this pass writes under `/tmp/asr-*`; it is trashed at the end of this report's closing loop.
+
+### Addendum 2026-12-04 07:20 CET: this report's closing loop (index row, harvest, guards)
+
+This loop took about one hour and forty minutes, from the `date` call at 05:38 to this line, at a box load of about 350. I committed nothing; the auto-commit daemon did.
+
+**Index row.** A subagent inserted it as the first data row of `docs/status/README.md` (line 42). The raw row is in daemon commit `dd3de222b` (06:41:36); its `dprint fmt` then re-padded 42 table rows, whitespace only. `scripts/check-status-index.sh`: exit 0. That formatting step also removed the padding drift that §d item 11 and §g question 3 describe; the order of the table is still wrong.
+
+**Harvest.** The subagent round on the first draft of the five new rows was UNSAFE and landed nothing: three older items would have drifted (`readme.md`, `lesson` and `skill`, each on its seventh living line) and two were bound by coincidence. I reworded twice against the token tables (the second time for `delete` next to `worktree`), replayed the second wording in a scratch worktree (the audit diff showed one verdict change, this report's item 44), pre-flighted in the real tree (SAFE; its one bind is item 44) and landed the rows at `TODO_LIST.md` lines 65 to 69 (`--land-parity` OK at 06:55). My own insert put them one line too low; the verification diff caught it and I moved them under the appshell block. The index step then made one clause of the "status index hygiene" row stale (the padding), so I rewrote that row through a rewrite-mode pre-flight (SAFE; land-parity OK at 07:15).
+
+| §f items   | Disposition             | Living-doc row                                                                                |
+| ---------- | ----------------------- | --------------------------------------------------------------------------------------------- |
+| 1 to 4     | existing row            | "appshell module", Owner decisions (a) to (d)                                                 |
+| 5, 6       | new row                 | "appshell record alignment: note §10 owner decisions and the brief's snapshot line" (line 65) |
+| 7          | existing row            | "appshell design closure: note v3 before any code"                                            |
+| 8          | existing row            | "appshell evidence: persist the scout reports"                                                |
+| 9 to 12    | existing row            | "appshell de-risking spike: throwaway, on copies"                                             |
+| 13 to 21   | existing row            | "appshell module", leg (1)                                                                    |
+| 22, 30, 40 | existing row            | "appshell module-bay extras, one integration rule, first-tag docs"                            |
+| 23 to 28   | existing row            | "appshell test plan beyond the two named tests"; 23 also in the module row's leg (1)          |
+| 29         | existing row            | "appshell module", leg (2)                                                                    |
+| 31         | existing row            | "appshell cross-repo ask: cqrs-htmx `adminui` frame seam"                                     |
+| 32         | existing row, merged    | "appshell module", the cross-repo sentence                                                    |
+| 33         | existing row            | "appshell cross-repo ask: d2 syntax reference defect"                                         |
+| 34         | new row                 | "appshell cross-repo ask: a self-check for the HTML report kit" (line 66)                     |
+| 35 to 39   | existing row            | "appshell module", leg (3)                                                                    |
+| 41, 44     | new row, rewritten once | "status index hygiene and a report-close script" (line 67); item 41's padding half is done    |
+| 42         | new row                 | "docs-gates upstream asks" (line 68)                                                          |
+| 43         | new row                 | "record the subagent-manager rules in the crush-config cross-project notes" (line 69)         |
+
+Every premise re-checked 2026-12-04: `ls -d appshell` fails and nothing has been executed behind the new rows. No item was declined and no `fresh:skip` marker was placed: `docs-gates freshness .` reports this report FRESH with 0 unharvested of 44 items (item 44 was the only unharvested one before the landing), and `--audit-all` lists 0 unharvested lines for either appshell report.
+
+**Corrections made in place before delivery.** §b and the closing line of §f first said a subagent had landed the rows while this file was written; that was false, the round landed nothing. §d item 11, §c and §g question 3 first described the padding of `docs/status/README.md` as an open defect; the index step fixed it.
+
+**Guards at 07:18 CET** (tree: `dd3de222b` plus the uncommitted changes named below): `dprint check` on this report, `TODO_LIST.md`, `AGENTS.md`, `docs/status/README.md` and the 20-31 report: exit 0. `md-go-validator .`: exit 0 (157 valid, 9 skipped, 0 errors). `scripts/check-status-index.sh`: exit 0. `scripts/check-routed-destinations.sh`: exit 0 (0 enforced, 44 files scanned). `docs-gates run`: exit 1. freshness PASS (this report, 0 unharvested); audit-all FAIL (158 reports, 100 unharvested lines, none from an appshell report); annotate FAIL (8 findings, all in the other session's 01-15 report); routing PASS (39 unarchived reports, 0 unrouted rows); cadence FAIL (39 unarchived reports, threshold 15; oldest 27 days, threshold 29); stub, citations, stamps, vocabulary and agents PASS. Nothing in this loop greened or reddened a gate. Uncommitted at 07:18 were the dprint re-pad of the index, the five rows and the rewritten row in `TODO_LIST.md`, and this report's later edits. The `AGENTS.md` lesson and the 20-31 report's row annotation are in `47e872610` (06:19:21); the daemon committed `TODO_LIST.md` with the rows as `69a1cb4e7` (07:23:06) and the index as `69a1cb4e7` (07:23:06).
+
+**Scratch:** the `/tmp/asr-*` files of this pass are trashed.
