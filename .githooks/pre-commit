@@ -67,7 +67,7 @@ done < <(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep '\.
 # non-hermetic invocation, incl. parent-launched `go test ./integration/...`
 # which would resolve local code instead of the published pins).
 if git diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep -q '^integration/'; then
-echo "pre-commit NOTE: integration/ staged — verify hermetically: cd integration && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1"
+	echo "pre-commit NOTE: integration/ staged, verify hermetically: cd integration && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1"
 fi
 
 # Per-module hermetic build+vet for every module the staged set touches
