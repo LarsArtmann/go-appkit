@@ -135,8 +135,8 @@ Impact: Critical / High / Medium / Low. Effort: S (under 30 minutes) / M (30 min
 
 **Design record**
 
-5. Note v3: add the runtime source of truth for htmx and Datastar and the `adminui` scope for v1 to the design note §10, so that note, TODO row and report agree. High, S, Documentation. new row.
-6. Brief: state on its first screen that it is a dated snapshot of note v2 (2026-12-03), and mark it superseded once v3 lands. Medium, S, Documentation. new row.
+5. ~~Note v3: add the runtime source of truth for htmx and Datastar and the `adminui` scope for v1 to the design note §10, so that note, TODO row and report agree. High, S, Documentation. new row.~~ done at `1d5622de1`
+6. ~~Brief: state on its first screen that it is a dated snapshot of note v2 (2026-12-03), and mark it superseded once v3 lands. Medium, S, Documentation. new row.~~ done at `d3d04c1ad`
 7. Note v3: the open-contracts section with the ten contracts (the error contract, per-page middleware and mount composition, href derivation, the lock frame, i18n, the Datastar partial contract, the undefined types, the audience decision, CV's sidebar `hx-boost` claim, how `Mount(svc.Mux)` coexists with setup's catch-all). Critical, M, Feature. rowed: appshell design closure.
 8. Persist the six scout reports under `docs/research/`. Medium, S, Documentation. rowed: appshell evidence.
 
