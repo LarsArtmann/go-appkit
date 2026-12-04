@@ -36,8 +36,6 @@ github.com/larsartmann/go-branded-id v0.7.1 h1:w68pg/t74AM8PsTVVw7VkL3vq2C70zLH1
 github.com/larsartmann/go-branded-id v0.7.1/go.mod h1:gM5FhB6d23qZO8hIU/rHpUnm/6dwKy9UGMhgvXDqNsc=
 github.com/larsartmann/go-codec v0.3.4 h1:lnUHCVyZOvuXjiund2mNG6erB8RlX4geZ8g3hCORlPg=
 github.com/larsartmann/go-codec v0.3.4/go.mod h1:2Z91tpQbj3nZkAQZoIxR+lTkFSUtKr/7yZA1IipDHqE=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0 h1:0IlxIRmAGRUKkIrGT/DOhuSS32V2MXMStGBOD1yGdS8=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0/go.mod h1:myvLk5I2X0Qdo/Jot/Y0d6HeVgOp7toHVtQQ0KTejOw=
 github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1 h1:xfPi3QRZhHKnCoWOOKvPNrEhhxjWdUeanEXB/jgJzAs=
 github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1/go.mod h1:myvLk5I2X0Qdo/Jot/Y0d6HeVgOp7toHVtQQ0KTejOw=
 github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2 h1:1CbDwBAPSnQrNzz0Rv+/8mjlDWo4Th2daranYR89kWg=
