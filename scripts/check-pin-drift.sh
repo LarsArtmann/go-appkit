@@ -145,22 +145,32 @@ go_cqrs_lite_direct_pins() {
 # line per direct go-cqrs-lite pin plus a summary line. <pins> is the
 # go_cqrs_lite_direct_pins output; <origin-tags> is the parsed ls-remote
 # tag list of LarsArtmann/go-cqrs-lite; <local-tags> is the offline
-# fallback (this repository's own tags in the go-cqrs-lite grammar). An
-# empty origin list degrades the tag source to <local-tags> with a loud
-# NOTE; two empty lists skip the check with a loud NOTE and never fail
-# (offline rule).
+# fallback (local tags of the pinned go-cqrs-lite module paths). An empty
+# origin list degrades the tag source to <local-tags> with a loud NOTE;
+# when the fallback is empty too (the NORMAL clean checkout) the section
+# is skipped with a second loud NOTE and a "check skipped (offline)"
+# summary. Offline never fails a pin: published-nowhere FAILs only occur
+# when a tag source exists (origin list, or non-empty local fallback).
 check_go_cqrs_lite_pins() {
 	local pins="$1" origin="$2" local_tags="$3" published=""
 	local mod want path tag newest
 	local n_pins=0 n_pub=0 n_newer=0 n_fail=0
 	if [[ -n "$origin" ]]; then
 		published="$origin"
-	elif [[ -n "$local_tags" ]]; then
-		note "go-cqrs-lite origin unreachable, check 2b degraded to local-only verification"
-		published="$local_tags"
 	else
-		note "check 2b skipped: no go-cqrs-lite tag source available"
-		return 0
+		# Offline. The degradation note prints exactly once, whether the
+		# local fallback can judge the pins or the whole section skips.
+		note "go-cqrs-lite origin unreachable, check 2b degraded to local-only verification"
+		if [[ -z "$local_tags" ]]; then
+			while read -r mod _; do
+				[[ -n "$mod" ]] || continue
+				n_pins=$((n_pins + 1))
+			done <<<"$pins"
+			note "check 2b skipped: no go-cqrs-lite tag source available"
+			echo "go-cqrs-lite pins: $n_pins direct pin(s) found, check skipped (offline)"
+			return 0
+		fi
+		published="$local_tags"
 	fi
 	while read -r mod want; do
 		[[ -n "$mod" ]] || continue
