@@ -22,6 +22,7 @@ INDEX=docs/status/README.md
 fail=0
 
 # Leg 1: index -> disk
+# shellcheck disable=SC2016  # the grep pattern matches literal backticks
 while IFS= read -r name; do
 	case "$name" in
 	archived/*) path="docs/status/$name" ;;

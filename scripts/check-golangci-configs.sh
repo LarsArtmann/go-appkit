@@ -26,6 +26,7 @@ while IFS= read -r gomod; do
 		echo "OK:   ${dir} .golangci.yml verifies"
 	else
 		echo "FAIL: ${dir} .golangci.yml rejected:"
+		# shellcheck disable=SC2001  # ^ is a regex anchor, not a pattern for ${var//}
 		echo "$out" | sed 's/^/      /'
 		status=1
 	fi

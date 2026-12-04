@@ -43,7 +43,7 @@ declared="$(awk '/^use \(/{f=1;next} /^\)[[:space:]]*$/{f=0} f{gsub(/^[[:space:]
 expected="$(
 	{
 		echo "."
-		ls -d */go.mod 2>/dev/null | sed 's|/go.mod$||; s|^|./|'
+		find . -mindepth 2 -maxdepth 2 -name go.mod | sed 's|/go.mod$||'
 	} | grep -vx './integration' | sort -u
 )"
 

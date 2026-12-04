@@ -101,7 +101,6 @@ fi
 floor="$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' go.work | head -n1)"
 # shellcheck source-path=SCRIPTDIR/lib
 # shellcheck source=toolchain.sh
-
 source "$(cd "$(dirname "$0")" && pwd)/lib/toolchain.sh"
 toolchain="$(go_toolchain_for "$floor")"
 

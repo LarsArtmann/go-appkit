@@ -50,10 +50,12 @@ else
 	ok "AGENTS.md consumer line parsed: setup/$agents_pair"
 fi
 
+# shellcheck disable=SC2016
 features_pin="$(sed -n 's/.*Consumed version: \*\*`go-appkit \(v[0-9][0-9.]*\)`\*\*.*/\1/p' FEATURES.md | head -n1)"
 if [[ -z "$features_pin" ]]; then
 	fail "FEATURES.md Consumers block has no parseable 'Consumed version: **\`go-appkit vX.Y.Z\`**' anchor"
 fi
+# shellcheck disable=SC2016
 features_tag="$(sed -n 's/.*PUBLISHED `setup\/\(v[0-9][0-9.]*\)` tag.*/\1/p' FEATURES.md | head -n1)"
 if [[ -z "$features_tag" ]]; then
 	fail "FEATURES.md Consumers block has no parseable 'PUBLISHED \`setup/vX.Y.Z\` tag' anchor"
@@ -134,6 +136,7 @@ else
 	ok "AGENTS.md consumer-#2 line parsed: PapDashboard $pap_pair"
 fi
 
+# shellcheck disable=SC2016
 pap_features="$(sed -n 's/.*`\(v[0-9][0-9.]*\)`\*\* — published.*`go-appkit \(v[0-9][0-9.]*\)`.*/\1 \2/p' FEATURES.md | head -n1)"
 if [[ -z "$pap_features" ]]; then
 	fail "FEATURES.md Consumers block has no parseable consumer-#2 'vX.Y.Z' + 'go-appkit vX.Y.Z' anchor"

@@ -100,6 +100,7 @@ for f in "${files[@]}"; do
 		line="${hit#*:}"
 
 		# Strip inline-code spans: quoting the grammar is not using it.
+		# shellcheck disable=SC2016
 		bare="$(sed -E 's/`[^`]*`/ /g' <<<"$line")"
 		if ! grep -qE '→ *(routed|TODO row|TODO_LIST|ROADMAP row|AGENTS row|TODO P[123])' <<<"$bare"; then
 			continue

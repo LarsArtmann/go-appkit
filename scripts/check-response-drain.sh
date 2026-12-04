@@ -31,7 +31,6 @@ if [[ -z "$floor" ]]; then
 fi
 # shellcheck source-path=SCRIPTDIR/lib
 # shellcheck source=toolchain.sh
-
 source "$root/scripts/lib/toolchain.sh"
 toolchain="$(go_toolchain_for "$floor")"
 

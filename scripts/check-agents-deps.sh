@@ -14,6 +14,7 @@ if [[ -z "$table_lines" ]]; then
 	exit 1
 fi
 
+# shellcheck disable=SC2016  # the sed program matches literal backticks
 while IFS=$'\t' read -r module table_version; do
 	go_mod_version=$(grep -m1 "^[[:space:]]*${module} " go.mod | awk '{print $2}' || true)
 	if [[ -z "$go_mod_version" ]]; then
@@ -25,8 +26,6 @@ while IFS=$'\t' read -r module table_version; do
 	else
 		echo "OK: $module $go_mod_version"
 	fi
-# shellcheck disable=SC2016
-
 done < <(echo "$table_lines" | sed -E 's/^\| `([^`]+)`[[:space:]]*\|[[:space:]]*([^|[:space:]]+)[[:space:]]*\|.*/\1\t\2/')
 
 if ((status == 0)); then

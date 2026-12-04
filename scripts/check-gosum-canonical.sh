@@ -24,21 +24,19 @@
 #
 # Usage: scripts/check-gosum-canonical.sh [module ...]
 #   Args are module dirs (repo-relative names like "cqrs" or paths);
-#   default: all twelve modules.
+#   default: every module on disk.
 
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
-default_modules=(
-	"." cqrs realtime security systemd otel health httpx
-	flightrecorder flightrecorderhealth errorpages docs integration
-)
 if (($# > 0)); then
 	modules=("$@")
 else
-	modules=("${default_modules[@]}")
+	# Every module on disk: the hand-kept list this replaced forgot config and
+	# preset until 2026-12-04, so their go.sum files were never checked here.
+	while IFS= read -r gomod; do modules+=("$(dirname "$gomod")"); done < <(find . -name go.mod -not -path '*/vendor/*' | sort)
 fi
 
 floor="$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' go.work | head -n1)"
@@ -48,7 +46,6 @@ if [[ -z "$floor" ]]; then
 fi
 # shellcheck source-path=SCRIPTDIR/lib
 # shellcheck source=toolchain.sh
-
 source "$(cd "$(dirname "$0")" && pwd)/lib/toolchain.sh"
 toolchain="$(go_toolchain_for "$floor")"
 
@@ -58,6 +55,7 @@ work="$(mktemp -d /tmp/go-appkit-gosum-mod-XXXXXX)"
 # so the disagreeing hash can be inspected in the throwaway cache. An
 # unexpected set -e abort keeps them too (run_status is still 1).
 run_status=1
+# shellcheck disable=SC2329
 cleanup() {
 	if ((run_status == 0)); then
 		# go extracts module-cache entries 0444/0555; rm needs the dirs

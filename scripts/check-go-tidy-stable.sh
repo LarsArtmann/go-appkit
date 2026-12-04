@@ -22,7 +22,6 @@ cd "$root"
 
 # shellcheck source-path=SCRIPTDIR/lib
 # shellcheck source=toolchain.sh
-
 source "scripts/lib/toolchain.sh"
 
 status=0

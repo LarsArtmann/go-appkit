@@ -65,7 +65,6 @@ if [[ -z "$GO_DIRECTIVE" ]]; then
 fi
 # shellcheck source-path=SCRIPTDIR/lib
 # shellcheck source=toolchain.sh
-
 source "$(cd "$(dirname "$0")" && pwd)/lib/toolchain.sh"
 GOTOOLCHAIN="$(go_toolchain_for "$GO_DIRECTIVE")"
 export GOTOOLCHAIN

@@ -260,7 +260,6 @@ for mod in github.com/larsartmann/cqrs-htmx/v4 github.com/larsartmann/go-sse git
 	repo_floor="$(sed -n 's/^go //p' go.mod | head -n1)"
 	# shellcheck source-path=SCRIPTDIR/lib
 	# shellcheck source=toolchain.sh
-	
 	source "$(cd "$(dirname "$0")" && pwd)/lib/toolchain.sh"
 	latest="$(GOWORK=off GOTOOLCHAIN="$(go_toolchain_for "$repo_floor")" go list -m -versions "$mod" 2>/dev/null | tr ' ' '\n' | grep -E '^v[0-9]+\.[0-9]+' | sort -V | tail -n1 || true)"
 	if [[ -z "$latest" ]]; then
