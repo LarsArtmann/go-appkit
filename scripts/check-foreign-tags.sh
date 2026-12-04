@@ -64,7 +64,7 @@ cd "$root"
 
 # --- self-test: a scratch clone whose origin is this repo (file transport, no network)
 selftest() {
-	local repo orphan
+	local repo
 	repo="$scratch/repo"
 	cp "$root/scripts/check-foreign-tags.sh" "$repo/scripts/"
 	local guard="$repo/scripts/check-foreign-tags.sh"
@@ -121,7 +121,6 @@ if ((self_test)); then
 	exit $?
 fi
 
-status=0
 note() { echo "NOTE: $*"; }
 
 # --- tag grammar from go.work ------------------------------------------------
@@ -194,4 +193,4 @@ if ((origin_reachable)); then
 else
 	echo "OK:   $count local tag(s) all match the tag grammar (origin legs skipped)"
 fi
-exit "$status"
+exit 0
