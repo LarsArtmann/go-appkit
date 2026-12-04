@@ -146,10 +146,10 @@ Impact: Critical / High / Medium / Low. Effort: S (under 30 minutes) / M (30 min
 
 **De-risking spike (throwaway, on copies)**
 
-15. browser-history on a prototype: `Plain` wiring, header-or-query detection, cookie theme, body `hx-headers`; count the lines it deletes. Critical, M, Feature.
-16. CV's console on the same prototype: `Boost` wiring, sidebar OOB, the `Lock` state. High, M, Feature.
-17. bank-sync on the same prototype: both runtimes, `CarryParams`, `NotSecFetchNavigate`. High, L, Feature.
-18. Write down what the spikes disproved and fold it into the note. High, S, Documentation.
+15. ~~browser-history on a prototype: `Plain` wiring, header-or-query detection, cookie theme, body `hx-headers`; count the lines it deletes. Critical, M, Feature.~~ done — throwaway spike on a copy of browser-history at `2e723b9`, green; recorded in design note section 11 (revision v3.2)
+16. ~~CV's console on the same prototype: `Boost` wiring, sidebar OOB, the `Lock` state. High, M, Feature.~~ done — throwaway spike on a copy of CV at `e4fa954`, green; recorded in design note section 11 (revision v3.1, commit `1acf29ef2`)
+17. ~~bank-sync on the same prototype: both runtimes, `CarryParams`, `NotSecFetchNavigate`. High, L, Feature.~~ done — throwaway spike on a copy of bank-sync at `5c00976e`, green against a known-red baseline of one unrelated test; recorded in design note section 11 (revision v3.2)
+18. ~~Write down what the spikes disproved and fold it into the note. High, S, Documentation.~~ done — design note section 11, revisions v3.1 (commit `1acf29ef2`) and v3.2; its scope table in section 11.3 names the contract changes
 
 **Module v0.1 (after the decisions and the spike)**
 
