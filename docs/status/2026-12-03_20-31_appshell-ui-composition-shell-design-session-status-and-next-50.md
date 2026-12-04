@@ -132,17 +132,17 @@ Impact: Critical / High / Medium / Low. Effort: S (under 30 minutes) / M (30 min
 
 **Design closure (note v3, before any code)**
 
-4. Add an "open contracts" section to the design note and name every unspecified contract there. Critical, S, Documentation.
-5. Specify the error contract: what the handler does when `Render` fails (errorpages through an interface) and on `Hide` (404). Critical, M, Feature.
-6. Specify per-page middleware and mount composition; setup mounts its panels behind `sessionMW(csrfMW(...))` (`setup/mount.go:66-104`). Critical, M, Feature.
-7. Specify href derivation for literal, parametrized and home patterns; decide between an `Href` function and a reverse-route table. High, M, Feature.
-8. Specify the lock frame: who renders a page in `AccessLock` (CV's `AuthBanner` pattern). High, S, Feature.
-9. Specify i18n: a label resolver hook, or labels resolved by the app before registration. Medium, S, Feature.
-10. Specify the Datastar partial contract: what the shell renders and which `Datastar-Selector` and `Datastar-Mode` headers it sets for a `wire.TransportDatastar` request. High, M, Feature.
-11. Define the types the sketch references but does not define: `Config`, `PageMeta`, `SlotContribution`, `AssetKind`, `SectionFooter`. Medium, S, Feature.
-12. Record the audience decision (v1 had audience shells as types; v2 has shells as values) and its consequence for CV's public page, console and dashboards. Medium, S, Documentation.
-13. Read CV's sidebar markup and confirm or drop the claim that `hx-boost` on a wrapper is enough for `navigation.SidebarNav`. Medium, S, Quality.
-14. Establish how `Mount(svc.Mux)` coexists with setup's catch-all (`setup/run_appkit.go:79`) and with published core. Critical, S, Quality.
+4. ~~Add an "open contracts" section to the design note and name every unspecified contract there. Critical, S, Documentation.~~ done at `1d5622de1`
+5. ~~Specify the error contract: what the handler does when `Render` fails (errorpages through an interface) and on `Hide` (404). Critical, M, Feature.~~ done at `1d5622de1`
+6. ~~Specify per-page middleware and mount composition; setup mounts its panels behind `sessionMW(csrfMW(...))` (`setup/mount.go:66-104`). Critical, M, Feature.~~ done at `1d5622de1`
+7. ~~Specify href derivation for literal, parametrized and home patterns; decide between an `Href` function and a reverse-route table. High, M, Feature.~~ done at `1d5622de1`
+8. ~~Specify the lock frame: who renders a page in `AccessLock` (CV's `AuthBanner` pattern). High, S, Feature.~~ done at `1d5622de1`
+9. ~~Specify i18n: a label resolver hook, or labels resolved by the app before registration. Medium, S, Feature.~~ done at `1d5622de1`
+10. ~~Specify the Datastar partial contract: what the shell renders and which `Datastar-Selector` and `Datastar-Mode` headers it sets for a `wire.TransportDatastar` request. High, M, Feature.~~ done at `1d5622de1`
+11. ~~Define the types the sketch references but does not define: `Config`, `PageMeta`, `SlotContribution`, `AssetKind`, `SectionFooter`. Medium, S, Feature.~~ done at `1d5622de1`
+12. ~~Record the audience decision (v1 had audience shells as types; v2 has shells as values) and its consequence for CV's public page, console and dashboards. Medium, S, Documentation.~~ done at `1d5622de1`
+13. ~~Read CV's sidebar markup and confirm or drop the claim that `hx-boost` on a wrapper is enough for `navigation.SidebarNav`. Medium, S, Quality.~~ done at `1d5622de1`
+14. ~~Establish how `Mount(svc.Mux)` coexists with setup's catch-all (`setup/run_appkit.go:79`) and with published core. Critical, S, Quality.~~ done at `1d5622de1`
 
 **De-risking spike (throwaway, on copies)**
 
@@ -163,30 +163,30 @@ Impact: Critical / High / Medium / Low. Effort: S (under 30 minutes) / M (30 min
 26. The policies: `Runtimes`, `NavWiring`, `PartialDetector` on `wire.IsHTMX` and `wire.IsDatastar`, `ThemePolicy`, `CSPPosture`, `MobileNav`. Critical, L, Feature.
 27. The request hooks: `Nonce`, `CSRFHeaders` through `PageProps.BodyDataAttrs`, `HeadExtra`, `BodyClass`. High, S, Feature.
 28. The projections: sidebar, mobile nav, command palette, document title. High, M, Feature.
-29. A freeze test pinning the exported symbol set of the package. High, S, Quality.
+29. ~~A freeze test pinning the exported symbol set of the package. High, S, Quality.~~ done at `1d5622de1`
 
 **Tests**
 
-30. Golden composition tests, one per policy combination. Critical, M, Quality.
-31. `TestPartialsScriptFree` and a test that uses it. Critical, S, Quality.
-32. Freeze-validation tables: duplicate ID, duplicate pattern, unknown gate, unknown section, invalid icon, nil render. High, S, Quality.
-33. Active-matching tables: exact, `AlsoActive`, sibling views, trailing slash. Medium, S, Quality.
-34. Handler tests per detector, document against partial, including a history-restore request. High, S, Quality.
-35. Contributor error attribution: the error names the contributor. Medium, S, Quality.
-36. Integration E2E through published tags with `dashboardui` behind `Frame`. High, M, Quality.
+30. ~~Golden composition tests, one per policy combination. Critical, M, Quality.~~ done at `1d5622de1`
+31. ~~`TestPartialsScriptFree` and a test that uses it. Critical, S, Quality.~~ done at `1d5622de1`
+32. ~~Freeze-validation tables: duplicate ID, duplicate pattern, unknown gate, unknown section, invalid icon, nil render. High, S, Quality.~~ done at `1d5622de1`
+33. ~~Active-matching tables: exact, `AlsoActive`, sibling views, trailing slash. Medium, S, Quality.~~ done at `1d5622de1`
+34. ~~Handler tests per detector, document against partial, including a history-restore request. High, S, Quality.~~ done at `1d5622de1`
+35. ~~Contributor error attribution: the error names the contributor. Medium, S, Quality.~~ done at `1d5622de1`
+36. ~~Integration E2E through published tags with `dashboardui` behind `Frame`. High, M, Quality.~~ done at `1d5622de1`
 
 **Integration**
 
 37. The preset leg: `Assemble` and `Mount(svc)` in one call; an env switch only after the module ships. High, M, Feature.
 38. appkit's own contributors: the health UI page and status pill, the endpoints listing page, the version and metrics pill. High, M, Feature.
-39. Write down the rule that pages register once and `/endpoints` stays a separate projection. Medium, S, Documentation.
+39. ~~Write down the rule that pages register once and `/endpoints` stays a separate projection. Medium, S, Documentation.~~ done at `1d5622de1`
 
 **Cross-repo**
 
 40. cqrs-htmx `adminui`: a `Config.Frame` hook in the `LayoutFunc` shape, an exported nav model, asset URLs; draft the ask, file on the owner's word. High, M, Feature.
 41. templ-components: align the embedded htmx (2.0.10, `layout/embed.go`) with the CDN default and cqrs-htmx (2.0.11). Medium, S, Bug.
 42. templ-components: decide on per-item attributes for `SidebarNavItem` (needed for `PartialSwap` on the library sidebar). Low, S, Feature.
-43. SKILLS repo: replace `style.border-dashed: true` in `architecture-visualization/references/d2-syntax.md` with `style.stroke-dash: 3`. Low, S, Bug.
+43. ~~SKILLS repo: replace `style.border-dashed: true` in `architecture-visualization/references/d2-syntax.md` with `style.stroke-dash: 3`. Low, S, Bug.~~ done — SKILLS repo commit `175ae90`
 
 **Fleet migration (one app per step, after v0.1)**
 
@@ -198,7 +198,7 @@ Impact: Critical / High / Medium / Low. Effort: S (under 30 minutes) / M (30 min
 
 **Docs and process**
 
-49. Persist the six scout reports under `docs/research/` so the brief's provenance paragraph can be followed. Medium, S, Documentation.
+49. ~~Persist the six scout reports under `docs/research/` so the brief's provenance paragraph can be followed. Medium, S, Documentation.~~ done at `ea415362b`, `bd0ffb7dc`
 50. Add the appshell terms to `docs/DOMAIN_LANGUAGE.md` once the module exists; FEATURES and ROADMAP rows at the first tag. Low, S, Documentation.
 
 Harvest state when this file was written: item 1 and the name and first-app gates, items 19 to 29 in leg form, 37, 38 and 44 to 48 are carried by the existing TODO_LIST P2 row. Nothing else was in a living doc. What happened after is the dated line under "Repo state at stop".
