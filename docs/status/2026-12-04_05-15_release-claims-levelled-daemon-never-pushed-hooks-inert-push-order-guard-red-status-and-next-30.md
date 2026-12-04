@@ -1,0 +1,173 @@
+# Status 2026-12-04 05:15: release claims levelled, the daemon never pushed, the commit hooks are inert, one new guard is red
+
+- **Written:** 2026-12-04 05:15 CET (owner stop instruction: status now, then wait)
+- **Window:** this session 2026-12-04 03:05 to 05:15 CET. It continues [the 01:15 report](2026-12-04_01-15_foreign-tags-blocked-tag-push-cqrs-v0.11.0-published-release-claims-owed-status-and-next-50.md) and corrects it in place where that report was wrong.
+- **Owner instruction of this session:** "Break this down into multiple actionable steps ... Execute and Verify them one step at a time. Keep going until everything works", then at 05:11 the stop instruction for this report.
+- **HEAD at report time:** `c36601bfd` (`git rev-parse --short HEAD`, 05:13 CET). master equals `origin/master` since 05:13:20 CET: a manual push from this checkout, not the daemon and not this session. CI run `47264955306` was queued on it at 05:13 CET; its result is not in at report time.
+
+## Scope line: what this report verified, and what it did not
+
+**Verified here (fresh commands in this session; logs under `/tmp/appkit-tags/s3/`):**
+
+- Tag state: `git ls-remote --tags origin` lists 79 tags (158 lines with peels), `git tag -l` 79; `cqrs/v0.11.0` is tag object `75607d7e` on commit `193eb053d` on both sides. The proxy `.info` answers v0.11.0 with origin hash `193eb053d` and ref `refs/tags/cqrs/v0.11.0`.
+- Consumer truth: the sibling clone `../cqrs-htmx` has `setup/v4.18.0` (tag date 2026-11-21, `setup/go.mod` requires core v0.12.0), `setup/v4.18.1` (2026-11-24, requires v0.13.0), `setup/v4.17.0` (v0.10.0); cqrs-htmx origin has no `setup/*` tag after v4.18.1; the proxy `.mod` of `cqrs-htmx/setup/v4@v4.18.1` requires `go-appkit v0.13.0` and its `@latest` is v4.18.1 (hash `619ddb57`); `setup/run_appkit.go:145-146` at that tag carry `Metrics` and `Version`.
+- Pin facts: `security/go.mod` requires core v0.13.1 (so do the other seven satellites); `integration/go.mod` pins cqrs v0.11.0; `git show cqrs/v0.11.0:cqrs/go.mod` says `go 1.27.2`, no `toolchain`, no `replace`.
+- API delta of the tag: `diff` of the two `go doc -all` files from the earlier session: 0 removed, 62 added lines.
+- Guards after the claim edits: `check-pin-drift.sh` exit 0 (34 OK), `check-features-claims.sh` exit 0 (10 claims), `check-consumer-claims.sh` exit 0 (9 OK), `check-module-inventory.sh` exit 0, `check-status-index.sh` exit 0, `check-routed-destinations.sh` exit 0.
+- Slow guards: `check-gosum-canonical.sh integration` exit 0 at 04:59 ("go.sum agrees with proxy + sumdb"). `check-go-tidy-stable.sh` exit 1 at 04:59: `integration` only, four `go.sum` lines that tidy removes.
+- The daemon: `/etc/projects-management-automation/service.yaml` contains `"auto_push":false`; the service process (PID 2054) had run 131,767 seconds at 03:15 (start about 2026-12-02 14:41); its journal since 14:41 that day holds one `pushed=0` startup-sweep line and no push line at all; it committed this repo at 22:43:01, 00:47:21, 01:28:43, 01:34:33, 03:57:14, 04:08:51, 04:26:29 and 05:11:57.
+- Pushes: the `origin/master` reflog shows "update by push" at 19:13:10, 20:17:36, 20:43:38 and 22:43:30 on 2026-12-03 and at 05:13:20 on 2026-12-04, all from this checkout.
+- Hooks: `git config --list --show-origin | grep -i hooks` prints nothing; `git rev-parse --git-path hooks` is `.git/hooks`; `.git/hooks/pre-commit` is the inert stub (its own text says so); none of the four `hm_gitconfig` generations in the nix store contains `hooksPath`; SystemNix `platforms/common/programs/git.nix` has no such setting; the SystemNix checkout alone has it set locally (`.githooks`).
+- New guard `scripts/check-foreign-tags.sh`: `--self-test` five of five ok (grammar leg and orphan leg fail as designed, the release window passes with its NOTE), real run "79 local tag(s) all belong to this repo", `shellcheck` exit 0.
+- New guard `scripts/check-push-order.sh`: `shellcheck` exit 0; `--self-test` fails at its first verdict; real run on HEAD fails with `v0.13.1/ does not exist`. It is broken (section d).
+- `git push --dry-run` and `git push --tags --dry-run` at 05:13: "Everything up-to-date", exit 0.
+- `docs-gates freshness . --pre-flight` for the three new or rewritten TODO_LIST lines: SAFE, with `--replace` for the two rewritten rows. A first attempt without `--replace` was UNSAFE for six historical items and two rewordings were needed before the header line passed.
+- `scripts/docs-annotate-pass.sh --apply` on the plan of record and TODO_LIST.md: OK and OK, exit 0; the three TODO_LIST lines are byte-identical to the pre-flighted candidates after formatting (three `grep -c -x -F -f` counts of 1).
+- A second session is active in this repo (the appshell design session): it added eight TODO_LIST rows (commit `6b53958bc`, 04:26:29) and edits its own status report.
+
+**NOT verified here:**
+
+- The result of CI run `47264955306`. By reading the local guards, two jobs are expected red (`go-tidy-stable` on the integration `go.sum` lines, `ci-preflight` by design); nothing of that run was read.
+- The hermetic integration suite (`-race`), the integration lint and the fresh-`GOMODCACHE` `go get` of `cqrs@v0.11.0` were not run. The full `pre-tag-checks.sh` was not re-run after the claim edits.
+- `shellcheck` on `scripts/pre-tag-checks.sh` was not run; only the two new scripts were checked.
+- The three BuildFlow tools behind the 29 error findings (`todo-check`, `docs-gates`, `file-size-check`) were not touched; zero commands.
+- `docs-gates freshness .` was not re-run after this session's edits to TODO_LIST.md, the plan and the 01:15 report.
+- AGENTS.md was changed only by the release-state truth pass (three edits). The environment facts found here (daemon, hooks) are NOT yet in it.
+- Who pushed `cqrs/v0.11.0` between 23:33 and 00:29 CET, and who pushed master at 05:13:20 CET: not the daemon (journal), not this session. Presumed the owner; not confirmed.
+
+## a) Fully done
+
+1. **AGENTS.md release claims brought level.** "Latest per module" names `cqrs v0.11.0`; the consumer claim reads `setup/v4.18.1 (2026-11-24, published-tag verified) pins core v0.13.0` and keeps the guard's anchors; a dated bullet records the 2026-12-03 cqrs v0.11.0 release. Daemon commit `f316682cb` (03:57:14). Evidence: `check-pin-drift.sh` 34 OK, `check-consumer-claims.sh` 9 OK.
+2. **FEATURES.md brought level.** "Shipped through cqrs **v0.11.0**" with the v0.11.0 summary; the security pin v0.13.1; the Consumers block at v0.13.0, `setup/v4.18.1`, `run_appkit.go:145-146`; the audit example marked `(v0.11.0)` instead of `(unreleased)`. Same commit. Evidence: `check-features-claims.sh` 10 claims green.
+3. **`docs/MODULE_INVENTORY.md` regenerated** with `./scripts/module-inventory.sh` (cqrs/v0.11.0, "As of 2026-12-04_02:58 UTC"); `check-module-inventory.sh` OK. Daemon commit `aeacb4fc2` (04:08:51).
+4. **TODO_LIST.md updated.** The row "cqrs: adopt the native query log" is closed with receipts (the three in-repo legs done; `query.WithClientID` stamping has no site in this module, zero hits; the cross-repo legs stay with cqrs-htmx); a "Updated: 2026-12-04" header entry; the v1.0.0 exit-criteria row now says `setup/v4.18.1` pins core v0.13.0. Pre-flight SAFE, byte parity after formatting. Daemon commit `c36601bfd` (05:11:57).
+5. **Plan of record annotated in place** (`docs/planning/2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md`): a dated update in the header, the 9.4 re-pin row, a section 10 row "cqrs re-pin", a section 11 errata bullet. Same commit.
+6. **The 01:15 report corrected in eight places**: every "the daemon pushed it" claim is struck and replaced with the evidence (config, journal, reflog). Same commit.
+7. **`scripts/check-foreign-tags.sh` written and proven**: grammar leg, orphan leg, release-window NOTE, `--self-test` in a scratch clone, fix recipe in the header. Same commit. Not wired into any venue yet (section b).
+8. **Two environment facts established from primary sources:** the daemon commits and never pushes; the tracked commit hooks do not run in this checkout.
+9. **Post-push canonical check green** for integration against proxy and sumdb (04:59:13).
+
+## b) Partially done
+
+| Item | Works now (evidence) | Still open | Blocker | Effort |
+| ---- | -------------------- | ---------- | ------- | ------ |
+| CI green on master | Claims levelled, tag on origin, run `47264955306` in flight | `check-go-tidy-stable.sh` fails on `integration`: four `go.sum` lines that tidy removes (`a-h/templ v0.3.1100`, `go-cqrs-lite/catalog/v4 v4.15.1`, each with its `/go.mod` hash), so the `go-tidy-stable` job should be red on the new run; result not read | None | S |
+| Foreign-tag guard | Script, self-test five of five, real run green, shellcheck 0, committed | Not in the `pre-tag-checks.sh` loop, not named in `tag-module.sh`, no `.githooks/pre-push`, no AGENTS line | Stop instruction | S |
+| Push-order guard | Script written, shellcheck 0, its self-test harness runs and caught the bug | BROKEN: the core pin parses into one field, so the tag becomes `v0.13.1/`; self-test fails at verdict one; real run fails on every core pin. The fix is known (a non-whitespace field separator in `pins()`) | Stop instruction | S |
+| Release close-out of cqrs v0.11.0 | Tag, proxy, gosum-canonical, claims, inventory, TODO row, plan | Hermetic integration suite and lint, fresh `go get`, tidy-stable, one full green gate run | Load 285 at 05:11 | M |
+| Docs health of this session's edits | annotate-pass OK, pre-flight SAFE, byte parity | The `docs-gates` battery was not re-run after the edits | None | S |
+| Evidence hygiene | The durable tag backup of the earlier session exists | Every log of this session is again under `/tmp/appkit-tags/s3` | None | S |
+
+## c) Not started
+
+- The `.githooks/pre-push` hook (foreign tags plus push order as a thin dispatcher over the two scripts). Designed only.
+- Wiring the two guards into `scripts/pre-tag-checks.sh` and `scripts/tag-module.sh`.
+- AGENTS.md truth pass for the environment: the daemon does not push (three bullets say it does), the hooks are not live (one bullet says they are), the foreign-tag gotcha, the hand-written guard count, the four lines the earlier passes owed.
+- The integration tidy that removes the four `go.sum` lines.
+- The BuildFlow error findings: `todo-check` (2), `docs-gates` (3), `file-size-check` (24 files).
+- `shellcheck` on `scripts/pre-tag-checks.sh`; the unused `workgo_n` in `scripts/check-go-directives.sh`; the 20 warnings.
+- The harvest of both reports' section f into TODO_LIST.md (only the closed row and the header entry landed).
+- The scan of the sibling checkouts for foreign tags; the hunt for the entry vector.
+- The two stale local branches and their git-town parent entry.
+- The upstream proposal (foreign tags and push order as BuildFlow steps).
+
+## d) Totally fucked up
+
+1. **The 01:15 report says in eight places that the daemon pushed the release tag and master. That is false.** The daemon's config has `auto_push: false`, its journal shows no push since its 2026-12-02 14:41 start, and every push in the reflog came from this checkout by hand. Root cause: AGENTS.md says "the daemon pushes tags" in three bullets and I repeated it without reading the daemon's config. The report is corrected inline; AGENTS.md is not, so the next session inherits the same myth until item 6 of section f lands.
+2. **The tracked commit hooks do not run.** `core.hooksPath` is set in no git config file this checkout reads; `.git/hooks/pre-commit` is an inert stub. Nothing of `.githooks/pre-commit` (directives, dependabot parity, workspace charter, SSE protocol, agents deps, module licences, features claims, response drain, staged tidy-stability, `bash -n`, touched-module build) has run for a commit in this repo, while AGENTS.md calls them LIVE. Severity medium: most classes have a CI twin, but the pre-commit legs added on 2026-11-23 guard nothing. Since when: unknown; none of the four home-manager generations carries the key, so it most likely lived in `~/.gitconfig` and was lost when a tool rewrote that file. Owner-side fix (SystemNix module or per checkout).
+3. **`scripts/check-push-order.sh` is committed broken** (`c36601bfd`): it fails every core pin. It is wired nowhere, so nothing consumes it, but it sits under a `check-` name in `scripts/` and history calls it "chore: auto-commit 6 changed file(s)". The self-test did its job; the stop instruction landed before the fix.
+4. **`integration/go.sum` carries four fossilized lines.** `check-go-tidy-stable.sh` is red on them (seen at 00:16 as a two-line diff, at 04:59 as four). With the claims levelled this is the one real red leg left, and it keeps the `go-tidy-stable` CI job red on the run that the 05:13 push started.
+5. **Two sessions edited TODO_LIST.md within minutes of each other** (the appshell session's eight rows at 04:26, my three lines shortly after). No edit was lost (byte parity proven after formatting), but nothing announces an active session, and my first attempt addressed a row by line number and hit the wrong one after the insert.
+6. **My own mistakes this session:**
+   - Evidence again under `/tmp` (`/tmp/appkit-tags/s3`), the habit three reports of this series already flagged.
+   - A line-number `sed` on TODO_LIST.md produced a candidate from the wrong row; caught by a count check before anything was written.
+   - Two em dashes in the first draft of the new guard script; removed before the shellcheck run.
+   - `env | grep` is blocked in this permission mode; switched to `printenv`.
+   - The first docs-gates pre-flight judged two rewritten rows as new lines and reported six false drifts; `--replace` is the right flag for a rewritten line.
+   - About twenty minutes went into SystemNix (another repo) tracing `hooksPath` before any of it was written down.
+   - Sequencing: the edits that turn CI green are levelled, but the report was again written on request rather than at the moment the facts settled.
+
+## e) What we should improve
+
+1. **Read the machine before describing it.** The daemon's config and journal cost two commands and overturned a claim that AGENTS.md had carried for weeks. Any "X pushes", "X runs" sentence gets its source and a date.
+2. **Environment claims in AGENTS.md need a re-verify date.** "Hooks are LIVE" and "the daemon pushes tags" both rotted silently; a dated line is checkable, an undated one is folklore.
+3. **One home for "what leaves the checkout" guards: a pre-push hook.** Foreign tags and push order both belong in front of `git push`, where `git town sync` and the release ritual pass.
+4. **A `--self-test` flag on every new guard.** The push-order self-test caught a parse bug within a minute of writing it; the foreign-tag self-test produced the born-red proof the report format asks for.
+5. **Evidence under `~/.cache/go-appkit/<topic>/` from the first command**, and the AGENTS line that says so. Owed since the seventh pass of the native-query-log series.
+6. **A convention for concurrent sessions in one repo**: re-read a living doc right before every edit, land with content anchors, prove parity after; a visible "session active" note would cost one line.
+7. **Name the guard loop, not its size.** "The thirteen standing guards" is false (seventeen run) the moment a guard is added.
+8. **The daemon's commit messages.** Its journal shows the message generator failing (`dial tcp 127.0.0.1:52625: connect: connection refused`) and falling back to "chore: auto-commit N changed file(s)"; real fixes land under that text.
+
+## f) Up to 30 things to get done next
+
+Impact first. Items 1 to 6 finish this session's work; none is in TODO_LIST.md yet.
+
+1. Fix `pins()` in `scripts/check-push-order.sh` (one non-whitespace separator per pin), self-test five of five, real run green on HEAD. Critical, S, Bug. <!-- fresh:skip -->
+
+2. Integration: hermetic `GOWORK=off GOTOOLCHAIN=go1.27.4 go mod tidy` in `integration/` to drop the four `go.sum` lines, `check-go-tidy-stable.sh` green, then the `go-tidy-stable` job green on the next push. Critical, S, Quality. <!-- fresh:skip -->
+
+3. Read CI run `47264955306` job by job (`gh run view <id> --repo LarsArtmann/go-appkit > file`); rerun a failed job only for a network flake; expected reds after item 2: `ci-preflight` alone. Critical, S, Quality. <!-- fresh:skip -->
+
+4. Wire both guards: `check-foreign-tags.sh` and `check-push-order.sh` into the standing-guard loop of `scripts/pre-tag-checks.sh` (loop plus header), and the push-order call in front of the push in `scripts/tag-module.sh`. Critical, S, Feature. <!-- fresh:skip -->
+
+5. Write `.githooks/pre-push` as a thin dispatcher (foreign tags when tags are pushed, push order when master is pushed); it stays inert until item 7 is decided. High, S, Feature. <!-- fresh:skip -->
+
+6. AGENTS.md truth pass (167 of 220 lines today): the daemon does not push (three bullets), the hooks are not live (one bullet), the foreign-tag gotcha with the two guards and the self-test flags, the guard-loop wording, the four owed lines (client-id stamping has no site in this module; the `cqrs/audit.go` top comment names the native writer; go-cqrs-lite pins are invisible to `check-pin-drift.sh`; evidence off `/tmp`). High, S, Documentation. <!-- fresh:skip -->
+
+7. Owner: restore `core.hooksPath=.githooks` (SystemNix module or per checkout), or decide the hooks stay off and `buildflow` by hand is the gate; TODO row with `repo: SystemNix`. High, S, Infrastructure. <!-- fresh:skip -->
+
+8. Hermetic integration suite (`GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1` in `integration/`), the integration lint under a quiet box, and the fresh-`GOMODCACHE` `go get github.com/larsartmann/go-appkit/cqrs@v0.11.0`. High, M, Quality. <!-- fresh:skip -->
+
+9. One full green run of `./scripts/pre-tag-checks.sh cqrs/v0.11.0` after items 2 and 4 (the tag shipped without one). High, S, Quality. <!-- fresh:skip -->
+
+10. `docs-gates freshness .` and `docs-gates run .` after this session's edits; then the BuildFlow `docs-gates` legs named in the 29 findings. High, M, Documentation. <!-- fresh:skip -->
+
+11. Harvest section f of this report and of the 01:15 report into TODO_LIST.md, deduped against the appshell rows, every line pre-flighted (`--replace` for a rewritten row). High, M, Documentation. <!-- fresh:skip -->
+
+12. `shellcheck scripts/pre-tag-checks.sh`; remove the unused `workgo_n` in `scripts/check-go-directives.sh`; then `buildflow -s shellcheck --format finding` for the remaining warnings. Medium, S, Quality. <!-- fresh:skip -->
+
+13. `buildflow -s todo-check --format finding`; read `httpx/httpxtest/assert_test.go` lines 13 and 48; fix the text or file a BuildFlow issue. High, S, Quality. <!-- fresh:skip -->
+
+14. `file-size-check` (24 files over 350 lines): owner decision (question 2), then split or configure. High, L, Refactor. <!-- fresh:skip -->
+
+15. Find the entry vector of the 1030 foreign tags (question 3); until known, `check-foreign-tags.sh` is the net. High, M, Bug. <!-- fresh:skip -->
+
+16. Scan the sibling checkouts (go-cqrs-lite, cqrs-htmx, PapDashboard, BuildFlow) for local tags missing on their origin: `git for-each-ref` against `git ls-remote --tags origin`. Medium, S, Bug. <!-- fresh:skip -->
+
+17. Decide `sync-tags` in `git-town.toml` and write the answer into the release ritual (carried: 01:15 question 3). Medium, S, Process. <!-- fresh:skip -->
+
+18. Draft the upstream ask: foreign tags and push order as BuildFlow steps (fleet value); filing stays the owner's. Medium, S, Feature. <!-- fresh:skip -->
+
+19. A daily venue for `check-features-claims.sh` and the newest-published leg of `check-consumer-claims.sh` (CI schedule or pre-commit), so a claim cannot rot for ten days. Medium, M, Quality. <!-- fresh:skip -->
+
+20. One release-window shape for `check-go-tidy-stable.sh` and `check-gosum-canonical.sh` (today one goes red, the other says DEFERRED). Medium, S, Quality. <!-- fresh:skip -->
+
+21. A committed self-test for the tagged-artifact section of `pre-tag-checks.sh` (the floor check drifted for ten days). Medium, S, Quality. <!-- fresh:skip -->
+
+22. Move `/tmp/appkit-tags`, `/tmp/appkit-tags/s3` and `/tmp/appkit-ci` to `~/.cache/go-appkit/tag-cleanup-2026-12-03/`; trash the extracted `cqrs/v0.10.0` tree under `/tmp/appkit-tags/old`. Low, S, Cleanup. <!-- fresh:skip -->
+
+23. Delete or keep `chore/otel-go-floor` and `chore/otel-go-floor-2` and the `git-town-branch.chore/otel-go-floor.parent` entry. Low, S, Cleanup. <!-- fresh:skip -->
+
+24. The daemon's message provider at `127.0.0.1:52625` is refused (journal); owner-side: bring it back or accept heuristic messages (carried from e8). Medium, S, Process. <!-- fresh:skip -->
+
+25. A concurrent-session protocol for this repo (e6), written into AGENTS.md. Medium, S, Process. <!-- fresh:skip -->
+
+26. Carried from the 01:15 report, not re-verified: the 48 erraudit warnings (one triage), the 17 library-policy warnings (a verdict per line), `encoding/json/v2` in `config/file.go` and `httpx/bind.go`. Low, M, Quality. <!-- fresh:skip -->
+
+27. Carried: a retry or an annotation for the `sum.golang.org` stream error in `proxy-smoke`. Low, S, Quality. <!-- fresh:skip -->
+
+28. Carried, owner-only: the `SSH_PRIVATE_KEY` Actions secret (the existing P1 row). Medium, S, Infrastructure. <!-- fresh:skip -->
+
+29. Carried: the quiet-run ceiling (time-boxed pinned run). Medium, S, Process. <!-- fresh:skip -->
+
+30. Carried from the eleventh pass, not re-verified: go-cqrs-lite CI run `47138610305`, the go-cqrs-lite Benchmarks workflow, the cqrs-htmx root release and stage 2, the recipe 2.53 snippet check. Low, M, Quality. <!-- fresh:skip -->
+
+## g) Questions I can not answer myself
+
+1. **Are the commit hooks off on purpose?** `core.hooksPath` is set in no git config file this checkout reads, so `.githooks/` has not run for any commit here, while AGENTS.md calls the hooks live. Did you remove the override (you now run `buildflow` by hand before pushing), or should it come back, machine-wide through SystemNix or per checkout? What I tried: every config origin (`git config --list --show-origin`), all four `hm_gitconfig` generations in the nix store, SystemNix `platforms/common/programs/git.nix`, the SystemNix checkout (has it set locally), the text of `.git/hooks/pre-commit` (calls itself inert).
+2. **`file-size-check`: split the 24 files or configure the tool?** Carried from the 01:15 report, still open, and it keeps a plain `buildflow` run at exit 1. Splitting is API-neutral but touches the file tables in the docs and the art-dupl baseline; a threshold in `.buildflow.yml` is a policy call.
+3. **Did you run the two pushes I can not attribute, and did you import the go-cqrs-lite tags?** `cqrs/v0.11.0` reached origin between 23:33 and 00:29 CET and master went out at 05:13:20 CET; neither was the daemon and neither was this session. And the 1030 foreign tags were in this checkout by 17:36 CET. What I tried: the daemon journal (no push), the `origin/master` reflog, `FETCH_HEAD`, the tag reflogs (none exist), the zsh history.
+
+## Notes for the harvest
+
+Section f carries `<!-- fresh:skip -->` on every item, as the earlier reports of this series do. The items are open. Of TODO_LIST.md only the closed cqrs row and the 2026-12-04 header entry landed; the rows for items 2 to 25 are not written.
