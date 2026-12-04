@@ -120,6 +120,7 @@ BEGIN {
 	files = 0
 	allowed = 0
 	prev = ""
+	open_subst = 0
 }
 function trimmed(text,   t) {
 	t = text
@@ -199,12 +200,33 @@ function mutation(line, opener,   s, from, start, gpos, rest, word, m) {
 	}
 	return 0
 }
-FNR == 1 { prev = ""; files++ }
+FNR == 1 { prev = ""; files++; open_subst = 0 }
 /^[[:space:]]*$/ { next }
 /^[[:space:]]*#/ { prev = $0; next }
 {
 	line = $0
-	if (!match(line, /\$\(|`/) || !mutation(line, RSTART)) {
+	hit = 0
+	if (open_subst && line ~ /^[[:space:]]*\)/) {
+		# the substitution closes on this line; the line itself goes through
+		# the normal per-line scan below
+		open_subst = 0
+	}
+	if (open_subst && mutation(line, 1)) {
+		# an opener ended the previous line: judge this line (comment lines
+		# included) as if the opener stood at column 1
+		hit = 1
+	}
+	if (!open_subst && line ~ /^[[:space:]]*#/) {
+		prev = $0
+		next
+	}
+	if (!open_subst && line ~ /\$\([[:space:]]*$/) {
+		# the opener sits at the end of the line and its command follows on
+		# the next lines; kept simple, no bracket counting: the first line
+		# that starts with ) closes it again
+		open_subst = 1
+	}
+	if (!hit && (!match(line, /\$\(|`/) || !mutation(line, RSTART))) {
 		prev = line
 		next
 	}
@@ -492,6 +514,16 @@ selftest() {
 	fi
 	check 25 "explicit .py file argument is scanned" 1 0 "$fx/doc.py:1" "$fx/doc.py"
 	check 26 "extension-less shebang file is scanned" 1 0 "$fx/hookfile:2" "$fx/hookfile"
+
+	# (w) an opener at the end of a line with its command on the next line is
+	# judged across the break
+	# guard-allow: self-test fixture that holds a cross-line push as text
+	put w.sh $'msg="$(\n    git push origin master\n)"'
+	check 27 "opener at end of line, push on the next line" 1 0 "$fx/w.sh:2" "$fx/w.sh"
+
+	# (x) the same shape with a read-only command is not flagged
+	put x.sh $'msg="$(\n    git rev-parse HEAD\n)"'
+	check 28 "opener at end of line, rev-parse on the next line" 0 0 "" "$fx/x.sh"
 
 	# born_red <n> <commit> <label> <needle> : the real file as <commit> has it
 	# must flag exactly one line, the one carrying <needle>. SKIP when the
