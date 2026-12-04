@@ -477,8 +477,8 @@ selftest() {
 	# guard-allow: self-test fixture that holds a branch deletion as text
 	put hookfile 'gone=$(git branch -D gone)'
 	out="$(collect_path "$fx")"
-	if [[ "$out" == *"$fx/hookfile"* && "$out" != *"$fx/doc.py"* ]] \
-		&& [[ "$(collect_path "$fx/doc.py")" == "$fx/doc.py" ]]; then
+	if [[ "$out" == *"$fx/hookfile"* && "$out" != *"$fx/doc.py"* ]] &&
+		[[ "$(collect_path "$fx/doc.py")" == "$fx/doc.py" ]]; then
 		echo "ok 24 (directory mode: shebang file in, .py out, explicit file always)"
 	else
 		echo "FAIL 24 (directory mode): unexpected file list"

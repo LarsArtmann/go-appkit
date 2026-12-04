@@ -501,7 +501,36 @@ while read -r mod want; do
 	fi
 done <<<"$pins"
 
-# 2b) Cross-repo contract pins (cqrs-htmx, go-sse, ssetest, httputil) ==
+# 2b) go-cqrs-lite pins: integration/go.mod pins PUBLISHED tags of the
+#     go-cqrs-lite family (separate LarsArtmann/go-cqrs-lite repository,
+#     tag grammar "<path>/vX.Y.Z"). On 2026-12-03/04 a session worked with
+#     go-cqrs-lite tags that existed in one local checkout only; a pin at
+#     such a tag would have broken every consumer build with "unknown
+#     revision" and nothing would have said so. One ls-remote roundtrip
+#     against the public repo gives the published list. Verdict per direct
+#     pin: tag published = OK, newer published tag of the same module = a
+#     loud NOTE (upgrade available, never a failure), tag published
+#     nowhere = FAIL. Offline rule: an empty origin list degrades to this
+#     repository's local tags in the go-cqrs-lite grammar with a loud
+#     NOTE; no tag source at all skips with a loud NOTE and never fails.
+cqrs_pins="$(go_cqrs_lite_direct_pins "$go_mod")"
+if [[ -z "$cqrs_pins" ]]; then
+	fail "no direct go-cqrs-lite requires found in $go_mod"
+fi
+cqrs_origin_tags="$(git ls-remote --tags https://github.com/LarsArtmann/go-cqrs-lite.git 2>/dev/null | sed -n 's|.*refs/tags/\([^^]*\)$|\1|p' || true)"
+cqrs_local_tags=""
+if [[ -z "$cqrs_origin_tags" ]]; then
+	# Offline: this repository's own tags in the go-cqrs-lite grammar stand
+	# in for the origin list (the 2026-12-03/04 incident tags were imported
+	# into this checkout once, so local tags can still catch a
+	# nowhere-published pin). The family tags of THIS repository
+	# (cqrs/v..., systemd/v...) match the same grammar; the fallback is
+	# best effort by design.
+	cqrs_local_tags="$(git tag -l | grep -E '/v[0-9]+\.[0-9]+\.[0-9]+([-+][^/]*)?$' || true)"
+fi
+check_go_cqrs_lite_pins "$cqrs_pins" "$cqrs_origin_tags" "$cqrs_local_tags"
+
+# 2c) Cross-repo contract pins (cqrs-htmx, go-sse, ssetest, httputil) ==
 #     newest PUBLISHED version. The 2026-09-28 audit found cqrs-htmx pinned
 #     at v4.9.0 while v4.12.0 was latest — nothing guarded cross-repo pins,
 #     so integration was NOT testing what a fresh consumer resolves. These
