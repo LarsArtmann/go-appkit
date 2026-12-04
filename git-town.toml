@@ -2,6 +2,14 @@
 
 # See https://www.git-town.com/configuration-file for details
 
+# Tags leave this repository only through the release commands
+# (scripts/tag-module.sh and the pre-tag gate's explicit push). A sync must
+# never upload a stray or pre-release tag: git town sync pushes every local
+# tag by default (proven 2026-12-04 with a scratch dry run), which is how
+# throwaway tags reached origin.
+
+sync-tags = false
+
 [branches]
 main = "master"
 

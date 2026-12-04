@@ -22,9 +22,10 @@
 #      fail with "unknown revision" and nothing would say so). A newer
 #      published tag of the same module is a loud NOTE, never a failure.
 #      Offline rule: an empty go-cqrs-lite origin list degrades the check
-#      to this repository's local tags in the go-cqrs-lite grammar (loud
-#      NOTE); with no tag source at all it skips with a loud NOTE and
-#      never fails.
+#      to local tags of the pinned go-cqrs-lite module paths (loud NOTE);
+#      when even that list is empty (the normal clean checkout) section
+#      2b is skipped with a loud NOTE and a "check skipped (offline)"
+#      summary. Offline never fails a pin.
 #   3. Root go.mod and go.work declare the same go directive (catches: the
 #      accidental go 1.27.1 directive bump that broke every local
 #      workspace command on 2026-09-17).
@@ -139,6 +140,31 @@ go_cqrs_lite_direct_pins() {
 		/^\)/         {inreq = 0}
 		inreq && $1 ~ /^github\.com\/larsartmann\/go-cqrs-lite\// && $0 !~ /\/\/ indirect/ {print $1 " " $2}
 	' "$go_mod"
+}
+
+# go_cqrs_lite_local_tags <pins>: the offline fallback tag source. Prints
+# every LOCAL tag of the form "<path>/vX.Y.Z" for one of the pinned module
+# paths (the 2026-12-03/04 incident tags were imported into this checkout
+# once, so local tags can still catch a nowhere-published pin offline).
+# Tags of THIS repository's own family modules share the surface grammar
+# (systemd/v0.2.0, cqrs/v1.0.0) but are not go-cqrs-lite tags; scoping to
+# the pinned paths keeps the fallback list empty in the normal clean
+# checkout, so an offline run skips section 2b instead of failing every
+# pin against unrelated family tags.
+go_cqrs_lite_local_tags() {
+	local pins="$1" mod path pattern tag
+	local out=""
+	while read -r mod _; do
+		[[ -n "$mod" ]] || continue
+		path="${mod#github.com/larsartmann/go-cqrs-lite/}"
+		path="${path%/v[0-9]*}" # the /vN major suffix is not part of the tag
+		pattern="$path/v[0-9]*"
+		while IFS= read -r tag; do
+			[[ -n "$tag" ]] || continue
+			out+="$tag"$'\n'
+		done < <(git tag -l -- "$pattern")
+	done <<<"$pins"
+	printf '%s' "$out"
 }
 
 # check_go_cqrs_lite_pins <pins> <origin-tags> <local-tags>: one verdict
