@@ -151,12 +151,12 @@ session's green close-out (tip `0ebbb38`, tip-CI verified clean-except-designed-
 ## f) NEXT (in queue, per TODO_LIST)
 
 ~~1. **C5 20.2** — folded-contract implementation per the design note
-   (cqrs train → realtime train → integration discriminator E2E).~~ done at `b4ff7b730` (cqrs NotifyFolded shipped as cqrs v0.9.0 and realtime FoldedSource as realtime v0.2.0, both tags at this commit, plus the integration discriminator E2E integration/folded_e2e_test.go; both module CHANGELOGs 2026-11-08)
+(cqrs train → realtime train → integration discriminator E2E).~~ done at `b4ff7b730` (cqrs NotifyFolded shipped as cqrs v0.9.0 and realtime FoldedSource as realtime v0.2.0, both tags at this commit, plus the integration discriminator E2E integration/folded_e2e_test.go; both module CHANGELOGs 2026-11-08)
 ~~2. **W3 remainder** — B3/B4/B5/B7 into httpx (one train each or batched).~~ done at httpx v0.2.0 (B3 WrapWriter, B4 Conditional, B5 go-codec negotiation, B7 WriteDeadline; httpx CHANGELOG 0.2.0 2026-11-08)
 3. **H8 + auth-bridge owner decisions** — both memos packaged and open;
-   B6/B8 and the preset auth leg gate on them. → routed — TODO_LIST "Auth-bridge DECISION" (still open there; the H8 half is answered - the core CHANGELOG [Unreleased] route registry seam with Service.Routes, endpoints.go at `7eca670d2`, pinned by endpoints_test.go)
+B6/B8 and the preset auth leg gate on them. → routed — TODO_LIST "Auth-bridge DECISION" (still open there; the H8 half is answered - the core CHANGELOG [Unreleased] route registry seam with Service.Routes, endpoints.go at `7eca670d2`, pinned by endpoints_test.go)
 4. The rest of the 08:50 queue (A1 template repo when the owner creates
-   it, consumer-repo recipes, watches, machine-ops 🔒). → routed — TODO_LIST P2 "Machine ops (from the 2026-11-02 12-25 release-train report)" (still open there; the consumer-repo recipes leg lives in the adoption-wave recipes row, the watches in the watchlist rows; the A1 template-repo leg itself SHIPPED 2026-11-21 - go-service-template created, filled and dogfood-probed per the scaffold row)
+it, consumer-repo recipes, watches, machine-ops 🔒). → routed — TODO_LIST P2 "Machine ops (from the 2026-11-02 12-25 release-train report)" (still open there; the consumer-repo recipes leg lives in the adoption-wave recipes row, the watches in the watchlist rows; the A1 template-repo leg itself SHIPPED 2026-11-21 - go-service-template created, filled and dogfood-probed per the scaffold row)
 
 ## g) QUESTIONS for the owner (carried — all recorded in TODO_LIST)
 
