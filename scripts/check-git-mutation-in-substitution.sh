@@ -6,8 +6,15 @@
 # or backticks whose opener appears at or before the `git` word, and whose
 # subcommand is push commit tag reset checkout restore clean rm mv branch
 # config remote worktree stash rebase merge pull add update-ref symbolic-ref
-# notes filter-branch replace am cherry-pick revert. For `tag` every form is
-# mutating except `-l` and `--list` (`-d` deletes, so it is flagged).
+# notes filter-branch replace am cherry-pick revert. A read-only FIRST form
+# passes: branch with any option but -d -D -m -M -c -C -u --delete --move
+# --copy --set-upstream-to --unset-upstream --edit-description (a bare name
+# still creates the branch); config --get --get-all --get-regexp
+# --get-urlmatch --list -l --name-only --show-origin --show-scope, or a bare
+# key without a value directly followed by the end of the command (`git
+# config core.hooksPath)` reads, `git config k v` writes); stash list and
+# show; remote -v --verbose show get-url; worktree list; tag -l and --list
+# (-d deletes).
 #
 # WHY: for 27 days scripts/check-gosum-canonical.sh carried a pushing hint as
 # a command substitution. The history, in three commits:
