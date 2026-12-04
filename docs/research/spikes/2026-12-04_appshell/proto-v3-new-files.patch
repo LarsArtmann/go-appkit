@@ -1,0 +1,2202 @@
+diff --git a/go.mod b/go.mod
+new file mode 100644
+index 0000000..4211696
+--- /dev/null
++++ b/go.mod
+@@ -0,0 +1,18 @@
++module github.com/larsartmann/go-appkit/appshell
++
++go 1.27
++
++require (
++	github.com/a-h/templ v0.3.1100
++	github.com/larsartmann/go-error-family v0.12.0
++	github.com/larsartmann/templ-components v1.28.0
++	github.com/larsartmann/templ-components/datastar v1.28.0
++	github.com/larsartmann/templ-components/icons v1.28.0
++	github.com/larsartmann/templ-components/utils v1.28.0
++)
++
++require (
++	github.com/Oudwins/tailwind-merge-go v0.2.3 // indirect
++	github.com/larsartmann/go-datastar/static v0.8.0 // indirect
++	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
++)
+diff --git a/go.sum b/go.sum
+new file mode 100644
+index 0000000..aa23112
+--- /dev/null
++++ b/go.sum
+@@ -0,0 +1,24 @@
++github.com/Oudwins/tailwind-merge-go v0.2.3 h1:RCiZ/DlLpoJnE5QSs1sRPDtIs3We0RQpsLH7bBWfbUI=
++github.com/Oudwins/tailwind-merge-go v0.2.3/go.mod h1:kkZodgOPvZQ8f7SIrlWkG/w1g9JTbtnptnePIh3V72U=
++github.com/a-h/templ v0.3.1100 h1:lQhjVs1IL+M6QWUvojaFBd21+kzwATppSyWkWB9oHoM=
++github.com/a-h/templ v0.3.1100/go.mod h1:j1WAOR7749mlo1AxFLQ7qbDFW5VwyoqszRTlKqEHN9M=
++github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
++github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
++github.com/larsartmann/go-datastar/static v0.8.0 h1:pncsjORsZ3tPFBf3eX8HN5IJcxQtxQgz9ngwNVPEO88=
++github.com/larsartmann/go-datastar/static v0.8.0/go.mod h1:t981dvnOKLlKU/Bo8BXlQSgwnifi18t+qtOkFNPfba8=
++github.com/larsartmann/go-error-family v0.12.0 h1:HEtocvwaPe9udDusqDqV0pxN9Wx98KHQBK0MEHZupzg=
++github.com/larsartmann/go-error-family v0.12.0/go.mod h1:gB43rKC69SoPilihuze43OFqKYMGQxDNUi/25PF9MgE=
++github.com/larsartmann/templ-components v1.28.0 h1:/OlDn7Q8clY9eYPTkfA/wxgS6NLRfZoWQM4GgUWwGXU=
++github.com/larsartmann/templ-components v1.28.0/go.mod h1:LRBBe7fW/llm8rexQtPpONUcmvEG+Zkt56zkFhgrWXI=
++github.com/larsartmann/templ-components/datastar v1.28.0 h1:Fp07emx7MsIgHIuUk2rSg0gRbgzn7xl31aHKBWzXJR4=
++github.com/larsartmann/templ-components/datastar v1.28.0/go.mod h1:0jtozwVRs6rPA8PuihfFF1tijCDYJIBlKTevSLKIccI=
++github.com/larsartmann/templ-components/htmx v1.28.0 h1:HOezoEw4BO4RsRyf+jDojz5+P2WsGQ4CMYM6K4GoeG0=
++github.com/larsartmann/templ-components/htmx v1.28.0/go.mod h1:iAmF+OXcXOQnyvc5A5ceFK1vvhqLrW4dLaMKRSOlhcc=
++github.com/larsartmann/templ-components/icons v1.28.0 h1:+rrhnylgGtimIv+RD/NCFDt9UCIiqAcGspIxii+3wW8=
++github.com/larsartmann/templ-components/icons v1.28.0/go.mod h1:1fIh+C9kTsAyyCanK0kq47+pYUXu4tVxnNSSRlJfCcw=
++github.com/larsartmann/templ-components/utils v1.28.0 h1:r/JLBs3xHjj7szN9HR24j36UnhW/kdC8Sqdk+nynjaY=
++github.com/larsartmann/templ-components/utils v1.28.0/go.mod h1:xoFOtJotCmMvhoClHVGMghnR1JjVc+BEh/YZDRKpZr0=
++github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
++github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
++go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=
++go.yaml.in/yaml/v3 v3.0.6/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
+diff --git a/appshell.go b/appshell.go
+new file mode 100644
+index 0000000..0dbcfd9
+--- /dev/null
++++ b/appshell.go
+@@ -0,0 +1,1315 @@
++// Package appshell is a throwaway prototype of a UI composition shell: an
++// app declares its pages once, Build freezes them into a concurrent-safe
++// value, and the shell projects them into navigation surfaces, mounts the
++// routes and serves each page as a full document or a script-free partial.
++//
++// This file is a spike. It is not the module.
++package appshell
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"fmt"
++	"html"
++	"io"
++	"maps"
++	"net/http"
++	"net/url"
++	"slices"
++	"strings"
++
++	"github.com/a-h/templ"
++	errorfamily "github.com/larsartmann/go-error-family"
++	"github.com/larsartmann/templ-components/datastar"
++	"github.com/larsartmann/templ-components/display"
++	"github.com/larsartmann/templ-components/icons"
++	"github.com/larsartmann/templ-components/layout"
++	"github.com/larsartmann/templ-components/navigation"
++	"github.com/larsartmann/templ-components/utils"
++	"github.com/larsartmann/templ-components/utils/wire"
++)
++
++// PageID brands one destination of the shell (a Page or a Link).
++type PageID string
++
++// GateName is a gate the app declared at boot.
++type GateName string
++
++// SectionID is a navigation group the app declared at boot.
++type SectionID string
++
++// Access is what a gate decides for one request.
++type Access int8
++
++const (
++	// AccessHide omits the page from navigation; its handler answers 404.
++	AccessHide Access = iota
++	// AccessLock keeps the page listed; it renders its locked state.
++	AccessLock
++	// AccessAllow runs the page's Render.
++	AccessAllow
++)
++
++// Gate decides, per request, what a caller may see of a page.
++type Gate func(*http.Request) Access
++
++// NavEntry lists a destination in the navigation.
++type NavEntry struct {
++	Label      string    // empty = the page title
++	Section    SectionID // "" = ungrouped
++	Order      int
++	AlsoActive []string // extra path prefixes that keep this row lit
++	Badge      func(*http.Request) templ.Component
++}
++
++// Page is a destination the shell serves.
++type Page struct {
++	ID          PageID
++	Pattern     string // stdlib pattern, "GET /history"
++	Title       string
++	Description string
++	Icon        icons.Name
++	Nav         *NavEntry     // nil = detail page, not listed
++	Requires    GateName      // "" = public
++	CarryParams []string      // query params nav hrefs carry across page switches
++	Href        func() string // wins over the href derived from Pattern
++	Render      func(*http.Request) (templ.Component, error)
++}
++
++// Link is a destination the shell only points at: the app or another library serves it.
++type Link struct {
++	ID          PageID
++	Href        string
++	Title       string
++	Description string
++	Icon        icons.Name
++	Nav         *NavEntry
++	Requires    GateName
++}
++
++// Section is a navigation group.
++type Section struct {
++	ID    SectionID
++	Label string
++	Order int
++}
++
++// Slot names a region of the frame an app can contribute to.
++type Slot string
++
++const (
++	SlotHeaderStatus Slot = "header-status"
++	SlotHeaderAction Slot = "header-action"
++	SlotFooter       Slot = "sidebar-footer"
++	SlotTail         Slot = "tail"
++)
++
++var knownSlots = map[Slot]struct{}{
++	SlotHeaderStatus: {}, SlotHeaderAction: {}, SlotFooter: {}, SlotTail: {},
++}
++
++// AssetKind distinguishes scripts from stylesheets.
++type AssetKind uint8
++
++const (
++	AssetScript AssetKind = iota
++	AssetStylesheet
++)
++
++// Asset is one head asset of every document.
++type Asset struct {
++	URL    string
++	Kind   AssetKind
++	Defer  bool
++	Nonced bool
++}
++
++// SlotContribution renders into one slot of the frame.
++type SlotContribution struct {
++	Slot   Slot
++	Order  int
++	Render func(*http.Request) templ.Component
++}
++
++// Contributor mounts itself into a Builder.
++type Contributor interface {
++	Name() string
++	Mount(*Builder) error
++}
++
++// Router registers one route and records it; errors carry the pattern.
++type Router interface {
++	Handle(pattern string, handler http.Handler, summary string) error
++}
++
++// Runtimes selects the client runtime(s) a document loads.
++type Runtimes uint8
++
++const (
++	RuntimesNone Runtimes = iota
++	RuntimesHTMX
++	RuntimesDatastar
++	RuntimesBoth
++)
++
++// NavWiring selects how the sidebar navigation talks to the server.
++type NavWiring uint8
++
++const (
++	NavPlain       NavWiring = iota // plain links
++	NavBoost                        // hx-boost on the sidebar wrapper
++	NavPartialSwap                  // explicit hx-get + hx-push-url per item
++)
++
++// ThemePolicy selects how the dark-mode theme reaches the browser.
++type ThemePolicy uint8
++
++const (
++	ThemeScript  ThemePolicy = iota // library theme script
++	ThemeCookie                     // served through the hooks
++	ThemePreload                    // served through the hooks
++)
++
++// CSPPosture selects how scripts pass a Content-Security-Policy.
++type CSPPosture uint8
++
++const (
++	CSPNonce CSPPosture = iota
++	CSPNoInline
++)
++
++// MobileNav selects the navigation surface below the desktop breakpoint.
++type MobileNav uint8
++
++const (
++	MobileDrawer MobileNav = iota
++	MobileRail
++	MobileStrip
++)
++
++// PartialDetector reports whether a request wants the content region only.
++type PartialDetector func(*http.Request) bool
++
++// hxHistoryRestoreHeader marks htmx's history restore, which needs a full
++// document although the request also carries Hx-Request.
++const hxHistoryRestoreHeader = "HX-History-Restore-Request"
++
++const (
++	contentIDDefault = "content"
++	navRegionSuffix  = "-nav"
++	navAriaLabel     = "Navigation"
++	serverMessage    = "Something went wrong."
++)
++
++// ByRuntimeHeader reports a partial for every htmx or Datastar request that
++// is not a history restore (a restore re-renders the whole document).
++func ByRuntimeHeader() PartialDetector {
++	return func(r *http.Request) bool {
++		if r.Header.Get(hxHistoryRestoreHeader) == "true" {
++			return false
++		}
++
++		return wire.IsHTMX(r) || wire.IsDatastar(r)
++	}
++}
++
++// ByQueryParam reports a partial when name is present in the query.
++func ByQueryParam(name string) PartialDetector {
++	return func(r *http.Request) bool { return r.URL.Query().Has(name) }
++}
++
++// NotSecFetchNavigate reports a partial unless Sec-Fetch-Mode is "navigate".
++// spike: taken literally, a request without a Sec-Fetch-Mode header (curl,
++// server-side fetch) counts as a partial; the app picks its detector.
++func NotSecFetchNavigate() PartialDetector {
++	return func(r *http.Request) bool { return r.Header.Get("Sec-Fetch-Mode") != "navigate" }
++}
++
++// ByURLPrefix reports a partial for paths starting with prefix.
++func ByURLPrefix(prefix string) PartialDetector {
++	return func(r *http.Request) bool { return strings.HasPrefix(r.URL.Path, prefix) }
++}
++
++// Any reports a partial when any detector does; nil detectors are ignored.
++func Any(detectors ...PartialDetector) PartialDetector {
++	return func(r *http.Request) bool {
++		for _, d := range detectors {
++			if d != nil && d(r) {
++				return true
++			}
++		}
++
++		return false
++	}
++}
++
++// PageMeta describes one destination to the frame and the hooks.
++type PageMeta struct {
++	ID          PageID
++	Title       string
++	Description string
++	Href        string
++	Pattern     string // "" for a Link
++	Icon        icons.Name
++	Served      bool // false for a Link
++}
++
++// Config configures the shell.
++type Config struct {
++	Runtimes    Runtimes
++	NavWiring   NavWiring
++	Partial     PartialDetector // nil = ByRuntimeHeader()
++	Theme       ThemePolicy
++	CSP         CSPPosture
++	Mobile      MobileNav
++	ContentID   string                                // id of the content region; default "content"
++	Title       func(PageMeta) string                 // document title; default = page title
++	Nonce       func(*http.Request) string            // the per-request CSP nonce
++	CSRFHeaders func(*http.Request) map[string]string // JSON-encoded into the body's hx-headers; empty omits the attribute
++	HeadExtra   func(*http.Request) templ.Component   // extra head content (a meta tag, a config script)
++	BodyClass   func(*http.Request) string
++	Wrap        func(Page, http.Handler) http.Handler           // per-page middleware, applied at Mount; nil = identity
++	ErrorView   func(http.ResponseWriter, *http.Request, error) // nil = a built-in text view
++	LockView    func(PageMeta, *http.Request) templ.Component   // nil = a built-in locked card
++	LockBanner  func(*http.Request) templ.Component             // rendered above the frame on documents
++}
++
++// Rejection is the one error type the shell returns. It names every problem
++// that was found, so a caller fixes a build in one round.
++type Rejection struct{ Problems []string }
++
++func (e *Rejection) Error() string {
++	return "appshell: rejected: " + strings.Join(e.Problems, "; ")
++}
++
++func reject(problems ...string) *Rejection { return &Rejection{Problems: problems} }
++
++// Builder collects the declaration; Build freezes it into a Shell.
++//
++// Page, Link and Slot validate their one argument at the call and return a
++// Rejection naming that argument's problems; the same problems stay recorded
++// and Build returns them all together with the cross-page ones.
++type Builder struct {
++	cfg      Config
++	sections map[SectionID]Section
++	gates    map[GateName]Gate
++	pages    []storedPage
++	links    []Link
++	slots    []SlotContribution
++	assets   []Asset
++	probs    []string
++}
++
++// New opens a Builder for cfg.
++func New(cfg Config) *Builder {
++	return &Builder{cfg: cfg, sections: map[SectionID]Section{}, gates: map[GateName]Gate{}}
++}
++
++// Section declares a navigation group.
++func (b *Builder) Section(s Section) { b.sections[s.ID] = s }
++
++// Gate declares a named gate.
++func (b *Builder) Gate(name GateName, gate Gate) { b.gates[name] = gate }
++
++// Asset declares one head asset; assets with the same URL are linked once.
++func (b *Builder) Asset(a Asset) { b.assets = append(b.assets, a) }
++
++// Page declares a destination the shell serves.
++func (b *Builder) Page(p Page) error {
++	before := len(b.probs)
++	where := "page " + string(p.ID)
++
++	switch {
++	case p.ID == "":
++		b.probs = append(b.probs, "page with pattern "+p.Pattern+": empty ID")
++	case p.Pattern == "":
++		b.probs = append(b.probs, where+": empty pattern")
++	}
++
++	b.probs = append(b.probs, checkIcon(where, p.Icon)...)
++	b.probs = append(b.probs, b.checkGateSection(where, p.Requires, p.Nav)...)
++
++	if p.Render == nil {
++		b.probs = append(b.probs, where+": nil Render")
++	}
++
++	href := ""
++	if p.Href != nil {
++		href = p.Href()
++	} else {
++		href, _ = literalHref(p.Pattern)
++	}
++
++	if p.Nav != nil && href == "" {
++		b.probs = append(b.probs, where+": listed page with a parametrized pattern "+p.Pattern+" needs Href")
++	}
++
++	b.pages = append(b.pages, storedPage{Page: p, href: href})
++
++	return b.newProblems(before)
++}
++
++// Link declares a destination another party serves.
++func (b *Builder) Link(l Link) error {
++	before := len(b.probs)
++	where := "link " + string(l.ID)
++
++	if l.ID == "" {
++		b.probs = append(b.probs, "link with href "+l.Href+": empty ID")
++	}
++
++	if l.Href == "" {
++		b.probs = append(b.probs, where+": empty Href")
++	}
++
++	b.probs = append(b.probs, checkIcon(where, l.Icon)...)
++	b.probs = append(b.probs, b.checkGateSection(where, l.Requires, l.Nav)...)
++	b.links = append(b.links, l)
++
++	return b.newProblems(before)
++}
++
++// Slot declares one contribution to a frame region.
++func (b *Builder) Slot(c SlotContribution) error {
++	before := len(b.probs)
++	where := "slot " + string(c.Slot)
++
++	if _, ok := knownSlots[c.Slot]; !ok {
++		b.probs = append(b.probs, where+": unknown slot")
++	}
++
++	if c.Render == nil {
++		b.probs = append(b.probs, where+": nil Render")
++	}
++
++	b.slots = append(b.slots, c)
++
++	return b.newProblems(before)
++}
++
++// Contribute lets c mount itself; an error names the contributor.
++func (b *Builder) Contribute(c Contributor) error {
++	if err := c.Mount(b); err != nil {
++		return fmt.Errorf("appshell: contributor %s: %w", c.Name(), err)
++	}
++
++	return nil
++}
++
++// Build validates the declaration and freezes it into a Shell. One Rejection
++// names every problem.
++func (b *Builder) Build() (*Shell, error) {
++	ids := map[PageID]string{}
++	patterns := map[string]PageID{}
++	mux := http.NewServeMux()
++
++	for _, p := range b.pages {
++		if prev, dup := ids[p.ID]; dup {
++			b.probs = append(b.probs, "duplicate id "+string(p.ID)+" ("+prev+" and "+p.Pattern+")")
++		}
++
++		if p.ID != "" {
++			ids[p.ID] = p.Pattern
++		}
++
++		if prev, dup := patterns[p.Pattern]; dup {
++			b.probs = append(b.probs, "duplicate pattern "+p.Pattern+" ("+string(prev)+" and "+string(p.ID)+")")
++		}
++
++		if p.Pattern != "" {
++			patterns[p.Pattern] = p.ID
++		}
++
++		if problem, ok := patternProblem(mux, p.Pattern); ok {
++			b.probs = append(b.probs, "page "+string(p.ID)+": "+problem)
++		}
++	}
++
++	for _, l := range b.links {
++		if prev, dup := ids[l.ID]; dup {
++			b.probs = append(b.probs, "duplicate id "+string(l.ID)+" ("+prev+" and "+l.Href+")")
++		}
++
++		if l.ID != "" {
++			ids[l.ID] = l.Href
++		}
++	}
++
++	if len(b.probs) > 0 {
++		return nil, reject(b.probs...)
++	}
++
++	cfg := b.cfg
++	s := &Shell{
++		cfg:         cfg,
++		contentID:   cfg.ContentID,
++		detect:      cfg.Partial,
++		pages:       map[PageID]*frozenPage{},
++		metas:       map[PageID]PageMeta{},
++		gates:       maps.Clone(b.gates),
++		slots:       slices.Clone(b.slots),
++		assets:      dedupeAssets(b.assets),
++		hasHTMX:     cfg.Runtimes == RuntimesHTMX || cfg.Runtimes == RuntimesBoth,
++		hasDatastar: cfg.Runtimes == RuntimesDatastar || cfg.Runtimes == RuntimesBoth,
++	}
++
++	if s.contentID == "" {
++		s.contentID = contentIDDefault
++	}
++
++	if s.detect == nil {
++		s.detect = ByRuntimeHeader()
++	}
++
++	if cfg.CSP == CSPNoInline {
++		// spike: under CSPNoInline the shell hands no nonce to anything and
++		// does not inline htmx (an inline script); the app ships runtimes as
++		// plain Asset declarations instead.
++		s.cfg.Nonce = nil
++		s.hasHTMX = false
++	}
++
++	slices.SortStableFunc(s.slots, func(a, c SlotContribution) int { return a.Order - c.Order })
++
++	for _, p := range b.pages {
++		meta := PageMeta{
++			ID: p.ID, Title: p.Title, Description: p.Description, Href: p.href,
++			Pattern: p.Pattern, Icon: p.Icon, Served: true,
++		}
++
++		fp := &frozenPage{Page: p.Page, meta: meta}
++		s.pages[p.ID] = fp
++		s.metas[p.ID] = meta
++		s.order = append(s.order, fp)
++
++		if p.Nav != nil {
++			s.entries = append(s.entries, s.entry(meta, *p.Nav, p.Requires, p.CarryParams, b))
++		}
++	}
++
++	for _, l := range b.links {
++		meta := PageMeta{
++			ID: l.ID, Title: l.Title, Description: l.Description, Href: l.Href,
++			Icon: l.Icon, Served: false,
++		}
++
++		s.metas[l.ID] = meta
++
++		if l.Nav != nil {
++			s.entries = append(s.entries, s.entry(meta, *l.Nav, l.Requires, nil, b))
++		}
++	}
++
++	sections := maps.Clone(b.sections)
++	slices.SortStableFunc(s.entries, func(a, c navEntry) int {
++		if diff := sections[a.section].Order - sections[c.section].Order; diff != 0 {
++			return diff
++		}
++
++		if diff := a.nav.Order - c.nav.Order; diff != 0 {
++			return diff
++		}
++
++		return strings.Compare(string(a.meta.ID), string(c.meta.ID))
++	})
++
++	return s, nil
++}
++
++func (b *Builder) newProblems(before int) error {
++	if len(b.probs) == before {
++		return nil
++	}
++
++	return reject(b.probs[before:]...)
++}
++
++func (b *Builder) checkGateSection(where string, requires GateName, nav *NavEntry) []string {
++	var probs []string
++
++	if requires != "" {
++		if _, ok := b.gates[requires]; !ok {
++			probs = append(probs, where+": undeclared gate "+string(requires))
++		}
++	}
++
++	if nav != nil && nav.Section != "" {
++		if _, ok := b.sections[nav.Section]; !ok {
++			probs = append(probs, where+": undeclared section "+string(nav.Section))
++		}
++	}
++
++	return probs
++}
++
++// spike: an empty icon means "no icon"; icons.NameIsValid rejects "" and
++// is applied only to non-empty names.
++func checkIcon(where string, name icons.Name) []string {
++	if name != "" && !icons.NameIsValid(name) {
++		return []string{where + ": unknown icon " + string(name)}
++	}
++
++	return nil
++}
++
++// literalHref derives the href of a GET pattern without wildcards.
++func literalHref(pattern string) (string, bool) {
++	method, path, ok := strings.Cut(pattern, " ")
++	if !ok || method != http.MethodGet {
++		return "", false
++	}
++
++	// "GET /{$}" is the literal root pattern; any other wildcard is parametrized.
++	if path == "/{$}" {
++		return "/", true
++	}
++
++	if strings.Contains(path, "{") {
++		return "", false
++	}
++
++	return path, true
++}
++
++// patternProblem reports why a stdlib multiplexer would refuse pattern.
++func patternProblem(mux *http.ServeMux, pattern string) (problem string, ok bool) {
++	defer func() {
++		if v := recover(); v != nil {
++			problem, ok = fmt.Sprintf("pattern %s: %v", pattern, v), true
++		}
++	}()
++
++	mux.Handle(pattern, http.NotFoundHandler())
++
++	return "", false
++}
++
++func dedupeAssets(assets []Asset) []Asset {
++	seen := map[string]struct{}{}
++	out := make([]Asset, 0, len(assets))
++
++	for _, a := range assets {
++		if _, dup := seen[a.URL]; dup || a.URL == "" {
++			continue
++		}
++
++		seen[a.URL] = struct{}{}
++		out = append(out, a)
++	}
++
++	return out
++}
++
++func (s *Shell) entry(meta PageMeta, nav NavEntry, requires GateName, carry []string, b *Builder) navEntry {
++	// spike: navigation.SidebarNav groups by the string it also prints as the
++	// group heading and knows no label, so the section label travels in the
++	// item's Section field instead of the ID.
++	return navEntry{
++		section: nav.Section, meta: meta, nav: NavEntry{
++			Label: nav.Label, Section: nav.Section, Order: nav.Order,
++			AlsoActive: slices.Clone(nav.AlsoActive), Badge: nav.Badge,
++		},
++		sectionLabel: b.sections[nav.Section].Label,
++		requires:     requires,
++		carry:        slices.Clone(carry),
++	}
++}
++
++// storedPage is a declared page with its resolved href.
++type storedPage struct {
++	Page
++	href string
++}
++
++type frozenPage struct {
++	Page
++	meta PageMeta
++}
++
++// navEntry is one frozen navigation row.
++type navEntry struct {
++	section      SectionID
++	meta         PageMeta
++	nav          NavEntry
++	sectionLabel string
++	requires     GateName
++	carry        []string
++}
++
++// Shell is the frozen declaration. It is immutable after Build and safe for
++// concurrent use; every request-time value is computed per call.
++type Shell struct {
++	cfg         Config
++	contentID   string
++	detect      PartialDetector
++	pages       map[PageID]*frozenPage
++	metas       map[PageID]PageMeta
++	order       []*frozenPage
++	gates       map[GateName]Gate
++	entries     []navEntry
++	slots       []SlotContribution
++	assets      []Asset
++	hasHTMX     bool
++	hasDatastar bool
++}
++
++// Mount registers every page through r as Wrap(page, handler). A Link
++// registers nothing. The first router error stops the mount.
++func (s *Shell) Mount(r Router) error {
++	for _, p := range s.order {
++		h := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) { s.serve(w, req, p) }))
++		// Datastar callers learn the content region from the response (the
++		// library's Handler stamps the selector and merge mode headers).
++		h = wire.Handler(wire.PatchTarget{Selector: "#" + s.contentID, Mode: wire.PatchModeReplace}, h)
++
++		if s.cfg.Wrap != nil {
++			h = s.cfg.Wrap(p.Page, h)
++		}
++
++		if err := r.Handle(p.meta.Pattern, h, p.meta.Title); err != nil {
++			return err
++		}
++	}
++
++	return nil
++}
++
++// Frame renders the document around content: head, sidebar, mobile
++// navigation, header, the content region and the tail slot.
++func (s *Shell) Frame(page PageMeta, content templ.Component, r *http.Request) templ.Component {
++	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
++		return layout.Base(s.pageProps(page, r)).Render(templ.WithChildren(ctx, s.frameBody(page, r, content)), w)
++	})
++}
++
++// Nav projects the frozen navigation for one request: entries a gate hides
++// are omitted, the active item is marked and hrefs carry the request's
++// CarryParams values.
++func (s *Shell) Nav(r *http.Request) []navigation.SidebarNavItem {
++	rows := s.rows(r)
++	items := make([]navigation.SidebarNavItem, 0, len(rows))
++
++	for _, row := range rows {
++		items = append(items, row.item)
++	}
++
++	return items
++}
++
++// PageMeta returns the frozen description of the page or link id.
++func (s *Shell) PageMeta(id PageID) (PageMeta, error) {
++	meta, ok := s.metas[id]
++	if !ok {
++		return PageMeta{}, reject("unknown page id " + string(id))
++	}
++
++	return meta, nil
++}
++
++func (s *Shell) serve(w http.ResponseWriter, r *http.Request, p *frozenPage) {
++	switch s.access(p.Requires, r) {
++	case AccessHide:
++		http.NotFound(w, r)
++
++		return
++	case AccessLock:
++		content := s.lockContent(p.meta, r)
++
++		if !s.isPartial(r) && s.cfg.LockBanner != nil {
++			if banner := s.cfg.LockBanner(r); banner != nil {
++				// spike: "above the frame" is read as above the content
++				// region inside the document body, so the banner stays
++				// inside the swapped region's parent.
++				content = templ.Join(banner, content)
++			}
++		}
++
++		s.write(w, r, p.meta, content, http.StatusOK)
++
++		return
++	case AccessAllow:
++	}
++
++	content, err := p.Render(r)
++	if err != nil {
++		s.writeError(w, r, err)
++
++		return
++	}
++
++	s.write(w, r, p.meta, s.region(content), http.StatusOK)
++}
++
++// access is what the gate named requires decides; a gate Build never
++// declared hides the page rather than exposing it.
++func (s *Shell) access(requires GateName, r *http.Request) Access {
++	if requires == "" {
++		return AccessAllow
++	}
++
++	gate, ok := s.gates[requires]
++	if !ok {
++		return AccessHide
++	}
++
++	return gate(r)
++}
++
++func (s *Shell) isPartial(r *http.Request) bool { return s.detect(r) }
++
++func (s *Shell) nonce(r *http.Request) string {
++	if s.cfg.Nonce == nil {
++		return ""
++	}
++
++	return s.cfg.Nonce(r)
++}
++
++// region wraps content in the content region every partial answer carries.
++func (s *Shell) region(content templ.Component) templ.Component {
++	return wrap(`<div id="`+html.EscapeString(s.contentID)+`">`, content, "</div>")
++}
++
++func (s *Shell) lockContent(meta PageMeta, r *http.Request) templ.Component {
++	view := s.cfg.LockView
++	if view == nil {
++		view = builtinLockView
++	}
++
++	return s.region(view(meta, r))
++}
++
++func (s *Shell) write(w http.ResponseWriter, r *http.Request, meta PageMeta, content templ.Component, status int) {
++	var body bytes.Buffer
++	var err error
++	partial := s.isPartial(r)
++
++	switch {
++	case !partial:
++		err = s.Frame(meta, content, r).Render(r.Context(), &body)
++	case s.cfg.NavWiring == NavBoost:
++		err = templ.Join(content, s.navRegion(r, true)).Render(r.Context(), &body)
++	default:
++		err = content.Render(r.Context(), &body)
++	}
++
++	// spike: a partial answer that still carries a <script> (the page's own
++	// content, a slot, a badge) is answered as a server error instead of
++	// being sent; the shell does not strip tags.
++	if err == nil && partial && strings.Contains(body.String(), "<script") {
++		err = errors.New("appshell: partial answer contains a script")
++	}
++
++	if err != nil {
++		s.writeError(w, r, err)
++
++		return
++	}
++
++	w.Header().Set("Content-Type", "text/html; charset=utf-8")
++	w.WriteHeader(status)
++	_, _ = w.Write(body.Bytes())
++}
++
++// writeError classifies err: a client-facing family keeps its status and
++// message, every other family answers 500 with a generic message.
++// spike: ErrorView owns the whole response (status included), as a
++// handler-like view; the shell writes nothing before calling it.
++func (s *Shell) writeError(w http.ResponseWriter, r *http.Request, err error) {
++	if s.cfg.ErrorView != nil {
++		s.cfg.ErrorView(w, r, err)
++
++		return
++	}
++
++	family := errorfamily.Classify(err)
++	status, message := http.StatusInternalServerError, serverMessage
++
++	if family.Audience() == errorfamily.AudienceUser {
++		status = errorfamily.HTTPStatus(err)
++		message = family.DefaultMessage()
++
++		var ef *errorfamily.Error
++		if errors.As(err, &ef) {
++			message = ef.Message()
++		}
++	}
++
++	http.Error(w, message, status)
++}
++
++// navRow is one navigation row resolved for one request.
++type navRow struct {
++	item  navigation.SidebarNavItem
++	badge templ.Component
++}
++
++func (s *Shell) rows(r *http.Request) []navRow {
++	rows := make([]navRow, 0, len(s.entries))
++	path := r.URL.Path
++	query := r.URL.Query()
++
++	for _, e := range s.entries {
++		if s.access(e.requires, r) == AccessHide {
++			continue
++		}
++
++		href := e.meta.Href
++
++		if len(e.carry) > 0 {
++			if u, err := url.Parse(href); err == nil {
++				carried := u.Query()
++
++				for _, name := range e.carry {
++					if values := query[name]; len(values) > 0 {
++						carried.Set(name, values[0])
++					}
++				}
++
++				u.RawQuery = carried.Encode()
++				href = u.String()
++			}
++		}
++
++		// spike: navigation.IsActive compares href and path for equality, so
++		// the shell marks Active itself (carried params and AlsoActive
++		// prefixes defeat an equality test) and still passes CurrentPath.
++		active := path == hrefPath(e.meta.Href)
++		for _, prefix := range e.nav.AlsoActive {
++			active = active || strings.HasPrefix(path, prefix)
++		}
++
++		label := e.nav.Label
++		if label == "" {
++			label = e.meta.Title
++		}
++
++		// spike: navigation.SidebarNavItem has no Badge field
++		// (navigation/sidebar_nav.templ:10), so a badge only renders in the
++		// shell's own lists (NavPartialSwap, mobile), never in SidebarNav.
++		var badge templ.Component
++		if e.nav.Badge != nil {
++			badge = e.nav.Badge(r)
++		}
++
++		rows = append(rows, navRow{item: navigation.SidebarNavItem{
++			Label: label, Href: href, Icon: e.meta.Icon, Active: active, Section: e.sectionLabel,
++		}, badge: badge})
++	}
++
++	return rows
++}
++
++func hrefPath(href string) string {
++	if u, err := url.Parse(href); err == nil {
++		return u.Path
++	}
++
++	return href
++}
++
++func (s *Shell) boostAttrs() templ.Attributes {
++	return templ.Attributes{
++		"hx-boost": "true", "hx-target": "#" + s.contentID, "hx-swap": "outerHTML",
++	}
++}
++
++// navRegion is the sidebar wrapped in the region a boosted partial answer
++// swaps out of band (oob) so the active item follows the navigation.
++func (s *Shell) navRegion(r *http.Request, oob bool) templ.Component {
++	var open string
++	if oob {
++		open = `<div id="` + html.EscapeString(s.contentID+navRegionSuffix) + `" hx-swap-oob="true">`
++	} else {
++		open = `<div id="` + html.EscapeString(s.contentID+navRegionSuffix) + `">`
++	}
++
++	return wrap(open, s.sidebar(r), "</div>")
++}
++
++func (s *Shell) sidebar(r *http.Request) templ.Component {
++	rows := s.rows(r)
++	footer := s.slotComponents(SlotFooter, r)
++	if len(rows) == 0 && footer == nil {
++		return nil
++	}
++
++	if s.cfg.NavWiring == NavPartialSwap {
++		// spike: the library's SidebarNavItem has no per-item attributes
++		// (navigation/sidebar_nav.templ:10), so this wiring renders the
++		// sidebar with an own list that sets hx-get and hx-push-url per item.
++		return listComponent(rows, s.contentID, listOptions{wired: true, footer: footer})
++	}
++
++	return navigation.SidebarNav(navigation.SidebarNavProps{
++		BaseProps: utils.BaseProps{Attrs: s.sidebarAttrs()}, Items: s.Nav(r), Footer: footer,
++		CurrentPath: r.URL.Path,
++	})
++}
++
++func (s *Shell) sidebarAttrs() templ.Attributes {
++	if s.cfg.NavWiring == NavBoost {
++		return s.boostAttrs()
++	}
++
++	return nil
++}
++
++func (s *Shell) slotComponents(slot Slot, r *http.Request) templ.Component {
++	var parts []templ.Component
++
++	for _, c := range s.slots {
++		if c.Slot != slot {
++			continue
++		}
++
++		if component := c.Render(r); component != nil {
++			parts = append(parts, component)
++		}
++	}
++
++	if len(parts) == 0 {
++		return nil
++	}
++
++	return templ.Join(parts...)
++}
++
++func (s *Shell) pageProps(page PageMeta, r *http.Request) layout.PageProps {
++	props := layout.DefaultPageProps()
++	props.Title = page.Title
++	if s.cfg.Title != nil {
++		props.Title = s.cfg.Title(page)
++	}
++
++	props.Description = page.Description
++	props.CSSPath = ""
++	props.NoThemeScript = s.cfg.Theme != ThemeScript
++	props.HTMXVersion = ""
++	props.HTMXResponseTargets = false
++
++	nonce := s.nonce(r)
++	props.Nonce = nonce
++
++	var head []templ.Component
++
++	if s.cfg.HeadExtra != nil {
++		if extra := s.cfg.HeadExtra(r); extra != nil {
++			head = append(head, extra)
++		}
++	}
++
++	switch {
++	case s.hasHTMX && s.hasDatastar:
++		props.HTMXSrc = layout.HTMXSelfHost
++		head = append(head, datastar.SDKScript(datastar.SDKScriptProps{BaseProps: utils.BaseProps{Nonce: nonce}}))
++	case s.hasHTMX:
++		props.HTMXSrc = layout.HTMXSelfHost
++	case s.hasDatastar:
++		props.HTMXSrc = layout.HTMXNone
++		head = append(head, datastar.SDKScript(datastar.SDKScriptProps{BaseProps: utils.BaseProps{Nonce: nonce}}))
++	default:
++		props.HTMXSrc = layout.HTMXNone
++	}
++
++	if s.hasDatastar {
++		props.HTMLDataAttrs = layout.DatastarNonceAttrs(nonce)
++	}
++
++	if s.cfg.CSRFHeaders != nil {
++		if headers := s.cfg.CSRFHeaders(r); len(headers) > 0 {
++			if encoded, err := templ.JSONString(headers); err == nil {
++				props.BodyDataAttrs = templ.Attributes{"hx-headers": encoded}
++			}
++		}
++	}
++
++	if s.cfg.BodyClass != nil {
++		props.BodyClass = s.cfg.BodyClass(r)
++	}
++
++	head = append(head, s.headAssets(nonce)...)
++	props.HeadContent = joinSkipNil(head...)
++
++	return props
++}
++
++func (s *Shell) headAssets(nonce string) []templ.Component {
++	components := make([]templ.Component, 0, len(s.assets))
++
++	for _, a := range s.assets {
++		switch a.Kind {
++		case AssetStylesheet:
++			components = append(components, wrap(
++				`<link rel="stylesheet" href="`+html.EscapeString(a.URL)+`">`, nil, "",
++			))
++		case AssetScript:
++			attrs := templ.Attributes{}
++			if a.Defer {
++				attrs["defer"] = "true"
++			}
++
++			if a.Nonced {
++				components = append(components, layout.Script(nonce, a.URL, attrs))
++			} else {
++				components = append(components, layout.Script("", a.URL, attrs))
++			}
++		}
++	}
++
++	return components
++}
++
++func (s *Shell) frameBody(page PageMeta, r *http.Request, content templ.Component) templ.Component {
++	props := layout.DefaultAppShellProps()
++	props.Sidebar = s.navRegion(r, false)
++	props.MobileNav = s.mobileNav(r)
++	props.Header = s.header(page, r)
++	props.Content = content
++
++	if tail := s.slotComponents(SlotTail, r); tail != nil {
++		return templ.Join(layout.AppShell(props), tail)
++	}
++
++	return layout.AppShell(props)
++}
++
++func (s *Shell) header(page PageMeta, r *http.Request) templ.Component {
++	status := s.slotComponents(SlotHeaderStatus, r)
++	action := s.slotComponents(SlotHeaderAction, r)
++	if page.Title == "" && status == nil && action == nil {
++		return nil
++	}
++
++	return display.PageHeader(display.PageHeaderProps{
++		Title: page.Title, SubtitleComponent: status, Action: action,
++	})
++}
++
++// mobileNav is the navigation surface below the desktop breakpoint.
++func (s *Shell) mobileNav(r *http.Request) templ.Component {
++	rows := s.rows(r)
++	if len(rows) == 0 {
++		return nil
++	}
++
++	id := s.contentID + "-mobile-nav"
++
++	switch s.cfg.Mobile {
++	case MobileDrawer:
++		toggle := wrap(
++			`<button type="button" class="lg:hidden print:hidden inline-flex items-center justify-center rounded-md p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800" data-tc-overlay-trigger="`+
++				html.EscapeString(id)+`" aria-controls="`+html.EscapeString(id)+`" aria-label="Open navigation">`,
++			icons.Icon(icons.Menu, "h-6 w-6"), "</button>",
++		)
++
++		drawer := withChildren(display.Drawer(display.DrawerProps{
++			BaseProps: utils.BaseProps{ID: id, Nonce: s.nonce(r)},
++			Title:     navAriaLabel,
++			Side:      display.DrawerLeft,
++			Size:      display.DrawerSizeSM,
++		}), listComponent(rows, s.contentID, listOptions{}))
++
++		return templ.Join(toggle, drawer)
++	case MobileRail:
++		// spike: the library offers no mobile rail (SidebarNav is fixed w-64
++		// and AppShell hides it below the breakpoint; navigation.MobileMenu
++		// needs an inline script and a <nav> parent; display.Tabs links to
++		// hash hrefs), so the rail is an own icon row.
++		return listComponent(rows, s.contentID, listOptions{iconsOnly: true})
++	case MobileStrip:
++		// spike: same gap as the rail; the strip is an own single-line row of
++		// text links.
++		return listComponent(rows, s.contentID, listOptions{strip: true})
++	}
++
++	return nil
++}
++
++type listOptions struct {
++	wired     bool // hx-get + hx-target + hx-swap + hx-push-url per item
++	iconsOnly bool
++	strip     bool
++	footer    templ.Component
++}
++
++const (
++	itemBaseClass   = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors motion-reduce:transition-none"
++	itemActiveClass = "bg-blue-600 text-white dark:bg-blue-500"
++	itemIdleClass   = "text-[var(--tc-sidebar-fg)] hover:bg-[var(--tc-sidebar-item-hover-bg)] hover:text-[var(--tc-sidebar-fg-hover)]"
++)
++
++// listComponent renders navigation rows as a plain list. It is the sidebar
++// for NavPartialSwap and the mobile surface for the rail and the strip.
++func listComponent(rows []navRow, contentID string, opts listOptions) templ.Component {
++	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
++		rowOpen := func(row navRow) string {
++			attrs := ""
++			if row.item.Active {
++				attrs += ` aria-current="page"`
++			}
++
++			if opts.wired {
++				attrs += ` hx-get="` + html.EscapeString(row.item.Href) + `" hx-target="#` + html.EscapeString(contentID) +
++					`" hx-swap="outerHTML" hx-push-url="` + html.EscapeString(row.item.Href) + `"`
++			}
++
++			return `<a href="` + html.EscapeString(row.item.Href) + `" class="` + itemClass(row.item.Active, opts) + `"` + attrs + `>`
++		}
++
++		steps := []func(context.Context, io.Writer) error{}
++
++		switch {
++		case opts.wired:
++			steps = append(steps, write(`<aside class="flex h-full w-64 flex-col border-e border-[var(--tc-sidebar-border)] bg-[var(--tc-sidebar-bg)]" aria-label="`+navAriaLabel+`">`))
++		case opts.iconsOnly || opts.strip:
++			steps = append(steps, write(`<nav class="lg:hidden print:hidden flex items-center gap-1 overflow-x-auto border-b border-gray-200 px-3 py-2 dark:border-gray-800" aria-label="`+navAriaLabel+`">`))
++		default:
++			steps = append(steps, write(`<nav class="flex flex-col gap-1" aria-label="`+navAriaLabel+`">`))
++		}
++
++		if opts.wired {
++			steps = append(steps, write(`<div class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-2">`))
++		}
++
++		prevSection := "\x00"
++		for _, row := range rows {
++			if opts.wired && row.item.Section != prevSection {
++				if row.item.Section != "" {
++					steps = append(steps, write(`<div class="px-3 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--tc-sidebar-muted)]">`+
++						html.EscapeString(row.item.Section)+`</div>`))
++				}
++				prevSection = row.item.Section
++			}
++
++			steps = append(steps, write(rowOpen(row)))
++
++			if row.item.Icon != "" {
++				steps = append(steps, icons.Icon(row.item.Icon, "h-5 w-5 shrink-0").Render)
++			}
++
++			if opts.iconsOnly {
++				steps = append(steps, write(`<span class="sr-only">`+html.EscapeString(row.item.Label)+`</span>`))
++			} else {
++				steps = append(steps, write(`<span>`+html.EscapeString(row.item.Label)+`</span>`))
++			}
++
++			if row.badge != nil {
++				steps = append(steps, row.badge.Render)
++			}
++
++			steps = append(steps, write(`</a>`))
++		}
++
++		if opts.wired {
++			steps = append(steps, write(`</div>`))
++		}
++
++		if opts.footer != nil {
++			steps = append(steps, write(`<div class="px-4 py-3 text-xs text-gray-500 dark:text-gray-400">`), opts.footer.Render, write(`</div>`))
++		}
++
++		if opts.wired {
++			steps = append(steps, write(`</aside>`))
++		} else {
++			steps = append(steps, write(`</nav>`))
++		}
++
++		for _, step := range steps {
++			if err := step(ctx, w); err != nil {
++				return err
++			}
++		}
++
++		return nil
++	})
++}
++
++func itemClass(active bool, opts listOptions) string {
++	class := utils.Class(itemBaseClass, utils.Ternary(active, itemActiveClass, itemIdleClass))
++	if opts.iconsOnly {
++		class = utils.Class(class, "shrink-0")
++	}
++
++	return class
++}
++
++func write(markup string) func(context.Context, io.Writer) error {
++	return func(_ context.Context, w io.Writer) error {
++		_, err := io.WriteString(w, markup)
++
++		return err
++	}
++}
++
++func builtinLockView(meta PageMeta, _ *http.Request) templ.Component {
++	return wrap(
++		`<div class="rounded-lg border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900" role="status">`,
++		icons.Icon(icons.Lock, "h-6 w-6"),
++		`<h2 class="mt-3 text-lg font-semibold text-gray-900 dark:text-white">`+html.EscapeString(meta.Title)+
++			` is locked</h2><p class="mt-1 text-sm text-gray-500 dark:text-gray-400">You cannot open this page yet.</p></div>`,
++	)
++}
++
++func wrap(open string, c templ.Component, close string) templ.Component {
++	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
++		if _, err := io.WriteString(w, open); err != nil {
++			return err
++		}
++
++		if c != nil {
++			if err := c.Render(ctx, w); err != nil {
++				return err
++			}
++		}
++
++		_, err := io.WriteString(w, close)
++
++		return err
++	})
++}
++
++// joinSkipNil joins the non-nil components; templ.Join would panic on a nil.
++func joinSkipNil(components ...templ.Component) templ.Component {
++	var kept []templ.Component
++
++	for _, c := range components {
++		if c != nil {
++			kept = append(kept, c)
++		}
++	}
++
++	if len(kept) == 0 {
++		return nil
++	}
++
++	return templ.Join(kept...)
++}
++
++func withChildren(c templ.Component, child templ.Component) templ.Component {
++	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
++		return c.Render(templ.WithChildren(ctx, child), w)
++	})
++}
++
++// muxRouter adapts *http.ServeMux to Router.
++type muxRouter struct{ mux *http.ServeMux }
++
++// MuxRouter adapts mux: its Handle panics on a bad or conflicting pattern;
++// MuxRouter turns that panic into one Rejection naming the pattern.
++// spike: a ServeMux has nowhere to record the route summary, so the summary
++// is dropped.
++func MuxRouter(mux *http.ServeMux) Router { return muxRouter{mux: mux} }
++
++func (m muxRouter) Handle(pattern string, handler http.Handler, _ string) (err error) {
++	defer func() {
++		if v := recover(); v != nil {
++			err = reject(fmt.Sprintf("route %s: %v", pattern, v))
++		}
++	}()
++
++	m.mux.Handle(pattern, handler)
++
++	return nil
++}
+diff --git a/appshell_test.go b/appshell_test.go
+new file mode 100644
+index 0000000..135aa2b
+--- /dev/null
++++ b/appshell_test.go
+@@ -0,0 +1,821 @@
++package appshell
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"net/http"
++	"net/http/httptest"
++	"strings"
++	"sync/atomic"
++	"testing"
++
++	"github.com/a-h/templ"
++	errorfamily "github.com/larsartmann/go-error-family"
++	"github.com/larsartmann/templ-components/icons"
++)
++
++// textOf is a page body for the tests.
++func textOf(markup string) templ.Component {
++	return templ.ComponentFunc(func(_ context.Context, w io.Writer) error {
++		_, err := io.WriteString(w, markup)
++
++		return err
++	})
++}
++
++type route struct {
++	pattern string
++	summary string
++}
++
++// recordingRouter is a Router that only records.
++type recordingRouter struct {
++	routes []route
++}
++
++func (r *recordingRouter) Handle(pattern string, _ http.Handler, summary string) error {
++	r.routes = append(r.routes, route{pattern: pattern, summary: summary})
++
++	return nil
++}
++
++const (
++	adminRole = "admin"
++	nonce     = "n-123"
++)
++
++// declare is the standard app every projection test builds.
++func declare(b *Builder) {
++	b.Section(Section{ID: "tools", Label: "Tools", Order: 1})
++	b.Section(Section{ID: "main", Label: "Main", Order: 2})
++	b.Gate("admin", func(r *http.Request) Access {
++		if r.Header.Get("X-Role") == adminRole {
++			return AccessAllow
++		}
++
++		return AccessHide
++	})
++	b.Gate("lock", func(*http.Request) Access { return AccessLock })
++
++	badge := func(*http.Request) templ.Component { return textOf(`<span data-badge="3">3</span>`) }
++
++	_ = b.Page(Page{
++		ID: "home", Pattern: "GET /{$}", Title: "Home", Icon: icons.Home,
++		Nav:    &NavEntry{Section: "main", Order: 2},
++		Render: func(*http.Request) (templ.Component, error) { return textOf("<p>home-body</p>"), nil },
++	})
++	_ = b.Page(Page{
++		ID: "history", Pattern: "GET /history", Title: "History", Icon: icons.Clock,
++		Nav:         &NavEntry{Section: "main", Order: 1, AlsoActive: []string{"/history/"}, Badge: badge},
++		CarryParams: []string{"range"},
++		Render:      func(*http.Request) (templ.Component, error) { return textOf("<p>history-body</p>"), nil },
++	})
++	_ = b.Page(Page{
++		ID: "entry", Pattern: "GET /history/{id}", Title: "Entry",
++		Render: func(*http.Request) (templ.Component, error) { return textOf("<p>entry-body</p>"), nil },
++	})
++	_ = b.Page(Page{
++		ID: "admin", Pattern: "GET /admin", Title: "Admin", Requires: "admin",
++		Nav:    &NavEntry{Section: "main", Order: 3},
++		Render: func(*http.Request) (templ.Component, error) { return textOf("<p>admin-body</p>"), nil },
++	})
++	_ = b.Page(Page{
++		ID: "vault", Pattern: "GET /vault", Title: "Vault", Requires: "lock",
++		Nav:    &NavEntry{Section: "main", Order: 4},
++		Render: func(*http.Request) (templ.Component, error) { return textOf("<p>vault-body</p>"), nil },
++	})
++	_ = b.Link(Link{
++		ID: "docs", Href: "https://docs.example.com", Title: "Docs", Icon: icons.Document,
++		Nav: &NavEntry{Section: "tools", Order: 1},
++	})
++}
++
++// build declares the standard app, builds the shell and mounts it.
++func build(t *testing.T, cfg Config, mount func(*Shell, Router) error) (*http.ServeMux, *Shell) {
++	t.Helper()
++
++	b := New(cfg)
++	declare(b)
++
++	s, err := b.Build()
++	if err != nil {
++		t.Fatalf("Build: %v", err)
++	}
++
++	mux := http.NewServeMux()
++	if mount == nil {
++		if err := s.Mount(MuxRouter(mux)); err != nil {
++			t.Fatalf("Mount: %v", err)
++		}
++	} else if err := mount(s, MuxRouter(mux)); err != nil {
++		t.Fatalf("Mount: %v", err)
++	}
++
++	return mux, s
++}
++
++func get(t *testing.T, h http.Handler, target string, header map[string]string) *httptest.ResponseRecorder {
++	t.Helper()
++
++	req := httptest.NewRequest(http.MethodGet, target, nil)
++	for k, v := range header {
++		req.Header.Set(k, v)
++	}
++
++	rec := httptest.NewRecorder()
++	h.ServeHTTP(rec, req)
++
++	return rec
++}
++
++func mustContain(t *testing.T, body string, wants ...string) {
++	t.Helper()
++
++	for _, want := range wants {
++		if !strings.Contains(body, want) {
++			t.Errorf("body lacks %q\nbody: %s", want, body[:min(len(body), 400)])
++		}
++	}
++}
++
++func mustLack(t *testing.T, body string, wants ...string) {
++	t.Helper()
++
++	for _, want := range wants {
++		if want != "" && strings.Contains(body, want) {
++			t.Errorf("body must not contain %q\nbody: %s", want, body[:min(len(body), 400)])
++		}
++	}
++}
++
++func TestBuildRejections(t *testing.T) {
++	t.Parallel()
++
++	plain := func(p Page) Page { //nolint:dupl // table fixture
++		p.Render = func(*http.Request) (templ.Component, error) { return textOf("x"), nil }
++
++		return p
++	}
++
++	rendered := func(id, pattern string) Page {
++		return Page{ID: PageID(id), Pattern: pattern, Title: id,
++			Render: func(*http.Request) (templ.Component, error) { return textOf("x"), nil }}
++	}
++
++	for _, tt := range []struct {
++		name  string
++		decl  func(*Builder)
++		wants []string
++	}{
++		{"duplicate id across pages", func(b *Builder) {
++			_ = b.Page(rendered("a", "GET /a"))
++			_ = b.Page(rendered("a", "GET /b"))
++		}, []string{"duplicate id a", "/b"}},
++		{"duplicate id across a page and a link", func(b *Builder) {
++			_ = b.Page(rendered("a", "GET /a"))
++			_ = b.Link(Link{ID: "a", Href: "/x", Title: "a"})
++		}, []string{"duplicate id a", "/x"}},
++		{"duplicate pattern", func(b *Builder) {
++			_ = b.Page(rendered("a", "GET /a"))
++			_ = b.Page(rendered("b", "GET /a"))
++		}, []string{"duplicate pattern GET /a", "b"}},
++		{"undeclared gate", func(b *Builder) {
++			_ = b.Page(plain(Page{ID: "a", Pattern: "GET /a", Requires: "nope"}))
++		}, []string{"undeclared gate nope"}},
++		{"undeclared section", func(b *Builder) {
++			_ = b.Page(plain(Page{ID: "a", Pattern: "GET /a", Nav: &NavEntry{Section: "nope"}}))
++		}, []string{"undeclared section nope"}},
++		{"link with undeclared gate", func(b *Builder) {
++			_ = b.Link(Link{ID: "a", Href: "/x", Title: "a", Requires: "nope"})
++		}, []string{"link a", "undeclared gate nope"}},
++		{"unknown icon", func(b *Builder) {
++			_ = b.Page(plain(Page{ID: "a", Pattern: "GET /a", Icon: "not-an-icon"}))
++		}, []string{"unknown icon not-an-icon"}},
++		{"nil Render", func(b *Builder) {
++			_ = b.Page(Page{ID: "a", Pattern: "GET /a"})
++		}, []string{"page a: nil Render"}},
++		{"listed page with a parametrized pattern and no Href", func(b *Builder) {
++			_ = b.Page(plain(Page{ID: "a", Pattern: "GET /a/{id}", Nav: &NavEntry{}}))
++		}, []string{"needs Href"}},
++		{"link with an empty Href", func(b *Builder) {
++			_ = b.Link(Link{ID: "a", Title: "a"})
++		}, []string{"link a: empty Href"}},
++		{"pattern a stdlib mux refuses", func(b *Builder) {
++			_ = b.Page(rendered("a", "GET /a/{id"))
++		}, []string{"page a: pattern GET /a/{id"}},
++		{"unknown slot", func(b *Builder) {
++			_ = b.Slot(SlotContribution{Slot: "nowhere", Render: func(*http.Request) templ.Component { return textOf("x") }})
++		}, []string{"unknown slot"}},
++		{"two problems named by one error", func(b *Builder) {
++			_ = b.Page(Page{ID: "a", Pattern: "GET /a"})
++			_ = b.Link(Link{ID: "l", Title: "l"})
++		}, []string{"page a: nil Render", "link l: empty Href"}},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			b := New(Config{})
++			tt.decl(b)
++
++			s, err := b.Build()
++			if err == nil {
++				t.Fatalf("Build returned a shell, want a rejection")
++			}
++
++			if s != nil {
++				t.Errorf("Build returned a shell next to the error")
++			}
++
++			mustContain(t, err.Error(), tt.wants...)
++
++			var rej *Rejection
++			if !errors.As(err, &rej) {
++				t.Errorf("Build error is %T, want *Rejection", err)
++			}
++		})
++	}
++
++	t.Run("Page returns its own problem at the call", func(t *testing.T) {
++		t.Parallel()
++
++		err := New(Config{}).Page(Page{ID: "a", Pattern: "GET /a"})
++		if err == nil || !strings.Contains(err.Error(), "nil Render") {
++			t.Errorf("Page error = %v, want the nil Render problem", err)
++		}
++	})
++
++	t.Run("a listed parametrized page with Href builds", func(t *testing.T) {
++		t.Parallel()
++
++		b := New(Config{})
++		err := b.Page(plain(Page{ID: "a", Pattern: "GET /a/{id}", Nav: &NavEntry{}, Href: func() string { return "/a" }}))
++		if err != nil {
++			t.Fatalf("Page: %v", err)
++		}
++
++		if _, err := b.Build(); err != nil {
++			t.Errorf("Build: %v", err)
++		}
++	})
++}
++
++func TestNavProjection(t *testing.T) {
++	t.Parallel()
++
++	_, s := build(t, Config{}, nil)
++
++	labels := func(r *http.Request) []string {
++		items := s.Nav(r)
++		out := make([]string, 0, len(items))
++
++		for _, item := range items {
++			out = append(out, item.Label)
++		}
++
++		return out
++	}
++
++	t.Run("section order then nav order then id", func(t *testing.T) {
++		t.Parallel()
++
++		req := httptest.NewRequest(http.MethodGet, "/", nil)
++		got := labels(req)
++		want := []string{"Docs", "History", "Home", "Vault"}
++		if strings.Join(got, ",") != strings.Join(want, ",") {
++			t.Errorf("labels = %v, want %v", got, want)
++		}
++
++		items := s.Nav(req)
++		for i, section := range []string{"Tools", "Main", "Main", "Main"} {
++			if items[i].Section != section {
++				t.Errorf("item %d section = %q, want %q", i, items[i].Section, section)
++			}
++		}
++	})
++
++	t.Run("hide is omitted, lock stays listed", func(t *testing.T) {
++		t.Parallel()
++
++		for _, label := range labels(httptest.NewRequest(http.MethodGet, "/", nil)) {
++			if label == "Admin" {
++				t.Errorf("a hidden page is listed")
++			}
++		}
++	})
++
++	t.Run("also-active keeps the row lit", func(t *testing.T) {
++		t.Parallel()
++
++		items := s.Nav(httptest.NewRequest(http.MethodGet, "/history/7", nil))
++		if !items[1].Active || items[1].Label != "History" {
++			t.Errorf("History is not active on /history/7: %+v", items[1])
++		}
++
++		if items[2].Active {
++			t.Errorf("Home is active on /history/7")
++		}
++
++		if !s.Nav(httptest.NewRequest(http.MethodGet, "/", nil))[2].Active {
++			t.Errorf("Home is not active on /")
++		}
++	})
++
++	t.Run("carried params ride the href", func(t *testing.T) {
++		t.Parallel()
++
++		items := s.Nav(httptest.NewRequest(http.MethodGet, "/?range=week", nil))
++		if items[1].Href != "/history?range=week" {
++			t.Errorf("History href = %q, want /history?range=week", items[1].Href)
++		}
++
++		if items[2].Href != "/" {
++			t.Errorf("Home href = %q, want / (no carried params declared)", items[2].Href)
++		}
++	})
++
++	t.Run("icon and badge travel", func(t *testing.T) {
++		t.Parallel()
++
++		if got := s.Nav(httptest.NewRequest(http.MethodGet, "/", nil))[1].Icon; got != icons.Clock {
++			t.Errorf("History icon = %q", got)
++		}
++
++		mux, _ := build(t, Config{NavWiring: NavPartialSwap}, nil)
++		body := get(t, mux, "/", nil).Body.String()
++		mustContain(t, body, `data-badge="3"`)
++	})
++
++	t.Run("PageMeta", func(t *testing.T) {
++		t.Parallel()
++
++		meta, err := s.PageMeta("docs")
++		if err != nil || meta.Served || meta.Pattern != "" || meta.Href != "https://docs.example.com" {
++			t.Errorf("docs meta = %+v, %v", meta, err)
++		}
++
++		if _, err := s.PageMeta("nope"); err == nil {
++			t.Errorf("unknown id has no error")
++		}
++	})
++}
++
++func TestHandlerPerDetector(t *testing.T) {
++	t.Parallel()
++
++	req := func(target string, header map[string]string) func() *http.Request {
++		return func() *http.Request {
++			r := httptest.NewRequest(http.MethodGet, target, nil)
++			for k, v := range header {
++				r.Header.Set(k, v)
++			}
++
++			return r
++		}
++	}
++
++	for _, tt := range []struct {
++		name    string
++		detect  PartialDetector
++		partial func() *http.Request
++		doc     func() *http.Request
++	}{
++		{"ByRuntimeHeader", ByRuntimeHeader(), req("/history", map[string]string{"Hx-Request": "true"}),
++			req("/history", nil)},
++		{"ByRuntimeHeader ignores Datastar-less boost", ByRuntimeHeader(), req("/history", map[string]string{"Datastar-Request": "true"}),
++			req("/history", nil)},
++		{"ByRuntimeHeader answers a history restore as a document", ByRuntimeHeader(),
++			req("/history", map[string]string{"Hx-Request": "true"}),
++			req("/history", map[string]string{"Hx-Request": "true", "HX-History-Restore-Request": "true"})},
++		{"ByQueryParam", ByQueryParam("partial"), req("/history?partial=1", nil), req("/history", nil)},
++		{"NotSecFetchNavigate", NotSecFetchNavigate(), req("/history", map[string]string{"Sec-Fetch-Mode": "cors"}),
++			req("/history", map[string]string{"Sec-Fetch-Mode": "navigate"})},
++		{"ByURLPrefix", ByURLPrefix("/history"), req("/history", nil), req("/", nil)},
++		{"Any", Any(ByQueryParam("a"), ByQueryParam("b")), req("/history?b=1", nil), req("/history", nil)},
++		{"Any of nothing", Any(), nil, req("/history", nil)},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			mux, _ := build(t, Config{Partial: tt.detect}, nil)
++
++			if tt.partial != nil {
++				r := tt.partial()
++				rec := httptest.NewRecorder()
++				mux.ServeHTTP(rec, r)
++
++				mustLack(t, rec.Body.String(), "<!doctype html", `<aside`, "<script")
++				mustContain(t, rec.Body.String(), `<div id="content">`, "<p>history-body</p>")
++			}
++
++			r := tt.doc()
++			rec := httptest.NewRecorder()
++			mux.ServeHTTP(rec, r)
++			body := rec.Body.String()
++			mustContain(t, body, "<!doctype html>", `<div id="content">`, strings.TrimPrefix(r.URL.Path, "/")+"-body", `<aside`, "<title>")
++		})
++	}
++}
++
++func TestPartialHasNoScript(t *testing.T) {
++	t.Parallel()
++
++	for wi, wiring := range []NavWiring{NavPlain, NavBoost, NavPartialSwap} {
++		for mi, mobile := range []MobileNav{MobileDrawer, MobileRail, MobileStrip} {
++			t.Run(fmt.Sprintf("wiring-%d-mobile-%d", wi, mi), func(t *testing.T) {
++				t.Parallel()
++
++				cfg := Config{NavWiring: wiring, Mobile: mobile, Runtimes: RuntimesHTMX, Theme: ThemeScript}
++				mux, _ := build(t, cfg, nil)
++
++				partial := get(t, mux, "/history", map[string]string{"Hx-Request": "true"})
++				mustLack(t, partial.Body.String(), "<script")
++				mustContain(t, partial.Body.String(), `<div id="content">`)
++
++				doc := get(t, mux, "/history", nil)
++				mustContain(t, doc.Body.String(), "<script")
++			})
++		}
++	}
++
++	t.Run("a page that renders a script gets an error, not a partial", func(t *testing.T) {
++		t.Parallel()
++
++		b := New(Config{})
++		_ = b.Page(Page{ID: "s", Pattern: "GET /s", Render: func(*http.Request) (templ.Component, error) {
++			return textOf("<script>alert(1)</script>"), nil
++		}})
++
++		s, err := b.Build()
++		if err != nil {
++			t.Fatalf("Build: %v", err)
++		}
++
++		mux := http.NewServeMux()
++		if err := s.Mount(MuxRouter(mux)); err != nil {
++			t.Fatalf("Mount: %v", err)
++		}
++
++		rec := get(t, mux, "/s", map[string]string{"Hx-Request": "true"})
++		if rec.Code != http.StatusInternalServerError {
++			t.Errorf("status = %d, want 500", rec.Code)
++		}
++
++		mustLack(t, rec.Body.String(), "<script")
++	})
++}
++
++func TestLock(t *testing.T) {
++	t.Parallel()
++
++	t.Run("render is not run, LockView and LockBanner render on a document", func(t *testing.T) {
++		t.Parallel()
++
++		var ran atomic.Bool
++
++		b := New(Config{
++			LockView: func(meta PageMeta, _ *http.Request) templ.Component {
++				return textOf("<p>locked:" + string(meta.ID) + "</p>")
++			},
++			LockBanner: func(*http.Request) templ.Component { return textOf("<p>lock-banner</p>") },
++		})
++		declare(b)
++
++		if err := b.Page(Page{ID: "gold", Pattern: "GET /gold", Title: "Gold", Requires: "lock", Nav: &NavEntry{Section: "main", Order: 5},
++			Render: func(*http.Request) (templ.Component, error) {
++				ran.Store(true)
++
++				return textOf("<p>gold-body</p>"), nil
++			},
++		}); err != nil {
++			t.Fatalf("Page: %v", err)
++		}
++
++		s, err := b.Build()
++		if err != nil {
++			t.Fatalf("Build: %v", err)
++		}
++
++		mux := http.NewServeMux()
++		if err := s.Mount(MuxRouter(mux)); err != nil {
++			t.Fatalf("Mount: %v", err)
++		}
++
++		doc := get(t, mux, "/gold", nil).Body.String()
++		mustContain(t, doc, "<p>locked:gold</p>", "lock-banner", "Gold")
++		mustLack(t, doc, "gold-body")
++		mustContain(t, get(t, mux, "/gold", map[string]string{"Hx-Request": "true"}).Body.String(), "<p>locked:gold</p>")
++		mustLack(t, get(t, mux, "/gold", map[string]string{"Hx-Request": "true"}).Body.String(), "lock-banner")
++
++		if ran.Load() {
++			t.Errorf("Render ran for a locked page")
++		}
++
++		// The banner sits above the content region, not inside it.
++		if strings.Index(doc, "lock-banner") > strings.Index(doc, `<div id="content">`) {
++			t.Errorf("the lock banner is not above the content region")
++		}
++	})
++
++	t.Run("default view, partial and hide", func(t *testing.T) {
++		t.Parallel()
++
++		mux, _ := build(t, Config{}, nil)
++
++		doc := get(t, mux, "/vault", nil).Body.String()
++		mustContain(t, doc, "Vault is locked")
++		mustLack(t, doc, "vault-body")
++
++		hide := get(t, mux, "/admin", nil)
++		if hide.Code != http.StatusNotFound {
++			t.Errorf("hidden page status = %d, want 404", hide.Code)
++		}
++
++		if rec := get(t, mux, "/admin", map[string]string{"X-Role": adminRole}); rec.Code != http.StatusOK {
++			t.Errorf("allowed admin status = %d, want 200", rec.Code)
++		}
++	})
++}
++
++func TestHrefDerivation(t *testing.T) {
++	t.Parallel()
++
++	_, s := build(t, Config{}, nil)
++
++	for id, want := range map[PageID]string{"home": "/", "history": "/history", "entry": "", "docs": "https://docs.example.com"} {
++		meta, err := s.PageMeta(id)
++		if err != nil || meta.Href != want {
++			t.Errorf("%s href = %q, %v, want %q", id, meta.Href, err, want)
++		}
++	}
++}
++
++func TestWrapAndMount(t *testing.T) {
++	t.Parallel()
++
++	var wrapped atomic.Int32
++
++	wrap := func(p Page, next http.Handler) http.Handler {
++		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++			if p.ID != "history" {
++				t.Errorf("Wrap got page %q, want history", p.ID)
++			}
++
++			wrapped.Add(1)
++			w.Header().Set("X-Wrapped", string(p.ID))
++			next.ServeHTTP(w, r)
++		})
++	}
++
++	mux, s := build(t, Config{Wrap: wrap}, nil)
++
++	for range 3 {
++		body := get(t, mux, "/history", nil)
++		if body.Header().Get("X-Wrapped") != "history" {
++			t.Errorf("X-Wrapped = %q, want history", body.Header().Get("X-Wrapped"))
++		}
++	}
++
++	if wrapped.Load() != 3 {
++		t.Errorf("Wrap ran %d times, want 3", wrapped.Load())
++	}
++
++	rec := &recordingRouter{}
++	if err := s.Mount(rec); err != nil {
++		t.Fatalf("Mount: %v", err)
++	}
++
++	var patterns []string
++
++	for _, rt := range rec.routes {
++		patterns = append(patterns, rt.pattern+"="+rt.summary)
++	}
++
++	if got, want := strings.Join(patterns, ","), "GET /{$}=Home,GET /history=History,GET /history/{id}=Entry,GET /admin=Admin,GET /vault=Vault"; got != want {
++		t.Errorf("routes = %q, want %q", got, want)
++	}
++}
++
++func TestBoostAndPartialSwap(t *testing.T) {
++	t.Parallel()
++
++	t.Run("boost carries the out-of-band navigation", func(t *testing.T) {
++		t.Parallel()
++
++		mux, _ := build(t, Config{NavWiring: NavBoost, ContentID: "main-region"}, nil)
++
++		partial := get(t, mux, "/history", map[string]string{"Hx-Request": "true"}).Body.String()
++		mustContain(t, partial, `<div id="main-region">`, `<div id="main-region-nav" hx-swap-oob="true">`, "aria-current=\"page\"", "History")
++		mustLack(t, partial, "<!doctype html", "<script")
++
++		doc := get(t, mux, "/history", nil).Body.String()
++		mustContain(t, doc, `hx-boost="true"`, `hx-target="#main-region"`, `hx-swap="outerHTML"`, `<div id="main-region-nav">`)
++		mustLack(t, doc, "hx-swap-oob")
++	})
++
++	t.Run("plain wiring ships no navigation region", func(t *testing.T) {
++		t.Parallel()
++
++		mux, _ := build(t, Config{NavWiring: NavPlain}, nil)
++		mustLack(t, get(t, mux, "/history", map[string]string{"Hx-Request": "true"}).Body.String(), "-nav\"", "hx-boost")
++	})
++
++	t.Run("partial swap sets per-item htmx attributes", func(t *testing.T) {
++		t.Parallel()
++
++		mux, _ := build(t, Config{NavWiring: NavPartialSwap}, nil)
++		doc := get(t, mux, "/history", nil).Body.String()
++		mustContain(t, doc, `hx-get="/history"`, `hx-push-url="/history"`, `hx-target="#content"`)
++	})
++
++	t.Run("mobile drawer, rail and strip", func(t *testing.T) {
++		t.Parallel()
++
++		drawer, _ := build(t, Config{Mobile: MobileDrawer}, nil)
++		body := get(t, drawer, "/", nil).Body.String()
++		mustContain(t, body, `data-tc-overlay-trigger="content-mobile-nav"`, "<dialog", `data-side="left"`)
++
++		rail, _ := build(t, Config{Mobile: MobileRail}, nil)
++		mustLack(t, get(t, rail, "/", nil).Body.String(), "<dialog")
++		mustContain(t, get(t, rail, "/", nil).Body.String(), `class="sr-only">History</span>`)
++
++		strip, _ := build(t, Config{Mobile: MobileStrip}, nil)
++		mustContain(t, get(t, strip, "/", nil).Body.String(), "overflow-x-auto", "<span>History</span>")
++	})
++}
++
++func TestFrameHead(t *testing.T) {
++	t.Parallel()
++
++	b := New(Config{
++		Runtimes: RuntimesBoth,
++		CSP:      CSPNonce,
++		Title:    func(m PageMeta) string { return "App – " + m.Title },
++		Nonce:    func(*http.Request) string { return nonce },
++		CSRFHeaders: func(*http.Request) map[string]string {
++			return map[string]string{"X-CSRF": "tok"}
++		},
++		HeadExtra: func(*http.Request) templ.Component {
++			return textOf(`<meta name="x-extra" content="1"/>`)
++		},
++		BodyClass: func(*http.Request) string { return "app dark" },
++	})
++	declare(b)
++
++	b.Asset(Asset{URL: "/app.js", Kind: AssetScript, Defer: true, Nonced: true})
++	b.Asset(Asset{URL: "/app.js", Kind: AssetScript, Defer: true, Nonced: true})
++	b.Asset(Asset{URL: "/app.css", Kind: AssetStylesheet})
++	_ = b.Slot(SlotContribution{Slot: SlotHeaderStatus, Render: func(*http.Request) templ.Component { return textOf("status-chip") }})
++	_ = b.Slot(SlotContribution{Slot: SlotHeaderAction, Render: func(*http.Request) templ.Component { return textOf("action-btn") }})
++	_ = b.Slot(SlotContribution{Slot: SlotFooter, Order: 2, Render: func(*http.Request) templ.Component { return textOf("side-foot") }})
++	_ = b.Slot(SlotContribution{Slot: SlotTail, Order: 2, Render: func(*http.Request) templ.Component { return textOf("tail-b") }})
++	_ = b.Slot(SlotContribution{Slot: SlotTail, Order: 1, Render: func(*http.Request) templ.Component { return textOf("tail-a") }})
++
++	s, err := b.Build()
++	if err != nil {
++		t.Fatalf("Build: %v", err)
++	}
++
++	mux := http.NewServeMux()
++	if err := s.Mount(MuxRouter(mux)); err != nil {
++		t.Fatalf("Mount: %v", err)
++	}
++
++	body := get(t, mux, "/history", nil).Body.String()
++	mustContain(t, body, `<title>App – History</title>`, `name="x-extra"`, `href="/app.css"`, `src="/app.js"`, `nonce="n-123"`, "defer",
++		"X-CSRF", `class="app dark"`, `data-nonce="n-123"`, "status-chip", "action-btn", "side-foot", "tail-b", "tail-a", `type="module"`)
++
++	// The header carries the page title, the status and the action slots.
++	headerAt := strings.Index(body, "<header")
++	if headerAt < 0 || !strings.Contains(body[headerAt:min(headerAt+2000, len(body))], "History") {
++		t.Errorf("the header does not show the page title")
++	}
++	if strings.Count(body, `href="/app.css"`) != 1 || strings.Count(body, `src="/app.js"`) != 1 {
++		t.Errorf("assets are not deduplicated")
++	}
++
++	if strings.Index(body, "tail-a") > strings.Index(body, "tail-b") {
++		t.Errorf("tail slot is not ordered")
++	}
++
++	t.Run("no-inline posture", func(t *testing.T) {
++		t.Parallel()
++
++		strict, _ := build(t, Config{CSP: CSPNoInline, Nonce: func(*http.Request) string { return nonce }}, nil)
++		strictBody := get(t, strict, "/", nil).Body.String()
++		mustLack(t, strictBody, `nonce="`)
++
++	})
++}
++
++func TestErrors(t *testing.T) {
++	t.Parallel()
++
++	page := func(id string, err error) Page {
++		return Page{ID: PageID(id), Pattern: "GET /" + id, Render: func(*http.Request) (templ.Component, error) { return nil, err }}
++	}
++
++	for _, tt := range []struct {
++		name     string
++		err      error
++		status   int
++		message  string
++		notThere string
++	}{
++		{"client family keeps status and message", errorfamily.NewRejection("range.bad", "Bad range"), http.StatusBadRequest, "Bad range", ""},
++		{"server family is generic", errorfamily.NewInfrastructure("db.down", "connection refused"), http.StatusInternalServerError, serverMessage, "connection refused"},
++		{"unknown error is a server error", errors.New("boom"), http.StatusInternalServerError, serverMessage, "boom"},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			b := New(Config{})
++			_ = b.Page(page("e", tt.err))
++
++			s, err := b.Build()
++			if err != nil {
++				t.Fatalf("Build: %v", err)
++			}
++
++			mux := http.NewServeMux()
++			if err := s.Mount(MuxRouter(mux)); err != nil {
++				t.Fatalf("Mount: %v", err)
++			}
++
++			rec := get(t, mux, "/e", nil)
++			if rec.Code != tt.status {
++				t.Errorf("status = %d, want %d", rec.Code, tt.status)
++			}
++
++			mustContain(t, rec.Body.String(), tt.message)
++			mustLack(t, rec.Body.String(), tt.notThere)
++		})
++	}
++
++	t.Run("ErrorView owns the response", func(t *testing.T) {
++		t.Parallel()
++
++		var seen error
++
++		b := New(Config{ErrorView: func(w http.ResponseWriter, _ *http.Request, err error) {
++			seen = err
++			w.WriteHeader(http.StatusTeapot)
++			_, _ = io.WriteString(w, "error-view")
++		}})
++		_ = b.Page(page("e", errorfamily.NewRejection("x", "nope")))
++
++		s, err := b.Build()
++		if err != nil {
++			t.Fatalf("Build: %v", err)
++		}
++
++		mux := http.NewServeMux()
++		if err := s.Mount(MuxRouter(mux)); err != nil {
++			t.Fatalf("Mount: %v", err)
++		}
++
++		for _, header := range []map[string]string{nil, {"Hx-Request": "true"}} {
++			rec := get(t, mux, "/e", header)
++			if rec.Code != http.StatusTeapot || rec.Body.String() != "error-view" {
++				t.Errorf("response = %d %q", rec.Code, rec.Body.String())
++			}
++
++			mustLack(t, rec.Body.String(), "<!DOCTYPE html")
++		}
++
++		if seen == nil {
++			t.Errorf("ErrorView was not given the error")
++		}
++	})
++}
++
++func TestMuxRouter(t *testing.T) {
++	t.Parallel()
++
++	mux := http.NewServeMux()
++	mux.Handle("GET /dup", http.NotFoundHandler())
++
++	b := New(Config{})
++	_ = b.Page(Page{ID: "dup", Pattern: "GET /dup", Title: "Dup",
++		Render: func(*http.Request) (templ.Component, error) { return textOf("x"), nil }})
++
++	s, err := b.Build()
++	if err != nil {
++		t.Fatalf("Build: %v", err)
++	}
++
++	err = s.Mount(MuxRouter(mux))
++	if err == nil {
++		t.Fatalf("Mount returned nil, want an error for the duplicate pattern")
++	}
++
++	if !strings.Contains(err.Error(), "GET /dup") {
++		t.Errorf("error does not name the pattern: %v", err)
++	}
++
++	bad := MuxRouter(http.NewServeMux()).Handle("GET /bad/{id", http.NotFoundHandler(), "")
++	if bad == nil || !strings.Contains(bad.Error(), "GET /bad/{id") {
++		t.Errorf("invalid pattern error = %v, want one naming the pattern", bad)
++	}
++}

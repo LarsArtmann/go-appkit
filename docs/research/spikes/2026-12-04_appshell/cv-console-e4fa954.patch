@@ -1,0 +1,728 @@
+diff --git a/internal/features/agent/handlers/agent_handler.go b/internal/features/agent/handlers/agent_handler.go
+index b2325aa..bd32bf4 100644
+--- a/internal/features/agent/handlers/agent_handler.go
++++ b/internal/features/agent/handlers/agent_handler.go
+@@ -7,6 +7,7 @@ package handlers
+ 
+ import (
+ 	"context"
++	"fmt"
+ 	"log/slog"
+ 	"net/http"
+ 	"sync/atomic"
+@@ -151,20 +152,26 @@ func (m *Module) RegisterRoutes(registrar routing.Registrar) error {
+ 		m.handlers.LessonRetireHandler(),
+ 		append(agentMiddleware, postMiddleware...)...)
+ 
+-	m.registerConsoleRoutes(registrar)
++	if err := m.registerConsoleRoutes(registrar); err != nil {
++		return fmt.Errorf("register agent routes: %w", err)
++	}
+ 
+ 	return nil
+ }
+ 
+ // registerConsoleRoutes mounts the multi-page console under /admin/agent
+ // (D5, D8, D10). Page GETs carry no route middleware: the lock verdict is
+-// rendered on the server and a locked page withholds every insight. The
++// rendered on the server (by the console shell's gate) and a locked page
++// withholds every insight. The
+ // pass-progress fragment and every write sit behind the API-key-or-session
+ // guard; writes add the analysis limiter and the origin check.
+-func (m *Module) registerConsoleRoutes(registrar routing.Registrar) {
++func (m *Module) registerConsoleRoutes(registrar routing.Registrar) error {
+ 	handlers := m.handlers
+-	page := func(p brainPage, content consoleContent) httpx.HandlerFunc {
+-		return handlers.consolePageHandler(p, content)
++
++	// The six page GETs ride the console shell: it mounts one route per
++	// page of the registry.
++	if err := handlers.mountConsole(registrar); err != nil {
++		return err
+ 	}
+ 
+ 	fragment := []httpx.HandlerFunc{
+@@ -177,25 +184,6 @@ func (m *Module) registerConsoleRoutes(registrar routing.Registrar) {
+ 		middleware.OriginCheck(m.allowedOrigins),
+ 	}
+ 
+-	routes.AdminAgentPath.GET(registrar, page(brainPageFor(routes.AdminAgent()), handlers.overviewContent()))
+-	routes.AdminAgentReviewPath.GET(registrar, page(brainPageFor(routes.AdminAgentReview()), handlers.reviewContent()))
+-	routes.AdminAgentLessonsPath.GET(
+-		registrar,
+-		page(brainPageFor(routes.AdminAgentLessons("")), handlers.lessonsContent()),
+-	)
+-	routes.AdminAgentSteeringPath.GET(
+-		registrar,
+-		page(brainPageFor(routes.AdminAgentSteering()), handlers.steeringContent(emptySteeringForm())),
+-	)
+-	routes.AdminAgentAssessmentsPath.GET(
+-		registrar,
+-		page(brainPageFor(routes.AdminAgentAssessments()), handlers.assessmentsContent()),
+-	)
+-	routes.AdminAgentChatPath.GET(
+-		registrar,
+-		page(brainPageFor(routes.AdminAgentChat("")), handlers.chatContent(emptyChatTurn())),
+-	)
+-
+ 	routes.AdminAgentReviewPassesPath.GET(registrar, handlers.ConsoleReviewPassesHandler(), fragment...)
+ 
+ 	routes.AdminAgentLessonsPromotePath.POST(registrar, handlers.ConsoleLessonsPromoteHandler(), write...)
+@@ -203,6 +191,8 @@ func (m *Module) registerConsoleRoutes(registrar routing.Registrar) {
+ 	routes.AdminAgentSteeringPath.POST(registrar, handlers.ConsoleSteeringHandler(), write...)
+ 	routes.AdminAgentReviewRunPath.POST(registrar, handlers.ConsoleReviewRunHandler(), write...)
+ 	routes.AdminAgentChatPath.POST(registrar, handlers.ConsoleChatHandler(), write...)
++
++	return nil
+ }
+ 
+ // runPassAsync drives one pass off the request path (the auto-apply shape:
+diff --git a/internal/features/agent/handlers/console.go b/internal/features/agent/handlers/console.go
+index 4f9f4be..68b8ce5 100644
+--- a/internal/features/agent/handlers/console.go
++++ b/internal/features/agent/handlers/console.go
+@@ -23,7 +23,6 @@ import (
+ 	httpx "github.com/LarsArtmann/CV/platform/httpx"
+ 	"github.com/LarsArtmann/CV/platform/middleware"
+ 	"github.com/a-h/templ"
+-	cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"
+ 	cqrshtmxhtmx "github.com/larsartmann/cqrs-htmx/v4/htmx"
+ 	"github.com/larsartmann/httputil"
+ 	"github.com/larsartmann/templ-components/icons"
+@@ -86,7 +85,7 @@ var (
+ 			routes.AdminAgentSteering(),
+ 			"Steering",
+ 			"Your corrections and requests, and the uphold rate they earn.",
+-			icons.HandThumbUp,
++			icons.ThumbUp, // the canonical name: the shell rejects the HandThumbUp alias (the glyph is the same)
+ 		},
+ 		{
+ 			routes.AdminAgentAssessments(),
+@@ -294,15 +293,6 @@ func brainSettingsOf(cfg config.AgentConfig) brainSettings {
+ 	}
+ }
+ 
+-// renderConsole is the console's one answer shape for a page GET: an HTMX
+-// request receives the region fragment, a navigation the full page
+-// (cqrs-htmx's partial-vs-full branch — a history restore renders the page).
+-func renderConsole(c *httpx.Context, region, page templ.Component) {
+-	if err := cqrshtmx.RenderTemplComponent(c.Writer, c.Request, region, page); err != nil {
+-		slog.Error("agent console: render failed", "path", c.Request.URL.Path, "err", err)
+-	}
+-}
+-
+ // renderConsoleFragment writes a content-only fragment (a region a write
+ // re-renders or a poll refreshes). Fragments carry no scripts: their nonce
+ // can never match the page-load CSP.
+diff --git a/internal/features/agent/handlers/console_pages.go b/internal/features/agent/handlers/console_pages.go
+index 341c409..3d354ab 100644
+--- a/internal/features/agent/handlers/console_pages.go
++++ b/internal/features/agent/handlers/console_pages.go
+@@ -1,6 +1,7 @@
+-// The console's page handlers: one GET per brainPage. Every page GET is
+-// public (no route middleware) and derives its lock verdict on the server;
+-// an HTMX request receives the region, a navigation the full document.
++// The console's region: the fragment every page GET and write answer is
++// made of. Page GETs are served by the appshell shell (console_appshell.go);
++// writes re-render their page's region here. The lock verdict is derived on
++// the server and a locked request never runs the content builder.
+ 
+ package handlers
+ 
+@@ -15,18 +16,8 @@ import (
+ // the page has no body yet; a locked page never calls it).
+ type consoleContent func(r *http.Request, chrome brainChrome) templ.Component
+ 
+-// consolePageHandler serves one console page in both lock states: locked
+-// renders the shell, the banner and the locked state; unlocked renders the
+-// page's content. The content builder runs only once the lock is cleared.
+-func (h *AgentHandlers) consolePageHandler(page brainPage, content consoleContent) httpx.HandlerFunc {
+-	return func(c *httpx.Context) {
+-		region := h.consoleRegion(c.Request, page, content)
+-		renderConsole(c, region, brainConsolePage(h.consoleChrome(c.Request, page), region))
+-	}
+-}
+-
+-// consoleRegion builds a page's region for a request: the lock verdict is
+-// server-derived and withholds the content builder entirely.
++// consoleRegion builds a page's region for a write answer: the lock verdict
++// is server-derived and withholds the content builder entirely.
+ func (h *AgentHandlers) consoleRegion( //nolint:ireturn // a templ component IS an interface; every builder in the package returns one
+ 	r *http.Request,
+ 	page brainPage,
+diff --git a/internal/features/agent/handlers/console_shell.templ b/internal/features/agent/handlers/console_shell.templ
+index 36e7a35..3a4e9a4 100644
+--- a/internal/features/agent/handlers/console_shell.templ
++++ b/internal/features/agent/handlers/console_shell.templ
+@@ -1,22 +1,27 @@
+-// The agent console's shell: one templ-components app shell (desktop
+-// sidebar, mobile drawer, sticky header) around a per-page content region.
+-// A navigation inside the console is boosted: the server answers the region
+-// alone and the sidebar rides along out-of-band so the active item follows
+-// the operator. A locked request renders the shell, the sign-in banner and
+-// an honest locked state — never a lesson, a note or a chat turn.
++// The agent console's shell on the appshell prototype: the page registry,
++// the gate, the lock views and the frame's slots are declared once on an
++// appshell.Builder; the frozen shell mounts every page, answers a boosted
++// navigation with the content region plus the out-of-band sidebar, and
++// never runs a locked page's content.
++//
++// What stays hand-rolled here: the region a WRITE answer re-renders with
++// (brainRegion below — the shell only serves page GETs and its region and
++// navigation region are unexported) and the pieces the frame renders
++// through its hooks and slots.
+ 
+ package handlers
+ 
+ import (
+ 	"github.com/LarsArtmann/CV/internal/routes"
+-	components "github.com/LarsArtmann/CV/internal/ui/components/layout"
+ 	"github.com/larsartmann/templ-components/display"
++	"github.com/larsartmann/templ-components/feedback"
++	"github.com/larsartmann/templ-components/htmx"
+ 	tclayout "github.com/larsartmann/templ-components/layout"
+ 	"github.com/larsartmann/templ-components/navigation"
+ 	"github.com/larsartmann/templ-components/utils"
+ )
+ 
+-// consoleNavAttrs boosts every sidebar link: the server answers the region
++// consoleNavAttrs boosts a console link: the server answers the region
+ // alone and the swap replaces the content region in place.
+ func consoleNavAttrs() templ.Attributes {
+ 	return templ.Attributes{
+@@ -26,7 +31,9 @@ func consoleNavAttrs() templ.Attributes {
+ 	}
+ }
+ 
+-// brainNavItems projects the page registry onto the sidebar's item shape.
++// brainNavItems projects the page registry onto the sidebar's item shape
++// (the write answers' out-of-band sidebar reads it; page GETs read the
++// shell's own projection).
+ func brainNavItems() []navigation.SidebarNavItem {
+ 	items := make([]navigation.SidebarNavItem, 0, len(brainPages))
+ 
+@@ -44,49 +51,42 @@ func brainNavItems() []navigation.SidebarNavItem {
+ // consoleContentID is the region every console page GET and write answers.
+ const consoleContentID = "console-content"
+ 
+-// consoleSidebarID is the sidebar's out-of-band swap target.
++// consoleSidebarID is the write answers' out-of-band swap target.
+ const consoleSidebarID = "console-sidebar"
+ 
+-// consoleDrawerID is the mobile navigation drawer's overlay id.
+-const consoleDrawerID = "console-drawer"
++// consoleMobileNavID is the id the prototype derives for its mobile
++// navigation drawer (ContentID + "-mobile-nav").
++const consoleMobileNavID = consoleContentID + "-mobile-nav"
+ 
+ // consoleHTMXSrc is the vendored htmx runtime the console pages load (D1:
+ // the former /admin/agent/htmx.js route is gone).
+ const consoleHTMXSrc = "/assets/js/htmx.min.js"
+ 
+-// brainConsolePage is the full document of one console page.
+-templ brainConsolePage(chrome brainChrome, content templ.Component) {
+-	@components.ScreenBase(components.ScreenPageMeta{
+-		Title:       "Agent console: " + chrome.Page.Title,
+-		Description: chrome.Page.Description,
+-		BodyClass:   "w-full min-h-screen bg-page",
+-		Nonce:       chrome.Nonce,
+-		HTMXSrc:     consoleHTMXSrc,
+-		NoIndex:     true,
+-	}) {
+-		@components.AuthBanner(chrome.Locked)
+-		@tclayout.AppShell(tclayout.AppShellProps{
+-			Sidebar:        brainSidebar(chrome, false),
+-			MobileNav:      brainMobileNav(chrome),
+-			Header:         brainHeader(chrome),
+-			Content:        content,
+-			SidebarWidth:   tclayout.SidebarWidthMD,
+-			StickyHeader:   true,
+-			Container:      true,
+-			ContainerWidth: tclayout.ContainerWidthLG,
+-		})
++// brainPageHead is the page's own header: title and description above the
++// content, in the document and in every fragment alike.
++templ brainPageHead(page brainPage) {
++	@display.PageHeader(display.PageHeaderProps{
++		Title:    page.Title,
++		Subtitle: page.Description,
++	})
++}
++
++// brainPageBody is an unlocked page's region content: the page header over
++// the page's content.
++templ brainPageBody(page brainPage, content templ.Component) {
++	@brainPageHead(page)
++	if content != nil {
++		@content
+ 	}
+ }
+ 
+-// brainRegion is the console's fragment answer: the content region plus the
++// brainRegion is the WRITE answer's fragment: the content region plus the
+ // sidebar out-of-band (so a boosted navigation restyles the active item).
+-// Fragments carry no scripts and no nonce.
++// Page GETs answer through the shell; a write re-renders its page's region
++// through this. Fragments carry no scripts and no nonce.
+ templ brainRegion(chrome brainChrome, content templ.Component) {
+ 	<div id={ consoleContentID } class="py-6 space-y-5" tabindex="-1">
+-		@display.PageHeader(display.PageHeaderProps{
+-			Title:    chrome.Page.Title,
+-			Subtitle: chrome.Page.Description,
+-		})
++		@brainPageHead(chrome.Page)
+ 		if chrome.Locked {
+ 			@brainLocked(chrome.Page)
+ 		} else if content != nil {
+@@ -109,8 +109,15 @@ templ brainLocked(page brainPage) {
+ 	</section>
+ }
+ 
+-// brainSidebar is the desktop navigation. oob marks the copy a fragment
+-// answer carries so htmx swaps it in place.
++// brainLockedPage is the shell's LockView: the page header over the locked
++// state (what brainRegion renders for a locked write answer).
++templ brainLockedPage(page brainPage) {
++	@brainPageHead(page)
++	@brainLocked(page)
++}
++
++// brainSidebar is the desktop navigation of a write answer. oob marks the
++// copy a fragment answer carries so htmx swaps it in place.
+ templ brainSidebar(chrome brainChrome, oob bool) {
+ 	<div id={ consoleSidebarID } class="lg:sticky lg:top-0 lg:max-h-dvh" if oob { hx-swap-oob="true" }>
+ 		@navigation.SidebarNav(navigation.SidebarNavProps{
+@@ -123,59 +130,30 @@ templ brainSidebar(chrome brainChrome, oob bool) {
+ 	</div>
+ }
+ 
+-// brainMobileNav is the below-lg navigation: the library drawer hosting the
+-// same pages as plain navigations (a full page load, no boosting).
+-templ brainMobileNav(chrome brainChrome) {
+-	@display.Drawer(display.DrawerProps{
+-		ID:    consoleDrawerID,
+-		Nonce: chrome.Nonce,
+-		Title: "Agent console",
+-		Side:  display.DrawerLeft,
+-		Size:  display.DrawerSizeSM,
+-	}) {
+-		@navigation.SidebarNav(navigation.SidebarNavProps{
+-			Class:        "w-full border-e-0",
+-			AriaLabel:    "Agent console",
+-			Items:        brainNavItems(),
+-			CurrentPath:  chrome.Page.Path,
+-			Footer:       brainHubLink(),
+-		})
+-	}
++// consoleHeaderStatus feeds the frame's header-status slot: the console's
++// name, the current page and the brain's model pill.
++templ consoleHeaderStatus(chrome brainChrome) {
++	<a href={ routes.AdminAgent() } class="font-semibold text-heading">Agent console</a>
++	<span class="hidden sm:inline text-sm text-muted" aria-current="page">{ chrome.Page.Title }</span>
++	<span
++		class={ utils.Class("rounded-full border px-3 py-0.5 text-xs", utils.Ternary(chrome.Configured, "border-line bg-subtle text-body", "border-line-strong text-muted")) }
++		title={ utils.Ternary(chrome.Configured, "The model answering this console", "No agent key configured") }
++	>
++		{ utils.Ternary(chrome.Configured, chrome.Model, "Not configured") }
++	</span>
+ }
+ 
+-// brainHeader is the page-agnostic sticky bar: the drawer trigger on small
+-// screens, the console name, the brain's model pill, the theme toggle and
+-// the way back to the hub.
+-templ brainHeader(chrome brainChrome) {
+-	<div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+-		<button
+-			type="button"
+-			class="lg:hidden rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+-			data-tc-overlay-trigger={ consoleDrawerID }
+-			aria-controls={ consoleDrawerID }
+-			aria-label="Open navigation"
+-		>
+-			Menu
+-		</button>
+-		<a href={ routes.AdminAgent() } class="font-semibold text-heading">Agent console</a>
+-		<span class="hidden sm:inline text-sm text-muted" aria-current="page">{ chrome.Page.Title }</span>
+-		<div class="ms-auto flex items-center gap-x-3">
+-			<span
+-				class={ utils.Class("rounded-full border px-3 py-0.5 text-xs", utils.Ternary(chrome.Configured, "border-line bg-subtle text-body", "border-line-strong text-muted")) }
+-				title={ utils.Ternary(chrome.Configured, "The model answering this console", "No agent key configured") }
+-			>
+-				{ utils.Ternary(chrome.Configured, chrome.Model, "Not configured") }
+-			</span>
+-			@tclayout.ThemeToggle("Toggle theme", chrome.Nonce)
+-			<a
+-				href={ routes.AdminHub() }
+-				class="rounded-lg px-3 py-1.5 text-sm font-medium text-heading hover:bg-subtle motion-reduce:transition-none"
+-				hx-boost="false"
+-			>
+-				Admin hub
+-			</a>
+-		</div>
+-	</div>
++// consoleHeaderAction feeds the frame's header-action slot: the theme
++// toggle and the way back to the hub.
++templ consoleHeaderAction(nonce string) {
++	@tclayout.ThemeToggle("Toggle theme", nonce)
++	<a
++		href={ routes.AdminHub() }
++		class="rounded-lg px-3 py-1.5 text-sm font-medium text-heading hover:bg-subtle motion-reduce:transition-none"
++		hx-boost="false"
++	>
++		Admin hub
++	</a>
+ }
+ 
+ // brainHubLink is the sidebar's way out of the console.
+@@ -184,3 +162,21 @@ templ brainHubLink() {
+ 		Back to the admin hub
+ 	</a>
+ }
++
++// consoleHeadExtra feeds the frame's head: what the hand shell's ScreenBase
++// put there (noindex, the favicon, the stylesheet).
++templ consoleHeadExtra() {
++	<meta name="robots" content="noindex"/>
++	<link rel="icon" href="/assets/favicon.ico"/>
++	<link rel="stylesheet" href="/assets/css/output.css"/>
++}
++
++// consoleTail feeds the frame's tail slot: the htmx-era global listeners the
++// hand shell's ScreenBase rendered after <main> (only with a nonce: they
++// are inline scripts).
++templ consoleTail(nonce string) {
++	if nonce != "" {
++		@feedback.ToastContainer(nonce)
++		@htmx.GlobalErrorHandling(htmx.ErrorHandlingConfig{Nonce: nonce})
++	}
++}
+diff --git a/internal/features/agent/handlers/console_shell_test.go b/internal/features/agent/handlers/console_shell_test.go
+index 10e3ed7..fa5713b 100644
+--- a/internal/features/agent/handlers/console_shell_test.go
++++ b/internal/features/agent/handlers/console_shell_test.go
+@@ -71,8 +71,14 @@ func TestConsoleShell_UnlockedPageRendersTheShell(t *testing.T) {
+ 				t.Errorf("page carries %d <main> landmarks, want exactly 1", mainTags)
+ 			}
+ 
+-			if sidebars := consoleCount(body, `aria-label="Agent console"`); sidebars < 2 {
+-				t.Errorf("sidebar nav rendered %d times, want 2 (desktop + mobile drawer)", sidebars)
++			// The shell's two navigations: the desktop sidebar (<aside>) and
++			// the mobile drawer (<dialog>), each listing this page.
++			if aside := consoleCount(body, "<aside"); aside != 1 {
++				t.Errorf("page carries %d desktop sidebars, want exactly 1", aside)
++			}
++
++			if !strings.Contains(body, `<dialog id="`+consoleMobileNavID+`"`) {
++				t.Errorf("mobile drawer missing (id %s):\n%s", consoleMobileNavID, body)
+ 			}
+ 
+ 			if current := consoleCount(body, `aria-current="page"`); current < 3 {
+@@ -95,9 +101,9 @@ func TestConsoleShell_UnlockedPageRendersTheShell(t *testing.T) {
+ 				t.Errorf("model pill title missing:\n%s", body)
+ 			}
+ 
+-			if !strings.Contains(body, `data-tc-overlay-trigger="`+consoleDrawerID+`"`) ||
+-				!strings.Contains(body, `aria-controls="`+consoleDrawerID+`"`) {
+-				t.Errorf("mobile drawer trigger missing:\n%s", body)
++			trigger, controls := `data-tc-overlay-trigger="`+consoleMobileNavID+`"`, `aria-controls="`+consoleMobileNavID+`"`
++			if !strings.Contains(body, trigger) || !strings.Contains(body, controls) {
++				t.Errorf("mobile drawer trigger missing (trigger %q, controls %q):\n%s", trigger, controls, body)
+ 			}
+ 
+ 			if hubLinks := consoleCount(body, `href="`+routes.AdminHub()+`"`); hubLinks < 2 {
+diff --git a/internal/features/agent/handlers/console_suite_test.go b/internal/features/agent/handlers/console_suite_test.go
+index 7d0c9da..9a0ffdf 100644
+--- a/internal/features/agent/handlers/console_suite_test.go
++++ b/internal/features/agent/handlers/console_suite_test.go
+@@ -87,7 +87,9 @@ func bootConsole(t *testing.T, h *AgentHandlers, apiKey string) http.Handler {
+ 	}
+ 
+ 	mux := http.NewServeMux()
+-	module.registerConsoleRoutes(testutils.NewServingRegistrar(mux))
++	if err := module.registerConsoleRoutes(testutils.NewServingRegistrar(mux)); err != nil {
++		t.Fatalf("registerConsoleRoutes: %v", err)
++	}
+ 
+ 	return mux
+ }
+diff --git a/internal/features/agent/handlers/console_appshell.go b/internal/features/agent/handlers/console_appshell.go
+new file mode 100644
+index 0000000..963eb70
+--- /dev/null
++++ b/internal/features/agent/handlers/console_appshell.go
+@@ -0,0 +1,275 @@
++// The console's page shell declared on the appshell prototype: one Page per
++// registry row, the lock verdict as a Gate, the locked state as LockView,
++// the sign-in banner as LockBanner, and the header, sidebar footer and tail
++// through the frame's slots. The shell mounts the six page GETs; writes keep
++// answering through the hand-rolled brainRegion.
++
++package handlers
++
++import (
++	"bytes"
++	"context"
++	"fmt"
++	"log/slog"
++	"net/http"
++	"slices"
++	"strings"
++
++	"github.com/LarsArtmann/CV/internal/routes"
++	components "github.com/LarsArtmann/CV/internal/ui/components/layout"
++	httpx "github.com/LarsArtmann/CV/platform/httpx"
++	"github.com/LarsArtmann/CV/platform/middleware"
++	"github.com/LarsArtmann/CV/platform/routing"
++	"github.com/larsartmann/go-appkit/appshell"
++	"github.com/a-h/templ"
++	cqrshtmxhtmx "github.com/larsartmann/cqrs-htmx/v4/htmx"
++)
++
++// consoleOperatorGate is the console's one gate: the server-derived sign-in
++// verdict (guard active without a valid operator session).
++const consoleOperatorGate appshell.GateName = "operator"
++
++// consolePageSpec pairs one registry row with its unlocked content builder.
++type consolePageSpec struct {
++	page    brainPage
++	content consoleContent
++}
++
++// consolePages is the console's page table: the registry row and the
++// content builder of every page GET, in sidebar order.
++func (h *AgentHandlers) consolePages() []consolePageSpec {
++	return []consolePageSpec{
++		{brainPageFor(routes.AdminAgent()), h.overviewContent()},
++		{brainPageFor(routes.AdminAgentReview()), h.reviewContent()},
++		{brainPageFor(routes.AdminAgentLessons("")), h.lessonsContent()},
++		{brainPageFor(routes.AdminAgentSteering()), h.steeringContent(emptySteeringForm())},
++		{brainPageFor(routes.AdminAgentAssessments()), h.assessmentsContent()},
++		{brainPageFor(routes.AdminAgentChat("")), h.chatContent(emptyChatTurn())},
++	}
++}
++
++// consoleGate is the lock verdict as a gate: a locked request keeps the
++// page listed and renders its locked state; the shell never runs Render.
++func (h *AgentHandlers) consoleGate(r *http.Request) appshell.Access {
++	if h.consoleLocked(r) {
++		return appshell.AccessLock
++	}
++
++	return appshell.AccessAllow
++}
++
++// consoleShellError is the shell's ErrorView: the hand shell logged a
++// failed render; the shell owns the status, so the answer is a 500.
++func consoleShellError(w http.ResponseWriter, r *http.Request, err error) {
++	slog.Error("agent console: render failed", "path", r.URL.Path, "err", err)
++	http.Error(w, "Something went wrong.", http.StatusInternalServerError) //nolint:errcheck // http.Error's write error has nowhere to go
++}
++
++// buildConsoleShell declares the console on the prototype and freezes it.
++func (h *AgentHandlers) buildConsoleShell() (*appshell.Shell, error) {
++	unlockedBanner, err := renderConsoleComponent(components.AuthBanner(false))
++	if err != nil {
++		return nil, fmt.Errorf("agent console: render the sign-in banner: %w", err)
++	}
++
++	b := appshell.New(appshell.Config{
++		ContentID:  consoleContentID,
++		NavWiring:  appshell.NavBoost,
++		Mobile:     appshell.MobileDrawer,
++		Runtimes:   appshell.RuntimesNone, // the vendored htmx is declared as an Asset below
++		Partial:    cqrshtmxhtmx.RenderPartial,
++		Title:      func(meta appshell.PageMeta) string { return "Agent console: " + meta.Title },
++		Nonce:      func(r *http.Request) string { return middleware.NonceFromContext(r.Context()) },
++		BodyClass:  func(*http.Request) string { return "w-full min-h-screen bg-page" },
++		HeadExtra:  func(*http.Request) templ.Component { return consoleHeadExtra() },
++		LockView:   h.consoleLockView,
++		LockBanner: func(*http.Request) templ.Component { return components.AuthBanner(true) },
++		ErrorView:  consoleShellError,
++		// The hand shell rendered the (hidden) sign-in banner on every
++		// document, unlocked too; the shell renders LockBanner only on a
++		// locked document, so the unlocked banner is injected above the frame.
++		Wrap: func(_ appshell.Page, next http.Handler) http.Handler {
++			return consoleBannerWrap(next, unlockedBanner)
++		},
++	})
++
++	b.Gate(consoleOperatorGate, h.consoleGate)
++	b.Asset(appshell.Asset{URL: consoleHTMXSrc, Kind: appshell.AssetScript})
++
++	if err := b.Slot(appshell.SlotContribution{
++		Slot: appshell.SlotHeaderStatus,
++		Render: func(r *http.Request) templ.Component {
++			return consoleHeaderStatus(h.consoleChrome(r, brainPageFor(r.URL.Path)))
++		},
++	}); err != nil {
++		return nil, fmt.Errorf("agent console: header status slot: %w", err)
++	}
++
++	if err := b.Slot(appshell.SlotContribution{
++		Slot:  appshell.SlotHeaderAction,
++		Render: func(r *http.Request) templ.Component { return consoleHeaderAction(middleware.NonceFromContext(r.Context())) },
++	}); err != nil {
++		return nil, fmt.Errorf("agent console: header action slot: %w", err)
++	}
++
++	if err := b.Slot(appshell.SlotContribution{
++		Slot:   appshell.SlotFooter,
++		Render: func(*http.Request) templ.Component { return brainHubLink() },
++	}); err != nil {
++		return nil, fmt.Errorf("agent console: sidebar footer slot: %w", err)
++	}
++
++	if err := b.Slot(appshell.SlotContribution{
++		Slot:   appshell.SlotTail,
++		Render: func(r *http.Request) templ.Component { return consoleTail(middleware.NonceFromContext(r.Context())) },
++	}); err != nil {
++		return nil, fmt.Errorf("agent console: tail slot: %w", err)
++	}
++
++	for order, spec := range h.consolePages() {
++		err := b.Page(appshell.Page{
++			ID:          appshell.PageID(spec.page.Path),
++			Pattern:     http.MethodGet + " " + spec.page.Path,
++			Title:       spec.page.Title,
++			Description: spec.page.Description,
++			Icon:        spec.page.Icon,
++			Nav:         &appshell.NavEntry{Order: order},
++			Requires:    consoleOperatorGate,
++			Href:        func() string { return spec.page.Path },
++			Render: func(r *http.Request) (templ.Component, error) {
++				return brainPageBody(spec.page, spec.content(r, h.consoleChrome(r, spec.page))), nil
++			},
++		})
++		if err != nil {
++			return nil, fmt.Errorf("agent console: page %s: %w", spec.page.Path, err)
++		}
++	}
++
++	shell, err := b.Build()
++	if err != nil {
++		return nil, fmt.Errorf("agent console: shell rejected: %w", err)
++	}
++
++	return shell, nil
++}
++
++// consoleLockView is the shell's LockView: the page header over the locked
++// state of the page the shell names.
++func (h *AgentHandlers) consoleLockView(meta appshell.PageMeta, _ *http.Request) templ.Component {
++	return brainLockedPage(brainPageFor(meta.Href))
++}
++
++// mountConsole builds the console shell and mounts its pages through the
++// module's registrar.
++func (h *AgentHandlers) mountConsole(registrar routing.Registrar) error {
++	shell, err := h.buildConsoleShell()
++	if err != nil {
++		return err
++	}
++
++	if err := shell.Mount(consoleRouter{registrar: registrar}); err != nil {
++		return fmt.Errorf("agent console: mount: %w", err)
++	}
++
++	return nil
++}
++
++// consoleRouter adapts the module's registrar to the shell's Router: the
++// shell's "GET /path" pattern becomes the registrar's method and path. The
++// registrar has no route summary, so the summary is dropped (the prototype's
++// own ServeMux adapter drops it too).
++type consoleRouter struct {
++	registrar routing.Registrar
++}
++
++func (r consoleRouter) Handle(pattern string, handler http.Handler, _ string) error {
++	method, path, ok := strings.Cut(pattern, " ")
++	if !ok {
++		return fmt.Errorf("agent console: route pattern %q: want \"METHOD /path\"", pattern)
++	}
++
++	r.registrar.Handle(method, path, func(c *httpx.Context) {
++		handler.ServeHTTP(c.Writer, c.Request)
++	})
++
++	return nil
++}
++
++// consoleBannerWrap puts banner above the frame of every document answer
++// (the shell offers no seam between <body> and the frame on an unlocked
++// page). The answer is buffered and the banner inserted after the body tag;
++// a non-HTML answer passes through.
++func consoleBannerWrap(next http.Handler, banner string) http.Handler {
++	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		buffered := &consoleBannerWriter{ResponseWriter: w, banner: banner}
++		next.ServeHTTP(buffered, r)
++		buffered.finish()
++	})
++}
++
++type consoleBannerWriter struct {
++	http.ResponseWriter
++	banner  string
++	body    bytes.Buffer
++	passthrough bool
++}
++
++func (w *consoleBannerWriter) Write(p []byte) (int, error) {
++	if w.passthrough {
++		return w.ResponseWriter.Write(p) //nolint:wrapcheck // the stdlib writer's error is the answer's error
++	}
++
++	return w.body.Write(p)
++}
++
++func (w *consoleBannerWriter) Flush() {
++	w.passthrough = true
++	_, _ = w.ResponseWriter.Write(w.body.Bytes())
++
++	if flusher, ok := w.ResponseWriter.(http.Flusher); ok {
++		flusher.Flush()
++	}
++}
++
++func (w *consoleBannerWriter) finish() {
++	if w.passthrough {
++		return
++	}
++
++	if !strings.Contains(w.Header().Get("Content-Type"), "text/html") {
++		_, _ = w.ResponseWriter.Write(w.body.Bytes())
++
++		return
++	}
++
++	_, _ = w.ResponseWriter.Write(consoleInjectBanner(w.body.Bytes(), w.banner))
++}
++
++// consoleInjectBanner inserts banner after the <body ...> open tag of an
++// HTML document; a document without a body tag is returned unchanged.
++func consoleInjectBanner(document []byte, banner string) []byte {
++	open := bytes.Index(document, []byte("<body"))
++	if open < 0 {
++		return document
++	}
++
++	close := bytes.IndexByte(document[open:], '>')
++	if close < 0 {
++		return document
++	}
++
++	at := open + close + 1
++
++	return slices.Concat(document[:at], []byte(banner), document[at:])
++}
++
++// renderConsoleComponent renders a component to its markup.
++func renderConsoleComponent(component templ.Component) (string, error) {
++	var out bytes.Buffer
++
++	if err := component.Render(context.Background(), &out); err != nil {
++		return "", fmt.Errorf("render: %w", err)
++	}
++
++	return out.String(), nil
++}

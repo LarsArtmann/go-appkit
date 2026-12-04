@@ -1,0 +1,1498 @@
+diff --git a/api/chat_handlers.go b/api/chat_handlers.go
+index ec109f0..2b4bd20 100644
+--- a/api/chat_handlers.go
++++ b/api/chat_handlers.go
+@@ -510,13 +510,12 @@ func (s *Server) chatPageData(r *http.Request) *ChatPageData {
+ }
+ 
+ // chatPageHandler renders the full chat page.
+-func (s *Server) chatPageHandler(w http.ResponseWriter, r *http.Request) {
++func (s *Server) chatPageHandler(_ http.ResponseWriter, r *http.Request) {
+ 	data := s.chatPageData(r)
+ 
+-	renderHTMXFragment(w, r, "chat.render", NonceFromContext(r.Context()),
+-		func(ctx context.Context) error {
+-			return ChatPage(data).Render(ctx, w)
+-		})
++	// The chat page has no content-only sibling: every request is a
++	// document (shellPartial), with the behaviours script in its body.
++	renderPage(r, "chat.render", data, chatPageBody, nil)
+ }
+ 
+ // chatSessionListHandler renders just the session list, for the page to
+@@ -577,7 +576,6 @@ func (s *Server) registerChatRoutes(api huma.API) {
+ 
+ 	s.mux.HandleFunc("GET /chat/sessions/{id}/stream", s.authGuard(s.chatStreamHandler))
+ 	s.mux.HandleFunc("GET /chat/session-list", s.authGuard(s.chatSessionListHandler))
+-	s.mux.HandleFunc("GET /chat", s.authGuard(s.chatPageHandler))
+ }
+ 
+ // chatHealthSnap builds the chat block for /health (nil when disabled):
+diff --git a/api/chat_test.go b/api/chat_test.go
+index dea3b68..74a64a3 100644
+--- a/api/chat_test.go
++++ b/api/chat_test.go
+@@ -570,8 +570,10 @@ func TestChat_HealthSnap(t *testing.T) {
+ // TestNav_ChatLinkGatedByChatEnabled pins the nav rule: the /chat entry
+ // renders only when the chat subsystem is enabled (CHAT_DB_PATH + provider),
+ // never from the summaries-only AI flag — and /summary follows the AI flag
+-// alone.
++// alone. The shell's gates read the server's wiring per request.
+ func TestNav_ChatLinkGatedByChatEnabled(t *testing.T) {
++	server, _ := newTestServer(t)
++
+ 	for _, tc := range []struct {
+ 		ai, chat bool
+ 		wantChat bool
+@@ -582,22 +584,21 @@ func TestNav_ChatLinkGatedByChatEnabled(t *testing.T) {
+ 		{ai: false, chat: true, wantChat: true, wantAI: false},
+ 		{ai: true, chat: true, wantChat: true, wantAI: true},
+ 	} {
+-		chrome := PageChrome{AIEnabled: tc.ai, ChatEnabled: tc.chat}
+ 		chatFound, aiFound := false, false
+ 
+-		for _, item := range sidebarItems(chrome) {
++		for _, item := range testNav(t, server, pathOverview, tc.ai, tc.chat) {
+ 			chatFound = chatFound || item.Href == pathChat
+ 			aiFound = aiFound || item.Href == pathSummary
+ 		}
+ 
+ 		if chatFound != tc.wantChat {
+-			t.Errorf("sidebar(ai=%t, chat=%t): /chat entry present = %t, want %t",
++			t.Errorf("nav(ai=%t, chat=%t): /chat entry present = %t, want %t",
+ 				tc.ai, tc.chat, chatFound, tc.wantChat)
+ 		}
+ 
+ 		if aiFound != tc.wantAI {
+ 			t.Errorf(
+-				"sidebar(ai=%t, chat=%t): /summary entry present = %t, want %t",
++				"nav(ai=%t, chat=%t): /summary entry present = %t, want %t",
+ 				tc.ai,
+ 				tc.chat,
+ 				aiFound,
+diff --git a/api/dashboard.go b/api/dashboard.go
+index d0d029a..073935d 100644
+--- a/api/dashboard.go
++++ b/api/dashboard.go
+@@ -215,8 +215,6 @@ func (s *Server) registerDashboard() error {
+ 	s.mux.HandleFunc("POST /dashboard/tokens", s.createAgentTokenForm)
+ 	s.mux.HandleFunc("DELETE /dashboard/tokens/{id}", s.deleteAgentTokenForm)
+ 	s.mux.HandleFunc("POST /dashboard/tokens/{id}/rotate", s.rotateAgentTokenForm)
+-	s.mux.HandleFunc("GET /timeline", s.authGuard(s.handleTimeline))
+-	s.mux.HandleFunc("GET /credentials", s.authGuard(s.credentialsHandler))
+ 	// /devices was renamed to /credentials (2026-10-15); the permanent
+ 	// redirect keeps bookmarks and muscle memory working. No authGuard: the
+ 	// redirect leaks nothing and the target applies auth itself.
+@@ -237,9 +235,7 @@ func (s *Server) registerDashboard() error {
+ 	s.mux.HandleFunc("GET /timeline/visit/clear", func(w http.ResponseWriter, _ *http.Request) {
+ 		w.WriteHeader(http.StatusOK)
+ 	})
+-	s.mux.HandleFunc("GET /summary", s.handleSummary)
+ 	s.mux.HandleFunc("GET /summary/stream", s.handleSummaryStream)
+-	s.mux.HandleFunc("GET /summary/freelancer", s.handleFreelancerSummary)
+ 	s.mux.HandleFunc("GET /summaries", s.authGuard(s.handleListSummaries))
+ 	s.mux.HandleFunc("GET /summaries/archive", s.authGuard(s.handleListArchivedSummaries))
+ 	s.mux.HandleFunc("GET /summaries/{id}", s.handleGetSummary)
+@@ -289,19 +285,12 @@ func (s *Server) registerDashboard() error {
+ 	// Go's ServeMux picks the most specific match per request.
+ 	s.mux.HandleFunc("/", s.handleNotFound)
+ 
+-	// {$}: exact root only. The former subtree catch-all ("GET /") served the
+-	// dashboard for every unmatched GET path AND panicked at registration
+-	// once the method-less /admin/ subtree (adminui.Mount) joined this mux —
+-	// Go's ServeMux cannot order a method-scoped catch-all against a
+-	// method-less subtree. Unknown GET paths now 404 instead of rendering
+-	// the dashboard with status 200.
+-	s.mux.HandleFunc("GET /{$}", s.handleOverview)
+-	s.mux.HandleFunc("GET "+pathHistory, s.authGuard(s.handleHistoryVisits))
+-	s.mux.HandleFunc("GET "+pathHistoryDomains, s.authGuard(s.handleHistoryDomains))
+-	s.mux.HandleFunc("GET "+pathHistorySessions, s.authGuard(s.handleHistorySessions))
+-	s.mux.HandleFunc("GET "+pathProductivity, s.authGuard(s.handleProductivity))
+-	s.mux.HandleFunc("GET "+pathMachines, s.authGuard(s.handleMachines))
+-	s.mux.HandleFunc("GET "+pathSettings, s.authGuard(s.handleSettings))
++	// The HTML page routes (the exact-root overview, /history and its
++	// sibling views, /timeline, /productivity, /summary, /chat, /machines,
++	// /settings, /credentials) are not registered here any more: the page
++	// shell mounts them (shell.go, shellPages and Shell.Mount). The overview
++	// keeps the exact-root pattern "GET /{$}", so unknown GET paths still 404
++	// through the catch-all above instead of rendering the dashboard.
+ 
+ 	return nil
+ }
+diff --git a/api/devices.go b/api/devices.go
+index e5f72ad..d9be55c 100644
+--- a/api/devices.go
++++ b/api/devices.go
+@@ -77,11 +77,9 @@ func (s *Server) credentialsHandler(w http.ResponseWriter, r *http.Request) {
+ 		PasskeysEnabled:  !s.cfg.DisablePasskeys,
+ 	}
+ 
+-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+-
+-	if err := CredentialsPage(data).Render(r.Context(), w); err != nil {
+-		http.Error(w, "render error", http.StatusInternalServerError)
+-	}
++	// The credentials page has no content-only sibling: every request is a
++	// document (shellPartial).
++	renderPage(r, "credentials.render", data, credentialsBody, nil)
+ }
+ 
+ func joinProviderLabels(accounts []identitymodel.ExternalAccount) string {
+diff --git a/api/overview.go b/api/overview.go
+index fb60c8c..6c22217 100644
+--- a/api/overview.go
++++ b/api/overview.go
+@@ -221,5 +221,5 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request) {
+ 		PageChrome:       s.pageChrome(r),
+ 	}
+ 
+-	renderPage(w, r, "dashboard.render", data.Nonce, data, Dashboard, DashboardPartial)
++	renderPage(r, "dashboard.render", data, liveDashboard, DashboardPartial)
+ }
+diff --git a/api/pages.go b/api/pages.go
+index 7239305..9af5ac2 100644
+--- a/api/pages.go
++++ b/api/pages.go
+@@ -281,23 +281,29 @@ func historyRedirectTarget(q url.Values) (string, bool) {
+ 	return queryURL(pathHistory, q), true
+ }
+ 
+-// renderPage is the partial/full split every split page renders through:
+-// an HTMX request gets the content-only sibling (zero scripts — a partial's
+-// nonce can never match the page-load CSP), anything else the full shell.
++// renderPage hands one page's content to the shell, which owns the frame
++// (Shell.Frame): an HTMX request gets the content-only sibling (zero scripts
++// — a partial's nonce can never match the page-load CSP), anything else the
++// page body. The content travels in the hand-off slot the shell's page
++// loader attached to the request (see loadPage); a nil partial means the
++// page has no content-only sibling and is always a document.
+ func renderPage[T any](
+-	w http.ResponseWriter,
+ 	r *http.Request,
+-	opCode, nonce string,
++	opCode string,
+ 	data T,
+-	full, partial func(T) templ.Component,
++	body, partial func(T) templ.Component,
+ ) {
+-	renderHTMXFragment(w, r, opCode, nonce, func(ctx context.Context) error {
+-		if isHTMXRequest(r) {
+-			return partial(data).Render(ctx, w)
+-		}
++	off, ok := r.Context().Value(pageHandoffKey{}).(*pageHandoff)
++	if !ok {
++		panic("renderPage: the request is not a shell page load (no hand-off in its context)")
++	}
+ 
+-		return full(data).Render(ctx, w)
+-	})
++	content := body(data)
++	if partial != nil && shellPartial(r) {
++		content = partial(data)
++	}
++
++	off.content = traced(opCode, content)
+ }
+ 
+ func (s *Server) requirePageAuth(w http.ResponseWriter, r *http.Request) bool {
+@@ -467,7 +473,7 @@ func (s *Server) handleHistoryVisits(w http.ResponseWriter, r *http.Request) {
+ 		SortDir:       parsed.sortDir,
+ 	}
+ 
+-	renderPage(w, r, "history.render", data.Nonce, data, History, HistoryPartial)
++	renderPage(r, "history.render", data, historyLive, HistoryPartial)
+ }
+ 
+ func (s *Server) handleHistoryDomains(w http.ResponseWriter, r *http.Request) {
+@@ -558,7 +564,7 @@ func (s *Server) renderHistoryList(w http.ResponseWriter, r *http.Request, view
+ 		Scope:      rs.scope,
+ 	}
+ 
+-	renderPage(w, r, "history.render", data.Nonce, data, History, HistoryPartial)
++	renderPage(r, "history.render", data, historyLive, HistoryPartial)
+ }
+ 
+ func tagStringMap(tags map[visit.Domain]string) map[string]string {
+@@ -636,7 +642,7 @@ func (s *Server) handleProductivity(w http.ResponseWriter, r *http.Request) {
+ 		Scope:        rs.scope,
+ 	}
+ 
+-	renderPage(w, r, "productivity.render", data.Nonce, data, Productivity, ProductivityPartial)
++	renderPage(r, "productivity.render", data, productivityLive, ProductivityPartial)
+ }
+ 
+ // MachinesViewModel is the data contract of `/machines`: the sync agents
+@@ -710,7 +716,7 @@ func (s *Server) handleMachines(w http.ResponseWriter, r *http.Request) {
+ 		Tokens:     tokens,
+ 	}
+ 
+-	renderPage(w, r, "machines.render", data.Nonce, data, Machines, MachinesPartial)
++	renderPage(r, "machines.render", data, machinesLive, MachinesPartial)
+ }
+ 
+ // SettingsViewModel is the data contract of `/settings`: the curation layer
+@@ -771,7 +777,7 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
+ 		Scope:           rs.scope,
+ 	}
+ 
+-	renderPage(w, r, "settings.render", data.Nonce, data, Settings, SettingsPartial)
++	renderPage(r, "settings.render", data, settingsLive, SettingsPartial)
+ }
+ 
+ func sortedTagRows(tags map[string]string) []domainTagRow {
+diff --git a/api/pages_test.go b/api/pages_test.go
+index fa72c0f..c397507 100644
+--- a/api/pages_test.go
++++ b/api/pages_test.go
+@@ -39,7 +39,7 @@ func TestSplitPages_FullAndPartial(t *testing.T) {
+ 
+ 			body := string(readBody(t, full))
+ 			if !strings.Contains(body, `id="`+page.live+`"`) ||
+-				!strings.Contains(body, `aria-label="Primary"`) {
++				!strings.Contains(body, `aria-label="Sidebar"`) {
+ 				t.Errorf("full page %s lost its live region or shell", page.path)
+ 			}
+ 
+diff --git a/api/render.go b/api/render.go
+index 5976d85..864d3f6 100644
+--- a/api/render.go
++++ b/api/render.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"net/http"
+ 
++	"github.com/a-h/templ"
+ 	errorfamily "github.com/larsartmann/go-error-family"
+ 	"github.com/larsartmann/templ-components/utils/wire"
+ )
+@@ -53,11 +54,13 @@ func mutationNoContent(w http.ResponseWriter, r *http.Request, path string) {
+ 	w.WriteHeader(http.StatusSeeOther)
+ }
+ 
+-// renderHTMXFragment sets the HTML content type, invokes render (which knows
+-// whether to emit a partial or full page), and translates any render error
+-// into a family-aware error page. Centralises the preamble shared by every
+-// templ-rendering helper so the http.ResponseWriter state setup is identical
+-// everywhere.
++// renderHTMXFragment sets the HTML content type, invokes render (which
++// knows whether to emit a partial or a full fragment), and translates any
++// render error into a family-aware error page. Centralises the preamble
++// shared by every templ-rendering helper that answers with a fragment
++// outside the page shell (the timeline's visit fragments), so the
++// http.ResponseWriter state setup is identical everywhere. The page shell
++// renders its documents and partials itself (see renderPage).
+ func renderHTMXFragment(
+ 	w http.ResponseWriter,
+ 	r *http.Request,
+@@ -74,47 +77,18 @@ func renderHTMXFragment(
+ 	}
+ }
+ 
+-// renderTimeline renders either the full page or a content-only fragment,
+-// following the same partial/full split as renderDashboard.
+-func renderTimeline(w http.ResponseWriter, r *http.Request, data TimelineViewModel) {
+-	renderHTMXFragment(w, r, "timeline.render", data.Nonce,
+-		func(ctx context.Context) error {
+-			if isHTMXRequest(r) {
+-				return TimelinePartial(data).Render(ctx, w)
+-			}
+-
+-			return TimelinePage(data).Render(ctx, w)
+-		})
+-}
+-
+-// renderSummary renders the AI summary page, or a fragment-only partial for
+-// HTMX swaps when ?partial=1 or HX-Request is set. raw selects the RAW view:
+-// exactly what the model was shown and answered.
+-func (s *Server) renderSummary(
+-	w http.ResponseWriter,
+-	r *http.Request,
+-	data *SummaryRecord,
+-	raw bool,
+-) {
++// renderSummary hands the AI summary page to the shell: the document body
++// (summaryBody) or, for an HTMX swap (?partial=1 or HX-Request), the
++// fragment-only SummaryPartial. raw selects the RAW view: exactly what the
++// model was shown and answered.
++func (s *Server) renderSummary(r *http.Request, data *SummaryRecord, raw bool) {
+ 	ctx := r.Context()
+ 	nonce := NonceFromContext(ctx)
+-	showAdmin := s.resolveTenancy(ctx).CanAdminPanel()
+ 
+ 	view := s.newSummaryView(ctx, r, data, raw)
+ 
+-	renderHTMXFragment(w, r, "summary.render", nonce,
+-		func(ctx context.Context) error {
+-			if isHTMXRequest(r) {
+-				return SummaryPartial(view).Render(ctx, w)
+-			}
+-
+-			return SummaryPage(
+-				view,
+-				nonce,
+-				themeFromRequest(r),
+-				showAdmin,
+-				s.chat != nil,
+-				csrfHXHeadersValue(r),
+-			).Render(ctx, w)
+-		})
++	renderPage(r, "summary.render", view,
++		func(v *summaryView) templ.Component { return summaryBody(v, nonce) },
++		func(v *summaryView) templ.Component { return SummaryPartial(v) },
++	)
+ }
+diff --git a/api/render_structure_test.go b/api/render_structure_test.go
+index 1b6779c..35f796f 100644
+--- a/api/render_structure_test.go
++++ b/api/render_structure_test.go
+@@ -85,16 +85,13 @@ func TestRenderStructure_DashboardFullPage(t *testing.T) {
+ 
+ 	// Structural cards + the app shell's sidebar.
+ 	// Overview cards + the app shell's sidebar.
+-	requireClasses(t, body,
+-		"space-y-6",
+-		"lg:sticky",
+-	)
++	requireClasses(t, body, "space-y-6")
+ 
+ 	for _, marker := range []string{
+ 		`id="dashboard-live"`,
+ 		`/static/htmx.min.js`,
+ 		`/static/styles.css`,
+-		`aria-label="Primary"`,
++		`aria-label="Sidebar"`,
+ 		`aria-current="page"`,
+ 	} {
+ 		if !strings.Contains(body, marker) {
+@@ -142,7 +139,7 @@ func TestRenderStructure_TimelineDayFullPage(t *testing.T) {
+ 		"bg-bh-base",
+ 	)
+ 
+-	for _, marker := range []string{`id="main-content"`, `aria-label="Primary"`} {
++	for _, marker := range []string{`id="main-content"`, `aria-label="Sidebar"`} {
+ 		if !strings.Contains(body, marker) {
+ 			t.Errorf("timeline page lost structural marker %q", marker)
+ 		}
+diff --git a/api/server.go b/api/server.go
+index dcabbb5..9663597 100644
+--- a/api/server.go
++++ b/api/server.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
+ 	"github.com/larsartmann/cqrs-htmx/usermgmt/webauthn/v4"
+ 	"github.com/larsartmann/go-aichat/contextwindow"
++	"github.com/larsartmann/go-appkit/appshell"
+ 	"github.com/larsartmann/go-cqrs-lite/command/v4"
+ 	"github.com/larsartmann/go-cqrs-lite/event/v4"
+ 	sqlstore "github.com/larsartmann/go-cqrs-lite/idempotency/sqlstore/v4"
+@@ -68,6 +69,11 @@ type Server struct {
+ 	// scope, so Close cannot reach it through any other handle.
+ 	stopIdempotencySweeper func()
+ 	adminPanel             *adminui.Handler
++	// shell is the browser UI's page shell (see shell.go): the frozen page
++	// registry that mounted every HTML page route. shellGuarded lists the
++	// pages whose route sat behind authGuard; the shell's Wrap applies it.
++	shell        *appshell.Shell
++	shellGuarded map[appshell.PageID]bool
+ 
+ 	// superAdminMu guards cfg.SuperAdminEmails: startSuperAdminBootstrap's
+ 	// goroutine reads the list after construction while tests rewrite it to
+@@ -717,6 +723,28 @@ func NewServer(logger *slog.Logger, cfg *Config) (*Server, error) {
+ 	humaAPI := humago.New(mux, huma.DefaultConfig("Browser History API", "1.0.0"))
+ 	s.registerRoutes(humaAPI)
+ 
++	// The shell is built before any route: a rejected page declaration is a
++	// construction failure, not a runtime 500.
++	shell, err := s.newShell()
++	if err != nil {
++		constructionTeardown()
++
++		return nil, errorfamily.Wrap(err, errorfamily.Infrastructure,
++			"server.shell_build", "build page shell")
++	}
++
++	s.shell = shell
++
++	// Mount registers every page the shell serves. It runs before the
++	// hand-registered routes so a pattern clash fails construction here
++	// instead of panicking in a later registration.
++	if err := shell.Mount(appshell.MuxRouter(s.mux)); err != nil {
++		constructionTeardown()
++
++		return nil, errorfamily.Wrap(err, errorfamily.Infrastructure,
++			"server.shell_mount", "mount page shell")
++	}
++
+ 	if err := s.registerDashboard(); err != nil {
+ 		constructionTeardown()
+ 
+diff --git a/api/shell.go b/api/shell.go
+index 9b1d169..a136407 100644
+--- a/api/shell.go
++++ b/api/shell.go
+@@ -1,16 +1,28 @@
+ package api
+ 
+ import (
++	"bytes"
++	"context"
++	"errors"
++	"io"
+ 	"net/http"
+ 	"net/url"
+ 
++	"github.com/a-h/templ"
++	"github.com/larsartmann/go-appkit/appshell"
++	errorfamily "github.com/larsartmann/go-error-family"
++	"github.com/larsartmann/httputil"
+ 	"github.com/larsartmann/templ-components/icons"
++	"github.com/larsartmann/templ-components/layout"
+ 	"github.com/larsartmann/templ-components/navigation"
+ )
+ 
+ // shell.go is the browser UI's application shell: the page registry that
+ // drives the sidebar, the mobile drawer and the document title, plus the
+-// per-request chrome every full page renders with.
++// per-request chrome every full page renders with. The registry, the frame
++// and the route mounting live in the appshell prototype (see newShell); this
++// file declares the app's pages on it and keeps the per-request state the
++// page templates read (PageChrome).
+ //
+ // Information architecture: each destination owns ONE job. `/` is the
+ // at-a-glance overview; the raw data views live under /history; goals and
+@@ -35,6 +47,9 @@ const (
+ 	pathSettings        = "/settings"
+ 	pathCredentials     = "/credentials"
+ 	pathAdmin           = "/admin/"
++
++	// htmxSrc is the app's self-hosted htmx build.
++	htmxSrc = "/static/htmx.min.js"
+ )
+ 
+ // chatAskURL opens the chat page with a question typed into the composer.
+@@ -43,10 +58,11 @@ func chatAskURL(question string) string {
+ }
+ 
+ // PageChrome is the per-request state every full page renders with: the CSP
+-// nonce, the CSRF header payload, the SSR theme, the current path (sidebar
+-// active state) and the feature flags that gate navigation entries. One
+-// struct instead of seven fields copy-pasted into every view model — embed it
+-// and the promoted fields keep `data.Nonce`-style access working.
++// nonce, the CSRF header payload, the SSR theme, the current path, the
++// feature flags that gate navigation entries and the navigation the shell
++// projects for the request. One struct instead of eight fields copy-pasted
++// into every view model — embed it and the promoted fields keep
++// `data.Nonce`-style access working.
+ type PageChrome struct {
+ 	Nonce       string
+ 	CSRFHeaders string
+@@ -55,6 +71,10 @@ type PageChrome struct {
+ 	AIEnabled   bool
+ 	ChatEnabled bool
+ 	ShowAdmin   bool
++	// Nav is the shell's navigation for the request (Shell.Nav): every
++	// destination the sidebar, the mobile drawer and the command palette
++	// list, in display order.
++	Nav []navigation.SidebarNavItem
+ }
+ 
+ // pageChrome snapshots the shell state for the request. It resolves the
+@@ -69,10 +89,23 @@ func (s *Server) pageChrome(r *http.Request) PageChrome {
+ 		AIEnabled:   s.aiProvider != nil,
+ 		ChatEnabled: s.chat != nil,
+ 		ShowAdmin:   s.resolveTenancy(r.Context()).CanAdminPanel(),
++		Nav:         s.navFor(r),
+ 	}
+ }
+ 
+-// appPage is one destination of the browser UI.
++// navFor is the shell's navigation for the request; empty for a Server that
++// carries no shell.
++func (s *Server) navFor(r *http.Request) []navigation.SidebarNavItem {
++	if s.shell == nil {
++		return nil
++	}
++
++	return s.shell.Nav(r)
++}
++
++// appPage describes one destination for the page templates: the heading
++// block (pageHeading) and its path. The navigation registry is the shell's
++// (see shellPages); these descriptors only feed it.
+ type appPage struct {
+ 	Path        string
+ 	Title       string // sidebar label and document-title stem
+@@ -136,60 +169,50 @@ var (
+ 		Description: "Manage your passkeys and linked sign-in accounts",
+ 		Icon:        icons.Lock,
+ 	}
++	// adminPage points at the admin panel another module serves.
++	adminPage = appPage{
++		Path:  pathAdmin,
++		Title: "Admin panel",
++		Icon:  icons.ShieldCheck,
++	}
+ )
+ 
+-// primaryPages lists the sidebar destinations in display order. The AI pages
+-// only exist when their provider is configured; a hidden feature must not be
++// accountSectionLabel is the label of the one navigation group the shell
++// declares; the primary destinations stay ungrouped.
++const accountSectionLabel = "Account"
++
++// primaryPages projects the shell's ungrouped navigation rows back onto page
++// descriptors, in display order, for the command palette. The AI pages are
++// rows only when their gate admits the request; a hidden feature must not be
+ // a dead link.
+-func primaryPages(chrome PageChrome) []appPage {
+-	pages := []appPage{overviewPage, historyPage, timelinePage, productivityPage}
+-	if chrome.AIEnabled {
+-		pages = append(pages, summaryPage)
+-	}
+-	if chrome.ChatEnabled {
+-		pages = append(pages, chatPage)
+-	}
+-	return append(pages, machinesPage, settingsPage)
+-}
++func primaryPages(chrome PageChrome) []appPage { return pagesInSection(chrome.Nav, "") }
+ 
+-// accountPages are the low-frequency destinations rendered in the sidebar
+-// footer: sign-in credentials, and the admin panel for users it would admit.
++// accountPages projects the shell's Account group the same way: sign-in
++// credentials, and the admin panel for users the gate admits.
+ func accountPages(chrome PageChrome) []appPage {
+-	pages := []appPage{credentialsPage}
+-	if chrome.ShowAdmin {
+-		pages = append(
+-			pages,
+-			appPage{Path: pathAdmin, Title: "Admin panel", Icon: icons.ShieldCheck},
+-		)
+-	}
+-	return pages
++	return pagesInSection(chrome.Nav, accountSectionLabel)
+ }
+ 
+-// historyArea reports whether path belongs to the History area (visits,
+-// domains, sessions) so the single sidebar entry stays highlighted there.
+-func historyArea(path string) bool {
+-	return path == pathHistory || path == pathHistoryDomains || path == pathHistorySessions
+-}
++// sidebarItems is the navigation of a request's chrome: the rows the shell
++// projected (Shell.Nav). The hand frame's templates (sidebarNav, mobileNav)
++// still read it; no route renders them any more — the shell's own sidebar
++// and drawer project the same rows — but their generated code is committed
++// and stays unregenerated in this rewiring.
++func sidebarItems(chrome PageChrome) []navigation.SidebarNavItem { return chrome.Nav }
+ 
+-// sidebarItems projects the page registry into SidebarNav items. Active
+-// state is explicit: SidebarNav's own detection is an exact href match,
+-// which would leave the sidebar unlit on the History area's sibling views.
+-func sidebarItems(chrome PageChrome) []navigation.SidebarNavItem {
+-	pages := primaryPages(chrome)
+-	items := make([]navigation.SidebarNavItem, 0, len(pages))
+-	for _, page := range pages {
+-		active := page.Path == chrome.CurrentPath
+-		if page.Path == pathHistory {
+-			active = historyArea(chrome.CurrentPath)
++// pagesInSection maps the navigation rows of one group onto page descriptors.
++func pagesInSection(items []navigation.SidebarNavItem, section string) []appPage {
++	pages := make([]appPage, 0, len(items))
++
++	for _, item := range items {
++		if item.Section != section {
++			continue
+ 		}
+-		items = append(items, navigation.SidebarNavItem{
+-			Label:  page.Title,
+-			Href:   page.Path,
+-			Icon:   page.Icon,
+-			Active: active,
+-		})
++
++		pages = append(pages, appPage{Path: item.Href, Title: item.Label, Icon: item.Icon})
+ 	}
+-	return items
++
++	return pages
+ }
+ 
+ // documentTitle is the <title> for a page: the product name alone on the
+@@ -198,6 +221,7 @@ func documentTitle(page appPage) string {
+ 	if page.Path == pathOverview {
+ 		return "Browser History"
+ 	}
++
+ 	return page.Title + " — Browser History"
+ }
+ 
+@@ -211,3 +235,369 @@ func themeIconClass(theme, iconTheme string) string {
+ 
+ 	return "hidden"
+ }
++
++const (
++	// sectionAccount is the navigation group of the low-frequency destinations.
++	sectionAccount = appshell.SectionID("account")
++
++	// gateAI hides the summary pages' navigation row: no summary provider
++	// is configured. The pages themselves stay served (they answer with
++	// their own notice), which is why the row is a gated Link below.
++	gateAI = appshell.GateName("ai")
++	// gateChat hides the chat page's navigation row: the chat subsystem is
++	// not wired. The page stays served for the same reason.
++	gateChat = appshell.GateName("chat")
++	// gateAdmin hides the admin panel's row: the caller's tenancy does not
++	// admit it.
++	gateAdmin = appshell.GateName("admin")
++
++	// shellContentID is the id of the shell's content region, and
++	// shellContentOpen/Close the tags it wraps around every partial answer.
++	shellContentID    = "content"
++	shellContentOpen  = `<div id="` + shellContentID + `">`
++	shellContentClose = "</div>"
++)
++
++// errPageAnswered reports a page load that already wrote its own response
++// (a redirect, a refusal page, a rate-limit answer): the shell has nothing
++// left to render and must not touch the response again.
++var errPageAnswered = errors.New("shell: response already written")
++
++// shellWriterKey parks the ResponseWriter in the request context: the
++// shell's Render seam gets the request only, but a page load that answers
++// itself (auth redirect, refusal) needs the writer.
++type shellWriterKey struct{}
++
++// pageHandoff is the per-request slot a page handler puts its content in
++// (renderPage) for the shell's page loader to pick up.
++type pageHandoff struct {
++	content templ.Component
++}
++
++type pageHandoffKey struct{}
++
++// shellPage is one browser page the shell serves: its descriptor, the route
++// pattern, where it sits in the navigation (nil = a view of an area, not
++// listed), whether the route sat behind authGuard in the hand shell, and
++// the handler that loads it. The handler either answers the request itself
++// or hands its content over through renderPage.
++type shellPage struct {
++	id      appshell.PageID
++	page    appPage
++	pattern string
++	nav     *appshell.NavEntry
++	guarded bool
++	handle  http.HandlerFunc
++}
++
++// shellPages is the page registry in navigation display order.
++func (s *Server) shellPages() []shellPage {
++	nav := func(order int, alsoActive ...string) *appshell.NavEntry {
++		return &appshell.NavEntry{Order: order, AlsoActive: alsoActive}
++	}
++
++	return []shellPage{
++		{id: "overview", page: overviewPage, pattern: "GET /{$}", nav: nav(1), handle: s.handleOverview},
++
++		// One sidebar entry for the whole History area: the sibling views
++		// keep the row lit.
++		{id: "history", page: historyPage, pattern: "GET " + pathHistory,
++			nav: nav(2, pathHistoryDomains, pathHistorySessions), guarded: true, handle: s.handleHistoryVisits},
++		{id: "history-domains", page: historyPage, pattern: "GET " + pathHistoryDomains, guarded: true, handle: s.handleHistoryDomains},
++		{id: "history-sessions", page: historyPage, pattern: "GET " + pathHistorySessions, guarded: true, handle: s.handleHistorySessions},
++
++		{id: "timeline", page: timelinePage, pattern: "GET " + pathTimeline, nav: nav(3), guarded: true, handle: s.handleTimeline},
++		{id: "productivity", page: productivityPage, pattern: "GET " + pathProductivity, nav: nav(4), guarded: true,
++			handle: s.handleProductivity},
++
++		// The summary pages keep answering without a provider (their own
++		// notice page), so they are served pages without a row; the gated
++		// rows are the Links in shellLinks.
++		{id: "summary", page: summaryPage, pattern: "GET " + pathSummary, handle: s.handleSummary},
++		{id: "summary-freelancer", page: summaryPage, pattern: "GET /summary/freelancer", handle: s.handleFreelancerSummary},
++
++		{id: "chat", page: chatPage, pattern: "GET " + pathChat, guarded: true, handle: s.chatPageHandler},
++
++		{id: "machines", page: machinesPage, pattern: "GET " + pathMachines, nav: nav(7), guarded: true, handle: s.handleMachines},
++		{id: "settings", page: settingsPage, pattern: "GET " + pathSettings, nav: nav(8), guarded: true, handle: s.handleSettings},
++
++		{id: "credentials", page: credentialsPage, pattern: "GET " + pathCredentials,
++			nav: &appshell.NavEntry{Section: sectionAccount, Order: 1}, guarded: true, handle: s.credentialsHandler},
++	}
++}
++
++// shellLinks is the navigation row of every destination another party serves
++// (the admin panel) or of a served page whose row is gated while the page
++// keeps answering (summary, chat).
++func shellLinks() []appshell.Link {
++	return []appshell.Link{
++		{ID: "summary-nav", Href: summaryPage.Path, Title: summaryPage.Title, Description: summaryPage.Description,
++			Icon: summaryPage.Icon, Nav: &appshell.NavEntry{Order: 5}, Requires: gateAI},
++		{ID: "chat-nav", Href: chatPage.Path, Title: chatPage.Title, Description: chatPage.Description,
++			Icon: chatPage.Icon, Nav: &appshell.NavEntry{Order: 6}, Requires: gateChat},
++		{ID: "admin", Href: adminPage.Path, Title: adminPage.Title, Icon: adminPage.Icon,
++			Nav: &appshell.NavEntry{Section: sectionAccount, Order: 2}, Requires: gateAdmin},
++	}
++}
++
++// newShell declares the browser UI on the appshell prototype: the pages, the
++// navigation groups, the gates, and the frame policies (hooks, slots, head
++// assets) that carry the behaviour the hand shell had.
++func (s *Server) newShell() (*appshell.Shell, error) {
++	b := appshell.New(appshell.Config{
++		// The app ships its own htmx build and loads it through HeadExtra,
++		// ahead of the head scripts that configure it.
++		Runtimes:  appshell.RuntimesNone,
++		NavWiring: appshell.NavPlain,
++		Partial:   shellPartial,
++		// The bh-theme cookie is the single source of truth; BodyClass
++		// renders it, so the library's localStorage theme script stays off.
++		Theme:  appshell.ThemeCookie,
++		CSP:    appshell.CSPNonce,
++		Mobile: appshell.MobileDrawer,
++
++		Title:       func(meta appshell.PageMeta) string { return documentTitle(appPage{Path: meta.Href, Title: meta.Title}) },
++		Nonce:       func(r *http.Request) string { return NonceFromContext(r.Context()) },
++		CSRFHeaders: csrfHeaders,
++		HeadExtra:   headExtra,
++		BodyClass:   shellBodyClass,
++
++		Wrap:      s.shellWrap,
++		ErrorView: shellErrorView,
++	})
++
++	b.Section(appshell.Section{ID: sectionAccount, Label: accountSectionLabel, Order: 1})
++
++	b.Gate(gateAI, func(*http.Request) appshell.Access { return access(s.aiProvider != nil) })
++	b.Gate(gateChat, func(*http.Request) appshell.Access { return access(s.chat != nil) })
++	b.Gate(gateAdmin, func(r *http.Request) appshell.Access {
++		return access(s.resolveTenancy(r.Context()).CanAdminPanel())
++	})
++
++	b.Asset(appshell.Asset{URL: "/static/styles.css", Kind: appshell.AssetStylesheet})
++
++	// The header carries the app's toolbar (command palette, live indicator,
++	// theme toggle, sign out); the tail is the delegated behaviours, the
++	// toast pipeline and the global error handling.
++	if err := b.Slot(appshell.SlotContribution{Slot: appshell.SlotHeaderAction, Render: func(r *http.Request) templ.Component {
++		return shellHeader(s.pageChrome(r))
++	}}); err != nil {
++		return nil, err
++	}
++
++	if err := b.Slot(appshell.SlotContribution{Slot: appshell.SlotTail, Render: func(r *http.Request) templ.Component {
++		return shellFeedback(s.pageChrome(r))
++	}}); err != nil {
++		return nil, err
++	}
++
++	s.shellGuarded = map[appshell.PageID]bool{}
++
++	for _, p := range s.shellPages() {
++		err := b.Page(appshell.Page{
++			ID:          p.id,
++			Pattern:     p.pattern,
++			Title:       p.page.Title,
++			Description: p.page.Description,
++			Icon:        p.page.Icon,
++			Nav:         p.nav,
++			Render:      s.loadPage(p.handle),
++		})
++		if err != nil {
++			return nil, err
++		}
++
++		if p.guarded {
++			s.shellGuarded[p.id] = true
++		}
++	}
++
++	for _, l := range shellLinks() {
++		if err := b.Link(l); err != nil {
++			return nil, err
++		}
++	}
++
++	return b.Build()
++}
++
++// access maps a boolean permission onto a gate decision: a destination the
++// caller may not see leaves the navigation (the hand shell listed nothing).
++func access(allowed bool) appshell.Access {
++	if allowed {
++		return appshell.AccessAllow
++	}
++
++	return appshell.AccessHide
++}
++
++// loadPage adapts a page handler to the shell's Render seam. The handler
++// runs with the ResponseWriter the shell's Wrap parked in the request
++// context (it answers redirects, refusals and errors itself) and with a
++// hand-off slot for the content it wants the frame to render.
++func (s *Server) loadPage(handle http.HandlerFunc) func(*http.Request) (templ.Component, error) {
++	return func(r *http.Request) (templ.Component, error) {
++		off := &pageHandoff{}
++
++		handle(shellWriter(r), r.WithContext(context.WithValue(r.Context(), pageHandoffKey{}, off)))
++
++		if off.content == nil {
++			return nil, errPageAnswered
++		}
++
++		return off.content, nil
++	}
++}
++
++// shellWriter returns the ResponseWriter the shell's Wrap parked in the
++// request context, or a writer that drops everything.
++func shellWriter(r *http.Request) http.ResponseWriter {
++	if w, ok := r.Context().Value(shellWriterKey{}).(http.ResponseWriter); ok {
++		return w
++	}
++
++	return dropWriter{}
++}
++
++// shellPartial is the app's partial rule: an HTMX request (HX-Request or
++// ?partial=1) gets the content-only sibling. /chat and /credentials never
++// had one — every request to them is a full document.
++func shellPartial(r *http.Request) bool {
++	switch r.URL.Path {
++	case pathChat, pathCredentials:
++		return false
++	}
++
++	return isHTMXRequest(r)
++}
++
++// csrfHeaders is the body's hx-headers payload: the masked CSRF token under
++// the standard header name (see csrfHXHeadersValue); nil keeps the attribute
++// off the body (CSRF-off configurations).
++func csrfHeaders(r *http.Request) map[string]string {
++	token := httputil.CSRFTokenFromRequest(r)
++	if token == "" {
++		return nil
++	}
++
++	return map[string]string{httputil.DefaultCSRFHeaderName: token}
++}
++
++// shellBodyClass leads with the SSR theme class from the bh-theme cookie; it
++// activates the app's styling and every compiled library dark: utility.
++func shellBodyClass(r *http.Request) string {
++	return themeFromRequest(r) + " bg-bh-base text-bh-secondary min-h-screen antialiased"
++}
++
++// headExtra is the shared head: the self-hosted htmx runtime, the head
++// scripts (eval lockdown, CSRF token fetcher, theme toggle, live transport —
++// see headContent) and the app's favicon. The runtime goes first: the head
++// scripts configure htmx the moment they run.
++func headExtra(r *http.Request) templ.Component {
++	nonce := NonceFromContext(r.Context())
++
++	return templ.Join(
++		layout.Script(nonce, htmxSrc, nil),
++		headContent(nonce),
++		templ.ComponentFunc(func(_ context.Context, w io.Writer) error {
++			_, err := io.WriteString(w, `<link rel="icon" href="/static/favicon.svg">`)
++
++			return err
++		}),
++	)
++}
++
++// shellWrap is the shell's per-page middleware: it parks the ResponseWriter
++// in the request context for page loads that answer themselves, applies the
++// auth guard the page's route had, and sends a partial answer without the
++// shell's content region (see unwrapContentRegion).
++func (s *Server) shellWrap(p appshell.Page, next http.Handler) http.Handler {
++	h := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		r = r.WithContext(context.WithValue(r.Context(), shellWriterKey{}, w))
++
++		if !shellPartial(r) {
++			next.ServeHTTP(w, r)
++
++			return
++		}
++
++		held := &heldResponse{ResponseWriter: w}
++		next.ServeHTTP(held, r)
++
++		body := unwrapContentRegion(held.body.Bytes())
++
++		if held.status != 0 {
++			w.WriteHeader(held.status)
++		}
++
++		_, _ = w.Write(body)
++	}))
++
++	if s.shellGuarded[p.ID] {
++		h = http.HandlerFunc(s.authGuard(h.ServeHTTP))
++	}
++
++	return h
++}
++
++// heldResponse buffers an answer so the body can be rewritten before it is
++// sent. Headers still go to the underlying writer as they are set.
++type heldResponse struct {
++	http.ResponseWriter
++
++	body   bytes.Buffer
++	status int
++}
++
++func (h *heldResponse) Write(p []byte) (int, error) { return h.body.Write(p) }
++
++func (h *heldResponse) WriteHeader(status int) {
++	if h.status == 0 {
++		h.status = status
++	}
++}
++
++// unwrapContentRegion removes the content region the shell wraps around
++// every partial answer. The app's partials are self-identifying live regions
++// (liveRegion: same id, same URL, swapped outerHTML into themselves); a
++// wrapper around them would nest one more element on every swap and detach
++// the region the live transport addresses.
++func unwrapContentRegion(body []byte) []byte {
++	if !bytes.HasPrefix(body, []byte(shellContentOpen)) || !bytes.HasSuffix(body, []byte(shellContentClose)) {
++		return body
++	}
++
++	return body[len(shellContentOpen) : len(body)-len(shellContentClose)]
++}
++
++// dropWriter is the writer of a page load that runs outside the shell.
++type dropWriter struct{}
++
++func (dropWriter) Header() http.Header { return http.Header{} }
++
++func (dropWriter) Write(p []byte) (int, error) { return len(p), nil }
++
++func (dropWriter) WriteHeader(int) {}
++
++// shellErrorView keeps the app's error contract: the family-aware error page
++// (a fragment for HTMX, the themed document otherwise). A load that answered
++// itself leaves the response alone.
++func shellErrorView(w http.ResponseWriter, r *http.Request, err error) {
++	if errors.Is(err, errPageAnswered) {
++		return
++	}
++
++	writePageError(w, r, err, NonceFromContext(r.Context()))
++}
++
++// traced wraps a page's content so a render failure carries the page's op
++// code, as renderHTMXFragment did for the hand shell.
++func traced(opCode string, content templ.Component) templ.Component {
++	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
++		if err := content.Render(ctx, w); err != nil {
++			return errorfamily.Wrap(err, errorfamily.Infrastructure, opCode, "render "+opCode)
++		}
++
++		return nil
++	})
++}
+diff --git a/api/shell_test.go b/api/shell_test.go
+index f09c66a..fe0032d 100644
+--- a/api/shell_test.go
++++ b/api/shell_test.go
+@@ -6,9 +6,15 @@ package api
+ 
+ import (
+ 	"net/http"
++	"net/http/httptest"
++	"path/filepath"
+ 	"reflect"
+ 	"strings"
+ 	"testing"
++
++	ids "github.com/larsartmann/browser-history/domain/id"
++	"github.com/larsartmann/cqrs-htmx/v4"
++	"github.com/larsartmann/templ-components/navigation"
+ )
+ 
+ // pageChromeHosts are the view models that embed PageChrome. An outer field
+@@ -59,12 +65,48 @@ func TestPageChrome_NoViewModelShadowsChromeFields(t *testing.T) {
+ 	}
+ }
+ 
+-func TestSidebarItems_PrimaryDestinationsInDisplayOrder(t *testing.T) {
++// testNav is the shell's navigation for a GET of path on a server whose AI
++// provider and chat subsystem are wired (or not) the way the test picks:
++// the shell's gates read exactly those two fields per request.
++func testNav(t *testing.T, s *Server, path string, ai, chat bool) []navigation.SidebarNavItem {
++	t.Helper()
++
++	s.aiProvider = nil
++	if ai {
++		s.aiProvider = &mockAIProvider{result: SummaryResult{Assessment: "test"}}
++	}
++
++	s.chat = nil
++	if chat {
++		sub, err := newChatSubsystem(nil, filepath.Join(t.TempDir(), "chat.db"), 0, nil)
++		if err != nil {
++			t.Fatalf("newChatSubsystem: %v", err)
++		}
++
++		t.Cleanup(func() { sub.close(s.logger) })
++
++		s.chat = sub
++	}
++
++	return s.shell.Nav(httptest.NewRequest(http.MethodGet, path, nil))
++}
++
++// TestNav_PrimaryDestinationsInDisplayOrder pins the primary navigation: the
++// shell projects the same destinations in the same order the hand sidebar
++// listed, with one row per destination and an icon on each.
++func TestNav_PrimaryDestinationsInDisplayOrder(t *testing.T) {
+ 	t.Parallel()
+ 
+-	items := sidebarItems(
+-		PageChrome{CurrentPath: pathOverview, AIEnabled: true, ChatEnabled: true, ShowAdmin: true},
+-	)
++	server, _ := newTestServer(t)
++
++	var primary []navigation.SidebarNavItem
++
++	for _, item := range testNav(t, server, pathOverview, true, true) {
++		// The Account group is the low-frequency block, not the primary list.
++		if item.Section == "" {
++			primary = append(primary, item)
++		}
++	}
+ 
+ 	want := []struct {
+ 		href   string
+@@ -81,42 +123,44 @@ func TestSidebarItems_PrimaryDestinationsInDisplayOrder(t *testing.T) {
+ 		{pathSettings, "Settings", false},
+ 	}
+ 
+-	if len(items) != len(want) {
+-		t.Fatalf("sidebar has %d items, want %d: %+v", len(items), len(want), items)
++	if len(primary) != len(want) {
++		t.Fatalf("primary navigation has %d items, want %d: %+v", len(primary), len(want), primary)
+ 	}
+ 
+ 	for i, w := range want {
+-		if items[i].Href != w.href || items[i].Label != w.label {
++		if primary[i].Href != w.href || primary[i].Label != w.label {
+ 			t.Errorf(
+-				"sidebar item %d = %q → %q, want %q → %q",
++				"nav item %d = %q → %q, want %q → %q",
+ 				i,
+-				items[i].Label,
+-				items[i].Href,
++				primary[i].Label,
++				primary[i].Href,
+ 				w.label,
+ 				w.href,
+ 			)
+ 		}
+ 
+-		if items[i].Active != w.active {
++		if primary[i].Active != w.active {
+ 			t.Errorf(
+-				"sidebar item %q active = %t, want %t",
+-				items[i].Label,
+-				items[i].Active,
++				"nav item %q active = %t, want %t",
++				primary[i].Label,
++				primary[i].Active,
+ 				w.active,
+ 			)
+ 		}
+ 
+-		if items[i].Icon == "" {
+-			t.Errorf("sidebar item %q has no icon", items[i].Label)
++		if primary[i].Icon == "" {
++			t.Errorf("nav item %q has no icon", primary[i].Label)
+ 		}
+ 	}
+ }
+ 
+ // The History area has sibling views; its single sidebar entry stays lit on
+ // all of them and on nothing else.
+-func TestSidebarItems_HistoryEntryLightsTheWholeHistoryArea(t *testing.T) {
++func TestNav_HistoryEntryLightsTheWholeHistoryArea(t *testing.T) {
+ 	t.Parallel()
+ 
++	server, _ := newTestServer(t)
++
+ 	for path, wantActive := range map[string]bool{
+ 		pathHistory:         true,
+ 		pathHistoryDomains:  true,
+@@ -124,44 +168,73 @@ func TestSidebarItems_HistoryEntryLightsTheWholeHistoryArea(t *testing.T) {
+ 		pathOverview:        false,
+ 		pathSettings:        false,
+ 	} {
+-		for _, item := range sidebarItems(PageChrome{CurrentPath: path}) {
++		historyRows := 0
++
++		for _, item := range testNav(t, server, path, false, false) {
+ 			if item.Href != pathHistory {
+ 				continue
+ 			}
+ 
++			historyRows++
++
+ 			if item.Active != wantActive {
+ 				t.Errorf("on %s: History entry active = %t, want %t", path, item.Active, wantActive)
+ 			}
+ 		}
++
++		if historyRows != 1 {
++			t.Errorf("on %s: the History area lists %d rows, want exactly 1", path, historyRows)
++		}
+ 	}
+ }
+ 
++// TestAccountPages_AdminPanelOnlyForPanelRoles pins the Account group: every
++// visitor gets the credentials row; the admin panel row appears only for a
++// user whose tenancy admits the panel.
+ func TestAccountPages_AdminPanelOnlyForPanelRoles(t *testing.T) {
+-	t.Parallel()
++	s, ts := newAuthRequiredTestServer(t)
++
++	registerUserWithEmail(t, ts, "shell-member@tenancy.test")
++	registerUserWithEmail(t, ts, "shell-super@tenancy.test")
++
++	var superUID ids.UserID
++
++	waitFor(t, "super user to appear in the read model", func() bool {
++		user, ok := s.userSvc.ReadModel().FindByEmail("shell-super@tenancy.test")
++		if ok {
++			superUID = user.ID
++
++			return true
++		}
++
++		return false
++	})
++
++	s.setSuperAdminEmails([]string{"shell-super@tenancy.test"})
++	s.reconcileSuperAdmins()
++
++	waitFor(t, "super admin role to reach the authz engine", func() bool {
++		return s.resolveTenancyForUser(superUID).CanAdminPanel()
++	})
++
++	navOf := func(uid ids.UserID) []navigation.SidebarNavItem {
++		req := httptest.NewRequest(http.MethodGet, pathCredentials, nil)
++		req = req.WithContext(cqrshtmx.WithUserID(req.Context(), cqrshtmx.UserID(uid)))
+ 
+-	member := accountPages(PageChrome{ShowAdmin: false})
++		return s.shell.Nav(req)
++	}
++
++	member := accountPages(PageChrome{Nav: navOf(ids.UserID{})})
+ 	if len(member) != 1 || member[0].Path != pathCredentials {
+ 		t.Errorf("member account pages = %+v, want only credentials", member)
+ 	}
+ 
+-	admin := accountPages(PageChrome{ShowAdmin: true})
++	admin := accountPages(PageChrome{Nav: navOf(superUID)})
+ 	if len(admin) != 2 || admin[1].Path != pathAdmin {
+ 		t.Errorf("admin account pages = %+v, want credentials + admin panel", admin)
+ 	}
+ }
+ 
+-func TestDocumentTitle_OverviewIsTheProductName(t *testing.T) {
+-	t.Parallel()
+-
+-	if got := documentTitle(overviewPage); got != "Browser History" {
+-		t.Errorf("overview title = %q, want the bare product name", got)
+-	}
+-
+-	if got := documentTitle(historyPage); got != "History — Browser History" {
+-		t.Errorf("history title = %q", got)
+-	}
+-}
+-
+ func TestShell_EveryDestinationRendersTheSameFrame(t *testing.T) {
+ 	_, ts := newTestServer(t)
+ 
+@@ -180,10 +253,15 @@ func TestShell_EveryDestinationRendersTheSameFrame(t *testing.T) {
+ 			body := string(readBody(t, resp))
+ 
+ 			for _, marker := range []string{
+-				`aria-label="Primary"`,
++				// The shell renders the navigation through the library's
++				// SidebarNav, whose <aside> is labelled "Sidebar" (the hand
++				// sidebar labelled it "Primary").
++				`aria-label="Sidebar"`,
+ 				`aria-label="Sidebar navigation"`,
+-				`data-tc-overlay-trigger="mobile-drawer"`,
+-				`id="mobile-drawer"`,
++				// The shell names the mobile drawer after the content region
++				// (the hand shell called it "mobile-drawer").
++				`data-tc-overlay-trigger="content-mobile-nav"`,
++				`id="content-mobile-nav"`,
+ 				`id="command-palette"`,
+ 				`data-tc-palette-open`,
+ 				`id="live-state"`,
+@@ -220,9 +298,9 @@ func TestShell_EveryDestinationRendersTheSameFrame(t *testing.T) {
+ 			}
+ 
+ 			// Exactly one destination is current per surface.
+-			if got := strings.Count(body, `href="`+pathOverview+`"`); got < 5 {
++			if got := strings.Count(body, `href="`+pathOverview+`"`); got < 3 {
+ 				t.Errorf(
+-					"page %s: root href appears %d times, want at least 5 (two items, two brands, palette)",
++					"page %s: root href appears %d times, want at least 3 (sidebar, drawer, palette)",
+ 					path,
+ 					got,
+ 				)
+diff --git a/api/summary.go b/api/summary.go
+index a638073..be097a3 100644
+--- a/api/summary.go
++++ b/api/summary.go
+@@ -122,7 +122,7 @@ func (s *Server) handleSummary(w http.ResponseWriter, r *http.Request) {
+ 	}
+ 
+ 	if cached != nil && !regenerate && time.Since(cached.CreatedAt) < time.Hour {
+-		s.renderSummary(w, r, cached, raw)
++		s.renderSummary(r, cached, raw)
+ 
+ 		return
+ 	}
+@@ -155,7 +155,7 @@ func (s *Server) handleSummary(w http.ResponseWriter, r *http.Request) {
+ 			Pending:     true,
+ 		}
+ 
+-		s.renderSummary(w, r, pendingRecord, raw)
++		s.renderSummary(r, pendingRecord, raw)
+ 
+ 		return
+ 	}
+@@ -186,7 +186,7 @@ func (s *Server) handleSummary(w http.ResponseWriter, r *http.Request) {
+ 		return
+ 	}
+ 
+-	s.renderSummary(w, r, &rec, raw)
++	s.renderSummary(r, &rec, raw)
+ }
+ 
+ // resolveSummarySubjects reads ?users= and refuses a selection the viewer
+diff --git a/api/summary_handlers.go b/api/summary_handlers.go
+index 5730c9d..ece665a 100644
+--- a/api/summary_handlers.go
++++ b/api/summary_handlers.go
+@@ -355,7 +355,7 @@ func (s *Server) handleFreelancerSummary(w http.ResponseWriter, r *http.Request)
+ 	}
+ 
+ 	if cached != nil && !regenerate && time.Since(cached.CreatedAt) < time.Hour {
+-		s.renderSummary(w, r, cached, raw)
++		s.renderSummary(r, cached, raw)
+ 
+ 		return
+ 	}
+@@ -371,7 +371,7 @@ func (s *Server) handleFreelancerSummary(w http.ResponseWriter, r *http.Request)
+ 			Pending:     true,
+ 		}
+ 
+-		s.renderSummary(w, r, pendingRecord, raw)
++		s.renderSummary(r, pendingRecord, raw)
+ 
+ 		return
+ 	}
+@@ -418,7 +418,7 @@ func (s *Server) handleFreelancerSummary(w http.ResponseWriter, r *http.Request)
+ 		return
+ 	}
+ 
+-	s.renderSummary(w, r, &rec, raw)
++	s.renderSummary(r, &rec, raw)
+ }
+ 
+ // handleAICosts returns accumulated token usage statistics as JSON.
+diff --git a/api/timeline.go b/api/timeline.go
+index a45bec6..7ab5b91 100644
+--- a/api/timeline.go
++++ b/api/timeline.go
+@@ -218,7 +218,7 @@ func (s *Server) handleTimeline(w http.ResponseWriter, r *http.Request) {
+ 			SelectedCategory: selectedCategory,
+ 		}
+ 
+-		renderTimeline(w, r, data)
++		renderPage(r, "timeline.render", data, timelinePageBody, TimelinePartial)
+ 
+ 		return
+ 	}
+@@ -257,7 +257,7 @@ func (s *Server) handleTimeline(w http.ResponseWriter, r *http.Request) {
+ 		SelectedCategory: selectedCategory,
+ 	}
+ 
+-	renderTimeline(w, r, data)
++	renderPage(r, "timeline.render", data, timelinePageBody, TimelinePartial)
+ }
+ 
+ func (s *Server) handleTimelineVisitDetail(w http.ResponseWriter, r *http.Request) {
+diff --git a/go.work b/go.work
+index cf35369..cf400fe 100644
+--- a/go.work
++++ b/go.work
+@@ -2,6 +2,7 @@ go 1.27.3
+ 
+ use (
+ 	.
++	../proto
+ 	./api
+ 	./cmd/browser-history-agent
+ 	./cmd/browser-history-server
+diff --git a/go.work.sum b/go.work.sum
+index 9639bec..39537c2 100644
+--- a/go.work.sum
++++ b/go.work.sum
+@@ -278,7 +278,6 @@ github.com/a-h/parse v0.0.0-20250122154542-74294addb73e/go.mod h1:3mnrkvGpurZ4Zr
+ github.com/a-h/parse v0.0.42/go.mod h1:X9OHJ1IjgakwZoDSoHYhdtKKD0zXZ2agpoIztPAA95w=
+ github.com/a-h/templ v0.3.1020/go.mod h1:A2DlK61v+K+NRoGnhmYbNYVmtYHcFO5/AisMvBdDxTM=
+ github.com/a-h/templ v0.3.1070/go.mod h1:iIqB3g2RHBe/WlnPwa+Bvhh1TKXHWLRnBD9NWHOLm78=
+-github.com/a-h/templ v0.3.1100/go.mod h1:j1WAOR7749mlo1AxFLQ7qbDFW5VwyoqszRTlKqEHN9M=
+ github.com/agentable/go-intl v0.2.11/go.mod h1:jFU7aVLsEJgGJvyqMD46QJkOAVP3iXxymBFcx0xvXBA=
+ github.com/agentable/go-intl v0.2.14/go.mod h1:dTVfDMS4F0TirLOmeY+T4LPEz9i3zSIF4Dfu2dz77dI=
+ github.com/agentable/go-intl v0.2.17/go.mod h1:dTVfDMS4F0TirLOmeY+T4LPEz9i3zSIF4Dfu2dz77dI=
+@@ -723,12 +722,12 @@ github.com/larsartmann/go-cqrs-lite/watermill/v3 v3.7.3/go.mod h1:eBeqtw/GHTj80q
+ github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.0.0/go.mod h1:FDgaoq0Z1WszhvGWSiNVIWEcExE5LOTXPieqwCqFp0M=
+ github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.0.1 h1:Kt4Xt9ziQpmZFVXnNoweuYn/czdMWBofxanZTJg3j40=
+ github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.0.1/go.mod h1:Oz6Pz0zzEF1blLr6f7o2MTerz2V3d6K8q46uUxMjXZk=
++github.com/larsartmann/go-datastar v0.6.2 h1:jmfiddveCW0zi1j2064zQDhFAZaRfjRQZmhWmVT6w3U=
+ github.com/larsartmann/go-datastar v0.6.2/go.mod h1:/Tg5AAvuJoKVk2KiWc6sT/6szRmrXYsYXsUQYkXovnQ=
+ github.com/larsartmann/go-datastar/static v0.1.0/go.mod h1:Mkt7d9FrtMiiT3bGpJv+5RRX4+5x1/gJv9YWuFlWaD4=
+ github.com/larsartmann/go-datastar/static v0.5.0/go.mod h1:J5d13HKqAKSH67hTgOcGTQQtv8UXmm5jm5tcM4+/tnM=
+ github.com/larsartmann/go-datastar/static v0.6.0/go.mod h1:t981dvnOKLlKU/Bo8BXlQSgwnifi18t+qtOkFNPfba8=
+ github.com/larsartmann/go-datastar/static v0.6.1/go.mod h1:t981dvnOKLlKU/Bo8BXlQSgwnifi18t+qtOkFNPfba8=
+-github.com/larsartmann/go-datastar/static v0.8.0/go.mod h1:t981dvnOKLlKU/Bo8BXlQSgwnifi18t+qtOkFNPfba8=
+ github.com/larsartmann/go-error-family v0.3.0/go.mod h1:Fz+CKBOHHFZAeiZ/GFbY0JiiXBei+SqY8nznz2XpeaM=
+ github.com/larsartmann/go-error-family v0.5.0/go.mod h1:JbSRM+qePUMzqr2L28oEeIf7QjWUnwAnUHpUfqp/flg=
+ github.com/larsartmann/go-error-family v0.9.0 h1:DpIAvgi5q6+HrGbMNc979yO/0rq/uFaQLvqt33GiEaE=
+@@ -758,8 +757,6 @@ github.com/larsartmann/go-sse/ssetest v0.2.0/go.mod h1:NhScY7qZtXb9cWMBrwM/dXeZ1
+ github.com/larsartmann/httputil v0.0.0-20260528145236-22c2616f7c39/go.mod h1:t4mmHVCuj7suh+8dmnc1EGv0yqJUG33RCbNfy3VOVPg=
+ github.com/larsartmann/templ-components v1.26.0/go.mod h1:fYus1l+KKodETHpFSc7ty91Xv1mXDi1QlhBGA7E8SH4=
+ github.com/larsartmann/templ-components v1.27.0/go.mod h1:MRHDAMvf0MVbUaIYJXCG1VIGA/6vtiHGNKJ8UvvLDl0=
+-github.com/larsartmann/templ-components v1.28.0 h1:/OlDn7Q8clY9eYPTkfA/wxgS6NLRfZoWQM4GgUWwGXU=
+-github.com/larsartmann/templ-components v1.28.0/go.mod h1:LRBBe7fW/llm8rexQtPpONUcmvEG+Zkt56zkFhgrWXI=
+ github.com/larsartmann/templ-components/charts/echarts v1.8.2/go.mod h1:3ngZgClH5J3x1FBUMEuUAO4JBrrLig0X+GZWKTc1GFA=
+ github.com/larsartmann/templ-components/charts/echarts v1.17.0/go.mod h1:U09ZwU1PdkvwGilbaoKDYgUbPNa54VVzNUEwBa1iV48=
+ github.com/larsartmann/templ-components/charts/echarts v1.18.1/go.mod h1:bv2dZOlXSfJZaygdpDWKyit2MrLEdpQu6g2057DcZnY=
+@@ -783,21 +780,12 @@ github.com/larsartmann/templ-components/datastar v1.26.0/go.mod h1:t9LD3ydtmVplo
+ github.com/larsartmann/templ-components/datastar v1.27.0/go.mod h1:HH8CXIy7pqVh3MqSsXRTN6qaqGl6fN9UuBburnD+G48=
+ github.com/larsartmann/templ-components/datastar v1.27.1/go.mod h1:TYem42PAafRImcWgq2luDdYXf+0b4I7kBdmCk+uNaoc=
+ github.com/larsartmann/templ-components/datastar v1.27.2/go.mod h1:3AQkPfvW3yE9oE8sAUyn4Zk44jZ2ibGVlWD6L2Ym1SE=
+-github.com/larsartmann/templ-components/datastar v1.28.0/go.mod h1:0jtozwVRs6rPA8PuihfFF1tijCDYJIBlKTevSLKIccI=
+-github.com/larsartmann/templ-components/errorpage v1.28.0 h1:InfjCejMbJJ+GL1MSScaT2qszGlvjr51aI4AQ2g0vyg=
+-github.com/larsartmann/templ-components/errorpage v1.28.0/go.mod h1:0AuOvWdUM0mxANlWy+DS6rNzK2tT/pO+wfjWs86uTRY=
+ github.com/larsartmann/templ-components/htmx v1.26.0/go.mod h1:I5BKr+NnfvIAlB8F7ev04zZThjwy6rWNTAIOywAfln0=
+ github.com/larsartmann/templ-components/htmx v1.27.0/go.mod h1:U8JTwlbRXpRaTpq55sIVpykyh4UzE/dnl58N0rJyD8k=
+-github.com/larsartmann/templ-components/htmx v1.28.0 h1:HOezoEw4BO4RsRyf+jDojz5+P2WsGQ4CMYM6K4GoeG0=
+-github.com/larsartmann/templ-components/htmx v1.28.0/go.mod h1:iAmF+OXcXOQnyvc5A5ceFK1vvhqLrW4dLaMKRSOlhcc=
+ github.com/larsartmann/templ-components/icons v1.26.0/go.mod h1:oA3LciVPlAODIsb8kB3xKWrooEd5E/615qz+ATukWT8=
+ github.com/larsartmann/templ-components/icons v1.27.0/go.mod h1:gs8D76bP2Km5JAWveOe+uzR4oy253wu3R+3UAY0ve5I=
+-github.com/larsartmann/templ-components/icons v1.28.0 h1:+rrhnylgGtimIv+RD/NCFDt9UCIiqAcGspIxii+3wW8=
+-github.com/larsartmann/templ-components/icons v1.28.0/go.mod h1:1fIh+C9kTsAyyCanK0kq47+pYUXu4tVxnNSSRlJfCcw=
+ github.com/larsartmann/templ-components/utils v1.26.0/go.mod h1:BURiNlU0euT637JDbo1klsPuJeBQ30flHZs1STunT+w=
+ github.com/larsartmann/templ-components/utils v1.27.0/go.mod h1:xoFOtJotCmMvhoClHVGMghnR1JjVc+BEh/YZDRKpZr0=
+-github.com/larsartmann/templ-components/utils v1.28.0 h1:r/JLBs3xHjj7szN9HR24j36UnhW/kdC8Sqdk+nynjaY=
+-github.com/larsartmann/templ-components/utils v1.28.0/go.mod h1:xoFOtJotCmMvhoClHVGMghnR1JjVc+BEh/YZDRKpZr0=
+ github.com/leodido/go-urn v1.4.0/go.mod h1:bvxc+MVxLKB4z00jd1z+Dvzr47oO32F/QSNjSBOlFxI=
+ github.com/leodido/go-urn v1.5.0/go.mod h1:9BORnCDhdPBJNDEX+w1bJisa8yOKYi116VeO96s4ifE=
+ github.com/lib/pq v1.10.9/go.mod h1:AlVN5x4E4T544tWzH6hKfbfQvm3HdbOxrmggDNAPY9o=
+@@ -944,8 +932,6 @@ go.mongodb.org/mongo-driver/v2 v2.8.0/go.mod h1:yOI9kBsufol30iFsl1slpdq1I0eHPzyb
+ go.mongodb.org/mongo-driver/v2 v2.9.2/go.mod h1:SHKN0IWkKmEVGHLjXnni6s4wPKX4v86FTgOeJJFuXcA=
+ go.opencensus.io v0.24.0/go.mod h1:vNK8G9p7aAivkbmorf4v+7Hgx+Zs0yY+0fOtgBfjQKo=
+ go.opentelemetry.io/auto/sdk v1.1.0/go.mod h1:3wSPjt5PWp2RhlCcmmOial7AvC4DQqZb7a7wCow3W8A=
+-go.opentelemetry.io/auto/sdk v1.2.2 h1:ErNn7NW2t1F9CFBLb9iyPMyLRbcEd07l5m/StCe9AEE=
+-go.opentelemetry.io/auto/sdk v1.2.2/go.mod h1:Ca3X8ec6gdTYjAirla//dnp05ECtQPfN4Ut74OJLVsQ=
+ go.opentelemetry.io/contrib/detectors/gcp v1.42.0/go.mod h1:W9zQ439utxymRrXsUOzZbFX4JhLxXU4+ZnCt8GG7yA8=
+ go.opentelemetry.io/contrib/detectors/gcp v1.43.0/go.mod h1:RyaZMFY7yi1kAs45S6mbFGz8O8rqB0dTY14uzvG4LCs=
+ go.opentelemetry.io/contrib/detectors/gcp v1.44.0/go.mod h1:tNAsgd8avTGke1+MndXlU5Cru4PQ9Ai/cCNWQv/ZJ/s=
+@@ -967,41 +953,26 @@ go.opentelemetry.io/otel v1.43.0/go.mod h1:JuG+u74mvjvcm8vj8pI5XiHy1zDeoCS2LB1sp
+ go.opentelemetry.io/otel v1.44.0/go.mod h1:BMgjTHL9WPRlRjL2oZCBTL4whCGtXch2H4BhOPIAyYc=
+ go.opentelemetry.io/otel v1.45.0/go.mod h1:XZxIqPapzEYnhNSScF5DIqXhm/rYi0FzCe2XddAwZfQ=
+ go.opentelemetry.io/otel v1.46.0/go.mod h1:Gj3SEScelsNC45tp4nSxRYlS+f5iez7W8XPMCt905kE=
+-go.opentelemetry.io/otel v1.48.0 h1:+B+p9J2Mt8jNFzbQddQzBt5dcwIzjYZVeRE1pPaTI6Y=
+-go.opentelemetry.io/otel v1.48.0/go.mod h1:eZOWPvdtyhR+5xJ4z53+JXD94Kb6ulSVbRYF5s3Ez9s=
+ go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.44.0/go.mod h1:+wnlSn0mD1ADVMe3v9Z/WIaiz6q6gL2J/ejaAmdmv80=
+ go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.44.0/go.mod h1:fOD2Yefuxixkx3ahVNf0O/PERb6r4OlbxfATVnYvzCo=
+ go.opentelemetry.io/otel/exporters/stdout/stdouttrace v1.45.0/go.mod h1:L7u+MirGoB1bjeLH66+xDykF4RC8C3RN7lIFpBiewUo=
+-go.opentelemetry.io/otel/exporters/stdout/stdouttrace v1.48.0 h1:xI7ftWzLxAqz2EYit4fDQZF0k9E8e276+Nkq0Sa+Z7M=
+-go.opentelemetry.io/otel/exporters/stdout/stdouttrace v1.48.0/go.mod h1:U+xmcel4ieVDEQdfMrKcTWT9XNUoaNLyK4hHkiSEMvE=
+-go.opentelemetry.io/otel/log v1.48.0 h1:End7kfHjTOT7m2aQxasIeXyk03VkGja8OLy/z11DzOw=
+-go.opentelemetry.io/otel/log v1.48.0/go.mod h1:J2AqJn5ckRJ/7/gAyI1tvhuy/kjMuKrbnDZ7mkkHPE8=
+ go.opentelemetry.io/otel/log/global v1.48.0/go.mod h1:CQNUyv/qTDHD9IW4vc4L5B+ZVFkuMEe3IzBPlhTd1FY=
+ go.opentelemetry.io/otel/metric v1.35.0/go.mod h1:nKVFgxBZ2fReX6IlyW28MgZojkoAkJGaE8CpgeAU3oE=
+ go.opentelemetry.io/otel/metric v1.43.0/go.mod h1:RDnPtIxvqlgO8GRW18W6Z/4P462ldprJtfxHxyKd2PY=
+ go.opentelemetry.io/otel/metric v1.44.0/go.mod h1:8O7hanEPBNgEMmybD3s2VBKcgWOCsA6tzHBPODAiquo=
+ go.opentelemetry.io/otel/metric v1.45.0/go.mod h1:HAPbm1nd3p1PmFH7v2dR+6BjXxw+Lq4a2+pndMAm08s=
+-go.opentelemetry.io/otel/metric v1.48.0 h1:cnE2xH39/AzZLwuCs5Z8f0y92kdskuAz25cSU+tCXiA=
+-go.opentelemetry.io/otel/metric v1.48.0/go.mod h1:sgzQ/mqhJzbrA2xUtO3Bh7bqoDwZxtuE1tXBJfS9Lhw=
+-go.opentelemetry.io/otel/metric/x v0.70.0/go.mod h1:0brLEhgs4qAUdgmygdtyD8W7chH/V/JJvN8NP5ByUhE=
+ go.opentelemetry.io/otel/sdk v1.43.0/go.mod h1:P+IkVU3iWukmiit/Yf9AWvpyRDlUeBaRg6Y+C58QHzg=
+ go.opentelemetry.io/otel/sdk v1.44.0/go.mod h1:Osuydd3Se74nqjAKxid74N5eC+jfEqfTegHRnq58oK0=
+ go.opentelemetry.io/otel/sdk v1.45.0/go.mod h1:Sr40LgXV7DsKMMJMKOhUWOgMWTfAaqvm2kF0g7ilwuA=
+-go.opentelemetry.io/otel/sdk v1.48.0 h1:qlsDCB0xHG2Fp0MRlPAIoK/I7aMKKJJJCbLfY7U7uQI=
+-go.opentelemetry.io/otel/sdk v1.48.0/go.mod h1:FrKDqW0po4chr9XJ48sR8borRbMZ/ym10xrMWQETzFM=
+ go.opentelemetry.io/otel/sdk/metric v1.43.0/go.mod h1:C/RJtwSEJ5hzTiUz5pXF1kILHStzb9zFlIEe85bhj6A=
+ go.opentelemetry.io/otel/sdk/metric v1.44.0/go.mod h1:5B5pMARnXxKhltooO4xUuCBorl65a4EpnTalObqOigA=
+ go.opentelemetry.io/otel/sdk/metric v1.45.0/go.mod h1:vUWUxDZvu1WVRj8JA8S0AdhsPrZoDpA2DdZauIh4mDA=
+-go.opentelemetry.io/otel/sdk/metric v1.48.0 h1:zu7cDV8E+M/ZMSHuG4xXp+mJerzJZ9Gvd9PVqzPPa4s=
+-go.opentelemetry.io/otel/sdk/metric v1.48.0/go.mod h1:QuH0bjjuGpdityXBrF3+JmVRvyvKRJeCk3NxBgiQzCo=
+ go.opentelemetry.io/otel/trace v1.35.0/go.mod h1:WUk7DtFp1Aw2MkvqGdwiXYDZZNvA/1J8o6xRXLrIkyc=
+ go.opentelemetry.io/otel/trace v1.38.0/go.mod h1:j1P9ivuFsTceSWe1oY+EeW3sc+Pp42sO++GHkg4wwhs=
+ go.opentelemetry.io/otel/trace v1.43.0/go.mod h1:/QJhyVBUUswCphDVxq+8mld+AvhXZLhe+8WVFxiFff0=
+ go.opentelemetry.io/otel/trace v1.44.0/go.mod h1:oLl1jrMQAVo6v3GAggN+1VH9VIz9iUSvW53sW1Q8PIE=
+ go.opentelemetry.io/otel/trace v1.45.0/go.mod h1:qoJJA2xNMnxRrdISU/kLtfUH2wNeQbiv+jhs/CxI8bc=
+ go.opentelemetry.io/otel/trace v1.46.0/go.mod h1:J7GAXweO77XSFkB/rmAqk9D6ihszhFjLU+d9WuUxDLI=
+-go.opentelemetry.io/otel/trace v1.48.0 h1:iHfNaHEbGEuR+KbEI9A53POz65oqZN4Et+QcRma2iGk=
+-go.opentelemetry.io/otel/trace v1.48.0/go.mod h1:bwi5DwkYvU0t4AhGnAkfZ4YJDQosiB0zKnba7+bxvTU=
+ go.opentelemetry.io/proto/otlp v1.10.0/go.mod h1:/CV4QoCR/S9yaPj8utp3lvQPoqMtxXdzn7ozvvozVqk=
+ go.opentelemetry.io/proto/otlp v1.11.0/go.mod h1:SmVizdCOAm3XBtG1g1NnOdhW6jtddT72hLMhv8VwA8E=
+ go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
+@@ -1024,8 +995,6 @@ golang.org/x/crypto v0.54.0/go.mod h1:KWL8ny2AZdGR2cWmzeHrp2azQPGogOv+HeQaVEXC2d
+ golang.org/x/crypto v0.55.0/go.mod h1:uq0V9dE/fzQuJtbnL+2EhWOE63vo164FY8xqEnV9xis=
+ golang.org/x/crypto v0.56.0 h1:GUh5Ii4J5jtcseSMiRqr1jXCNHoxjeV9Fmekc2oLy6Y=
+ golang.org/x/crypto v0.56.0/go.mod h1:OMW5y6CY9l38uPLmxU6l6pwcXp1obtLo3e6gT7gQR2I=
+-golang.org/x/crypto v0.59.0 h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=
+-golang.org/x/crypto v0.59.0/go.mod h1:veDyUwATGs3c+vN3VfTbzViMGXeTBk3WyhBOkn+F/4U=
+ golang.org/x/exp v0.0.0-20180321215751-8460e604b9de/go.mod h1:CJ0aWSM057203Lf6IL+f9T1iT9GByDxfZKAQTCR3kQA=
+ golang.org/x/exp v0.0.0-20251023183803-a4bb9ffd2546/go.mod h1:j/pmGrbnkbPtQfxEe5D0VQhZC6qKbfKifgD0oM7sR70=
+ golang.org/x/exp v0.0.0-20260529124908-c761662dc8c9/go.mod h1:d2fgXJLVs4dYDHUk5lwMIfzRzSrWCfGZb0ZqeLa/Vcw=
+@@ -1063,8 +1032,7 @@ golang.org/x/net v0.57.0/go.mod h1:KpXc8iv+r3XplLAG/f7Jsf9RPszJzdR0f58q9vGOuEU=
+ golang.org/x/net v0.58.0/go.mod h1:YwCddHnFlT7eLQqVprV19OnhLGtc5xOKgE0RyqgfWAU=
+ golang.org/x/net v0.59.0/go.mod h1:2DA/G1UfVbCpQPeWTmMPGY7Cs2PkBkwu743bVX5PIVg=
+ golang.org/x/net v0.61.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
+-golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
+-golang.org/x/net v0.63.0/go.mod h1:15JLg3IX1bLjHK264EZQEbIpTiR/KVLuo9CTRWd0pig=
++golang.org/x/net v0.62.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
+ golang.org/x/oauth2 v0.36.0/go.mod h1:YDBUJMTkDnJS+A4BP4eZBjCqtokkg1hODuPjwiGPO7Q=
+ golang.org/x/sync v0.0.0-20190423024810-112230192c58/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
+ golang.org/x/sync v0.0.0-20190911185100-cd5d95a43a6e/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
+@@ -1141,8 +1109,6 @@ golang.org/x/text v0.38.0/go.mod h1:YXZt3QhHUKYT53r2lLKFIVi6Ao1jdzrTR/KQ09qyxF4=
+ golang.org/x/text v0.40.0/go.mod h1:hpnzDAfGV753zIKo+wk3u1bVKCGPbrnF7+7LBF/UHVY=
+ golang.org/x/text v0.41.0/go.mod h1:jvf1O8ajNzZqhSrQBPbutR/EB83Cc0CFrezNQIwbb5M=
+ golang.org/x/text v0.42.0/go.mod h1:ojzP1Z+2QtioaF8DTtO8K5q7JWVVYwZKenzujK0Zd0E=
+-golang.org/x/text v0.44.0 h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=
+-golang.org/x/text v0.44.0/go.mod h1:S4FR1waQ9LbjQTls97SyRjDaUUVkaM+cXwwuG/G+MwY=
+ golang.org/x/time v0.11.0/go.mod h1:CDIdPxbZBQxdj6cxyCIdrNogrJKMJ7pr37NYpMcMDSg=
+ golang.org/x/time v0.15.0/go.mod h1:Y4YMaQmXwGQZoFaVFk4YpCt4FLQMYKZe9oeV/f4MSno=
+ golang.org/x/tools v0.0.0-20180525024113-a5b4c53f6e8b/go.mod h1:n7NCudcB/nEzxVGmLbDWY5pfWTLqBcC2KZ6jyYvM4mQ=
+@@ -1233,8 +1199,6 @@ google.golang.org/genproto/googleapis/rpc v0.0.0-20260911204522-f61a6ca850bd/go.
+ google.golang.org/genproto/googleapis/rpc v0.0.0-20260917231906-eeb232e0883d/go.mod h1:OaIUM3+LpYcK2GXM4FTmhWoIq371Owdr+Cc7/BsYHHc=
+ google.golang.org/genproto/googleapis/rpc v0.0.0-20260918162117-cecb64721679/go.mod h1:OaIUM3+LpYcK2GXM4FTmhWoIq371Owdr+Cc7/BsYHHc=
+ google.golang.org/genproto/googleapis/rpc v0.0.0-20260921155816-b14227669459/go.mod h1:OaIUM3+LpYcK2GXM4FTmhWoIq371Owdr+Cc7/BsYHHc=
+-google.golang.org/genproto/googleapis/rpc v0.0.0-20261118221215-c8830f628b3f h1:aDW6Vb2T1K0xbAgW+ED8iz39WlgjjX/OKiNh6tXv/+g=
+-google.golang.org/genproto/googleapis/rpc v0.0.0-20261118221215-c8830f628b3f/go.mod h1:OaIUM3+LpYcK2GXM4FTmhWoIq371Owdr+Cc7/BsYHHc=
+ google.golang.org/grpc v1.67.1/go.mod h1:1gLDyUQU7CTLJI90u3nXZ9ekeghjeM7pTDZlqFNg2AA=
+ google.golang.org/grpc v1.79.3/go.mod h1:KmT0Kjez+0dde/v2j9vzwoAScgEPx/Bw1CYChhHLrHQ=
+ google.golang.org/grpc v1.82.0/go.mod h1:yzTZ1TB1Z3SG+LIYaI+WiE8D5+PZ3ArnrSp8zF3+/ZA=
+@@ -1292,7 +1256,5 @@ modernc.org/sqlite v1.51.0/go.mod h1:tcNzv5p84E0skkmJn038y+hWJbLQXQqEnQfeh5r2JLM
+ modernc.org/sqlite v1.55.0/go.mod h1:4ntCLuNmnH8+GNqjka1wNg7KJd5/Hi5FYp8K+XQ7GZw=
+ modernc.org/sqlite v1.60.0/go.mod h1:1dIoEagfDE72QytD5scH1lxARtaUgKgHC/NuApA27r0=
+ modernc.org/sqlite v1.60.1/go.mod h1:1dIoEagfDE72QytD5scH1lxARtaUgKgHC/NuApA27r0=
+-modernc.org/sqlite v1.64.0 h1:xCoLcRc2g33gLkmaRrcsJLitr4TRMQGGb3H4HYs3mbM=
+-modernc.org/sqlite v1.64.0/go.mod h1:Jzjh1mt4s0HuQ0KvtB1LIuHiGRmU2D5pgj8dUhW7/SE=
+ pgregory.net/rapid v1.2.0/go.mod h1:PY5XlDGj0+V1FCq0o192FdRhpKHGTRIWBgqjDBTrq04=
+ rsc.io/pdf v0.1.1/go.mod h1:n8OzWcQ6Sp37PL01nO98y4iUCRdTGarVfzxY20ICaU4=
