@@ -78,7 +78,12 @@ now delegates the server loop to a fresh `httputil.Server` per `Start` via
 
 ## cqrs (`github.com/larsartmann/go-appkit/cqrs`)
 
-Shipped through cqrs **v0.10.0** (2026-11-22: the go-cqrs-lite sweep —
+Shipped through cqrs **v0.11.0** (2026-12-03: the native query-log train —
+default-on command + query audit trail, the query side on go-cqrs-lite's
+native `query.AuditMiddleware` via `system.DomainConfig.QueryAudit`,
+`QueriesForUser`/`QueriesForActor`, audit-log trim, `AuditPayload`; re-pinned
+onto `metaengine/v4` v4.27.0, `system/v4` v4.20.0, `query/v4` v4.11.0,
+`sqliteengine/v4` v4.10.0; v0.10.0, 2026-11-22: the go-cqrs-lite sweep —
 `metaengine/v4` v4.26.0, `system/v4` v4.19.0, `sqliteengine/v4` v4.9.1 with
 the EnforceCap deadlock fix, `systemscenario/v4` v4.3.0 — plus the default
 deployment moved onto `system.Standard`'s canonical three-tier topology,
@@ -105,7 +110,7 @@ v0.8.0).
 | `Shutdown` drains via the system drainer seam and ALWAYS closes (drain + close errors joined)                                                                                                                                                                                                                                                                                    | FULLY_FUNCTIONAL | `eventservice_test.go` (shipped v0.7.0)                                                                                                                                 |
 | README recipes pinned to module code + Examples (invented/dangling API refs fail the suite)                                                                                                                                                                                                                                                                                      | FULLY_FUNCTIONAL | `readme_sync_test.go` (shipped v0.7.0 train)                                                                                                                            |
 | Folded notifications: `NotifyFolded` wrapper (non-blocking send, drop counter, nil-channel off-switch, failed fold never notifies) + `FoldedEvent` consumed structurally by realtime's `FoldedSignal`                                                                                                                                                                            | FULLY_FUNCTIONAL | `folded.go`, `folded_test.go` (6 tests); E2E discriminator pinned by `integration/folded_e2e_test.go`                                                                   |
-| Default-on command/query audit trail (`EventConfig.Audit` opts out) into the system's engine-owned `commands`/`queries` collections, user + actor + correlation on every record, `EventConfig.AuditPayload` opt-in payload, `CommandStore()`/`QueryStore()` accessors, `QueriesForUser`/`QueriesForActor` reads by issuer, `TrimQueryLogBefore`/`TrimCommandLogBefore` retention | FULLY_FUNCTIONAL | `audit.go`, `commands.go`, `audit_test.go` (8 tests), `queries_test.go` (6 tests), `ExampleNewEventService_queryAudit` (unreleased)                                     |
+| Default-on command/query audit trail (`EventConfig.Audit` opts out) into the system's engine-owned `commands`/`queries` collections, user + actor + correlation on every record, `EventConfig.AuditPayload` opt-in payload, `CommandStore()`/`QueryStore()` accessors, `QueriesForUser`/`QueriesForActor` reads by issuer, `TrimQueryLogBefore`/`TrimCommandLogBefore` retention | FULLY_FUNCTIONAL | `audit.go`, `commands.go`, `audit_test.go` (8 tests), `queries_test.go` (6 tests), `ExampleNewEventService_queryAudit` (v0.11.0)                                     |
 
 ## docs (`github.com/larsartmann/go-appkit/docs`)
 
@@ -139,7 +144,7 @@ Shipped through security **v0.3.0** (2026-11-21: the 2026-11-02-authorized
 samber/lo runtime adoption shipped + example dep consolidated at v0.12.0;
 zero package API delta. Prior cut v0.2.0, 2026-09-29: `example/`
 hardened-chain demo, `THREAT_MODEL.md`, example-only core dependency). The example dep
-tracks the latest core it needs (pinned v0.13.0 — swept forward from the
+tracks the latest core it needs (pinned v0.13.1 — swept forward from the
 2026-11-06 v0.10.0 pin by the daemon's dependency sweeps; every core delta
 since v0.10.0 is additions-only, so the example
 edge stays demo-only and the package itself stays appkit-free).
@@ -399,11 +404,11 @@ Reference consumer: **[cqrs-htmx](https://github.com/LarsArtmann/cqrs-htmx)
   bundle's domain chain. Verified equivalences live in their
   `setup/run_appkit_test.go` (SSE header flush through the full stack, drain
   readiness transitions, response parity, hardened adoption benchmark).
-- Consumed version: **`go-appkit v0.12.0`** — verified in the PUBLISHED `setup/v4.18.0` tag (2026-11-23, proxy-verified in their go.mod; prior pin was v0.10.0 through setup/v4.17.0, adopted same-day that core shipped)
+- Consumed version: **`go-appkit v0.13.0`** — verified in the PUBLISHED `setup/v4.18.1` tag (2026-11-24, proxy-verified in their go.mod; prior pins: v0.12.0 through setup/v4.18.0, v0.10.0 through setup/v4.17.0, adopted same-day that core shipped)
   (`setup/go.mod`; guard-checked by `scripts/check-consumer-claims.sh`).
   **M4 is SHIPPED in that tag**:
   `Config.Metrics`/`Config.Version` thread into `appkit.ServiceConfig` on the
-  `RunWithAppkit` path (`run_appkit.go:78-79`). Still theirs: the
+  `RunWithAppkit` path (`run_appkit.go:145-146`). Still theirs: the
   `Bundle.Run`/`Bundle.RunHandler` internals still serve via httputil
   (Metrics/Version are RunWithAppkit-only there), and the v5-window revisit
   (ADR-0052). Their `go.work` go-etag stub-replace is GONE — setup/v4.15.0+
