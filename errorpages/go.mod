@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/larsartmann/go-appkit v0.13.1
 	github.com/larsartmann/go-error-family v0.12.0
-	github.com/larsartmann/templ-components/errorpage v1.27.2
+	github.com/larsartmann/templ-components/errorpage v1.28.0
 )
 
 require (
@@ -26,8 +26,8 @@ require (
 	github.com/larsartmann/go-etag/server v0.6.2 // indirect
 	github.com/larsartmann/httputil v1.9.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
-	github.com/larsartmann/templ-components/icons v1.27.2 // indirect
-	github.com/larsartmann/templ-components/utils v1.27.2 // indirect
+	github.com/larsartmann/templ-components/icons v1.28.0 // indirect
+	github.com/larsartmann/templ-components/utils v1.28.0 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mattn/go-runewidth v0.0.31 // indirect
