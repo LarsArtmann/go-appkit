@@ -237,10 +237,31 @@ collect_defaults() {
 	done
 }
 
+# shell_like <file>: is a file admitted by the recursive directory scan?
+# Admitted: known shell, YAML and make extensions, justfile/Makefile, and an
+# extension-less file whose first line is a shebang. Skipped: everything
+# else (.py, .md, .json, .go, .toml, ...).
+shell_like() {
+	local f="$1" first
+	case "$f" in
+	*.sh | *.bash | *.zsh | *.ksh | *.bats | *.yml | *.yaml | *.mk | *.just) return 0 ;;
+	*/justfile | justfile | */Makefile | Makefile) return 0 ;;
+	# any other extension: .py .md .json .go .toml ... are skipped
+	*.*) return 1 ;;
+	esac
+	first="$(head -n 1 "$f" 2>/dev/null || true)"
+	[[ "$first" == '#!'* ]]
+}
+
 collect_path() { # collect_path <file or directory>
 	local p="$1" f
 	if [[ -d "$p" ]]; then
 		while IFS= read -r f; do
+			# directory mode admits shell-like files only (an explicit file
+			# argument below is never filtered)
+			if ! shell_like "$f"; then
+				continue
+			fi
 			# -I: a binary file (NUL byte) is not text and is skipped.
 			if LC_ALL=C grep -Iq '' "$f" 2>/dev/null; then
 				printf '%s\n' "$f"
@@ -373,7 +394,7 @@ selftest() {
 	put workflows/ci.yml 'run: echo "$(git describe --tags)"'
 	check 11 "workflow YAML" 1 0 "$fx/workflows/ci.yml:1" "$fx/workflows/ci.yml"
 
-	# (13) directory argument: every text file under it, nothing else
+	# (13) directory argument: the shell-like files under it
 	out="$(collect_path "$fx")"
 	if [[ "$(wc -l <<<"$out")" -eq 11 && "$(grep -c 'workflows/ci.yml' <<<"$out")" -eq 1 ]]; then
 		echo "ok 13 (directory argument collects the fixtures recursively)"
@@ -388,6 +409,84 @@ selftest() {
 	# guard-allow: self-test fixture that holds the incident line as text
 	put m.sh 'echo "          deferred until publish: run this guard AFTER `git push origin master $stuck_tag`"'
 	check 14 "original backtick form from 025c5c538, embedded" 1 0 "$fx/m.sh:1" "$fx/m.sh"
+
+	# (n) branch: read-only first forms pass
+	put n.sh 'cur=$(git branch --show-current)'
+	put n.sh 'unmerged=$(git branch --no-merged origin/master)'
+	put n.sh 'all=$(git branch -a -v -vv)'
+	put n.sh 'merged=$(git branch --merged main)'
+	put n.sh 'has=$(git branch --contains HEAD)'
+	check 16 "branch read-only first forms pass" 0 0 "" "$fx/n.sh"
+
+	# guard-allow: self-test fixture that holds a branch deletion as text
+	put o.sh 'gone=$(git branch -D main)'
+	# guard-allow: self-test fixture that holds a branch creation as text
+	put o.sh 'made=$(git branch newbranch main)'
+	check 17 "branch bare name and mutating options flag" 2 0 "$fx/o.sh:1" "$fx/o.sh"
+
+	# (p) config: the reading options pass, and a bare key at the end of the
+	# command reads
+	put p.sh 'hp=$(git config --get core.hooksPath)'
+	put p.sh 'x="$(git config core.hooksPath)"'
+	put p.sh 'all=$(git config --list)'
+	put p.sh 'org=$(git config --show-origin --get user.email)'
+	check 18 "config read-only forms pass" 0 0 "" "$fx/p.sh"
+
+	# guard-allow: self-test fixture that holds a config write as text
+	put q.sh 'set=$(git config user.name x)'
+	# guard-allow: self-test fixture that holds a config write as text
+	put q.sh 'added=$(git config --add a b)'
+	check 19 "config writes flag" 2 0 "$fx/q.sh:1" "$fx/q.sh"
+
+	# (r) stash: list and show read, a bare stash and push mutate
+	put r.sh 'got=$(git stash list)'
+	put r.sh 'diff=$(git stash show)'
+	# guard-allow: self-test fixture that holds a stash push as text
+	put r.sh 'x=$(git stash)'
+	# guard-allow: self-test fixture that holds a stash push as text
+	put r.sh 'y=$(git stash push)'
+	check 20 "stash list and show pass, bare stash and push flag" 2 0 "$fx/r.sh:3" "$fx/r.sh"
+
+	# (s) remote: -v --verbose show get-url read, add mutates
+	put s.sh 'v=$(git remote -v)'
+	put s.sh 'vv=$(git remote --verbose)'
+	put s.sh 'u=$(git remote get-url up)'
+	put s.sh 'sh=$(git remote show up)'
+	# guard-allow: self-test fixture that holds a remote creation as text
+	put s.sh 'added=$(git remote add up url)'
+	check 21 "remote read-only forms pass, add flags" 1 0 "$fx/s.sh:5" "$fx/s.sh"
+
+	# (t) worktree: list reads, add mutates
+	put t.sh 'l=$(git worktree list)'
+	# guard-allow: self-test fixture that holds a worktree creation as text
+	put t.sh 'a=$(git worktree add ../wt)'
+	check 22 "worktree list passes, add flags" 1 0 "$fx/t.sh:2" "$fx/t.sh"
+
+	# (u) tag: the exact pinned forms
+	put u.sh "list=\$(git tag -l 'v*')"
+	# guard-allow: self-test fixture that holds a tag deletion as text
+	put u.sh 'del=$(git tag -d v1)'
+	check 23 "tag -l passes, tag -d flags" 1 0 "$fx/u.sh:2" "$fx/u.sh"
+
+	# (v) directory mode admits shell-like files only: the shebang file is
+	# listed, the .py file is not, and an explicit file argument is never
+	# filtered
+	# guard-allow: self-test fixture that holds a docstring push as text
+	put doc.py '"""Run `git push origin master` before testing."""'
+	put hookfile '#!/bin/sh'
+	# guard-allow: self-test fixture that holds a branch deletion as text
+	put hookfile 'gone=$(git branch -D gone)'
+	out="$(collect_path "$fx")"
+	if [[ "$out" == *"$fx/hookfile"* && "$out" != *"$fx/doc.py"* ]] \
+		&& [[ "$(collect_path "$fx/doc.py")" == "$fx/doc.py" ]]; then
+		echo "ok 24 (directory mode: shebang file in, .py out, explicit file always)"
+	else
+		echo "FAIL 24 (directory mode): unexpected file list"
+		printf '%s\n' "$out" | sed 's/^/      /'
+		fails=$((fails + 1))
+	fi
+	check 25 "explicit .py file argument is scanned" 1 0 "$fx/doc.py:1" "$fx/doc.py"
+	check 26 "extension-less shebang file is scanned" 1 0 "$fx/hookfile:2" "$fx/hookfile"
 
 	# born_red <n> <commit> <label> <needle> : the real file as <commit> has it
 	# must flag exactly one line, the one carrying <needle>. SKIP when the

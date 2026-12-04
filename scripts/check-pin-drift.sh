@@ -15,6 +15,16 @@
 #      family module it requires (catches: release train without the
 #      integration pin bump — integration must always test exactly what a
 #      fresh consumer resolves from the proxy).
+#   2b. integration/go.mod pins go-cqrs-lite modules at tags PUBLISHED in
+#      the separate LarsArtmann/go-cqrs-lite repository (one ls-remote
+#      roundtrip; catches the 2026-12-03/04 class: a pin at a tag that
+#      existed in one local checkout only, so every consumer build would
+#      fail with "unknown revision" and nothing would say so). A newer
+#      published tag of the same module is a loud NOTE, never a failure.
+#      Offline rule: an empty go-cqrs-lite origin list degrades the check
+#      to this repository's local tags in the go-cqrs-lite grammar (loud
+#      NOTE); with no tag source at all it skips with a loud NOTE and
+#      never fails.
 #   3. Root go.mod and go.work declare the same go directive (catches: the
 #      accidental go 1.27.1 directive bump that broke every local
 #      workspace command on 2026-09-17).
