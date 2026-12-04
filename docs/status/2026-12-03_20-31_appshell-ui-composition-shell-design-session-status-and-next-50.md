@@ -218,3 +218,52 @@ Not a question: the first migration app. I propose browser-history (already on `
 - Another session worked in the same tree during mine (the cqrs native query log: `193eb053d` and the auto-commits around it; at 18:5x it had `integration/go.mod`, `integration/go.sum` and `integration/pin_drift_test.go` in flight). I touched none of it; it was committed by 20:31.
 - Docs battery before this report, at `d54050a1a` (no living-doc change up to `4567e2898`): freshness PASS, audit-all FAIL (103 unharvested lines), cadence FAIL (34 unarchived reports, threshold 15), the other seven PASS.
 - Scratch left: 25 files `/tmp/appshell-*` (screenshots, logs, the brief build script, the pre-flight candidate).
+
+### Addendum 2026-12-04 04:45 CET: the closing loop (index row, harvest, guards)
+
+Written after the stop instruction, on the owner's "get this all done". The mechanical steps ran as `zai/glm-5.3-flash` subagents, one step each, with a write scope of one file; every result below was re-checked by the session against the raw logs and the commit. HEAD `6b53958bc` when this was written. I committed nothing; the auto-commit daemon made `f8f56dba2`, `993746474` and `6b53958bc`.
+
+**Errata to the text above.**
+
+- The verdict paragraph says "two owner gates are open (module home and name; first migration app)". The accurate set is in §f items 1 to 3 and §g: three owner decisions, namely module home and name, the runtime source of truth for htmx and Datastar, and the `adminui` scope for v1. The first migration app is a stated default (§g), not a question.
+- §g omits a fourth open gate that the design note §10.3 carries: dnsblockd's script-free public pages as a `Minimal`-audience shell in v1, or as a shell with `Runtimes: none` (proposal: the latter). The TODO row of the time listed it.
+- "This report adds the 35th unarchived one" held at 20:31; the gate counts 37 now (two more reports by the other session).
+- The harvest state in the last line of §f is superseded by the ledger below.
+
+**Index row.** `docs/status/README.md` line 44, directly below the newer 2026-12-03 20-33 report: `f8f56dba2`, one insertion; dprint padding in `993746474`, whitespace only. `scripts/check-status-index.sh`: exit 0, "OK: status index live".
+
+**Harvest ledger (docs-health HARVEST).** Every premise re-checked 2026-12-03: `ls -d appshell` fails and no appshell code exists, so no item was done in the meantime; the cqrs-htmx, templ-components and SKILLS facts were read at source during the design session and not re-read. The gate needed nothing: `--audit-all` counted 0 unharvested lines for this report before the harvest, because its tokens overlap the 849 living lines by coincidence, so no `fresh:skip` marker was placed. By substance 31 of the 50 items were in no living doc. All 50 are now.
+
+| §f items       | Disposition                                                | Living-doc row                                                     |
+| -------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
+| 1 to 3         | existing row, rewritten                                    | "appshell module", Owner decisions (a) to (c)                      |
+| 4 to 14        | new row                                                    | "appshell design closure: note v3 before any code"                 |
+| 15 to 18       | new row                                                    | "appshell de-risking spike: throwaway, on copies"                  |
+| 19, 22 to 29   | existing row, leg (1) made explicit                        | "appshell module"                                                  |
+| 20, 21, 39, 50 | new row                                                    | "appshell module-bay extras, one integration rule, first-tag docs" |
+| 29 to 36       | new row; 29 and the two tests named in leg (1) sit in both | "appshell test plan beyond the two named tests"                    |
+| 37, 38         | existing row, leg (2) made explicit                        | "appshell module"                                                  |
+| 40             | new row (repo: cqrs-htmx)                                  | "appshell cross-repo ask: cqrs-htmx `adminui` frame seam"          |
+| 41, 42         | merged into the existing row (repo: templ-components)      | "appshell module", the cross-repo sentence                         |
+| 43             | new row (repo: SKILLS)                                     | "appshell cross-repo ask: d2 syntax reference defect"              |
+| 44 to 48       | existing row, leg (3)                                      | "appshell module"                                                  |
+| 49             | new row                                                    | "appshell evidence: persist the scout reports"                     |
+
+All rows are in `TODO_LIST.md` §P2. No item was declined. Items 41 and 42 were merged rather than rowed: a separate templ-components row would have been the eighth living line carrying that token, and the pre-flight showed it turning an unrelated October item unharvested.
+
+**Pre-flight, three rounds, in a scratch worktree.** Round 1, as first drafted: the additions were UNSAFE, two historical items would have drifted (my word "today"; that eighth `templ-components` line), and three unrelated items were bound by coincidence. Round 2: SAFE, two coincidental binds left (the tokens `moves` and `source`; the literal `module-details.md`). Round 3, landed: both pre-flights exit 0, SAFE, "no open report item is harvested by these candidate lines", no `WOULD-DRIFT`; a replay of `--audit-all` in the worktree gave 104 before and 104 after; `--explain-item` on each of the 50 items: 50 harvested. `--land-parity`: OK, 7 recorded lines landed verbatim; the rewritten row compared byte-identical with its candidate. Landing commit `6b53958bc` (8 insertions, 1 deletion). Four wordings exist only to avoid coincidental binds: "immutable `Shell`" (not "frozen"), "exported API surface" (not "exported symbol set"), "a section in the module-details doc under `docs/agents/`" (not the file name), and "becomes the source and is fixed to 2.0.11" (not "moves to").
+
+**Guards after the landing** (2026-12-04 04:16 CET, tree at `6b53958bc`):
+
+- `scripts/check-status-index.sh`: exit 0.
+- `scripts/check-routed-destinations.sh`: exit 0 (0 enforced, 42 files scanned).
+- `docs-gates freshness . --land-parity`: exit 0.
+- `dprint check TODO_LIST.md`: exit 0, nothing to format.
+- `md-go-validator .`: exit 0 (157 valid, 9 skipped, 0 errors).
+- `docs-gates run`: exit 1. freshness PASS (it judges the newest report, now the other session's 2026-12-04 01-15 one); audit-all FAIL (104 unharvested lines, 156 reports against 856 living lines, all in older reports, the count this work started with); annotate PASS; routing PASS; cadence FAIL (37 unarchived reports, threshold 15; oldest 27 days, threshold 29); stub, citations, stamps, vocabulary and agents PASS. Nothing in this loop greened or reddened a gate.
+
+**Re-run at 04:46 CET with this addendum in the tree:** the same ten verdicts. audit-all counts 100 now, four fewer than at 04:16, all four in the other session's reports (its uncommitted `TODO_LIST.md` edit was in the working tree); 0 unharvested lines for this report. `md-go-validator .`: exit 0 (157 valid, 9 skipped, 0 errors). `dprint check` is clean for this report and for `TODO_LIST.md`. It flags one line of `docs/status/README.md`, the other session's 2026-12-04 01-15 row at line 42, committed without table padding; I left it alone because that file is in the other session's hands (`dprint fmt docs/status/README.md` pads it). A further run at 04:55 CET showed annotate FAIL with 8 findings, all in that other 2026-12-04 01-15 report, which was being annotated at that moment (struck items without a verdict marker); this report carries no strike and no finding.
+
+**Still open, untouched by this loop:** the archive ritual for the 37 unarchived reports and the harvest or annotation of the 104 older items (not this topic); the four owner decisions; everything in §c. The other session's uncommitted `TODO_LIST.md` header edit (its 2026-12-04 close-out paragraph) was in the working tree while this was written and is not mine.
+
+**Scratch:** the `/tmp/appshell-*` files, the 25 from the design session and this loop's own, are trashed.
