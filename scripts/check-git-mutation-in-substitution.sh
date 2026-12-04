@@ -260,15 +260,17 @@ collect_path() { # collect_path <file or directory>
 	local p="$1" f
 	if [[ -d "$p" ]]; then
 		while IFS= read -r f; do
+			# -I: a binary file (NUL byte) is not text and is skipped; this
+			# must come first so binaries never reach the shebang check below
+			if ! LC_ALL=C grep -Iq '' "$f" 2>/dev/null; then
+				continue
+			fi
 			# directory mode admits shell-like files only (an explicit file
 			# argument below is never filtered)
 			if ! shell_like "$f"; then
 				continue
 			fi
-			# -I: a binary file (NUL byte) is not text and is skipped.
-			if LC_ALL=C grep -Iq '' "$f" 2>/dev/null; then
-				printf '%s\n' "$f"
-			fi
+			printf '%s\n' "$f"
 		done < <(find "$p" -type f -not -path '*/.git/*' | sort)
 	elif [[ -f "$p" ]]; then
 		printf '%s\n' "$p"

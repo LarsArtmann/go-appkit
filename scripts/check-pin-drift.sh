@@ -333,14 +333,16 @@ EOF
 	reject "$out" "FAIL: "
 	finish_case "offline fallback to the local tag list"
 
-	# 7) nothing available: loud skip NOTE, never a failure
-	pins="github.com/larsartmann/go-cqrs-lite/system v4.13.0"
+	# 7) offline AND empty local fallback (the NORMAL clean checkout):
+	#    skip the section entirely, no per-pin verdict, never a failure
+	pins=$'github.com/larsartmann/go-cqrs-lite/system v4.13.0\ngithub.com/larsartmann/go-cqrs-lite/id/v4 v4.7.6'
 	out="$(check_go_cqrs_lite_pins "$pins" "" "")"
+	expect "$out" "NOTE: go-cqrs-lite origin unreachable, check 2b degraded to local-only verification"
 	expect "$out" "NOTE: check 2b skipped: no go-cqrs-lite tag source available"
+	expect "$out" "go-cqrs-lite pins: 2 direct pin(s) found, check skipped (offline)"
 	reject "$out" "OK:   "
 	reject "$out" "FAIL: "
-	reject "$out" "go-cqrs-lite pins:"
-	finish_case "nothing available skip NOTE"
+	finish_case "offline with empty local list skips without failing any pin"
 
 	if ((cases_failed > 0)); then
 		printf 'self-test: %d of %d case(s) failed\n' "$cases_failed" "$cases"
