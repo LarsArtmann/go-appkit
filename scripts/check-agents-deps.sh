@@ -25,6 +25,8 @@ while IFS=$'\t' read -r module table_version; do
 	else
 		echo "OK: $module $go_mod_version"
 	fi
+# shellcheck disable=SC2016
+
 done < <(echo "$table_lines" | sed -E 's/^\| `([^`]+)`[[:space:]]*\|[[:space:]]*([^|[:space:]]+)[[:space:]]*\|.*/\1\t\2/')
 
 if ((status == 0)); then

@@ -29,7 +29,7 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$root"
+cd "$root" || exit 1
 
 run_tests=false
 verify_all=false
@@ -52,6 +52,9 @@ if [[ -z "$floor" ]]; then
 	echo "FAIL: could not read the go floor from go.work"
 	exit 1
 fi
+# shellcheck source-path=SCRIPTDIR/lib
+# shellcheck source=toolchain.sh
+
 source "$(cd "$(dirname "$0")" && pwd)/lib/toolchain.sh"
 toolchain="$(go_toolchain_for "$floor")"
 

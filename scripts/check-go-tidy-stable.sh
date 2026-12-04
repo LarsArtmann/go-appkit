@@ -20,7 +20,9 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
-# shellcheck source=lib/toolchain.sh
+# shellcheck source-path=SCRIPTDIR/lib
+# shellcheck source=toolchain.sh
+
 source "scripts/lib/toolchain.sh"
 
 status=0
@@ -42,7 +44,7 @@ while IFS= read -r gomod; do
 	# patched belt (scripts/lib/toolchain.sh).
 	directive="$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' "$gomod" | head -n1)"
 	toolchain="$(go_toolchain_for "$directive")"
-	if diff_output="$(cd "$moddir" && GOWORK=off GOTOOLCHAIN="$toolchain" GOFLAGS= go mod tidy -diff 2>&1)"; then
+	if diff_output="$(cd "$moddir" && GOWORK=off GOTOOLCHAIN="$toolchain" GOFLAGS='' go mod tidy -diff 2>&1)"; then
 		echo "OK:   $dir tidy-stable (GOTOOLCHAIN=$toolchain)"
 	else
 		echo "FAIL: $dir NOT tidy-stable (go mod tidy -diff, GOTOOLCHAIN=$toolchain):"

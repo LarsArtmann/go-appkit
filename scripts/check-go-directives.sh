@@ -81,7 +81,6 @@ if [[ -z "$workgo" ]]; then
 	echo "FAIL: go.work has no parseable 'go <version>' directive"
 	exit 1
 fi
-workgo_n="$(normalize "$workgo")"
 max_member="$floor"
 max_member_dir="root go.mod"
 

@@ -63,8 +63,12 @@ if [[ -z "$GO_DIRECTIVE" ]]; then
 	echo "FATAL: could not read the go directive from go.mod" >&2
 	exit 2
 fi
+# shellcheck source-path=SCRIPTDIR/lib
+# shellcheck source=toolchain.sh
+
 source "$(cd "$(dirname "$0")" && pwd)/lib/toolchain.sh"
-export GOTOOLCHAIN="$(go_toolchain_for "$GO_DIRECTIVE")"
+GOTOOLCHAIN="$(go_toolchain_for "$GO_DIRECTIVE")"
+export GOTOOLCHAIN
 export GOWORK=off
 export CGO_ENABLED=1
 

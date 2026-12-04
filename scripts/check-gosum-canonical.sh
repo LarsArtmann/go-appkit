@@ -46,6 +46,9 @@ if [[ -z "$floor" ]]; then
 	echo "FAIL: could not read the go floor from go.work" >&2
 	exit 1
 fi
+# shellcheck source-path=SCRIPTDIR/lib
+# shellcheck source=toolchain.sh
+
 source "$(cd "$(dirname "$0")" && pwd)/lib/toolchain.sh"
 toolchain="$(go_toolchain_for "$floor")"
 

@@ -22,13 +22,16 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$root"
+cd "$root" || exit 1
 
 floor="$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' go.work | head -n1)"
 if [[ -z "$floor" ]]; then
 	echo "FAIL: could not read the go floor from go.work"
 	exit 2
 fi
+# shellcheck source-path=SCRIPTDIR/lib
+# shellcheck source=toolchain.sh
+
 source "$root/scripts/lib/toolchain.sh"
 toolchain="$(go_toolchain_for "$floor")"
 
