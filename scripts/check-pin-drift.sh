@@ -191,7 +191,9 @@ check_go_cqrs_lite_pins() {
 # directory that this function creates and cleans up itself. Prints "ok N"
 # or "FAIL N" per case and returns non-zero if any case fails.
 self_test_go_cqrs_lite_pins() {
-	local scratch cases=0 cases_failed=0 failures_in_case=0 case_detail=""
+	# scratch must stay visible to the EXIT trap after this function
+	# returns, so it is deliberately a global, not a local.
+	local cases=0 cases_failed=0 failures_in_case=0 case_detail=""
 	local pins="" origin_fixture="" local_fixture="" out=""
 	scratch="$(mktemp -d)"
 
