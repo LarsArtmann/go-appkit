@@ -38,7 +38,19 @@
 # NOT FLAGGED: read-only subcommands (rev-parse ls-remote fetch describe log
 # show diff status for-each-ref ...), the read-only first forms of the
 # mutating subcommands listed above, and a mutating git call on a line that
-# has no substitution opener.
+# has no substitution opener (one cross-line exception, see LIMITS).
+#
+# LIMITS: the scan is line based and does not parse shell quoting. One
+# cross-line rule: when a line ends in an open `$(`, every following line
+# (comments included) is judged as if the opener stood at column 1, until
+# the first line that starts with ) closes it; there is no bracket
+# counting. Because quoting is not parsed: (1) a mutating git command
+# quoted as text on a line that also holds a substitution opener is flagged
+# (a grep pattern like '^git push'), (2) a mutating git call that follows a
+# closed read-only substitution on the same line is flagged, and (3) a
+# substitution opener that is not at the end of its line, with the command
+# on a later line, is not seen. An intentional hit takes the
+# `guard-allow: <reason>` comment.
 #
 # ALLOW an intentional case (a self-test that pushes into its own scratch
 # origin, a fixture that holds the line as text): put a comment with the
