@@ -14,7 +14,7 @@ require (
 	github.com/larsartmann/go-health v0.10.0
 	github.com/larsartmann/go-sse v0.7.0
 	github.com/larsartmann/go-sse/ssetest v0.5.0
-	github.com/larsartmann/httputil v1.9.0
+	github.com/larsartmann/httputil v1.9.1
 	go.opentelemetry.io/otel/sdk v1.47.0
 )
 
