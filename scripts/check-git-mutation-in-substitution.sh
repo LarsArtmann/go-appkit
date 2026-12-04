@@ -133,15 +133,18 @@ function trimmed(text,   t) {
 # the blank or punctuation right behind the subcommand word, so area starts
 # at the first argument. Returns 1 for a read-only form, 0 for a mutating
 # one. No first argument at all keeps the old behaviour: flagged.
-function read_only(word, area,   a, tok) {
+function read_only(word, area,   a, tok, term) {
 	a = area
 	sub(/^[[:space:]]+/, "", a)
 	if (a == "") return 0
 	tok = a
 	sub(/[[:space:]].*$/, "", tok)
 	# a closing paren, quote or command separator of the surrounding shell can
-	# be glued to the token; compare the argument, not that shell syntax
-	sub(/[)"`;&|}]+$/, "", tok)
+	# be glued to the token; compare the argument, not that shell syntax (the
+	# single quote is added via sprintf, a literal one cannot appear in this
+	# program text, which is a single-quoted shell string)
+	term = "[)\"`;&|}" sprintf("%c", 39) "]+$"
+	sub(term, "", tok)
 	if (word == "branch") {
 		# a bare name creates the branch; of the options only the mutating ones
 		# flag (--show-current --list -a -r -v -vv --merged --no-merged
