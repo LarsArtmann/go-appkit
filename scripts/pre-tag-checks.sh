@@ -10,22 +10,17 @@
 #   ./scripts/pre-tag-checks.sh <tag>   # <- this must be green
 #   git push origin master <tag>
 #
-# Multi-tag waves (2026-10-12): pass every tag of the wave — the four
-# standing guards run ONCE, then each TAGGED ARTIFACT is asserted. An
+# Multi-tag waves (2026-10-12): pass every tag of the wave — the standing
+# guards run ONCE, then each TAGGED ARTIFACT is asserted. An
 # 8-tag wave is one gate run, not eight:
 #
 #   ./scripts/pre-tag-checks.sh v0.9.0 health/v0.2.0 ...
 #   git push origin master v0.9.0 health/v0.2.0 ...
 #
 # Checks:
-#   1. The TEN standing guards (directives, pin-drift, dependabot parity,
-#      workspace charter, routed-destinations, status-index, golangci-configs,
-#      consumer-claims, SSE-protocol, gosum-canonical,
-#      art-dupl clone-regression vs the committed baseline) + the
-#      module-inventory freshness guard (SUPERB v17 T11 — origin-truth
-#      design keeps it green through the tag window; the post-push re-run
-#      lands the updated row).
-#      Venue matrix (SUPERB v10 M14): FAST+OFFLINE guards run in all three
+#   1. The standing guards: the loop in section 1 IS the list. Prose carries
+#      no count and no copy of it on purpose (the "TEN" that stood here went
+#      stale twice). Venue matrix (SUPERB v10 M14): FAST+OFFLINE guards run in all three
 #      venues (pre-commit where wired, this gate, CI); SLOW/NETWORK guards
 #      (consumer-claims needs the sibling clone, gosum-canonical an isolated
 #      proxy cache) run HERE ONLY; TOOL-BINARY guards run in CI only
@@ -41,6 +36,22 @@
 #      living docs must resolve (the dead-pointer class the docs-health pass
 #      hand-fixed eight instances of); golangci-configs joined so schema
 #      drift cannot ship in a tag either (it was CI-only since SUPERB v7).
+#      The module-inventory freshness guard rides the loop since SUPERB v17
+#      T11 (origin-truth design keeps it green through the tag window; the
+#      post-push re-run lands the updated row). 2026-12-04 addition:
+#      foreign-tags (the 2026-12-03 incident: 1030 sibling-repo tags sat in
+#      this checkout and every `git push --tags` died on a GitHub 500 per
+#      ref; the grammar leg is offline, the orphan leg needs origin and
+#      degrades to a NOTE without it).
+#   1b. PUSH ORDER (2026-12-04): scripts/check-push-order.sh master <tags>.
+#      Every go-appkit tag that master's integration/go.mod pins must be on
+#      origin or among the tags passed here, which are the ones the push
+#      carries. The 2026-12-03 incident pushed master four times with a pin
+#      to a tag that existed in one checkout only (three red CI runs).
+#   1c. HOOK WIRING (2026-12-04, WARN only): scripts/install-hooks.sh --check.
+#      When the tracked .githooks/ stack is inert in this checkout, the
+#      pre-push tag guards do not fire at the push itself; this gate still
+#      runs both legs, so the warning never blocks a tag.
 #   2. Each TAGGED ARTIFACT's go.mod (git show <tag>:…, not the working tree):
 #      go directive at or above the PUBLISHED floor (the root go.mod line,
 #      `go 1.27` since the 2026-11-22 owner reset; same floor source as
@@ -78,12 +89,30 @@ fail() {
 }
 
 # --- 1) Standing guards -----------------------------------------------------
-for guard in check-go-directives.sh check-go-tidy-stable.sh check-agents-deps.sh check-pin-drift.sh check-dependabot-parity.sh check-workspace-charter.sh check-routed-destinations.sh check-status-index.sh check-golangci-configs.sh check-consumer-claims.sh check-sse-protocol.sh check-gosum-canonical.sh check-art-dupl.sh check-module-licenses.sh check-features-claims.sh check-response-drain.sh check-module-inventory.sh; do
+for guard in check-go-directives.sh check-go-tidy-stable.sh check-agents-deps.sh check-pin-drift.sh check-foreign-tags.sh check-dependabot-parity.sh check-workspace-charter.sh check-routed-destinations.sh check-status-index.sh check-golangci-configs.sh check-consumer-claims.sh check-sse-protocol.sh check-gosum-canonical.sh check-art-dupl.sh check-module-licenses.sh check-features-claims.sh check-response-drain.sh check-module-inventory.sh; do
 	echo "== $guard =="
 	if ! "./scripts/$guard"; then
 		fail "$guard failed — fix before pushing ${tags[*]}"
 	fi
 done
+
+# --- 1b) Push order: no pin leaves before its tag (2026-12-04). The master
+#        tip about to be pushed is judged from its COMMITTED tree, with the
+#        tags this gate runs for as the tags the push carries.
+echo "== check-push-order.sh (master, ${tags[*]}) =="
+if ! ./scripts/check-push-order.sh master "${tags[@]}"; then
+	fail "check-push-order.sh failed: push master and the pinned tag(s) in one command (git push origin master ${tags[*]}), never master alone"
+fi
+
+# --- 1c) Hook wiring (WARN only): the pre-push leg of the two tag guards
+#        runs only when .githooks/ is reachable from the effective hooks
+#        directory of this checkout. The gate above ran both legs regardless.
+if ! hook_verdict="$(./scripts/install-hooks.sh --check 2>&1)"; then
+	echo "WARN: $hook_verdict"
+	echo "WARN: the .githooks/ guards run on no commit and no push from this checkout"
+else
+	echo "$hook_verdict"
+fi
 
 # --- 2) Tagged artifacts -----------------------------------------------------
 for tag in "${tags[@]}"; do
