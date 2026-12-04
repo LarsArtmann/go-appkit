@@ -105,6 +105,7 @@ Pinned at `git rev-parse --short HEAD` = `58846664f`, taken at 05:41 CET. The tr
 12. **This pass's own five rows were unsafe on the first draft.** A subagent's pre-flight stopped them: three older items would have drifted (`readme.md`, `lesson` and `skill`, each about to reach its eighth living line) and two were bound by coincidence. I reworded twice against the token tables, the second time for `delete` next to `worktree`, which a worktree replay showed as a new bind, and landed directly. That is the trap of d item 2, hit twice more in one session, this time with the tables in hand.
 13. **An off-by-one put the five rows below the wrong line.** My insert landed them under the other session's closed cqrs row instead of under the appshell block. The verification diff caught it and I moved them before the daemon committed.
 14. **This report's first text said a subagent had landed the rows while it was written.** That was false when written. Corrected in place before delivery and recorded here so the correction stays visible.
+15. **I repeated d item 5.** In the cleanup step of this pass `trash /tmp/asr-*` ran inside a block that was writing `/tmp/asr-cleanup.txt`, so it ate its own summary while this report was describing that mistake. I re-verified the cleanup from `/tmp/asrcheck-cleanup.txt`, outside the namespace, and trashed that file too. Nothing else was lost.
 
 ## e) What we should improve
 
