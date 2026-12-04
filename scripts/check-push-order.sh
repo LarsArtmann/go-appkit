@@ -79,6 +79,10 @@ judge() { # judge <commit> [<tag>...] ; prints one verdict, returns 1 on a red
 		if on_origin "$tag"; then
 			continue
 		fi
+		if ! git cat-file -e "refs/tags/$tag" 2>/dev/null; then
+			missing+=("$tag does not exist: integration/go.mod pins a tag that was never created")
+			continue
+		fi
 		in_push=false
 		for pushed in "$@"; do
 			pushed="${pushed#refs/tags/}"
@@ -87,11 +91,7 @@ judge() { # judge <commit> [<tag>...] ; prints one verdict, returns 1 on a red
 		if [[ "$in_push" == true ]]; then
 			continue
 		fi
-		if git cat-file -e "refs/tags/$tag" 2>/dev/null; then
-			missing+=("$tag is LOCAL-ONLY: push it in the same command (git push origin master $tag) or first")
-		else
-			missing+=("$tag does not exist: integration/go.mod pins a tag that was never created")
-		fi
+		missing+=("$tag is LOCAL-ONLY: push it in the same command (git push origin master $tag) or first")
 	done <<<"$tags"
 	if ((${#missing[@]} > 0)); then
 		echo "FAIL: pushing $commit would publish an integration pin ahead of its tag:"
