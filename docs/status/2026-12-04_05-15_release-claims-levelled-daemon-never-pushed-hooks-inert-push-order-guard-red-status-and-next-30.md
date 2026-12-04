@@ -1,7 +1,7 @@
 # Status 2026-12-04 05:15: release claims levelled, the daemon never pushed, the commit hooks are inert, one new guard is red
 
-- **Written:** 2026-12-04 05:15 CET, completed 05:40 CET (owner stop instruction: status now, then wait)
-- **Window:** this session 2026-12-04 03:05 to 05:40 CET. It continues [the 01:15 report](2026-12-04_01-15_foreign-tags-blocked-tag-push-cqrs-v0.11.0-published-release-claims-owed-status-and-next-50.md) and corrects it in place where that report was wrong.
+- **Written:** 2026-12-04 05:15 CET, completed 05:50 CET (owner stop instruction: status now, then wait)
+- **Window:** this session 2026-12-04 03:05 to 05:50 CET. It continues [the 01:15 report](2026-12-04_01-15_foreign-tags-blocked-tag-push-cqrs-v0.11.0-published-release-claims-owed-status-and-next-50.md) and corrects it in place where that report was wrong.
 - **Owner instruction of this session:** "Break this down into multiple actionable steps ... Execute and Verify them one step at a time. Keep going until everything works", then at 05:11 the stop instruction for this report.
 - **HEAD at report time:** `58846664f` (`git rev-parse --short HEAD` at 05:30; the tree still carries this report and its index row uncommitted). master equals `origin/master` since 05:13:20 CET (`c36601bfd` at that moment): a manual push from this checkout, not the daemon and not this session. CI run `47264955306` was queued on it at 05:13 CET; its result is not in at report time.
 
