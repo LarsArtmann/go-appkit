@@ -18,7 +18,9 @@
 #      exists — "exactly once").
 #   4. Runs scripts/pre-tag-checks.sh over every tag (all standing guards +
 #      tagged artifacts + tagged-CHANGELOG dating).
-#   5. Pushes master + tags, unless --no-push.
+#   5. Pushes master + tags, unless --no-push. Right before the push the
+#      push-order guard runs once more (scripts/check-push-order.sh): master
+#      must not leave before a tag it pins (the 2026-12-03 incident).
 #
 # What it deliberately does NOT do: date the CHANGELOG, update AGENTS/
 # FEATURES release state, or run the API-break diff — those are judgment
@@ -56,7 +58,8 @@ while (($# > 0)); do
 		shift
 		;;
 	-h* | --help)
-		sed -n '2,32p' "$0"
+		# The header IS the help text: print it up to the code, whatever its length.
+		sed -n '2,/^set -euo pipefail/p' "$0" | sed '$d'
 		exit 0
 		;;
 	-*)
@@ -96,6 +99,7 @@ if [[ -n "$dirty" && "$tidy_integration" != true ]]; then
 fi
 
 floor="$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' go.work | head -n1)"
+# shellcheck source=scripts/lib/toolchain.sh
 source "$(cd "$(dirname "$0")" && pwd)/lib/toolchain.sh"
 toolchain="$(go_toolchain_for "$floor")"
 
@@ -133,7 +137,10 @@ done
 # 4) The full pre-tag gate (guards + tagged artifacts + tagged CHANGELOGs).
 ./scripts/pre-tag-checks.sh "${tags[@]}"
 
-# 5) Push.
+# 5) Push-order guard, then push (2026-12-04). The gate above ran the same
+#    guard; this is the belt at the push itself, where a checkout with inert
+#    hooks has nothing else between the gate and `git push`.
+./scripts/check-push-order.sh master "${tags[@]}"
 if [[ "$push" == true ]]; then
 	git push origin master "${tags[@]}"
 	echo "PUSHED: master ${tags[*]}"
