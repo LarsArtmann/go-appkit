@@ -112,7 +112,10 @@ for mod in "${modules[@]}"; do
 	if [[ -n "$origin_tags" ]] && stuck_tag="$(local_only_family_pin "$mod/go.mod")"; then
 		echo "== $label =="
 		echo "DEFERRED: $label — family pin resolves to LOCAL-ONLY tag $stuck_tag (not on origin yet)"
-		echo "          deferred until publish: run this guard AFTER $(git push origin master $stuck_tag)"
+		# The command is TEXT. Until 2026-12-04 it sat in a $(...) inside these
+		# quotes, so printing this hint ran `git push origin master <tag>`: the
+		# guard itself pushed master and the release tag in the release window.
+		echo "          deferred until publish: run this guard AFTER 'git push origin master $stuck_tag'"
 		deferred=$((deferred + 1))
 		continue
 	fi
