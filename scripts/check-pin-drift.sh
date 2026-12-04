@@ -43,6 +43,11 @@
 # history). Locally it runs against the local clone in under a second:
 #
 #   ./scripts/check-pin-drift.sh
+#
+# --self-test exercises only the check 2b verdict logic on fixture pin and
+# tag lists inside a scratch directory: no network, no git, no repository
+# access. It prints "ok N" / "FAIL N" per case and exits non-zero on any
+# FAIL.
 
 set -euo pipefail
 
@@ -56,6 +61,265 @@ fail() {
 }
 ok() { echo "OK:   $*"; }
 note() { echo "NOTE: $*"; }
+
+# --- go-cqrs-lite pins (check 2b): pure verdict helpers ----------------------
+# The go-cqrs-lite family lives in the SEPARATE public repository
+# LarsArtmann/go-cqrs-lite and tags its modules "<path>/vX.Y.Z": module
+# github.com/larsartmann/go-cqrs-lite/system/v4 at v4.13.0 is the tag
+# system/v4.13.0 (the trailing /vN of the module path is the major version
+# and is not repeated in the tag). Every function below takes its inputs as
+# arguments so --self-test can inject fixtures without touching git.
+semver_gt() {
+	# semver_gt <a> <b>: true if semver a is strictly newer than b. Only the
+	# core vX.Y.Z numbers count: the leading v and everything after "-" or
+	# "+" are ignored, so a pre-release suffix never makes a tag newer.
+	local a="${1#v}" b="${2#v}"
+	local -a pa pb
+	local i an bn
+	a="${a%%-*}"
+	a="${a%%+*}"
+	b="${b%%-*}"
+	b="${b%%+*}"
+	IFS=. read -r -a pa <<<"$a"
+	IFS=. read -r -a pb <<<"$b"
+	for i in 0 1 2; do
+		an="${pa[i]:-0}"
+		an="${an//[!0-9]/}"
+		an="${an:-0}"
+		bn="${pb[i]:-0}"
+		bn="${bn//[!0-9]/}"
+		bn="${bn:-0}"
+		if ((an > bn)); then
+			return 0
+		fi
+		if ((an < bn)); then
+			return 1
+		fi
+	done
+	return 1
+}
+
+cqrs_newest_tag() {
+	# cqrs_newest_tag <path> <published-tags>: prints the newest tag
+	# "<path>/vX.Y.Z" of exactly that module from the newline-separated tag
+	# list. Tags one level deeper ("<path>/sub/v1.0.0") belong to a
+	# different nested module and are ignored. Ties on core numbers are won
+	# by the bare release, not a pre-release or build variant.
+	local path="$1" published="$2" tag ver core best="" best_core=""
+	while IFS= read -r tag; do
+		[[ -n "$tag" ]] || continue
+		[[ "$tag" == "$path/"* ]] || continue
+		ver="${tag#"$path"/}"
+		if [[ "$ver" != v[0-9]* || "$ver" == */* ]]; then
+			continue
+		fi
+		core="${ver#v}"
+		core="${core%%-*}"
+		core="${core%%+*}"
+		if [[ -z "$best_core" ]] || semver_gt "$core" "$best_core"; then
+			best="$tag"
+			best_core="$core"
+		elif [[ "$core" == "$best_core" && "$ver" != *-* && "$ver" != *+* ]]; then
+			best="$tag"
+			best_core="$core"
+		fi
+	done <<<"$published"
+	printf '%s\n' "$best"
+}
+
+go_cqrs_lite_direct_pins() {
+	# go_cqrs_lite_direct_pins <go-mod-path>: prints "<module-path> <version>"
+	# for every DIRECT go-cqrs-lite require: every require () block line of
+	# the form "<tab>github.com/larsartmann/go-cqrs-lite/<path> <version>"
+	# without a trailing "// indirect". Single-line requires and exclude or
+	# replace blocks are not pins and are not scanned.
+	local go_mod="$1"
+	awk '
+		/^require \(/ {inreq = 1; next}
+		/^\)/         {inreq = 0}
+		inreq && $1 ~ /^github\.com\/larsartmann\/go-cqrs-lite\// && $0 !~ /\/\/ indirect/ {print $1 " " $2}
+	' "$go_mod"
+}
+
+# check_go_cqrs_lite_pins <pins> <origin-tags> <local-tags>: one verdict
+# line per direct go-cqrs-lite pin plus a summary line. <pins> is the
+# go_cqrs_lite_direct_pins output; <origin-tags> is the parsed ls-remote
+# tag list of LarsArtmann/go-cqrs-lite; <local-tags> is the offline
+# fallback (this repository's own tags in the go-cqrs-lite grammar). An
+# empty origin list degrades the tag source to <local-tags> with a loud
+# NOTE; two empty lists skip the check with a loud NOTE and never fail
+# (offline rule).
+check_go_cqrs_lite_pins() {
+	local pins="$1" origin="$2" local_tags="$3" published=""
+	local mod want path tag newest
+	local n_pins=0 n_pub=0 n_newer=0 n_fail=0
+	if [[ -n "$origin" ]]; then
+		published="$origin"
+	elif [[ -n "$local_tags" ]]; then
+		note "go-cqrs-lite origin unreachable, check 2b degraded to local-only verification"
+		published="$local_tags"
+	else
+		note "check 2b skipped: no go-cqrs-lite tag source available"
+		return 0
+	fi
+	while read -r mod want; do
+		[[ -n "$mod" ]] || continue
+		n_pins=$((n_pins + 1))
+		path="${mod#github.com/larsartmann/go-cqrs-lite/}"
+		path="${path%/v[0-9]*}" # the /vN major suffix is not part of the tag
+		tag="$path/$want"
+		if grep -qxF -- "$tag" <<<"$published"; then
+			newest="$(cqrs_newest_tag "$path" "$published")"
+			if [[ -n "$newest" ]] && semver_gt "${newest#"$path"/}" "$want"; then
+				n_newer=$((n_newer + 1))
+				note "go-cqrs-lite $path pinned at $want, newest published is $newest (upgrade available)"
+			else
+				n_pub=$((n_pub + 1))
+				ok "go-cqrs-lite $path pinned at $want (published)"
+			fi
+		else
+			n_fail=$((n_fail + 1))
+			fail "integration/go.mod pins go-cqrs-lite $path $want, which is published nowhere (a fresh consumer cannot resolve it)"
+		fi
+	done <<<"$pins"
+	echo "go-cqrs-lite pins: $n_pins direct pin(s) checked ($n_pub published, $n_newer with a newer tag, $n_fail unpublished)"
+}
+
+# self_test_go_cqrs_lite_pins: runs the check 2b verdict logic on fixtures.
+# No network, no git, no repository access: pin and tag lists are injected
+# as arguments, the one file fixture (a go.mod excerpt) lives in a scratch
+# directory that this function creates and cleans up itself. Prints "ok N"
+# or "FAIL N" per case and returns non-zero if any case fails.
+self_test_go_cqrs_lite_pins() {
+	local scratch cases=0 cases_failed=0 failures_in_case=0 case_detail=""
+	local pins="" origin_fixture="" local_fixture="" out=""
+	scratch="$(mktemp -d)"
+
+	# shellcheck disable=SC2329
+	cleanup_self_test() {
+		rm -rf -- "$scratch"
+	}
+	trap cleanup_self_test EXIT
+
+	# Case helpers. Capturing the verdict output into "out" also isolates
+	# the production fail() status bump inside the command substitution
+	# subshell, so fixture FAILs never flip the script's exit status.
+	expect() {
+		if ! grep -qF -- "$2" <<<"$1"; then
+			failures_in_case=$((failures_in_case + 1))
+			case_detail+="      missing: $2"$'\n'
+		fi
+	}
+	reject() {
+		if grep -qF -- "$2" <<<"$1"; then
+			failures_in_case=$((failures_in_case + 1))
+			case_detail+="      unexpected: $2"$'\n'
+		fi
+	}
+	finish_case() {
+		cases=$((cases + 1))
+		if ((failures_in_case == 0)); then
+			echo "ok $cases $1"
+		else
+			echo "FAIL $cases $1"
+			printf '%s' "$case_detail"
+			cases_failed=$((cases_failed + 1))
+		fi
+		failures_in_case=0
+		case_detail=""
+	}
+
+	# 1) published pin OK
+	pins="github.com/larsartmann/go-cqrs-lite/system v4.13.0"
+	origin_fixture=$'system/v4.12.0\nsystem/v4.13.0'
+	out="$(check_go_cqrs_lite_pins "$pins" "$origin_fixture" "")"
+	expect "$out" "OK:   go-cqrs-lite system pinned at v4.13.0 (published)"
+	expect "$out" "go-cqrs-lite pins: 1 direct pin(s) checked (1 published, 0 with a newer tag, 0 unpublished)"
+	reject "$out" "NOTE: "
+	reject "$out" "FAIL: "
+	finish_case "published pin OK"
+
+	# 2) unpublished pin FAIL
+	pins="github.com/larsartmann/go-cqrs-lite/ghost v9.9.9"
+	origin_fixture="ghost/v9.8.0"
+	out="$(check_go_cqrs_lite_pins "$pins" "$origin_fixture" "")"
+	expect "$out" "FAIL: integration/go.mod pins go-cqrs-lite ghost v9.9.9, which is published nowhere (a fresh consumer cannot resolve it)"
+	expect "$out" "go-cqrs-lite pins: 1 direct pin(s) checked (0 published, 0 with a newer tag, 1 unpublished)"
+	reject "$out" "OK:   "
+	reject "$out" "NOTE: "
+	finish_case "unpublished pin FAIL"
+
+	# 3) newer tag NOTE (upgrade available, never a failure)
+	pins="github.com/larsartmann/go-cqrs-lite/system v4.13.0"
+	origin_fixture=$'system/v4.13.0\nsystem/v4.14.0'
+	out="$(check_go_cqrs_lite_pins "$pins" "$origin_fixture" "")"
+	expect "$out" "NOTE: go-cqrs-lite system pinned at v4.13.0, newest published is system/v4.14.0 (upgrade available)"
+	expect "$out" "go-cqrs-lite pins: 1 direct pin(s) checked (0 published, 1 with a newer tag, 0 unpublished)"
+	reject "$out" "OK:   "
+	reject "$out" "FAIL: "
+	finish_case "newer tag NOTE"
+
+	# 4) pre-release suffix not newer (same core numbers: no NOTE)
+	pins="github.com/larsartmann/go-cqrs-lite/system v4.14.0"
+	origin_fixture=$'system/v4.14.0-rc1\nsystem/v4.14.0+meta\nsystem/v4.14.0'
+	out="$(check_go_cqrs_lite_pins "$pins" "$origin_fixture" "")"
+	expect "$out" "OK:   go-cqrs-lite system pinned at v4.14.0 (published)"
+	reject "$out" "NOTE: "
+	reject "$out" "FAIL: "
+	finish_case "pre-release suffix not newer"
+
+	# 5) indirect requires ignored (pin-file parser on a fixture go.mod)
+	cat >"$scratch/go.mod" <<'EOF'
+module example.com/integration
+
+go 1.27.2
+
+require (
+	github.com/larsartmann/go-cqrs-lite/system v4.13.0
+	github.com/larsartmann/go-cqrs-lite/cmd v1.2.3 // indirect
+	github.com/larsartmann/go-appkit/core v1.0.0
+)
+EOF
+	pins="$(go_cqrs_lite_direct_pins "$scratch/go.mod")"
+	expect "$pins" "github.com/larsartmann/go-cqrs-lite/system v4.13.0"
+	reject "$pins" "go-cqrs-lite/cmd"
+	reject "$pins" "go-appkit"
+	finish_case "indirect requires ignored"
+
+	# 6) offline fallback: empty origin list, local list used
+	pins="github.com/larsartmann/go-cqrs-lite/system v4.13.0"
+	local_fixture=$'system/v4.13.0\nsystem/v4.12.0'
+	out="$(check_go_cqrs_lite_pins "$pins" "" "$local_fixture")"
+	expect "$out" "NOTE: go-cqrs-lite origin unreachable, check 2b degraded to local-only verification"
+	expect "$out" "OK:   go-cqrs-lite system pinned at v4.13.0 (published)"
+	reject "$out" "FAIL: "
+	finish_case "offline fallback to the local tag list"
+
+	# 7) nothing available: loud skip NOTE, never a failure
+	pins="github.com/larsartmann/go-cqrs-lite/system v4.13.0"
+	out="$(check_go_cqrs_lite_pins "$pins" "" "")"
+	expect "$out" "NOTE: check 2b skipped: no go-cqrs-lite tag source available"
+	reject "$out" "OK:   "
+	reject "$out" "FAIL: "
+	reject "$out" "go-cqrs-lite pins:"
+	finish_case "nothing available skip NOTE"
+
+	if ((cases_failed > 0)); then
+		printf 'self-test: %d of %d case(s) failed\n' "$cases_failed" "$cases"
+		return 1
+	fi
+	printf 'self-test: all %d case(s) ok\n' "$cases"
+	return 0
+}
+
+# --self-test: fixtures only. Must run before any network or git access.
+if [[ "${1:-}" == "--self-test" ]]; then
+	if self_test_go_cqrs_lite_pins; then
+		exit 0
+	else
+		exit 1
+	fi
+fi
 
 # --- origin tag state (one roundtrip) ----------------------------------------
 # origin_tags: newline-separated tag names known to origin. Empty means the
