@@ -36,8 +36,9 @@
 # backtick) at or before a mutating git invocation. Comment lines (first
 # non-blank characters `#`) are never flagged.
 # NOT FLAGGED: read-only subcommands (rev-parse ls-remote fetch describe log
-# show diff status for-each-ref ...), `git tag -l`, `git tag --list`, and a
-# mutating git call on a line that has no substitution opener.
+# show diff status for-each-ref ...), the read-only first forms of the
+# mutating subcommands listed above, and a mutating git call on a line that
+# has no substitution opener.
 #
 # ALLOW an intentional case (a self-test that pushes into its own scratch
 # origin, a fixture that holds the line as text): put a comment with the
@@ -48,8 +49,11 @@
 # Scanned by default, from the repo root: scripts/*.sh, scripts/lib/*,
 # .githooks/*, .github/workflows/*.yml and *.yaml. Missing directories are
 # skipped silently. Optional positional paths replace the default set: a file
-# is scanned as is, a directory is scanned recursively (regular text files
-# only, .git excluded). Use that to sweep a sibling repository.
+# is scanned as is whatever its name, a directory is scanned recursively but
+# admits shell-like files only: *.sh *.bash *.zsh *.ksh *.bats *.yml *.yaml
+# *.mk *.just, a file named justfile or Makefile, or an extension-less file
+# whose first line starts with #! (.py, .md, .json, .go, .toml and the like
+# are skipped; .git is excluded). Use that to sweep a sibling repository.
 #
 # The guard itself never mutates anything: its only git commands are the two
 # read-only `git show` calls of the --self-test, and it writes nothing
@@ -123,7 +127,57 @@ function trimmed(text,   t) {
 	if (length(t) > 160) t = substr(t, 1, 160)
 	return t
 }
+# Read-only exemption table, decided by the FIRST whitespace-delimited token
+# after the subcommand (its first argument). "area" is the text that follows
+# the matched "git [<global opts>] <subcommand>"; the match already consumed
+# the blank or punctuation right behind the subcommand word, so area starts
+# at the first argument. Returns 1 for a read-only form, 0 for a mutating
+# one. No first argument at all keeps the old behaviour: flagged.
+function read_only(word, area,   a, tok) {
+	a = area
+	sub(/^[[:space:]]+/, "", a)
+	if (a == "") return 0
+	tok = a
+	sub(/[[:space:]].*$/, "", tok)
+	# a closing paren, quote or command separator of the surrounding shell can
+	# be glued to the token; compare the argument, not that shell syntax
+	sub(/[)"`;&|}]+$/, "", tok)
+	if (word == "branch") {
+		# a bare name creates the branch; of the options only the mutating ones
+		# flag (--show-current --list -a -r -v -vv --merged --no-merged
+		# --contains --points-at ... are readers)
+		if (tok !~ /^-/) return 0
+		return !(tok ~ /^-[dDmMcCu]$/ || tok ~ /^--(delete|move|copy|set-upstream-to|unset-upstream|edit-description)$/)
+	}
+	if (word == "config") {
+		# the reading options
+		if (tok ~ /^(--get|--get-all|--get-regexp|--get-urlmatch|--list|--name-only|--show-origin|--show-scope)$/) return 1
+		if (tok == "-l") return 1
+		# a bare key without a value that is directly followed by the end of
+		# the command ( ) ` ; && || | or end of line) reads the key; every
+		# other form writes (--add --unset --replace-all --rename-section
+		# --remove-section --edit, name value, name=value)
+		if (a ~ /^[[:alnum:]_.][[:alnum:]_.-]*([[:space:]]*$|[[:space:]]*[)`;|&])/) return 1
+		return 0
+	}
+	if (word == "stash") {
+		# list and show read; a bare stash pushes
+		return tok == "list" || tok == "show"
+	}
+	if (word == "remote") {
+		return tok == "-v" || tok == "--verbose" || tok == "show" || tok == "get-url"
+	}
+	if (word == "worktree") {
+		return tok == "list"
+	}
+	if (word == "tag") {
+		# -l and --list list tags, everything else mutates (-d deletes)
+		return tok == "-l" || tok == "--list"
+	}
+	return 0
+}
 # Is there a mutating git invocation at or after column "opener" of "line"?
+# Read-only first forms (the table in read_only above) do not count.
 function mutation(line, opener,   s, from, start, gpos, rest, word, m) {
 	from = 1
 	s = substr(line, from)
@@ -135,7 +189,7 @@ function mutation(line, opener,   s, from, start, gpos, rest, word, m) {
 		word = m
 		sub(/[^[:alnum:]_-]*$/, "", word)
 		sub(/.*[[:space:]]/, "", word)
-		if (gpos >= opener && !(word == "tag" && rest ~ /^(-l|--list)([^[:alnum:]_-]|$)/))
+		if (gpos >= opener && !read_only(word, rest))
 			return 1
 		from = gpos + 3
 		s = substr(line, from)
