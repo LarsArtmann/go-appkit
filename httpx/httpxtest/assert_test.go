@@ -10,11 +10,11 @@ import (
 	"github.com/larsartmann/go-appkit/httpx/httpxtest"
 )
 
-// buggyEmbeddingWrapper is the notFoundInterceptor class: plain embedding
+// plainEmbeddingWrapper is the notFoundInterceptor class: plain embedding
 // of http.ResponseWriter, no Unwrap, no explicit Flusher/Hijacker. It
-// compiles clean and passes Recorder-based tests — and hides every
-// optional interface, which is the production SSE-stall bug.
-type buggyEmbeddingWrapper struct {
+// compiles clean and passes Recorder-based tests, and it hides every
+// optional interface, which is the production SSE-stall failure.
+type plainEmbeddingWrapper struct {
 	http.ResponseWriter
 }
 
@@ -45,7 +45,7 @@ func (opaqueControllerWrapper) EnableFullDuplex() error { return nil }
 
 // The discrimination acceptance (battery B3): the findings must be EMPTY
 // for an honest wrapper and NON-EMPTY, with the right reasons, for the
-// buggy shapes.
+// dishonest shapes.
 func TestForwardingFindings_Discriminates(t *testing.T) {
 	t.Parallel()
 
@@ -57,7 +57,7 @@ func TestForwardingFindings_Discriminates(t *testing.T) {
 		{
 			name: "plain embedding hides optional interfaces",
 			wrap: func(base http.ResponseWriter) http.ResponseWriter {
-				return buggyEmbeddingWrapper{base}
+				return plainEmbeddingWrapper{base}
 			},
 			want: []string{
 				"hides http.Flusher",

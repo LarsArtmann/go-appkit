@@ -202,11 +202,9 @@ jobs:
         working-directory: cqrs
         run: GOWORK=off cqrs-lint .
 
-  # Pin-drift guard (SUPERB plan v4 C1): the AGENTS.md release line must name
-  # a real tag, integration/go.mod must pin the LATEST published tag of every
-  # family module it requires, and go.mod/go.work must agree on the go
-  # directive. Needs full tag history — fetch-depth: 0. The go.mod-side half
-  # of the guard runs as integration/pin_drift_test.go in the test matrix.
+  # Status-index guard: scripts/check-status-index.sh, the status index vs
+  # disk guard (every listed report exists, every report indexed). Offline
+  # and fast, no history needed.
   status-index:
     runs-on: ubuntu-latest
     steps:
@@ -214,6 +212,11 @@ jobs:
       - name: Status-index liveness (every listed report exists; every report indexed)
         run: ./scripts/check-status-index.sh
 
+  # Pin-drift guard (SUPERB plan v4 C1): the AGENTS.md release line must name
+  # a real tag, integration/go.mod must pin the LATEST published tag of every
+  # family module it requires, and go.mod/go.work must agree on the go
+  # directive. Needs full tag history — fetch-depth: 0. The go.mod-side half
+  # of the guard runs as integration/pin_drift_test.go in the test matrix.
   pin-drift:
     runs-on: ubuntu-latest
     steps:
@@ -305,6 +308,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check routed-marker destinations resolve
         run: ./scripts/check-routed-destinations.sh
+
+  # Git-mutation-in-substitution guard (2026-12-04): a mutating git command
+  # inside a command substitution in scripts/, .githooks/ or a workflow. For
+  # 27 days check-gosum-canonical.sh printed a push hint in $(...) and pushed
+  # master and a release tag on every pre-tag run. Offline and seconds-fast,
+  # so it runs in all three venues (pre-tag first, pre-commit, and here). The
+  # second step is the guard's own fixture suite with two born-red legs.
+  git-substitution-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the self-test's born-red legs read commits 025c5c538 and cd1b2e914 through git show
+      - name: No mutating git command inside a command substitution
+        run: ./scripts/check-git-mutation-in-substitution.sh
+      - name: Guard self-test (fixtures + born-red proof)
+        run: ./scripts/check-git-mutation-in-substitution.sh --self-test
 
   # Config parity: every Go module directory must have a dependabot gomod
   # entry AND a CI test-matrix slot, and no dependabot entry may name a

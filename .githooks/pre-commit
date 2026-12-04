@@ -8,8 +8,9 @@
 # directory through GIT_CONFIG_* (SystemNix), so daemon commits are ungated
 # here by design; the pre-tag gate and CI are the nets for those.
 #
-# Fatal: the eight OFFLINE standing guards (fast, read-only, no network)
-# plus the per-module build+vet for the staged set (check-touched-modules).
+# Fatal: the OFFLINE standing guards (fast, read-only, no network), the
+# git-substitution guard (whole tree, staged or not), and the per-module
+# build+vet for the staged set (check-touched-modules).
 # Warning-only: push-lag watch.
 #
 # Deliberately NOT the full BuildFlow pre-commit block: its dprint step
@@ -29,6 +30,18 @@ for guard in check-go-directives.sh check-dependabot-parity.sh check-workspace-c
 		GUARD_FAIL=1
 	fi
 done
+
+# Git-substitution guard (2026-12-04): a mutating git command inside a
+# command substitution runs while the author only meant to print it (the
+# 2026-11-06 to 2026-12-04 pushing hint in check-gosum-canonical.sh). Runs
+# over the WHOLE tree, never filtered to the staged set: it takes about a
+# second, and a bad line can arrive through a file nobody stage-checked. Its
+# own output is shown (one line per finding), so the fix is readable here.
+echo "== check-git-mutation-in-substitution.sh =="
+if ! ./scripts/check-git-mutation-in-substitution.sh; then
+	echo "pre-commit: check-git-mutation-in-substitution.sh FAILED (each flagged line RUNS a mutating git command while printing it: hold the command as single-quoted text, or add a '# guard-allow: <reason>' comment on the line or right above it when the command is intentional)"
+	GUARD_FAIL=1
+fi
 
 # Tidy-stability for staged go.mods only (fleet-wide at pre-tag + CI): a
 # checked-in go.mod that `go mod tidy` would rewrite churns on the next

@@ -1,8 +1,8 @@
 # UI Composition Shell (`appshell`) — Design Note
 
 **Date:** 2026-12-03
-**Last revised:** 2026-12-04 (revision v4)
-**Status:** PROPOSED — owner ask: "why can't we have a pluggable/composable frontend for Go + templ + HTMX/datastar"
+**Last revised:** 2026-12-04 (revision v4.1)
+**Status:** DECIDED — five owner gates closed and the go for module code given on 2026-12-04; owner ask: "why can't we have a pluggable/composable frontend for Go + templ + HTMX/datastar"
 **Presentation:** `docs/planning/2026-12-03_appshell-design-brief.html` (this note is the canonical record)
 **Diagrams:** `docs/architecture-understanding/2026-12-03_17-33_appshell-ui-composition{,-improved}.{d2,svg}`
 
@@ -14,6 +14,7 @@
 - v3.1 (2026-12-04): section 11 records what the 2026-12-04 spikes proved about the section 4 model (throwaway prototype; CV agent console rewired on a copy); the browser-history and bank-sync spikes extend section 11 when they complete. Still no code: the module remains a design.
 - v3.2 (2026-12-04): section 11 completed with the browser-history and bank-sync spikes (all three app spikes ran on copies); §11.3 now carries the scope decision on the proposed contract changes. Still no code: the module remains a design.
 - v4 (2026-12-04): section 4 applies the ten REQUIRED rows of the §11.3 scope table (exported `Shell.Region` and `Shell.IsPartial`, `Page.Render` receives the writer, served pages and framed handlers, the per-request navigation policy, `Config.Header`, `Config.PageProps`, `Config.DatastarSrc`, the asset order, the navigation surface knobs, `CarryParams` with repeated values); §8 is refreshed with the spike facts, §7 gains the Datastar self-host ask, and owner gate 4 is recorded as decided (§10). The PROPOSED rows are not applied. Still no code: the module remains a design.
+- v4.1 (2026-12-04): owner gates 1, 2, 3 and 5 are closed and the go for module code is given (§10, §11.5); three names of the §4.2 contract are settled (`Config.HeaderBar`, `NavProjection`, `NavSelection`); the three §4.2 code blocks are machine-checked against templ-components v1.28.0 in a scratch module, which adds the four policy types the §4.3 table names. Module code may start from this revision.
 
 ---
 
@@ -122,11 +123,11 @@ Also missed in v1 and now load-bearing: **partials must be script-free** under a
 5. **Painful to change later.** The `Page`, `Link` and `Contributor` types are the cross-repo contract — kept small and data-only. The content region ID and the frame signature mirror dashboardui's `LayoutFunc` so adapters stay trivial.
 6. **Assumptions that might be wrong.** That every page lives in a sidebar shell (false: public pages); that gating means hiding (false: locked pages); that one transport per app (false: bank-sync); that a partial is detected only by a runtime header (false in two of five apps: webphone by URL prefix, bank-sync by `Sec-Fetch-Mode`).
 
-### 4.2 Data model (PROPOSED — new package `appshell`)
+### 4.2 Data model (decided 2026-12-04: new package `appshell` at `/appshell`)
 
 ```go
 // skip-validate
-package appshell // github.com/larsartmann/go-appkit/appshell (PROPOSED)
+package appshell // github.com/larsartmann/go-appkit/appshell
 
 type PageID string   // branded: shared by Page and Link
 type GateName string // branded: a gate the app declared at boot
@@ -136,8 +137,8 @@ type SectionID string
 type Access int8
 
 const (
-	AccessHide  Access = iota // omitted from navigation; the handler answers 404
-	AccessLock                // Render does not run; LockView renders in the content region
+	AccessHide Access = iota // omitted from navigation; the handler answers 404
+	AccessLock               // Render does not run; LockView renders in the content region
 	AccessAllow
 )
 
@@ -155,10 +156,10 @@ const (
 
 // NavEntry is one row of the navigation surfaces. A Page without one is a detail page.
 type NavEntry struct {
-	Label      string    // defaults to Page.Title
-	Section    SectionID // "" = ungrouped
-	Order      int       // ties keep registration order
-	AlsoActive []string  // path prefixes (segment boundary) that keep this row lit
+	Label      string                              // defaults to Page.Title
+	Section    SectionID                           // "" = ungrouped
+	Order      int                                 // ties keep registration order
+	AlsoActive []string                            // path prefixes (segment boundary) that keep this row lit
 	Badge      func(*http.Request) templ.Component // nil = no badge; forces the shell's own list (see below)
 }
 
@@ -169,10 +170,10 @@ type Page struct {
 	Title       string // header and document-title stem
 	Description string
 	Icon        icons.Name
-	Nav         *NavEntry  // nil = not listed (detail page)
-	Requires    GateName   // "" = public; a gate also refuses the route: Hide answers 404, Lock skips Render
-	CarryParams []string   // query params nav hrefs carry across page switches; every value of a repeated parameter is kept (§4.10)
-	Href        func() string // only for a parametrized pattern that is listed; always wins
+	Nav         *NavEntry                                                         // nil = not listed (detail page)
+	Requires    GateName                                                          // "" = public; a gate also refuses the route: Hide answers 404, Lock skips Render
+	CarryParams []string                                                          // query params nav hrefs carry across page switches; every value of a repeated parameter is kept (§4.10)
+	Href        func() string                                                     // only for a parametrized pattern that is listed; always wins
 	Render      func(http.ResponseWriter, *http.Request) (templ.Component, error) // (nil, nil) = the page answered itself; the shell writes nothing more
 }
 
@@ -198,8 +199,8 @@ type Section struct {
 type Slot string
 
 const (
-	SlotHeaderStatus Slot = "header-status" // pills before the theme toggle
-	SlotHeaderAction Slot = "header-action" // after the theme toggle
+	SlotHeaderStatus Slot = "header-status"  // pills before the theme toggle
+	SlotHeaderAction Slot = "header-action"  // after the theme toggle
 	SlotFooter       Slot = "sidebar-footer" // rendered through navigation.SidebarNavProps.Footer
 	SlotTail         Slot = "tail"           // after content, once per document
 )
@@ -229,16 +230,16 @@ type SlotContribution struct {
 
 // PageMeta is what the frame, LockView and ErrorView are told about the page being served.
 type PageMeta struct {
-	ID          PageID
-	Title       string
-	Description string
-	Icon        icons.Name
-	Href        string
-	Section     SectionID
+	ID           PageID
+	Title        string
+	Description  string
+	Icon         icons.Name
+	Href         string
+	Section      SectionID
 	SectionLabel string
-	Order       int
-	Active      bool
-	Locked      bool
+	Order        int
+	Active       bool
+	Locked       bool
 }
 
 type Contributor interface {
@@ -258,8 +259,8 @@ type Builder struct{ /* unexported */ }
 func New(cfg Config) *Builder
 func (b *Builder) Section(s Section)
 func (b *Builder) Gate(name GateName, gate Gate)
-func (b *Builder) Page(p Page)            // records; never returns an error
-func (b *Builder) Link(l Link)            // records; never registered
+func (b *Builder) Page(p Page) // records; never returns an error
+func (b *Builder) Link(l Link) // records; never registered
 func (b *Builder) Slot(id Slot, c SlotContribution)
 func (b *Builder) Contribute(c Contributor) // sets the attribution name while c.Mount runs
 func (b *Builder) Build() (*Shell, error)   // the ONE error gate: one Rejection names every problem
@@ -291,33 +292,33 @@ func (s *Shell) PageMeta(id PageID) (PageMeta, error)
 
 ```go
 // skip-validate
-package appshell // github.com/larsartmann/go-appkit/appshell (PROPOSED)
+package appshell // github.com/larsartmann/go-appkit/appshell
 
 type Config struct {
-	Title          string // document-title suffix
-	ContentRegion  string // id of the content region element; "" = "appshell-content"
-	Runtimes       Runtimes
-	NavWiring      NavWiring
-	Partial        PartialDetector // nil = ByRuntimeHeader
-	Theme          ThemePolicy
-	CSP            CSPPosture
-	MobileNav      MobileNav
-	Brand          templ.Component // top of the sidebar, passed as the library SidebarNavProps.Brand; nil = none, the library default
-	NavSurfaces    NavSurfaces     // the navigation surface knobs; the zero value is the default of each knob
+	Title         string // document-title suffix
+	ContentRegion string // id of the content region element; "" = "appshell-content"
+	Runtimes      Runtimes
+	NavWiring     NavWiring
+	Partial       PartialDetector // nil = ByRuntimeHeader
+	Theme         ThemePolicy
+	CSP           CSPPosture
+	MobileNav     MobileNav
+	Brand         templ.Component // top of the sidebar, passed as the library SidebarNavProps.Brand; nil = none, the library default
+	NavSurfaces   NavSurfaces     // the navigation surface knobs; the zero value is the default of each knob
 
 	// Request hooks (all optional).
-	Nonce            func(*http.Request) string                       // "" = no nonce attribute is emitted
-	CSRFHeaders      func(*http.Request) string                       // JSON for body hx-headers; "" omits the attribute
-	HeadExtra        func(*http.Request) templ.Component              // e.g. webphone's htmx-config meta; renders AFTER the runtime and Asset scripts (asset order, below)
-	BodyClass        func(*http.Request) string                       // e.g. bank-sync kiosk
-	// Header: nil = the built-in header bar with its slots; a custom header prints the page title once, or not.
-	Header func(PageMeta, *http.Request) templ.Component
+	Nonce       func(*http.Request) string          // "" = no nonce attribute is emitted
+	CSRFHeaders func(*http.Request) string          // JSON for body hx-headers; "" omits the attribute
+	HeadExtra   func(*http.Request) templ.Component // e.g. webphone's htmx-config meta; renders AFTER the runtime and Asset scripts (asset order, below)
+	BodyClass   func(*http.Request) string          // e.g. bank-sync kiosk
+	// HeaderBar replaces the page header bar (not the document head, which HeadExtra serves): nil = the built-in header bar with its slots; a custom header prints the page title once, or not.
+	HeaderBar func(PageMeta, *http.Request) templ.Component
 	// NavigationPolicy: nil = every gate-passing row and every surface; runs per request after the gate filter.
-	NavigationPolicy func(NavigationRequest) NavigationView
+	NavigationPolicy func(NavProjection) NavSelection
 	// PageProps is applied LAST on the layout.Base props only.
-	PageProps func(*http.Request, layout.PageProps) layout.PageProps
-	HTMXSrc          string                                            // "" = layout.HTMXSelfHost, the library's embedded htmx; an app's own URL is a migration step
-	DatastarSrc      string                                            // Datastar URL under RuntimesDatastar or RuntimesBoth; "" there is a Build Rejection (§4.5)
+	PageProps   func(*http.Request, layout.PageProps) layout.PageProps
+	HTMXSrc     string // "" = layout.HTMXSelfHost, the library's embedded htmx; an app's own URL is a migration step
+	DatastarSrc string // Datastar URL under RuntimesDatastar or RuntimesBoth; "" there is a Build Rejection (§4.5)
 
 	// Contract hooks (§4.8 to §4.12).
 	Wrap       func(PageMeta, http.Handler) http.Handler       // nil = identity
@@ -344,9 +345,9 @@ const (
 	DrawerTriggerInHeader                                  // inside the header bar (CV, browser-history)
 )
 
-// NavigationRequest is what the per-request navigation policy is told: the request, the
+// NavProjection is what the per-request navigation policy is told: the request, the
 // gate-filtered rows in projection order, and the surfaces Config would render.
-type NavigationRequest struct {
+type NavProjection struct {
 	Request *http.Request
 	Rows    []PageMeta // read-only: the rows that passed their gate, ordered as the projection orders them
 	Sidebar bool       // Config renders a sidebar
@@ -354,24 +355,59 @@ type NavigationRequest struct {
 	Palette bool       // Config renders a command palette
 }
 
-// NavigationView is the policy's answer: which of the given rows render, and which surfaces.
-// It cannot add a row: an ID outside NavigationRequest.Rows is ignored. Adding is Link or
+// NavSelection is the policy's answer: which of the given rows render, and which surfaces.
+// It cannot add a row: an ID outside NavProjection.Rows is ignored. Adding is Link or
 // Contribute at build time.
-type NavigationView struct {
-	Rows    []PageID // a subset of NavigationRequest.Rows; nil = all of them
+type NavSelection struct {
+	Rows    []PageID // a subset of NavProjection.Rows; nil = all of them
 	Sidebar bool
 	Mobile  bool
 	Palette bool
 }
+
+// NavWiring is how a navigation click travels.
+type NavWiring int8
+
+const (
+	NavPlain       NavWiring = iota // MPA links
+	NavBoost                        // hx-boost on the sidebar wrapper
+	NavPartialSwap                  // explicit hx-get + hx-push-url
+)
+
+// ThemePolicy is where the theme decision is read.
+type ThemePolicy int8
+
+const (
+	ThemeScript  ThemePolicy = iota // library ThemeScript and ThemeToggle
+	ThemeCookie                     // shell-built: cookie read per request, body class
+	ThemePreload                    // app-supplied external script through HeadExtra
+)
+
+// CSPPosture is how inline script is allowed.
+type CSPPosture int8
+
+const (
+	CSPNonce    CSPPosture = iota // per-request nonce
+	CSPNoInline                   // no inline script at all
+)
+
+// MobileNav is the mobile navigation surface.
+type MobileNav int8
+
+const (
+	MobileDrawer MobileNav = iota // display.Drawer
+	MobileRail                    // fixed rail
+	MobileStrip                   // horizontal strip (bank-sync)
+)
 ```
 
 **Two ways to use a shell.** _Served pages_: `Shell.Mount` plus `Page.Render`; the shell owns the routes, the gate, `Wrap`, `ErrorView` and `LockView`. _Framed handlers_: the app keeps its own handlers and calls `Shell.Frame` for documents and `Shell.Region` for partial answers, with `Shell.IsPartial` to decide which; the gates, `Wrap`, `ErrorView` and `LockView` are then the app's to apply. bank-sync is the framed-handlers app; CV and browser-history are served-pages apps (§8).
 
 **Asset order (one rule).** The runtime scripts render first (htmx per `HTMXSrc`, then Datastar per `DatastarSrc`), then declared `Asset` scripts in declaration order, then `HeadExtra`. An app's inline configuration script in `HeadExtra` therefore finds its runtime loaded (browser-history's `htmx.config.allowEval = false`, `api/shared.templ:80-88` at `2e723b9`). The rule orders scripts; a stylesheet is not moved by it.
 
-**Script sources (owner gate 4, §10).** No value of `Runtimes` and no empty source makes the shell emit a CDN script; a CDN URL can only come from the app, explicitly. Empty `HTMXSrc` means the library's embedded htmx (`layout.HTMXSelfHost`, `layout/embed.go:30` at v1.28.0). Empty `DatastarSrc` under `RuntimesDatastar` or `RuntimesBoth` is a `Build` Rejection that names the fix (§4.5): serve the `datastar.js` of `go-datastar/static` from the app and pass its URL, as bank-sync serves `/datastar.js`. The reason: the library's `datastar.SDKScript` defaults to the jsDelivr CDN (`datastar/sdk_script.go:27` at v1.28.0 sets `DatastarVersion1_0_4`, `version.go:20`; the URL is built at `version.go:73` from `defaultDatastarCDNBase`, `:54`), which a `script-src 'self'` policy blocks.
+**Script sources (owner gate 4, decided 2026-12-04; §10).** No value of `Runtimes` and no empty source makes the shell emit a CDN script; a CDN URL can only come from the app, explicitly. Empty `HTMXSrc` means the library's embedded htmx (`layout.HTMXSelfHost`, `layout/embed.go:30` at v1.28.0). Empty `DatastarSrc` under `RuntimesDatastar` or `RuntimesBoth` is a `Build` Rejection that names the fix (§4.5): serve the `datastar.js` of `go-datastar/static` from the app and pass its URL, as bank-sync serves `/datastar.js`. The reason: the library's `datastar.SDKScript` defaults to the jsDelivr CDN (`datastar/sdk_script.go:27` at v1.28.0 sets `DatastarVersion1_0_4`, `version.go:20`; the URL is built at `version.go:73` from `defaultDatastarCDNBase`, `:54`), which a `script-src 'self'` policy blocks.
 
-**Header.** `Config.Header` nil means the built-in header bar with its slots. The built-in bar prints the page title once; a custom or title-less header is a `Header` hook, so a page does not get a second `h1` (browser-history's toolbar header, `api/shell.templ:99-134`).
+**Header bar.** `Config.HeaderBar` is named for what it replaces, the page header bar: a bare `Header` reads as the document head, for which `HeadExtra` exists. Nil means the built-in header bar with its slots. The built-in bar prints the page title once; a custom or title-less header is a `HeaderBar` hook, so a page does not get a second `h1` (browser-history's toolbar header, `api/shell.templ:99-134`).
 
 **Per-request navigation policy.** `Config.NavigationPolicy` runs per request after the gate filter and decides which of the gate-passing rows render and which surfaces render (bank-sync's kiosk: no sidebar, no mobile strip, `dashboard.templ:492-495`, `:510`). It cannot add rows. It must not re-create `Page.Requires`: a page that stays listed while its own handler refuses (browser-history's summary pages answer a 503, `api/summary.go:77-86`) needs no gate at all and no policy — once `Render` receives the writer, the page's own `Render` writes the 503 and the row stays listed. The document title follows the rows that render.
 
@@ -400,6 +436,8 @@ type NavigationView struct {
 | Mobile navigation | `MobileNav`       | `Drawer`, `Rail`, `Strip`                                                                                       | browser-history / CV; webphone; bank-sync                            |
 | Identity          | gate set          | declared by the app: `signed-in`, `admin`, feature flags                                                        | browser-history `ShowAdmin` / `AIEnabled`; CV lock (v2, not re-read) |
 
+The constants carry their axis as a prefix (§4.2): `NavPlain`, `NavBoost`, `NavPartialSwap`; `ThemeScript`, `ThemeCookie`, `ThemePreload`; `CSPNonce`, `CSPNoInline`; `MobileDrawer`, `MobileRail`, `MobileStrip`.
+
 Theme: only `Script` is a library mechanism (`layout.ThemeScript`, `layout.ThemeToggle`; both persist to `localStorage`, `layout/theme.templ:20`, `:89`). `Cookie` is built by the shell (cookie read per request, body class, `NoThemeScript` set), as browser-history does (`api/theme.go:12-14`); `Preload` is an app-supplied external script through `HeadExtra` with `NoThemeScript` set, as webphone does (`layout.templ:139`, `:411`).
 
 Plus request hooks for what no policy can derive: `Nonce(r)`, `CSRFHeaders(r)`, `HeadExtra(r)`, `BodyClass(r)` (§4.2). The shell does not own CSRF validation: each app keeps its middleware, the shell only carries the token into the document.
@@ -408,22 +446,22 @@ Reuse, not re-creation: the shell renders through `layout.Base` (`HTMXSrc`, `NoT
 
 **Runtimes (owner gate 4, decided 2026-12-04, §10).** A runtime is loaded only through a script source: `HTMXSrc` (empty = the library's embedded htmx, the fleet's source of truth) and `DatastarSrc` (required under `RuntimesDatastar` and `RuntimesBoth`, a `Build` Rejection otherwise, §4.5). appshell embeds no copy of any runtime and never emits a CDN script; an app's own build stays wire-able per runtime as a migration step. No value of `Runtimes` reproduces an app's own runtime sources (§11.4).
 
-**The `hx-boost` claim is confirmed.** CV passes `{"hx-boost": "true", "hx-target": "#console-content", "hx-swap": "outerHTML"}` as `SidebarNavProps.Attrs` (`CV/internal/features/agent/handlers/console_shell.templ:21-27`, used at `:116`), so `NavWiring: Boost` on the library sidebar works. Two CV details the shell copies: the fragment answer is the content region plus the sidebar out of band (`hx-swap-oob="true"`, `console_shell.templ:115`), and header links opt out with `hx-boost="false"` (`console_shell.templ:173`). The mobile nav is a `display.Drawer` hosting the same `SidebarNav` without boost (same file; line not re-read in v3).
+**The `hx-boost` claim is confirmed.** CV passes `{"hx-boost": "true", "hx-target": "#console-content", "hx-swap": "outerHTML"}` as `SidebarNavProps.Attrs` (`CV/internal/features/agent/handlers/console_shell.templ:21-27`, used at `:116`), so `NavWiring: NavBoost` on the library sidebar works. Two CV details the shell copies: the fragment answer is the content region plus the sidebar out of band (`hx-swap-oob="true"`, `console_shell.templ:115`), and header links opt out with `hx-boost="false"` (`console_shell.templ:173`). The mobile nav is a `display.Drawer` hosting the same `SidebarNav` without boost (same file; line not re-read in v3).
 
 **Detector semantics.**
 
 ```go
 // skip-validate
-package appshell // github.com/larsartmann/go-appkit/appshell (PROPOSED)
+package appshell // github.com/larsartmann/go-appkit/appshell
 
 type PartialDetector func(*http.Request) bool
 
 const HeaderHistoryRestore = "HX-History-Restore-Request" // no library constant exists
 
-func ByRuntimeHeader(r *http.Request) bool        // wire.IsHTMX(r) || wire.IsDatastar(r); the DEFAULT
-func ByQueryParam(name string) PartialDetector    // r.URL.Query().Get(name) != "" (browser-history: "partial")
-func ByURLPrefix(prefix string) PartialDetector   // strings.HasPrefix(r.URL.Path, prefix) (webphone: "/partials")
-func NotSecFetchNavigate(r *http.Request) bool    // r.Header.Get("Sec-Fetch-Mode") != "navigate"
+func ByRuntimeHeader(r *http.Request) bool      // wire.IsHTMX(r) || wire.IsDatastar(r); the DEFAULT
+func ByQueryParam(name string) PartialDetector  // r.URL.Query().Get(name) != "" (browser-history: "partial")
+func ByURLPrefix(prefix string) PartialDetector // strings.HasPrefix(r.URL.Path, prefix) (webphone: "/partials")
+func NotSecFetchNavigate(r *http.Request) bool  // r.Header.Get("Sec-Fetch-Mode") != "navigate"
 func Any(detectors ...PartialDetector) PartialDetector
 ```
 
@@ -471,7 +509,7 @@ Two ways to use a shell, named once and used in §8 and §9: **served pages** (`
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dashboardui` | `Config.Layout LayoutFunc` — `func(meta PageMeta, content templ.Component) templ.Component` (`dashboardui/layoutfunc.go:40`, field at `dashboardui/config.go:171`). `Nav` (`layoutfunc.go:61`), `CSSURLs` (`:66`) and `ScriptURLs` (`:71`) are fields of `PageMeta` (`:43`), the value handed to `Config.Layout`. `Config.ExtraNav []NavEntry` (`config.go:192`) and `Config.AdminURL` (`config.go:201`) append sidebar entries                                                                                       | Works in a foreign shell today, zero cqrs-htmx change. The host must link `PageMeta.CSSURLs` and `ScriptURLs`, render `PageMeta.Nav`, and prefix each `Href` with `BasePath` unless `NavLink.Verbatim` (`layoutfunc.go:91`). `appshell.Frame` mirrors the signature (§4.8) |
 | `loginpage`   | exported `NewPageData(config, r)` (`loginpage/handler.go:210`) + `Page(p PageData)` (`loginpage/page_templ.go:24`); "Option B" comment at `handler.go:23` and `:205-206`; `Mount(mux, pattern)` at `handler.go:188`                                                                                                                                                                                                                                                                                                   | Works at component level; no nav concept; mounting stays with the host; the host serves the stylesheet at the `Config.CSSPath` it passes                                                                                                                                   |
-| `adminui`     | `templ Layout(p pageData, content templ.Component)` (`adminui/layout.templ:14`): exported name, unexported parameter type (`adminui/models.go:33`); 15 page components call `Layout(p` directly; `Config` has no `Frame`, `Layout` or `LayoutFunc` field. `Config.ExtraNav []NavEntry` (`config.go:144`) **and** `Config.DashboardURL` (`config.go:151`) append; `NavEntry` (`config.go:197`) is exported, the panel's own `navItem` (`models.go:23`) is not; assets in a private `embed.FS` (`adminui/assets.go:13`) | **blocked** — needs a frame hook whose meta type carries the panel's own nav and its asset URLs. Whether v1 waits for it is owner gate 5 (§10)                                                                                                                             |
+| `adminui`     | `templ Layout(p pageData, content templ.Component)` (`adminui/layout.templ:14`): exported name, unexported parameter type (`adminui/models.go:33`); 15 page components call `Layout(p` directly; `Config` has no `Frame`, `Layout` or `LayoutFunc` field. `Config.ExtraNav []NavEntry` (`config.go:144`) **and** `Config.DashboardURL` (`config.go:151`) append; `NavEntry` (`config.go:197`) is exported, the panel's own `navItem` (`models.go:23`) is not; assets in a private `embed.FS` (`adminui/assets.go:13`) | **blocked** — needs a frame hook whose meta type carries the panel's own nav and its asset URLs. v1 does not wait for it (owner gate 5, decided 2026-12-04): the panel stays self-framed and is listed through a `Link` (§10)                                              |
 
 All three pin templ-components v1.28.0; `setup` pins go-appkit v0.13.1 (`setup/go.mod:16`, published).
 
@@ -499,7 +537,7 @@ Why not next to a nil-handler bundle: with `handler == nil` the bundle builds it
 
 **Contract 10 — `Mount` coexistence (manager's proposal: confirmed).** `Router` is `Handle(pattern string, handler http.Handler, summary string) error` because core's unreleased `*appkit.Service` has exactly that method (`routes.go:19`): it registers on `s.Mux` through `s.Routes`, so a page is served **and** listed at the opt-in `GET /endpoints`, and a pattern the mux rejects comes back as an `appkit.route_rejected` Rejection instead of a panic (`routes.go:10-26`). Routes registered directly on `svc.Mux` bypass the listing (`routes.go:13`). appshell keeps its zero-core direction; a registry-backed router gets the listing for free. UNRELEASED: it rides core's next tag; published v0.13.1 has neither `Service.Handle` nor `Service.HandleFunc`. `*http.ServeMux` does not satisfy `Router`, so appshell ships one adapter, `MuxRouter(*http.ServeMux)`: it calls `Handle` inside a recover and turns the panic into one Rejection naming the pattern. A `ServeMux` has nowhere to record the route summary, so the adapter drops it. Integration rule: pages register once, and `/endpoints` stays a separate projection that appshell never feeds.
 
-**Contract 8 — audience.** Shells are values scoped by their pages' patterns; an app builds several: CV's public page, console and chip-row dashboards; dnsblockd's script-free public pages as a second shell with `Runtimes: none`. Each shell has its own `Config` (its own hooks and policies) and its own page table. **Collision rule:** two shells of one app must declare disjoint patterns. The router is the arbiter — the second `Mount` gets a Rejection naming the pattern from the mux (`MuxRouter`) or from core (`route_rejected`) — and because a failed `Mount` does not unwind the mux, an app that mounts several shells does so before serving and treats any `Mount` error as fatal. Shells never see each other's pages; a destination of another shell is listed through a `Link`.
+**Contract 8 — audience.** Shells are values scoped by their pages' patterns; an app builds several: CV's public page, console and chip-row dashboards; dnsblockd's script-free public pages as a second shell with `Runtimes: RuntimesNone` (owner gate 3, decided 2026-12-04; no `Minimal`-audience type in v1, §10). Each shell has its own `Config` (its own hooks and policies) and its own page table. **Collision rule:** two shells of one app must declare disjoint patterns. The router is the arbiter — the second `Mount` gets a Rejection naming the pattern from the mux (`MuxRouter`) or from core (`route_rejected`) — and because a failed `Mount` does not unwind the mux, an app that mounts several shells does so before serving and treats any `Mount` error as fatal. Shells never see each other's pages; a destination of another shell is listed through a `Link`.
 
 ### 4.10 Href derivation
 
@@ -538,9 +576,9 @@ A throwaway prototype of the section 4 model (one Go file with its test, built a
 - Left to the module: the single error gate (§4.8); the default detector and the script-in-partial policy (§4.3); the route summary the mux adapter cannot record (§4.9).
 - Prototype deviations (the prototype followed v3; the next one is built from v4's §4.2 code block and must not repeat them): declared `Asset` scripts rendered after `HeadExtra`, where §4.2's asset order puts them before (§11.4); `SlotTail` rendered inside `<main>` (§4.4); `LockBanner` rendered inside `<main>` above the region, where §4.11 says above the frame.
 
-## 5. Where it lives — module gate
+## 5. Where it lives — module gate (decided 2026-12-04)
 
-Decision: satellite module `github.com/larsartmann/go-appkit/appshell`.
+Decided 2026-12-04 (owner, gate 1 §10): satellite module `github.com/larsartmann/go-appkit/appshell`, directory `/appshell` of this repository, package and module name `appshell`.
 
 | Gate       | Verdict     | Evidence                                                                                                                    |
 | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -563,66 +601,66 @@ Dismissed: a templ-components submodule (the view-primitives library would grow 
 
 ## 7. Cross-repo asks this design depends on
 
-1. **cqrs-htmx `adminui`**: a `Config.Layout` hook of dashboardui's `LayoutFunc` shape, with an exported meta type carrying the panel's own nav and its asset URLs, through which the page components render when it is set. No issue or pull request exists (GitHub, 2026-12-04). A draft ask is prepared at `docs/feedback/outgoing/2026-12-04_cqrs-htmx-adminui-frame-seam-ask.md`; filing is the owner's act.
+1. **cqrs-htmx `adminui`**: a `Config.Layout` hook of dashboardui's `LayoutFunc` shape, with an exported meta type carrying the panel's own nav and its asset URLs, through which the page components render when it is set. No issue or pull request exists (GitHub, 2026-12-04). A draft ask is prepared at `docs/feedback/outgoing/2026-12-04_cqrs-htmx-adminui-frame-seam-ask.md`; filing is the owner's act. The ask is a heads-up, not a blocker of v1: v1 ships without the admin panel (owner gate 5, decided 2026-12-04, §10).
 2. **templ-components**: nothing to file. v2's sentence ("the CDN default ships 2.0.11") was wrong: at tag v1.28.0 (`d9fe2155`) and `master` (`d20c9aab`) the embed and the CDN default agree on 2.0.10 (`layout/sri.go:13` `HTMXVersion2_0_10`, `:17` `defaultHTMXVersion`); on `integrate/open-work` (`b43dbbb3`) both are 2.0.11 (`layout/sri.go:19`, `:23`), unmerged and untagged as of 2026-12-04. The embed alignment is tracked by issue #105 (open since 2026-11-29), and the fix commit `b43dbbb3` is that branch. `DefaultPageProps.HTMXSrc = HTMXSelfHost`, so a default consumer already gets the embedded copy. The real 2.0.11 gap is cqrs-htmx (`htmx/embed.go:6` on `master`) and upstream htmx. Per-item attributes stay deferred by §6 and have no issue.
 3. **templ-components `icons` (candidate, not filed):** `icons.NameIsValid` rejects two names the library renders, `icons.HandThumbUp` (CV) and `icons.ArrowPath` (bank-sync), so a shell that validates through it forces apps onto canonical names (`icons@v1.28.0/icon_names.go:141-150`, `icon_paths.go:126-128`). Filing is the owner's act.
 4. **templ-components `datastar` (candidate, not filed):** a self-hosted Datastar source next to `HTMXSelfHost`, embedding the `datastar.js` of `go-datastar/static` at the pinned client version (`static@v0.8.0`, `Bytes()` at `static.go:66`), so that a shell can load Datastar without an app-served URL under `script-src 'self'` (owner gate 4, §10; `Config.DatastarSrc`, §4.2). Filing is the owner's act.
 
 ## 8. Migration order
 
-| # | App             | What it validates                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| - | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 | browser-history | served pages; already on `AppShell`; cookie theme; its partial test is `?partial=1` by value (`api/render.go:14-16` at `2e723b9`), which no built-in detector reproduces (`ByQueryParam` tests presence), so it passes its own detector through `Config.Partial` until a per-page detector exists (a PROPOSED row, not in v4); its always-document pages (chat, credentials) ride the same detector; its own htmx build through `Config.HTMXSrc`; its inline configuration script needs the asset order (§4.2); its account block belongs in `SlotFooter`; `Config.Header` for its title-less toolbar; its two icon links through `Config.PageProps` |
-| 2 | CV              | served pages; `Boost` wiring, sidebar OOB, the `AccessLock` gate state; cqrs-htmx's `RenderPartial` as `Config.Partial`; its write and poll answers through `Shell.Region` (one shape for every answer); its vendored htmx 2.0.3 through `Config.HTMXSrc`, or the library embed after migration (owner gate 4, decided: the embed is the source of truth); its lock banner is `Config.LockBanner` (a sign-in banner on every document is a PROPOSED `Config.Banner`, not in v4)                                                                                                                                                                      |
-| 3 | bank-sync       | framed handlers (`Shell.Frame`, `Shell.Region`, `Shell.IsPartial`; not `Mount`); kiosk through `Config.NavigationPolicy`; `/htmx.js` and `/datastar.js` through `Config.HTMXSrc` and `Config.DatastarSrc`; `CarryParams` with repeated values; `Plain` wiring; its document-or-partial split through `Config.Partial: NotSecFetchNavigate`; its sidebar brand through `Config.Brand`                                                                                                                                                                                                                                                                 |
-| 4 | dnsblockd       | not spiked; `HTMXSelfHost` (the library embed, `Config.HTMXSrc` empty), script-free public pages as a second shell, hidden-input CSRF (empty hook)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| 5 | webphone        | not spiked; `NoInline`, `Preload` theme, `PartialSwap`, `HeadExtra` config meta (rendered after the runtime scripts, §4.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| # | App             | What it validates                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| - | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 | browser-history | served pages; already on `AppShell`; cookie theme; its partial test is `?partial=1` by value (`api/render.go:14-16` at `2e723b9`), which no built-in detector reproduces (`ByQueryParam` tests presence), so it passes its own detector through `Config.Partial` until a per-page detector exists (a PROPOSED row, not in v4); its always-document pages (chat, credentials) ride the same detector; its own htmx build through `Config.HTMXSrc`; its inline configuration script needs the asset order (§4.2); its account block belongs in `SlotFooter`; `Config.HeaderBar` for its title-less toolbar; its two icon links through `Config.PageProps` |
+| 2 | CV              | served pages; `NavBoost` wiring, sidebar OOB, the `AccessLock` gate state; cqrs-htmx's `RenderPartial` as `Config.Partial`; its write and poll answers through `Shell.Region` (one shape for every answer); its vendored htmx 2.0.3 through `Config.HTMXSrc`, or the library embed after migration (owner gate 4, decided: the embed is the source of truth); its lock banner is `Config.LockBanner` (a sign-in banner on every document is a PROPOSED `Config.Banner`, not in v4)                                                                                                                                                                      |
+| 3 | bank-sync       | framed handlers (`Shell.Frame`, `Shell.Region`, `Shell.IsPartial`; not `Mount`); kiosk through `Config.NavigationPolicy`; `/htmx.js` and `/datastar.js` through `Config.HTMXSrc` and `Config.DatastarSrc`; `CarryParams` with repeated values; `NavPlain` wiring; its document-or-partial split through `Config.Partial: NotSecFetchNavigate`; its sidebar brand through `Config.Brand`                                                                                                                                                                                                                                                                 |
+| 4 | dnsblockd       | not spiked; `HTMXSelfHost` (the library embed, `Config.HTMXSrc` empty), script-free public pages as a second shell, hidden-input CSRF (empty hook)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 5 | webphone        | not spiked; `NoInline`, `Preload` theme, `PartialSwap`, `HeadExtra` config meta (rendered after the runtime scripts, §4.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
-The order is contingent: rows 2 and 3 carry the spike facts above, and the admin panel on gate 5 (§10). Owner gate 4 no longer holds a row: it is decided (§10), and an app's own runtime source is a migration step through the two source fields.
+The order is contingent: rows 2 and 3 carry the spike facts above. The admin panel is not a row of v1: owner gate 5 was decided on 2026-12-04 (§10). Gate 4 is decided (§10), and an app's own runtime source is a migration step through the two source fields.
 
 ## 9. Test plan
 
 The library's active matching is equality only (`navigation/nav_link.templ:30`), so the shell owns active matching and its tests.
 
-| Test group                                      | What it pins                                                                                                                                                                                                                                                                                                                                                                            |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Golden composition tests per policy combination | the exact document per (runtimes × nav wiring × theme × CSP × mobile nav); cordis-style trace with no timestamps                                                                                                                                                                                                                                                                        |
-| `TestPartialsScriptFree`                        | every page rendered as a partial contains no `<script` under a per-request nonce                                                                                                                                                                                                                                                                                                        |
-| Freeze test of the exported symbol set          | the exported set of `appshell` equals the §4.2 list, widened in v4 by `Shell.Region`, `Shell.IsPartial`, `Config.Brand`, `Config.NavSurfaces`, `NavSurfaces`, `DrawerTriggerPlacement` and its two constants, `Config.Header`, `Config.NavigationPolicy`, `NavigationRequest`, `NavigationView`, `Config.PageProps`, `Config.DatastarSrc`; any addition fails until the note is revised |
-| Answered-response rule                          | a `Page.Render` that writes a redirect, a 503 or a rate limit and returns `(nil, nil)` reaches the client with that status: `Mount`'s handler has committed nothing before `Render` ran, and the shell writes nothing after; a non-nil error takes the error path                                                                                                                       |
-| `Shell.Region` under `Boost`                    | the partial answer is the content region plus the out-of-band navigation region (`hx-swap-oob="true"`) under `NavWiring: Boost`, the region alone otherwise; an app's own handler and a page GET answer the same shape; `Shell.IsPartial` returns the shell's decision, with a history-restore request a document                                                                       |
-| Navigation policy                               | nil `Config.NavigationPolicy`: every gate-passing row and every surface; a kiosk request (`BodyClass` set) gets no sidebar and no mobile navigation under a policy that clears them; an ID outside the gate-passing rows is ignored; a page whose `Render` answers 503 stays listed with no gate and no policy                                                                          |
-| `Config.PageProps` applied last                 | favicon, stylesheet path and noindex set by the hook are on the `layout.Base` props after every shell-built prop; the `layout.AppShell` props are untouched                                                                                                                                                                                                                             |
-| Datastar source                                 | `RuntimesDatastar` and `RuntimesBoth` with empty `Config.DatastarSrc` are one `Build` Rejection naming the fix; the same `Runtimes` with a URL pass; no configuration renders a script tag with a CDN host unless the app passed that URL                                                                                                                                               |
-| Asset order                                     | the runtime scripts precede every declared `Asset` script, which keep declaration order, and `HeadExtra` renders after all of them                                                                                                                                                                                                                                                      |
-| Navigation surface knobs                        | the zero `Config.NavSurfaces` and nil `Config.Brand` render the defaults; each knob set (sidebar aria-label and class, mobile brand, title, footer, trigger in the header) renders in its place; `Config.Brand` reaches `SidebarNavProps.Brand`                                                                                                                                         |
-| `CarryParams` with a repeated parameter         | a request `?tag=a&tag=b` carries both values onto every nav href that lists `tag`                                                                                                                                                                                                                                                                                                       |
-| Freeze-validation tables                        | duplicate ID, duplicate pattern, unknown gate, unknown section, invalid icon, nil render, listed page without href, empty `Link.Href` — each is one Rejection naming the subject                                                                                                                                                                                                        |
-| Active-matching tables                          | exact, trailing slash (both sides), `AlsoActive` on a segment boundary, `AlsoActive` not matching a longer segment, sibling views lighting the parent                                                                                                                                                                                                                                   |
-| Handler tests per detector                      | document against partial for each built-in; a history-restore request is a document under every detector; a request without `Sec-Fetch-Mode` is a partial under `NotSecFetchNavigate` and a document under the default                                                                                                                                                                  |
-| Lock behaviour                                  | `Render` is not run on `AccessLock`; `LockView` in the region inside the frame; banner above the frame; partial gets the region only                                                                                                                                                                                                                                                    |
-| Error contract tests                            | client and server families, partial and document; no cause chain on the wire for server families                                                                                                                                                                                                                                                                                        |
-| Contributor error attribution                   | a problem recorded inside `Contribute` is reported with the contributor's name; one recorded outside is attributed to `app`                                                                                                                                                                                                                                                             |
-| Datastar fragment responses                     | region element body, status 200, `text/html`, `Datastar-Selector`, `Datastar-Mode: outer`, no script                                                                                                                                                                                                                                                                                    |
-| Script-in-partial refusal                       | a partial whose content contains `<script` is not sent and takes the error path                                                                                                                                                                                                                                                                                                         |
-| `MuxRouter`                                     | a bad pattern and a duplicate pattern become one Rejection naming the pattern; no panic                                                                                                                                                                                                                                                                                                 |
-| Mount composition                               | pages mounted after `b.Mount(mux)` and wrapped by `b.Middleware()` receive the bundle's headers and nonce                                                                                                                                                                                                                                                                               |
-| Integration E2E through published tags          | `dashboardui` behind `Frame`, linking `PageMeta.CSSURLs`/`ScriptURLs` and rendering `PageMeta.Nav`                                                                                                                                                                                                                                                                                      |
+| Test group                                      | What it pins                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Golden composition tests per policy combination | the exact document per (runtimes × nav wiring × theme × CSP × mobile nav); cordis-style trace with no timestamps                                                                                                                                                                                                                                                                     |
+| `TestPartialsScriptFree`                        | every page rendered as a partial contains no `<script` under a per-request nonce                                                                                                                                                                                                                                                                                                     |
+| Freeze test of the exported symbol set          | the exported set of `appshell` equals the §4.2 list, widened in v4 by `Shell.Region`, `Shell.IsPartial`, `Config.Brand`, `Config.NavSurfaces`, `NavSurfaces`, `DrawerTriggerPlacement` and its two constants, `Config.HeaderBar`, `Config.NavigationPolicy`, `NavProjection`, `NavSelection`, `Config.PageProps`, `Config.DatastarSrc`; any addition fails until the note is revised |
+| Answered-response rule                          | a `Page.Render` that writes a redirect, a 503 or a rate limit and returns `(nil, nil)` reaches the client with that status: `Mount`'s handler has committed nothing before `Render` ran, and the shell writes nothing after; a non-nil error takes the error path                                                                                                                    |
+| `Shell.Region` under `Boost`                    | the partial answer is the content region plus the out-of-band navigation region (`hx-swap-oob="true"`) under `NavWiring: NavBoost`, the region alone otherwise; an app's own handler and a page GET answer the same shape; `Shell.IsPartial` returns the shell's decision, with a history-restore request a document                                                                 |
+| Navigation policy                               | nil `Config.NavigationPolicy`: every gate-passing row and every surface; a kiosk request (`BodyClass` set) gets no sidebar and no mobile navigation under a policy that clears them; an ID outside the gate-passing rows is ignored; a page whose `Render` answers 503 stays listed with no gate and no policy                                                                       |
+| `Config.PageProps` applied last                 | favicon, stylesheet path and noindex set by the hook are on the `layout.Base` props after every shell-built prop; the `layout.AppShell` props are untouched                                                                                                                                                                                                                          |
+| Datastar source                                 | `RuntimesDatastar` and `RuntimesBoth` with empty `Config.DatastarSrc` are one `Build` Rejection naming the fix; the same `Runtimes` with a URL pass; no configuration renders a script tag with a CDN host unless the app passed that URL                                                                                                                                            |
+| Asset order                                     | the runtime scripts precede every declared `Asset` script, which keep declaration order, and `HeadExtra` renders after all of them                                                                                                                                                                                                                                                   |
+| Navigation surface knobs                        | the zero `Config.NavSurfaces` and nil `Config.Brand` render the defaults; each knob set (sidebar aria-label and class, mobile brand, title, footer, trigger in the header) renders in its place; `Config.Brand` reaches `SidebarNavProps.Brand`                                                                                                                                      |
+| `CarryParams` with a repeated parameter         | a request `?tag=a&tag=b` carries both values onto every nav href that lists `tag`                                                                                                                                                                                                                                                                                                    |
+| Freeze-validation tables                        | duplicate ID, duplicate pattern, unknown gate, unknown section, invalid icon, nil render, listed page without href, empty `Link.Href` — each is one Rejection naming the subject                                                                                                                                                                                                     |
+| Active-matching tables                          | exact, trailing slash (both sides), `AlsoActive` on a segment boundary, `AlsoActive` not matching a longer segment, sibling views lighting the parent                                                                                                                                                                                                                                |
+| Handler tests per detector                      | document against partial for each built-in; a history-restore request is a document under every detector; a request without `Sec-Fetch-Mode` is a partial under `NotSecFetchNavigate` and a document under the default                                                                                                                                                               |
+| Lock behaviour                                  | `Render` is not run on `AccessLock`; `LockView` in the region inside the frame; banner above the frame; partial gets the region only                                                                                                                                                                                                                                                 |
+| Error contract tests                            | client and server families, partial and document; no cause chain on the wire for server families                                                                                                                                                                                                                                                                                     |
+| Contributor error attribution                   | a problem recorded inside `Contribute` is reported with the contributor's name; one recorded outside is attributed to `app`                                                                                                                                                                                                                                                          |
+| Datastar fragment responses                     | region element body, status 200, `text/html`, `Datastar-Selector`, `Datastar-Mode: outer`, no script                                                                                                                                                                                                                                                                                 |
+| Script-in-partial refusal                       | a partial whose content contains `<script` is not sent and takes the error path                                                                                                                                                                                                                                                                                                      |
+| `MuxRouter`                                     | a bad pattern and a duplicate pattern become one Rejection naming the pattern; no panic                                                                                                                                                                                                                                                                                              |
+| Mount composition                               | pages mounted after `b.Mount(mux)` and wrapped by `b.Middleware()` receive the bundle's headers and nonce                                                                                                                                                                                                                                                                            |
+| Integration E2E through published tags          | `dashboardui` behind `Frame`, linking `PageMeta.CSSURLs`/`ScriptURLs` and rendering `PageMeta.Nav`                                                                                                                                                                                                                                                                                   |
 
-## 10. Open questions (owner gates)
+## 10. Owner gates (all five decided 2026-12-04)
 
-1. Module name: `appshell` (proposal) — alternatives `shell`, `ui`.
-2. First migration app: browser-history (proposal).
-3. Should dnsblockd's script-free public pages get a `Minimal`-audience shell in v1, or is a shell with `Runtimes: none` enough? (Proposal: the latter.)
+1. Decided 2026-12-04 (owner): the module is `github.com/larsartmann/go-appkit/appshell`, directory `/appshell` of this repository, package and module name `appshell`. The alternatives `shell` and a standalone repository are rejected.
+2. Decided 2026-12-04 (owner): the first migration app is browser-history (§8, row 1).
+3. Decided 2026-12-04 (owner): dnsblockd's script-free public pages get a shell with `Runtimes: RuntimesNone` (§4.9, contract 8). No `Minimal`-audience type in v1.
 4. Runtime source of truth for htmx and Datastar in the fleet — **DECIDED 2026-12-04** by the manager under the owner's delegation of 2026-12-04; the owner may overrule with one line before module code starts. Facts the decision rests on: templ-components' default already serves its embedded copy (`DefaultPageProps.HTMXSrc = HTMXSelfHost`, `layout/base_templ.go:223`); the fleet runs {2.0.3, 2.0.4, 2.0.10, 2.0.11} and Datastar 1.0.4; `RuntimesBoth` would load Datastar from a CDN that a `script-src 'self'` policy blocks, and all three spiked apps serve at least one runtime from their own tree (§11).
    - templ-components' embedded runtime is the fleet's source of truth for htmx. appshell embeds no copy of any runtime. A second embedded copy in every binary (the former option a) was rejected: two upgrade lanes and possible version skew inside one binary, where the library already owns the script tag.
    - The version is the library's train: issue #105 tracks the move to 2.0.11. appshell v1 does not wait for that tag and requires templ-components at or above v1.28.0, the version the three spikes verified.
    - For Datastar the same rule holds once templ-components self-hosts it (§7 item 4). Until then a shell that loads Datastar must be given a URL (`Config.DatastarSrc`), and `Build` rejects the combination that would fall back to the library's CDN default.
    - An app's own build stays wire-able per runtime through `Config.HTMXSrc` and `Config.DatastarSrc`, as a migration step; the fleet's four htmx versions converge when the apps drop their own copies, not by a shell decision per app.
    - appshell never emits a CDN script. A CDN URL can only come from the app, explicitly.
-5. `adminui` in v1. (a) A frame seam in cqrs-htmx first: v1 ships after the ask of §7 is filed and merged, and the admin panel joins as a contributor. (b) v1 without the admin panel: nothing blocks, the admin panel stays self-framed and is listed through a `Link` (§4.10), and the contributor joins in a later revision.
+5. Decided 2026-12-04 (owner): v1 ships WITHOUT the admin panel. The panel stays self-framed and is listed through a `Link` (§4.10); the cqrs-htmx frame-seam ask of §7 is filed as a heads-up, not a blocker of v1, and the contributor joins in a later revision.
 
-Default already taken (unless overruled): the first migration app is browser-history, and the runtime source of truth is templ-components' embed (gate 4, decided 2026-12-04). No appshell code starts before the owner's go.
+The go for module code was given by the owner on 2026-12-04, to start once note v4 landed and the gates were folded in; module code starts from this revision.
 
 ## 11. Spike findings (2026-12-04)
 
@@ -664,7 +702,7 @@ Each item is a section 4 claim, with the evidence that carried it:
 
 ### 11.3 What the model could not carry: proposed contract changes
 
-The first table holds the findings of the CV console rewiring. The second holds every finding of the browser-history and bank-sync spikes; its last column names the row of the scope table at the end of this subsection that carries the proposal. The third column of the first table is a proposal for the next revision of section 4, with its evidence; each new `Config` field widens the exported set that the freeze test pins (§9). Status at v4 (2026-12-04): the ten REQUIRED rows of the scope table below are applied to the §4.2 code block and to §4.3 to §4.5 and §9; the five PROPOSED rows, the DROPPED row, the icon-alias row and the CONFIRMED AS WRITTEN row are unchanged, so none of those is in the §4.2 code block. The findings tables are a dated record and are not rewritten.
+The first table holds the findings of the CV console rewiring. The second holds every finding of the browser-history and bank-sync spikes; its last column names the row of the scope table at the end of this subsection that carries the proposal. The third column of the first table is a proposal for the next revision of section 4, with its evidence; each new `Config` field widens the exported set that the freeze test pins (§9). Status at v4 (2026-12-04): the ten REQUIRED rows of the scope table below are applied to the §4.2 code block and to §4.3 to §4.5 and §9; the five PROPOSED rows, the DROPPED row, the icon-alias row and the CONFIRMED AS WRITTEN row are unchanged, so none of those is in the §4.2 code block. The findings tables are a dated record and are not rewritten. Since v4.1 the scope table's `Config.Header` is `Config.HeaderBar` in §4.2, and the policy hook it asked for is `Config.NavigationPolicy func(NavProjection) NavSelection`.
 
 | Finding (evidence at the clone's HEAD)                                                                                                                                                                                                                                                                                                                                                                                                                                       | Workaround used in the spike                                                                                                                | Proposed contract change                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -763,8 +801,8 @@ So that the next spike starts from truth:
 ### 11.5 Open
 
 - All three spikes ran and are recorded above; no app was migrated and nothing shipped.
-- Before any module code: the owner's go and owner gates 1, 2, 3 and 5 (§10); the REQUIRED rows of the §11.3 scope table are applied since v4.
-- The next prototype is built from v4's code block (§4.2): the 2026-12-04 prototype followed v3 and deviates as §11.4 and §4.13 record.
+- The owner's go for module code was given on 2026-12-04, and owner gates 1, 2, 3 and 5 are decided (§10), so nothing waits on the owner. The implementation starts from this revision's section 4: its three code blocks compile and vet in a scratch module (v4.1), and the REQUIRED rows of the §11.3 scope table are applied since v4.
+- The next prototype is built from this revision's code block (§4.2): the 2026-12-04 prototype followed v3 and deviates as §11.4 and §4.13 record.
 - Two findings need no new row: browser-history's account block is a sidebar footer in the hand shell and belongs in `SlotFooter` (the spike used a `Section` because its brief prescribed that seam), and bank-sync's brand in the mobile strip is covered by the navigation surface knobs row above (the mobile navigation's brand, title and footer).
 - bank-sync's baseline is not green until `TestChartGapMonthsGolden` is settled in the real repository.
-- `**Status:** PROPOSED` stands.
+- `**Status:** DECIDED` since v4.1 (2026-12-04).

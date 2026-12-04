@@ -6,10 +6,8 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"os/signal"
 	"sync"
 	"sync/atomic"
-	"syscall"
 	"time"
 
 	errorfamily "github.com/larsartmann/go-error-family"
@@ -213,30 +211,6 @@ func (s *Service) Start() (<-chan error, error) {
 	return errCh, nil
 }
 
-// Run starts the service and blocks until a signal is received, ctx is cancelled,
-// or the server encounters an error. Handles graceful drain + shutdown internally.
-func (s *Service) Run(ctx context.Context) error {
-	errCh, err := s.Start() //nolint:contextcheck // Start is context-free by API design; Run owns the lifecycle ctx
-	if err != nil {
-		return err
-	}
-
-	ctx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
-	defer stop()
-
-	select {
-	case <-ctx.Done():
-		s.Logger.Info("context cancelled, shutting down")
-	case serveErr := <-errCh:
-		return serveErr
-	}
-
-	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), s.cfg.ShutdownTimeout)
-	defer cancel()
-
-	return s.Shutdown(shutdownCtx)
-}
-
 // Shutdown performs the graceful drain sequence:
 // 1. Flip ready probe to false (load balancer stops sending traffic)
 // 2. Run DrainHooks while traffic is still served
@@ -323,60 +297,6 @@ func (s *Service) Shutdown(ctx context.Context) error {
 	s.Logger.Info("graceful shutdown complete", "total", time.Since(totalStart), "result", result)
 
 	return joined
-}
-
-// logPhase emits the per-phase shutdown line: a stable message carrying the
-// phase name and its duration.
-func (s *Service) logPhase(phase string, start time.Time) {
-	s.Logger.Info("shutdown phase complete", "phase", phase, "duration", time.Since(start))
-}
-
-// logStartupPhase emits the startup phase line, mirroring logPhase so a
-// boot can be diagnosed from logs alone. Emitted only when the phase
-// succeeded — a failed startup surfaces through Start's classified error
-// instead, and a service that never serves must not log completion lines.
-func (s *Service) logStartupPhase(phase string, start time.Time) {
-	s.Logger.Info("startup phase complete", "phase", phase, "duration", time.Since(start))
-}
-
-// runStartHooks invokes each configured StartHook in order and joins the
-// errors; Start aborts on any failure, closing the listener again.
-func (s *Service) runStartHooks(ctx context.Context) error {
-	return s.runHooks(ctx, s.cfg.StartHooks, "server.start_hook_failed", "start hook failed")
-}
-
-// runDrainHooks invokes each configured DrainHook in order with the shutdown
-// context and joins the errors. Hooks run at most once per service: Shutdown
-// is a no-op after the first call.
-func (s *Service) runDrainHooks(ctx context.Context) error {
-	return s.runHooks(ctx, s.cfg.DrainHooks, "server.drain_hook_failed", "drain hook failed")
-}
-
-// runShutdownHooks invokes each configured ShutdownHook in order with the
-// shutdown context and joins the errors. Hooks run at most once per service:
-// Shutdown is a no-op after the first call.
-func (s *Service) runShutdownHooks(ctx context.Context) error {
-	return s.runHooks(ctx, s.cfg.ShutdownHooks, "server.shutdown_hook_failed", "shutdown hook failed")
-}
-
-// runHooks invokes each hook in order, letting every hook run even when an
-// earlier one fails, and joins each failure as an Infrastructure error under
-// the phase-specific code consumers match on. A hook that already returns an
-// errorfamily error keeps its own classification (WrapOnce — no re-wrap
-// nesting); foreign errors gain the phase code, and every failure carries
-// its hook position in the error context.
-func (s *Service) runHooks(ctx context.Context, hooks []Hook, code, message string) error {
-	var errs []error
-
-	for i, hook := range hooks {
-		err := hook(ctx)
-		if err != nil {
-			errs = append(errs, errorfamily.WrapOnce(err, errorfamily.Infrastructure, code, message).
-				WithContextf("hook_index", "%d", i))
-		}
-	}
-
-	return errors.Join(errs...)
 }
 
 // Close calls Shutdown with context.Background(). Idempotent.

@@ -18,6 +18,8 @@
 #      origin or ride in this same push.
 # Offline, both guards degrade to a NOTE and pass (a push needs the network).
 # A push to any remote other than origin is not checked.
+# Every push to origin is logged (who pushed, from which process chain) to
+# ~/.cache/go-appkit/who-pushed.log, outside the repository on purpose.
 #
 # Bypass, with the reason written down: git push --no-verify
 # This hook runs only when it is reachable from the effective hooks path:
@@ -35,13 +37,32 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 
 master_sha=""
 tags=()
+pushed=()
 while read -r _local_ref local_sha remote_ref _remote_sha; do
+	pushed+=("$local_sha $remote_ref $_remote_sha")
 	[[ "$local_sha" =~ ^0+$ ]] && continue # a deletion carries no object
 	case "$remote_ref" in
 	refs/tags/*) tags+=("${remote_ref#refs/tags/}") ;;
 	refs/heads/master) master_sha="$local_sha" ;;
 	esac
 done
+
+# Who pushed (2026-12-04): pushes from this checkout went unattributed for a
+# day; the actor was `mr push` in a fleet sweep from an SSH session, and git
+# keeps no push log. The log lives outside the repository on purpose. This
+# leg can never fail or delay the push: no output, every error discarded.
+who_pushed() { # who_pushed <remote url> "<local sha> <remote ref> <remote sha>"...
+	local pid=$$ chain="" name refs="" r dir="${HOME:-}/.cache/go-appkit"
+	for r in "${@:2}"; do refs="$refs; $r"; done
+	while [[ -n "$pid" && "$pid" != 0 ]]; do
+		name="$(ps -o comm= -p "$pid" 2>/dev/null)" || break
+		chain="$chain${chain:+ < }${name#"${name%%[![:space:]]*}"}"
+		pid="$(ps -o ppid= -p "$pid" 2>/dev/null)" || break
+		pid="${pid#"${pid%%[![:space:]]*}"}"
+	done
+	mkdir -p "$dir" 2>/dev/null && printf '%s %s remote=%s refs=%s via=%s\n' "$(date '+%F %T %z')" "${PWD##*/}" "$1" "${refs#; }" "$chain" >>"$dir/who-pushed.log" 2>/dev/null || :
+}
+who_pushed "${2:-}" ${pushed[@]+"${pushed[@]}"}
 
 status=0
 if ((${#tags[@]} > 0)); then
