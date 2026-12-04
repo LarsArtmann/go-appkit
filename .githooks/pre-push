@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# pre-push hook: the two tag guards, at the last moment before refs leave.
+#
+# Damage class (2026-12-03): this checkout carried 1030 tags of a sibling
+# repo, so every `git push --tags` (what `git town sync` runs) died on a
+# GitHub 500 per foreign ref, and master was pushed four times while
+# integration/go.mod pinned a release tag that existed only here. Three CI
+# runs went red: integration resolves PUBLISHED tags only.
+#
+# stdin is git's pre-push protocol, one line per ref:
+#   <local ref> <local sha> <remote ref> <remote sha>
+#
+# Legs (both read the REMOTE ref: it names what origin will hold):
+#   1. a tag in this push    -> scripts/check-foreign-tags.sh: a tag outside
+#      this repo's grammar, or one on no branch and not on origin, blocks.
+#   2. master in this push   -> scripts/check-push-order.sh <local sha> <tags>:
+#      every go-appkit tag that commit's integration/go.mod pins must be on
+#      origin or ride in this same push.
+# Offline, both guards degrade to a NOTE and pass (a push needs the network).
+# A push to any remote other than origin is not checked.
+#
+# Bypass, with the reason written down: git push --no-verify
+# This hook runs only when it is reachable from the effective hooks path:
+#   ./scripts/install-hooks.sh --check
+# shellcheck shell=bash
+
+set -u
+
+if [[ "${1:-}" != origin ]]; then
+	echo "pre-push NOTE: remote '${1:-?}' is not origin; the tag guards speak to origin only and are skipped"
+	exit 0
+fi
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+master_sha=""
+tags=()
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+	[[ "$local_sha" =~ ^0+$ ]] && continue # a deletion carries no object
+	case "$remote_ref" in
+	refs/tags/*) tags+=("${remote_ref#refs/tags/}") ;;
+	refs/heads/master) master_sha="$local_sha" ;;
+	esac
+done
+
+status=0
+if ((${#tags[@]} > 0)); then
+	if ! ./scripts/check-foreign-tags.sh; then
+		echo "pre-push: check-foreign-tags.sh FAILED: this checkout carries tags that are not this repo's (fix: header of scripts/check-foreign-tags.sh)"
+		status=1
+	fi
+fi
+if [[ -n "$master_sha" ]]; then
+	if ! ./scripts/check-push-order.sh "$master_sha" ${tags[@]+"${tags[@]}"}; then
+		echo "pre-push: check-push-order.sh FAILED: push the pinned tag(s) in the same command, or not at all"
+		status=1
+	fi
+fi
+exit "$status"

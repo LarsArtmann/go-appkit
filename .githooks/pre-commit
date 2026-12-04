@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# ACTIVE pre-commit hook — lives in .githooks/ because the machine-wide
-# git config sets core.hooksPath=.githooks (relative), which made the
-# previous .git/hooks/pre-commit INERT: no guard has run at commit time
-# since that override landed (found 2026-10-07, SUPERB T06/T07).
+# pre-commit hook, tracked in .githooks/. It runs only when git's effective
+# hooks directory reaches this file: a `core.hooksPath=.githooks` setting
+# (machine-wide on 2026-10-07, found on no config scope on 2026-12-04; when
+# it left is unknown) or a trampoline from scripts/install-hooks.sh.
+# `./scripts/install-hooks.sh --check` says which state this checkout is in.
+# The pma daemon never runs it: its unit pins core.hooksPath to an empty
+# directory through GIT_CONFIG_* (SystemNix), so daemon commits are ungated
+# here by design; the pre-tag gate and CI are the nets for those.
 #
 # Fatal: the eight OFFLINE standing guards (fast, read-only, no network)
 # plus the per-module build+vet for the staged set (check-touched-modules).
@@ -29,7 +33,10 @@ done
 # Tidy-stability for staged go.mods only (fleet-wide at pre-tag + CI): a
 # checked-in go.mod that `go mod tidy` would rewrite churns on the next
 # agent/BuildFlow tidy (the 2026-11-22/23 directive-reset class).
-staged_gomods=$(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep '(^|/)go\.mod$' || true)
+# grep -E on purpose: the 2026-11-23 version used a bare `grep` with `(|/)`,
+# a basic-regex pattern that matches nothing, so this leg never fired (found
+# 2026-12-04, the day integration/go.sum carried six stale lines).
+staged_gomods=$(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep -E '(^|/)go\.mod$' || true)
 if [[ -n "$staged_gomods" ]]; then
 	mods=()
 	while IFS= read -r f; do mods+=("$(dirname "$f")"); done <<<"$staged_gomods"
