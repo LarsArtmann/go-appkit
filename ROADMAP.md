@@ -180,3 +180,14 @@ calcified keep-out:
 - BuildFlow-repo link-check config: lychee excludes for archived
   dependency-diagram trees (`docs/library-analysis/archive`) so the link
   checker stops re-walking settled diagrams.
+- appshell (the UI composition shell, a design at note v3.2 with no code): raw
+  ideas from the 2026-12-04 spikes, not commitments: re-check the
+  page-scoped-regions trigger once another module must add a tile to a
+  page; reconsider a reverse-route table (plugmarket's `routes.Links`); an
+  adoption note for the library shell's CSS tokens (`--tc-sidebar-*`,
+  `--tc-header-*`); a check for canonical icon names in apps that adopt the
+  shell; a performance baseline against the hand shells at module time; a
+  "framed handlers" E2E in the integration module after the first tag;
+  consumer-side library pin bumps (v1.27.2 to v1.28.0 cost two apps zero
+  fixes); per-page and query-value detectors at note v4. Source: `docs/status/2026-12-04_17-45_appshell-design-v3.2-three-spikes-green-hung-writer-and-usage-wall-status-and-next-36.md`
+  §f items 29 to 36.
