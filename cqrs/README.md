@@ -594,7 +594,7 @@ Lifecycle events are ordinary journal events: they replay, checkpoint, and
 drain with everything else.
 
 This recipe runs verbatim-equivalent as `ExampleNewEventService_domainCommandLifecycle`
-in `example_test.go`; `readme_sync_test.go` fails if a README recipe and its
+in `example_system_test.go`; `readme_sync_test.go` fails if a README recipe and its
 Example drift apart.
 
 ### Audit records: every query and command mapped to its user
@@ -685,7 +685,7 @@ events (pre-fold journal records), pair the
 [appkit/realtime](../realtime) module's journal-backed replay instead — the
 two answer different questions ("what does the list look like now" vs "what
 happened"). The recipe runs as `ExampleEventService_System` in
-`example_test.go`, including the replay-journal reconnect.
+`example_system_test.go`, including the replay-journal reconnect.
 
 ## Command/query facade
 

@@ -8,8 +8,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/samber/lo"
 )
 
 var readmeQualifiedID = regexp.MustCompile(`\b([a-z][a-z0-9]*)\.([A-Z][A-Za-z0-9_]*)`)
@@ -66,22 +64,35 @@ func TestReadmeRecipeExamples_AreLinkedBothWays(t *testing.T) {
 		t.Fatalf("read README.md: %v", err)
 	}
 
-	examples, err := os.ReadFile("example_test.go")
+	exampleNames := map[string]bool{}
+
+	entries, err := os.ReadDir(".")
 	if err != nil {
-		t.Fatalf("read example_test.go: %v", err)
+		t.Fatalf("read module directory: %v", err)
 	}
 
-	exampleNames := lo.SliceToMap(
-		readmeExampleFunc.FindAllStringSubmatch(string(examples), -1),
-		func(match []string) (string, bool) { return match[1], true },
-	)
+	for _, entry := range entries {
+		fileName := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(fileName, "_test.go") {
+			continue
+		}
+
+		data, err := os.ReadFile(fileName)
+		if err != nil {
+			t.Fatalf("read %s: %v", fileName, err)
+		}
+
+		for _, match := range readmeExampleFunc.FindAllStringSubmatch(string(data), -1) {
+			exampleNames[match[1]] = true
+		}
+	}
 
 	mentioned := map[string]bool{}
 	for _, name := range readmeExampleRef.FindAllString(string(readme), -1) {
 		mentioned[name] = true
 
 		if !exampleNames[name] {
-			t.Errorf("README references %s, which example_test.go does not define", name)
+			t.Errorf("README references %s, which no test file in the package defines", name)
 		}
 	}
 
