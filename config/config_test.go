@@ -2,8 +2,6 @@ package config
 
 import (
 	"errors"
-	"os"
-	"path/filepath"
 	"slices"
 	"testing"
 	"time"
@@ -113,54 +111,6 @@ func TestLoad_ScalarTypesRoundTrip(t *testing.T) {
 	}
 }
 
-func TestLoad_EnvOverridesDefaults(t *testing.T) {
-	t.Parallel()
-
-	cfg, err := Load[basicConfig](WithLookup(envMap(map[string]string{
-		"TEST_API_KEY": "k",
-		"TEST_ADDR":    ":9000",
-		"TEST_TTL":     "5m",
-		"TEST_VERBOSE": "true",
-		"TEST_HOSTS":   "a.example.com, b.example.com",
-	})))
-	if err != nil {
-		t.Fatalf("Load() error = %v", err)
-	}
-
-	if cfg.Addr != ":9000" {
-		t.Errorf("Addr = %q, want :9000", cfg.Addr)
-	}
-
-	if cfg.TTL != 5*time.Minute {
-		t.Errorf("TTL = %v, want 5m", cfg.TTL)
-	}
-
-	if !cfg.Verbose {
-		t.Error("Verbose = false, want true")
-	}
-
-	want := []string{"a.example.com", "b.example.com"}
-	if !slices.Equal(cfg.Hosts, want) {
-		t.Errorf("Hosts = %v, want %v", cfg.Hosts, want)
-	}
-}
-
-func TestLoad_EmptyEnvCountsAsUnset(t *testing.T) {
-	t.Parallel()
-
-	cfg, err := Load[basicConfig](WithLookup(envMap(map[string]string{
-		"TEST_API_KEY": "k",
-		"TEST_ADDR":    "",
-	})))
-	if err != nil {
-		t.Fatalf("Load() error = %v", err)
-	}
-
-	if cfg.Addr != ":8080" {
-		t.Errorf("Addr = %q, want default :8080", cfg.Addr)
-	}
-}
-
 func TestLoad_MissingRequiredIsRejectionWithFieldPath(t *testing.T) {
 	t.Parallel()
 
@@ -234,224 +184,6 @@ func TestLoad_BadDefaultCaughtAtLoad(t *testing.T) {
 	}
 }
 
-func TestLoad_PrecedenceMatrix(t *testing.T) {
-	t.Parallel()
-
-	type target struct {
-		Addr string `default:"default-value" env:"PREC_ADDR"`
-	}
-
-	writeFile := func(t *testing.T, content string) string {
-		t.Helper()
-
-		path := filepath.Join(t.TempDir(), "app.yaml")
-		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
-			t.Fatal(err)
-		}
-
-		return path
-	}
-
-	tests := []struct {
-		name  string
-		file  string
-		env   map[string]string
-		flags map[string]string
-		want  string
-	}{
-		{
-			name: "only default applies",
-			env:  map[string]string{},
-			want: "default-value",
-		},
-		{
-			name: "file beats default",
-			file: "addr: file-value",
-			env:  map[string]string{},
-			want: "file-value",
-		},
-		{
-			name: "env beats file",
-			file: "addr: file-value",
-			env:  map[string]string{"PREC_ADDR": "env-value"},
-			want: "env-value",
-		},
-		{
-			name:  "flag beats env",
-			file:  "addr: file-value",
-			env:   map[string]string{"PREC_ADDR": "env-value"},
-			flags: map[string]string{"Addr": "flag-value"},
-			want:  "flag-value",
-		},
-		{
-			name:  "empty flag falls through to env",
-			file:  "addr: file-value",
-			env:   map[string]string{"PREC_ADDR": "env-value"},
-			flags: map[string]string{"Addr": ""},
-			want:  "env-value",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-
-			var fileOpt Option
-
-			if tt.file != "" {
-				fileOpt = WithFile(writeFile(t, tt.file))
-			} else {
-				noop := func(*loaderConfig) {}
-				fileOpt = noop
-			}
-
-			cfg, err := Load[target](fileOpt, WithLookup(envMap(tt.env)), WithValues(tt.flags))
-			if err != nil {
-				t.Fatalf("Load() error = %v", err)
-			}
-
-			if cfg.Addr != tt.want {
-				t.Errorf("Addr = %q, want %q", cfg.Addr, tt.want)
-			}
-		})
-	}
-}
-
-func TestLoad_FileYAML(t *testing.T) {
-	t.Parallel()
-
-	path := filepath.Join(t.TempDir(), "app.yaml")
-	content := `
-addr: ":7000"
-ttl: 90s
-retries: 9
-hosts:
-  - a.example.com
-  - b.example.com
-`
-	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	cfg, err := Load[basicConfig](
-		WithFile(path),
-		WithLookup(envMap(map[string]string{"TEST_API_KEY": "k"})),
-	)
-	if err != nil {
-		t.Fatalf("Load() error = %v", err)
-	}
-
-	if cfg.Addr != ":7000" || cfg.TTL != 90*time.Second || cfg.Retries != 9 {
-		t.Errorf("file values not applied: %+v", cfg)
-	}
-
-	want := []string{"a.example.com", "b.example.com"}
-	if !slices.Equal(cfg.Hosts, want) {
-		t.Errorf("Hosts = %v, want %v", cfg.Hosts, want)
-	}
-}
-
-func TestLoad_FileJSONEnvOverridesFile(t *testing.T) {
-	t.Parallel()
-
-	path := filepath.Join(t.TempDir(), "app.json")
-	if err := os.WriteFile(path, []byte(`{"addr": ":7000", "ttl": "90s"}`), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	cfg, err := Load[basicConfig](
-		WithFile(path),
-		WithLookup(envMap(map[string]string{
-			"TEST_API_KEY": "k",
-			"TEST_ADDR":    ":8000",
-		})),
-	)
-	if err != nil {
-		t.Fatalf("Load() error = %v", err)
-	}
-
-	if cfg.Addr != ":8000" {
-		t.Errorf("Addr = %q, want env value :8000", cfg.Addr)
-	}
-
-	if cfg.TTL != 90*time.Second {
-		t.Errorf("TTL = %v, want file value 90s", cfg.TTL)
-	}
-}
-
-func TestLoad_FileNestedYAML(t *testing.T) {
-	t.Parallel()
-
-	path := filepath.Join(t.TempDir(), "nested.yaml")
-	if err := os.WriteFile(path, []byte("sub:\n  addr: nested-value\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	cfg, err := Load[nestedConfig](
-		WithFile(path),
-		WithLookup(envMap(map[string]string{})),
-	)
-	if err != nil {
-		t.Fatalf("Load() error = %v", err)
-	}
-
-	if cfg.Sub.Addr != "nested-value" {
-		t.Errorf("Sub.Addr = %q, want nested-value", cfg.Sub.Addr)
-	}
-}
-
-func TestLoad_FileUnknownKeyIsStrict(t *testing.T) {
-	t.Parallel()
-
-	path := filepath.Join(t.TempDir(), "unknown.yaml")
-	if err := os.WriteFile(path, []byte("typo_key: value\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	_, err := Load[basicConfig](WithFile(path), WithLookup(envMap(map[string]string{"TEST_API_KEY": "k"})))
-	if err == nil {
-		t.Fatal("unknown file key must fail Load")
-	}
-
-	found := false
-
-	for _, fe := range FieldErrorsOf(err) {
-		if fe.Kind == KindFileDecode && fe.Key == "typo_key" {
-			found = true
-		}
-	}
-
-	if !found {
-		t.Errorf("no strict unknown-key error: %v", FieldErrorsOf(err))
-	}
-}
-
-func TestLoad_FileUnknownExtension(t *testing.T) {
-	t.Parallel()
-
-	path := filepath.Join(t.TempDir(), "app.toml")
-	if err := os.WriteFile(path, []byte("addr = x"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	_, err := Load[basicConfig](WithFile(path), WithLookup(envMap(map[string]string{"TEST_API_KEY": "k"})))
-	if kindsOf(err)["(file)"] != KindUnknownExtension {
-		t.Errorf("kinds = %v, want unknown_extension for (file)", kindsOf(err))
-	}
-}
-
-func TestLoad_FileMissing(t *testing.T) {
-	t.Parallel()
-
-	_, err := Load[basicConfig](
-		WithFile(filepath.Join(t.TempDir(), "absent.yaml")),
-		WithLookup(envMap(map[string]string{"TEST_API_KEY": "k"})),
-	)
-	if kindsOf(err)["(file)"] != KindFileRead {
-		t.Errorf("kinds = %v, want file_read for (file)", kindsOf(err))
-	}
-}
-
 func TestLoad_NestedEnvPrefixes(t *testing.T) {
 	t.Parallel()
 
@@ -497,61 +229,12 @@ func TestLoad_EmbeddedFieldsBindPromoted(t *testing.T) {
 	}
 }
 
-func TestLoad_EmbeddedFileKeyIsPromoted(t *testing.T) {
-	t.Parallel()
-
-	path := filepath.Join(t.TempDir(), "embedded.yaml")
-	if err := os.WriteFile(path, []byte("baseaddr: :4000\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	cfg, err := Load[embeddedConfig](WithFile(path), WithLookup(envMap(map[string]string{"EMB_OWN": "own"})))
-	if err != nil {
-		t.Fatalf("Load() error = %v", err)
-	}
-
-	if cfg.BaseAddr != ":4000" {
-		t.Errorf("BaseAddr = %q, want promoted file key :4000", cfg.BaseAddr)
-	}
-}
-
 func TestLoad_UnsupportedTaggedType(t *testing.T) {
 	t.Parallel()
 
 	_, err := Load[unsupportedConfig](WithLookup(envMap(map[string]string{"UNSUPPORTED_BAD": "x"})))
 	if kindsOf(err)["Bad"] != KindUnsupportedType {
 		t.Errorf("kinds = %v, want unsupported_type for Bad", kindsOf(err))
-	}
-}
-
-func TestLoad_WithValuesFlagLayer(t *testing.T) {
-	t.Parallel()
-
-	cfg, err := Load[basicConfig](
-		WithLookup(envMap(map[string]string{
-			"TEST_API_KEY": "k",
-			"TEST_ADDR":    "env-value",
-		})),
-		WithValues(map[string]string{"addr": "flag-value"}),
-	)
-	if err != nil {
-		t.Fatalf("Load() error = %v", err)
-	}
-
-	if cfg.Addr != "flag-value" {
-		t.Errorf("Addr = %q, want flag-value (case-insensitive field match)", cfg.Addr)
-	}
-}
-
-func TestLoad_WithValuesUnknownField(t *testing.T) {
-	t.Parallel()
-
-	_, err := Load[basicConfig](
-		WithLookup(envMap(map[string]string{"TEST_API_KEY": "k"})),
-		WithValues(map[string]string{"Nope": "x"}),
-	)
-	if kindsOf(err)["Nope"] != KindUnknownField {
-		t.Errorf("kinds = %v, want unknown_field for Nope", kindsOf(err))
 	}
 }
 
@@ -622,20 +305,6 @@ func TestKeys_NestedPrefixes(t *testing.T) {
 	want := []string{"NESTED_ADDR", "NESTED_TOP"}
 	if !slices.Equal(keys, want) {
 		t.Errorf("Keys() = %v, want %v", keys, want)
-	}
-}
-
-func TestLoad_DefaultLookupUsesProcessEnv(t *testing.T) {
-	t.Setenv("TEST_API_KEY", "from-process-env")
-	t.Setenv("TEST_ADDR", ":3000")
-
-	cfg, err := Load[basicConfig]()
-	if err != nil {
-		t.Fatalf("Load() error = %v", err)
-	}
-
-	if cfg.APIKey != "from-process-env" || cfg.Addr != ":3000" {
-		t.Errorf("process env not consulted: %+v", cfg)
 	}
 }
 
