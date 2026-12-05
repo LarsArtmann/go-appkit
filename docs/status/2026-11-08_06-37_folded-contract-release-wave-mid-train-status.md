@@ -174,7 +174,7 @@ stale/false again, CLI disproved all 23 warnings)
 6. AGENTS.md Release State: append the 2026-11-08 four-tag wave entry;
    update "Latest per module" (cqrs v0.9.0, realtime v0.2.0, httpx v0.2.0,
    systemd v0.2.0); module-details systemd/httpx notes if needed.
-~~7. TODO_LIST: close the test-helper row (with realtime deviation note),~~ routed to TODO_LIST P2 "Define v1.0.0 exit criteria for core" (still open there; matched by the freshness gate 2026-12-05)
+7. ~~TODO_LIST: close the test-helper row (with realtime deviation note),~~ routed to TODO_LIST P2 "Define v1.0.0 exit criteria for core" (still open there; matched by the freshness gate 2026-12-05)
    systemd backlog row (WithStatus stays demand-gated), exit-criteria row
    (criterion 1 MET), W3-W5 row (B3/B4/B5/B7 shipped; B6/B8 owner-gated);
    header rewrite.
@@ -197,7 +197,7 @@ stale/false again, CLI disproved all 23 warnings)
     answers differ from my interpretations.
 16. (Queue, not this train) cqrs godoc/README: the StartProjections
     ctx-lifetime warning.
-~~17. (Queue) Watch: setup/PapDashboard consumer-claims guards fire on their~~ routed to ROADMAP "consumer claims guarded by check-consumer-claims.sh (2026-10-12)." (open there; matched by the freshness gate 2026-12-05)
+17. ~~(Queue) Watch: setup/PapDashboard consumer-claims guards fire on their~~ routed to ROADMAP "consumer claims guarded by check-consumer-claims.sh (2026-10-12)." (open there; matched by the freshness gate 2026-12-05)
     next tags; consumer heads-ups for httpx v0.2.0/systemd v0.2.0 NOT
     needed (no consumer pins them) — verify via check-consumer-claims in
     pre-tag-checks.
