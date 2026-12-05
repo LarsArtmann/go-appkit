@@ -174,30 +174,30 @@ stale/false again, CLI disproved all 23 warnings)
 6. AGENTS.md Release State: append the 2026-11-08 four-tag wave entry;
    update "Latest per module" (cqrs v0.9.0, realtime v0.2.0, httpx v0.2.0,
    systemd v0.2.0); module-details systemd/httpx notes if needed.
-7. TODO_LIST: close the test-helper row (with realtime deviation note),
+   ~~7. TODO_LIST: close the test-helper row (with realtime deviation note),~~ routed to TODO_LIST P2 "Define v1.0.0 exit criteria for core" (still open there; matched by the freshness gate 2026-12-05)
    systemd backlog row (WithStatus stays demand-gated), exit-criteria row
    (criterion 1 MET), W3-W5 row (B3/B4/B5/B7 shipped; B6/B8 owner-gated);
    header rewrite.
-8. `./scripts/pre-tag-checks.sh cqrs/v0.9.0 realtime/v0.2.0 httpx/v0.2.0
+7. `./scripts/pre-tag-checks.sh cqrs/v0.9.0 realtime/v0.2.0 httpx/v0.2.0
    systemd/v0.2.0` — expect gosum-canonical DEFERRED (local-only tags);
    everything else must be green.
-9. Push the four tags ONLY; poll proxy `.zip` per module (download tool);
+8. Push the four tags ONLY; poll proxy `.zip` per module (download tool);
    expect the first post-tag CI run to be the visibility-race casualty
    (`gh run rerun` per the gotcha).
-10. Re-run `./scripts/check-gosum-canonical.sh integration` until green.
-11. Push master (release prep + integration re-pin + all truth-sync docs).
-12. Fresh-consumer proxy checks for all four tags (scratch module, fresh
+9. Re-run `./scripts/check-gosum-canonical.sh integration` until green.
+10. Push master (release prep + integration re-pin + all truth-sync docs).
+11. Fresh-consumer proxy checks for all four tags (scratch module, fresh
     GOMODCACHE, compile-level usage).
-13. `scripts/verify-all.sh` full fleet loop; `scripts/example-smoke.sh`;
+12. `scripts/verify-all.sh` full fleet loop; `scripts/example-smoke.sh`;
     structure-linter (httpx/httpxtest must be clean or excluded with
     reason); agents-deps / status-index guards.
-14. Verify CI green on the FINAL pushed commit; confirm no new jobs
+13. Verify CI green on the FINAL pushed commit; confirm no new jobs
     silently skipped (docs-only pushes are skipped BY DESIGN).
-15. Close out: annotate this report, update the 03-28 report if the owner
+14. Close out: annotate this report, update the 03-28 report if the owner
     answers differ from my interpretations.
-16. (Queue, not this train) cqrs godoc/README: the StartProjections
+15. (Queue, not this train) cqrs godoc/README: the StartProjections
     ctx-lifetime warning.
-17. (Queue) Watch: setup/PapDashboard consumer-claims guards fire on their
+    ~~17. (Queue) Watch: setup/PapDashboard consumer-claims guards fire on their~~ routed to ROADMAP "consumer claims guarded by check-consumer-claims.sh (2026-10-12)." (open there; matched by the freshness gate 2026-12-05)
     next tags; consumer heads-ups for httpx v0.2.0/systemd v0.2.0 NOT
     needed (no consumer pins them) — verify via check-consumer-claims in
     pre-tag-checks.
