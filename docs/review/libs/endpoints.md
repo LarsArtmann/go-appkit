@@ -11,7 +11,7 @@
 > `Service.Handle`/`HandleFunc` are the seam, the framework's own routes go through
 > it, and `ServiceConfig.Endpoints` mounts the opt-in listing with auth mandatory
 > by default. Direct require `github.com/larsartmann/httputil/endpoints v0.1.0`.
-> UNRELEASED (rides core's next tag); B6/B8 can now read `Routes()`.
+> SHIPPED as core v0.14.0 (2026-12-06); B6/B8 can now read `Routes()`.
 
 > **Note on naming:** there is no standalone `/home/lars/projects/endpoints` checkout —
 > the library lives as a subdirectory module of the httputil repo

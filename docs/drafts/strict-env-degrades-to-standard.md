@@ -1,6 +1,6 @@
 # `APPKIT_SECURITY=strict` via env silently boots the standard profile
 
-> **RESOLVED 2026-11-29 (go-appkit#84, preset `[Unreleased]`):** `applySecurity` now receives the resolved leg, so the env-selected profile is what boots; `APPKIT_SECURITY=strict` without `Config.Security.Origins` fails fast at boot with a Rejection naming the missing configuration (`TestSecurity_EnvStrict_RejectsWithoutOrigins`). Kept as the record of the symptom.
+> **RESOLVED 2026-11-29 (go-appkit#84, shipped in preset v0.1.2):** `applySecurity` now receives the resolved leg, so the env-selected profile is what boots; `APPKIT_SECURITY=strict` without `Config.Security.Origins` fails fast at boot with a Rejection naming the missing configuration (`TestSecurity_EnvStrict_RejectsWithoutOrigins`). Kept as the record of the symptom.
 
 ## Why
 

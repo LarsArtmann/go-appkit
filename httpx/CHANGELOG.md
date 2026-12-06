@@ -5,7 +5,8 @@ All notable changes to this module are documented here. The format follows
 semantic versioning.
 
 ## [0.3.0] - 2026-12-06
-### Changed
+
+### Added
 
 - `WithStatus(code, body)` + `Status[T]`: a success-status override for
   `ResultHandler` (go-appkit#61). 202-accepted and 201-created lanes ride
@@ -16,6 +17,9 @@ semantic versioning.
   through the classified error contract (`httpx.success_status_invalid`).
   Pinned by `TestResultHandler_WithStatus` and
   `TestResultHandler_WithStatusRejectsNon2xx`.
+
+### Changed
+
 - Dependency sweep: `go-codec` v0.3.3 → v0.3.4 (`fxamacker/cbor/v2` v2.10.0
   indirect).
 - Go directive lowered to the tidy-stable minimum `go 1.27.3` (was
