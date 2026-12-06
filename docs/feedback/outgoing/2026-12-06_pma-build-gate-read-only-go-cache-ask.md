@@ -1,6 +1,6 @@
 # Upstream ask: projects-management-automation — the build gate hit a read-only Go cache for 35 hours and logged it as tree failures
 
-**Status:** DRAFT ready to file (target repo: github.com/LarsArtmann/projects-management-automation; duplicates searched over open and closed issues for `read-only`, `go-build` and `build-gate` on 2026-12-06: none). Found by the go-appkit manager session: that repository's last auto-commit was 2026-12-05 02:07 and 139 paths sat uncommitted while the daemon reported the tree as not building. The service was restarted 2026-12-06 13:46 and commits resumed; the ask is about the class.
+**Status:** NOT FILED, DUPLICATE: pma#358 "build gate: cache write failure counts as a broken tree, held batch gets no timed retry" (filed 2026-12-05 23:01Z by another session) covers the ask; found by the last duplicate search (`read-only cache in:title`) after this body was written and checked on 2026-12-06. The delta this file holds is the evidence: the mount-namespace line, the unit settings, the counts. Found by the go-appkit manager session: that repository's last auto-commit was 2026-12-05 02:07 and 139 paths sat uncommitted while the daemon reported the tree as not building. The service was restarted 2026-12-06 13:46 and commits resumed.
 
 ## Issue body
 
