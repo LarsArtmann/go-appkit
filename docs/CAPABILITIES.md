@@ -6,7 +6,7 @@ inventory (`scripts/module-inventory.sh` → `docs/MODULE_INVENTORY.md`) for the
 current newest tag per module — this page holds capability truth, the
 inventory holds version truth.
 
-**As of:** 2026-12-06 (refreshed by the thirteen-tag release wave; newest tags
+**As of:** 2026-12-07 (refreshed by the thirteen-tag release wave; newest tags
 at that date: core v0.14.0, cqrs v0.11.0, httpx v0.3.0, otel v0.4.1,
 realtime v0.2.1, health v0.4.0, security v0.3.1, systemd v0.2.1, config v0.1.2,
 preset v0.1.2, flightrecorder v0.2.1, flightrecorderhealth v0.1.8,

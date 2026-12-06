@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.2.1] - 2026-12-06
+## [0.2.1] - 2026-12-07
 ### Changed
 
 - Dependency sweep: `go-sse` v0.6.2 → v0.7.0. The API surface this module uses

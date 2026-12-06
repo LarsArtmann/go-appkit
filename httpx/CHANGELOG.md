@@ -4,7 +4,7 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the module follows
 semantic versioning.
 
-## [0.3.0] - 2026-12-06
+## [0.3.0] - 2026-12-07
 
 ### Added
 

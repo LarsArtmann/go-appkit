@@ -42,12 +42,12 @@ aspirations.
 | Route registry seam (`Service.Handle`/`HandleFunc`, `Service.Routes`; framework routes go through it too) | FULLY_FUNCTIONAL (v0.14.0; `httputil/endpoints` v0.1.0, `appkit.route_rejected`)   | `routes.go`, `endpoints_test.go`, `endpoints_wiring_test.go`                                            |
 | Opt-in endpoint listing (`Endpoints`, `GET /endpoints`; auth mandatory by default)                        | FULLY_FUNCTIONAL (v0.14.0; Basic Auth / `Guard` / explicit `AllowUnauthenticated`) | `endpoints.go`, `endpoints_test.go`, `endpoints_wiring_test.go`                                         |
 
-Released in v0.14.0 (2026-12-06): the two rows above shipped with the H8
+Released in v0.14.0 (2026-12-07): the two rows above shipped with the H8
 `svc.Routes()` answer (`httputil/endpoints` v0.1.0 adopted in core). The
 preset half is unblocked now that the tag exists (TODO_LIST P1: preset
 resolves PUBLISHED core in hermetic builds).
 
-Shipped through core **v0.14.0** (2026-12-06; the route-registry and
+Shipped through core **v0.14.0** (2026-12-07; the route-registry and
 metrics-minimization train: the `Service.Handle`/`HandleFunc` + `Service.Routes`
 seam over `httputil/endpoints` v0.1.0 with the opt-in, authenticated
 `GET /endpoints` listing, `MetricsConfig.AggregatesOnly`, and a mux-rejected
@@ -145,7 +145,7 @@ re-tagged as `docs/v0.3.0`, which is the first fetchable docs release.
 
 ALL opt-in — nothing joins the default stack (anti-recommendation held).
 Ported from the CV production stack per the canonical battery spec (W2).
-Shipped through security **v0.3.1** (2026-12-06: dependency sweep only,
+Shipped through security **v0.3.1** (2026-12-07: dependency sweep only,
 `httputil` v1.9.0 with `go-etag/entitytag` + `go-etag/server` v0.6.2 indirect;
 zero API delta). Prior cut: **v0.3.0** (2026-11-21: the 2026-11-02-authorized
 samber/lo runtime adoption shipped + example dep consolidated at v0.12.0;
@@ -166,7 +166,7 @@ edge stays demo-only and the package itself stays appkit-free).
 | Render-failure plain-text fallback | FULLY_FUNCTIONAL | `errorpages_writerfail_test.go` (failingWriter) |
 | stdlib redirect parity in `Wrap`   | FULLY_FUNCTIONAL | `errorpages_test.go:247`                        |
 
-Shipped through errorpages **v0.1.4** (2026-12-06: dependency sweep only,
+Shipped through errorpages **v0.1.4** (2026-12-07: dependency sweep only,
 `templ-components/errorpage` v1.26.0 to v1.27.2, whose generated code is
 migrated off the removed `templ.ResolveAttributeValue`; zero API delta).
 Prior cut: **v0.1.3** (2026-11-07: `Mount` 405-swallow
@@ -176,7 +176,7 @@ doc-only, zero API delta).
 
 ## realtime (`github.com/larsartmann/go-appkit/realtime`)
 
-Shipped through realtime **v0.2.1** (2026-12-06: dependency sweep only,
+Shipped through realtime **v0.2.1** (2026-12-07: dependency sweep only,
 `go-sse` v0.6.2 to v0.7.0, which pulls `a-h/templ` v0.3.1100 into the graph, so
 a consumer on templ-components <= v1.26.0 generated code bumps it together;
 zero API delta). Prior cut: **v0.2.0** (2026-11-08: `FoldedSource`/`FoldedSignal`
@@ -251,7 +251,7 @@ excess events are dropped and healed by client Last-Event-ID reconnect.
 | `WithStrictReadiness(path)` (503 on ANY non-passing check beside the graded dashboard view; v0.4.0) | FULLY_FUNCTIONAL | `strict_readiness.go` (`strictReadinessHandler`), `routing_test.go` (go-appkit#59)                                                    |
 | Dashboard-less mount is version-route-free + version-stamped probe boots (#85)                      | FULLY_FUNCTIONAL | `probeOnlyRoutes`, `mount_wiring_test.go` (`TestMount_ProbeOnlyRegistersKubeletRoutes`)                                               |
 
-Shipped through health **v0.4.0** (2026-12-06: `WithStrictReadiness`, a
+Shipped through health **v0.4.0** (2026-12-07: `WithStrictReadiness`, a
 second readiness surface that fails on ANY non-passing check, plus the
 dashboard-less-mount boot panic fix, and go-health v0.10.0's method-qualified
 probe routes (GET-only; HEAD still matches, other methods 405). API additive,
@@ -295,7 +295,7 @@ panic-fails-closed flip; additions-only API diff).
 | Baggage correlation helpers (`CorrelationID`/`WithCorrelationID`/`CorrelationIDKey` — read-or-empty, set-never-invent)                                      | FULLY_FUNCTIONAL                                         | `baggage.go`, `baggage_test.go` incl. W3C round-trip (shipped v0.3.0)                                                                                                                                                                                    |
 | Deploy guide + SigNoz alert example (`otel/deploy.md` k8s/Compose snippets; `dashboards/appkit-5xx-alert.example.json` v2alpha1, OpenAPI-verified grammar)  | FULLY_FUNCTIONAL (alert unvalidated against live SigNoz) | `deploy.md`, `dashboards/` (v0.3.0)                                                                                                                                                                                                                      |
 
-Shipped through otel **v0.4.1** (2026-12-06: `go` directive back on the
+Shipped through otel **v0.4.1** (2026-12-07: `go` directive back on the
 published `go 1.27` floor (#106) plus a dependency sweep (`httputil` v1.9.0);
 zero API delta). Prior cut: **v0.4.0** (2026-11-07; semconv re-pin v1.26.0 →
 v1.43.0 WITH the `deployment.environment` → `deployment.environment.name`
@@ -310,7 +310,7 @@ Logging → LoggingFromContext recipe).
 
 ## systemd (`github.com/larsartmann/go-appkit/systemd`)
 
-Shipped through systemd **v0.2.1** (2026-12-06: dependency sweep only,
+Shipped through systemd **v0.2.1** (2026-12-07: dependency sweep only,
 `httputil` v1.9.0 + `go-etag` v0.6.2 indirect; zero API delta). Prior cut:
 **v0.2.0** (2026-11-08: `Install` returns the wired
 `Hooks` — the failed-start watchdog-stop escape hatch; signature change,
@@ -335,7 +335,7 @@ which carries the `StartHooks` seam it depends on):
 
 ## httpx (`github.com/larsartmann/go-appkit/httpx`)
 
-Shipped through httpx **v0.3.0** (2026-12-06: `WithStatus`/`Status[T]`, the
+Shipped through httpx **v0.3.0** (2026-12-07: `WithStatus`/`Status[T]`, the
 success-status override for `ResultHandler`, so 202-accepted and 201-created
 lanes stop writing the response by hand; a non-2xx code fails closed as
 `httpx.success_status_invalid`; additions-only). Prior cut: **v0.2.0**
@@ -361,7 +361,7 @@ classification-parity oracle vs errorpages).
 
 ## config (`github.com/larsartmann/go-appkit/config`)
 
-Shipped through config **v0.1.2** (2026-12-06: indirect dependency sweep
+Shipped through config **v0.1.2** (2026-12-07: indirect dependency sweep
 (`go-faster/errors` v0.8.0, `go-faster/jx` v1.2.0, `go.yaml.in/yaml/v3`
 v3.0.6) plus the `go` directive back on the `go 1.27` floor; zero API delta).
 Prior cut: **v0.1.1** (2026-11-07; x/sys v0.1.0 → v0.49.0
@@ -384,7 +384,7 @@ on origin, pushed 06:59):
 
 ## preset (`github.com/larsartmann/go-appkit/preset`)
 
-Shipped as **preset v0.1.2** (2026-12-06: two boot bugs fixed, the
+Shipped as **preset v0.1.2** (2026-12-07: two boot bugs fixed, the
 dashboard-less mode no longer panics on go-health >= v0.9 (go-appkit#85) and
 `APPKIT_SECURITY=strict` through the env grammar now reaches the builder
 instead of silently booting the standard profile (go-appkit#84), plus a
@@ -405,7 +405,7 @@ moves the realtime hub drain to
 | `APPKIT_SECURITY=strict` via env boots strict and boot-rejects without origins (go-appkit#84; v0.1.2)                                                                                                                            | FULLY_FUNCTIONAL                                                                                                          | `security.go`, `config.go`, `TestSecurity_EnvStrict_RejectsWithoutOrigins` |
 | otel leg: provider Setup + middleware + shutdown flush; code wins over env; off by default                                                                                                                                       | FULLY_FUNCTIONAL                                                                                                          | `otel_test.go`                                                             |
 | Metrics passthrough verbatim (never invents credentials)                                                                                                                                                                         | FULLY_FUNCTIONAL                                                                                                          | `metrics_test.go`                                                          |
-| Endpoints passthrough verbatim (code-only, no env switch; the realtime leg mounted through `svc.Handle`, so the listing carries core routes, the realtime stream and consumer routes)                                            | PLANNED (unblocked 2026-12-06 by core v0.14.0; prepared in commits `f3338d2`..`54370ac`, re-apply recipe in TODO_LIST P1) | none yet                                                                   |
+| Endpoints passthrough verbatim (code-only, no env switch; the realtime leg mounted through `svc.Handle`, so the listing carries core routes, the realtime stream and consumer routes)                                            | PLANNED (unblocked 2026-12-07 by core v0.14.0; prepared in commits `f3338d2`..`54370ac`, re-apply recipe in TODO_LIST P1) | none yet                                                                   |
 | 35-LOC example app (acceptance: full production posture)                                                                                                                                                                         | FULLY_FUNCTIONAL                                                                                                          | `example/main.go`, example-smoke green                                     |
 
 ## appshell (`github.com/larsartmann/go-appkit/appshell` — unreleased)

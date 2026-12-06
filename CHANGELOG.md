@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.14.0] - 2026-12-06
+## [0.14.0] - 2026-12-07
 
 Module changes live in their module CHANGELOGs (the 2026-11-13 split-brain
 resolution: the `cqrs` deployment bullet moved to `cqrs/CHANGELOG.md`).
