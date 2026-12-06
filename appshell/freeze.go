@@ -1,6 +1,9 @@
 package appshell
 
-import "slices"
+import (
+	"cmp"
+	"slices"
+)
 
 // ungroupedSectionOrder is the section order an ungrouped navigation entry sorts by.
 const ungroupedSectionOrder = 0
@@ -201,7 +204,7 @@ func freezeSlots(decls []slotDecl) map[Slot][]SlotContribution {
 	}
 
 	for _, contributions := range slots {
-		slices.SortStableFunc(contributions, func(a, b SlotContribution) int { return a.Order - b.Order })
+		slices.SortStableFunc(contributions, func(a, b SlotContribution) int { return cmp.Compare(a.Order, b.Order) })
 	}
 
 	return slots

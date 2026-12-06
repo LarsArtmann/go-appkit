@@ -68,8 +68,8 @@ func errorsCheckInvalidMessage(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			var familyErr *errorfamily.Error
-			if !errors.As(invalidRejection(tc.details), &familyErr) {
+			familyErr, ok := errors.AsType[*errorfamily.Error](invalidRejection(tc.details))
+			if !ok {
 				t.Fatal("not an *errorfamily.Error")
 			}
 			if got := familyErr.Message(); got != tc.want {
@@ -88,8 +88,8 @@ func errorsCheckRouteCause(t *testing.T) {
 	if !errors.Is(err, sentinel) {
 		t.Error("cause not visible to errors.Is")
 	}
-	var familyErr *errorfamily.Error
-	if !errors.As(err, &familyErr) {
+	familyErr, ok := errors.AsType[*errorfamily.Error](err)
+	if !ok {
 		t.Fatal("not an *errorfamily.Error")
 	}
 	if got := familyErr.ContextValue("pattern"); got != "GET /x" {
@@ -117,8 +117,8 @@ func errorsCheckPartialScript(t *testing.T) {
 	t.Helper()
 	t.Parallel()
 
-	var familyErr *errorfamily.Error
-	if !errors.As(partialScriptError(PageID("home")), &familyErr) {
+	familyErr, ok := errors.AsType[*errorfamily.Error](partialScriptError(PageID("home")))
+	if !ok {
 		t.Fatal("not an *errorfamily.Error")
 	}
 	if got := familyErr.ContextValue("page"); got != "home" {

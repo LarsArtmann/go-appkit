@@ -7,7 +7,6 @@ import (
 	"github.com/a-h/templ"
 	"github.com/larsartmann/templ-components/datastar"
 	"github.com/larsartmann/templ-components/layout"
-	"github.com/larsartmann/templ-components/utils"
 	"github.com/larsartmann/templ-components/utils/wire"
 )
 
@@ -214,8 +213,8 @@ func (s *Shell) datastarScript(nonce string) templ.Component {
 	case RuntimesDatastar, RuntimesBoth:
 		return datastar.SDKScript(datastar.SDKScriptProps{ //nolint:exhaustruct_v5 // Src wins over Version and CDN
 			Src: s.cfg.DatastarSrc,
-			//nolint:exhaustruct_v5 // only the nonce is the shell's to set; every other base field stays the library default
-			BaseProps: utils.BaseProps{Nonce: nonce},
+
+			Nonce: nonce,
 		})
 	case RuntimesNone, RuntimesHTMX:
 		return nil

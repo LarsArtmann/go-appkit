@@ -5,7 +5,6 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/larsartmann/templ-components/navigation"
-	"github.com/larsartmann/templ-components/utils"
 )
 
 const (
@@ -190,13 +189,11 @@ func (s *Shell) list(r *http.Request, plan navPlan, options listOptions) templ.C
 		}
 
 		return navigation.SidebarNav(navigation.SidebarNavProps{
-			BaseProps: utils.BaseProps{
-				ID:        options.id,
-				Class:     s.cfg.NavSurfaces.SidebarClass,
-				Attrs:     options.attrs,
-				AriaLabel: options.label,
-				Nonce:     "",
-			},
+			ID:          options.id,
+			Class:       s.cfg.NavSurfaces.SidebarClass,
+			Attrs:       options.attrs,
+			AriaLabel:   options.label,
+			Nonce:       "",
 			Brand:       s.cfg.Brand,
 			Items:       items,
 			Footer:      footer,
