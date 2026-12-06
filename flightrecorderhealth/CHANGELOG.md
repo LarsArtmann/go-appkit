@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.8] - 2026-12-06
 ### Changed
 
 - Dependency sweep: `go-health` v0.8.1 → v0.10.0 — aligned with the health

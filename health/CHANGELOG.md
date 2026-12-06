@@ -1,4 +1,15 @@
-## [Unreleased]
+## [0.4.0] - 2026-12-06
+
+### Added
+
+- `WithStrictReadiness(path)` mounts a second readiness surface beside the
+  graded one: it answers 503 when ANY check is not passing, non-critical
+  checks included, while the graded `/readyz` and the dashboard keep their
+  lenient view (a non-critical failure stays a warn there). One probe, two
+  gradings, for load balancers that must not route to a partially degraded
+  instance. The body is go-health's own; only the status line is regraded.
+  Pinned by `TestWithStrictReadiness_RegradesNonCriticalFailures` and
+  `TestWithStrictReadiness_PassesWhenEveryCheckPasses`.
 
 ### Fixed
 
