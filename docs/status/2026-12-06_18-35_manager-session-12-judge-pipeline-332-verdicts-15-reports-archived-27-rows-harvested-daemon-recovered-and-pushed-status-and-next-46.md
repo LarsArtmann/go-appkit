@@ -168,72 +168,72 @@ daemon commits and pushes without hooks), BuildFlow beyond the 13:24 dry run
 
 ## f) Up to 50 things to do next
 
-1. Read CI run 47678841241 (HEAD `70d4174a0`) job by job; rerun on a
+1. Read CI run 47678841241 (HEAD `70d4174a0`) job by job; rerun on a <!-- fresh:skip -->
    tag-visibility ghost; triage every red.
-2. Run `./scripts/pre-tag-checks.sh cqrs/v0.11.0` on the committed tree (the
+2. Run `./scripts/pre-tag-checks.sh cqrs/v0.11.0` on the committed tree (the <!-- fresh:skip -->
    daemon pushed without hooks).
-3. Judge pass: `2026-11-21_08-54` items 18 to 34.
-4. Judge pass: `2026-11-21_08-54` items 35 to 50.
-5. Judge pass: `2026-11-23_02-45` items 18 to 34.
-6. Judge pass: `2026-11-23_02-45` items 35 to 50.
-7. `2026-11-23_17-32` (50 items): three passes.
-8. `2026-11-26_12-36` (40): three passes.
-9. `2026-11-26_23-42` (45): three passes.
-10. `2026-11-27_05-23` (50): three passes.
-11. `2026-11-27_11-53` (30): two passes.
-12. `2026-11-27_22-53` (41): three passes.
-13. `2026-11-28_04-53` (34): two passes.
-14. `2026-11-28_09-05` (33): two passes.
-15. `2026-11-28_13-58` (23): two passes.
-16. `2026-11-28_19-17` (28): two passes.
-17. `2026-11-29_05-30` (50): three passes.
-18. `2026-11-29_07-03` (29): two passes.
-19. `2026-11-29_10-31` (20): two passes.
-20. `2026-11-29_22-01` (44): three passes.
-21. `2026-12-02_07-42` (50): three passes.
-22. `2026-12-03_12-56` (50): three passes.
-23. `2026-12-03_20-33` (50): three passes.
-24. `2026-12-04_05-15` (31): two passes.
-25. `2026-12-04_14-23` (26): two passes.
-26. `2026-12-05_13-05` (30): two passes.
-27. `2026-12-05_20-20` (17): one pass.
-28. Unharvested subsets of the eight archived reports (23 items; regenerate the
+3. Judge pass: `2026-11-21_08-54` items 18 to 34. <!-- fresh:skip -->
+4. Judge pass: `2026-11-21_08-54` items 35 to 50. <!-- fresh:skip -->
+5. Judge pass: `2026-11-23_02-45` items 18 to 34. <!-- fresh:skip -->
+6. Judge pass: `2026-11-23_02-45` items 35 to 50. <!-- fresh:skip -->
+7. `2026-11-23_17-32` (50 items): three passes. <!-- fresh:skip -->
+8. `2026-11-26_12-36` (40): three passes. <!-- fresh:skip -->
+9. `2026-11-26_23-42` (45): three passes. <!-- fresh:skip -->
+10. `2026-11-27_05-23` (50): three passes. <!-- fresh:skip -->
+11. `2026-11-27_11-53` (30): two passes. <!-- fresh:skip -->
+12. `2026-11-27_22-53` (41): three passes. <!-- fresh:skip -->
+13. `2026-11-28_04-53` (34): two passes. <!-- fresh:skip -->
+14. `2026-11-28_09-05` (33): two passes. <!-- fresh:skip -->
+15. `2026-11-28_13-58` (23): two passes. <!-- fresh:skip -->
+16. `2026-11-28_19-17` (28): two passes. <!-- fresh:skip -->
+17. `2026-11-29_05-30` (50): three passes. <!-- fresh:skip -->
+18. `2026-11-29_07-03` (29): two passes. <!-- fresh:skip -->
+19. `2026-11-29_10-31` (20): two passes. <!-- fresh:skip -->
+20. `2026-11-29_22-01` (44): three passes. <!-- fresh:skip -->
+21. `2026-12-02_07-42` (50): three passes. <!-- fresh:skip -->
+22. `2026-12-03_12-56` (50): three passes. <!-- fresh:skip -->
+23. `2026-12-03_20-33` (50): three passes. <!-- fresh:skip -->
+24. `2026-12-04_05-15` (31): two passes. <!-- fresh:skip -->
+25. `2026-12-04_14-23` (26): two passes. <!-- fresh:skip -->
+26. `2026-12-05_13-05` (30): two passes. <!-- fresh:skip -->
+27. `2026-12-05_20-20` (17): one pass. <!-- fresh:skip -->
+28. Unharvested subsets of the eight archived reports (23 items; regenerate the <!-- fresh:skip -->
     prompts after the token flips).
-29. Strike the four meta items (`2026-12-04_01-15` items 8, 14 and 23;
+29. Strike the four meta items (`2026-12-04_01-15` items 8, 14 and 23; <!-- fresh:skip -->
     `2026-11-13_15-40` item 5) against the records in section a.
-30. Archive every report that reaches zero bare items (19 more brings the
+30. Archive every report that reaches zero bare items (19 more brings the <!-- fresh:skip -->
     cadence count to 12).
-31. Close the smallest harvested rows: the `FoldedEvent` godoc; the cqrs
+31. Close the smallest harvested rows: the `FoldedEvent` godoc; the cqrs <!-- fresh:skip -->
     `doc.go` decision; the dependabot group decision; the stale-branches
     decision.
-32. Close the lint rows: the erraudit triage; the library-policy verdicts; the
+32. Close the lint rows: the erraudit triage; the library-policy verdicts; the <!-- fresh:skip -->
     `encoding/json/v2` hand evaluation in `config/file.go` and `httpx/bind.go`.
-33. Close the release rows: the tidy-stable release-window shape; the
+33. Close the release rows: the tidy-stable release-window shape; the <!-- fresh:skip -->
     claims-guard venue; the tagged-artifact self-test; `scripts/check-api-diff.sh`;
     the proxy-smoke retry.
-34. Close the owner gates: the proxy-resolution pass as the mandatory final
+34. Close the owner gates: the proxy-resolution pass as the mandatory final <!-- fresh:skip -->
     step; the quiet-run ceiling; the watermill filing; the PR expected-red note.
-35. Close the cqrs-lint follow-ups row (eight legs) and the metaengine DLQ
+35. Close the cqrs-lint follow-ups row (eight legs) and the metaengine DLQ <!-- fresh:skip -->
     evaluation.
-36. Close the tooling rows: `scripts/new-module.sh`; the consumer snippet
+36. Close the tooling rows: `scripts/new-module.sh`; the consumer snippet <!-- fresh:skip -->
     fixtures; the home of the four process commitments; the machine Go default;
     systemd `WithStatus`; the cmdguard follow-ups.
-37. Mark the pma ask draft as a duplicate of pma#358 and settle the evidence
+37. Mark the pma ask draft as a duplicate of pma#358 and settle the evidence <!-- fresh:skip -->
     comment (question 2).
-38. Write the `Updated: 2026-12-06` paragraph at the top of `TODO_LIST.md` for
+38. Write the `Updated: 2026-12-06` paragraph at the top of `TODO_LIST.md` for <!-- fresh:skip -->
     the 27 rows.
-39. Record the pre-flight exception next to the rule in `AGENTS.md`.
-40. Copy the ten tools to a durable home outside the cache and point the recipe
+39. Record the pre-flight exception next to the rule in `AGENTS.md`. <!-- fresh:skip -->
+40. Copy the ten tools to a durable home outside the cache and point the recipe <!-- fresh:skip -->
     doc at it.
-41. Point the status index's guard paragraph at the judge pipeline doc.
-42. Re-run `scripts/verify-all.sh`, `todo-check` and `file-size-check` on the
+41. Point the status index's guard paragraph at the judge pipeline doc. <!-- fresh:skip -->
+42. Re-run `scripts/verify-all.sh`, `todo-check` and `file-size-check` on the <!-- fresh:skip -->
     committed tree.
-43. Read the nightly flake and govulncheck runs on `70d4174a0` tomorrow.
-44. Handle the Dependabot wave (20 runs queued at 18:23 on HEAD) once CI is
+43. Read the nightly flake and govulncheck runs on `70d4174a0` tomorrow. <!-- fresh:skip -->
+44. Handle the Dependabot wave (20 runs queued at 18:23 on HEAD) once CI is <!-- fresh:skip -->
     green.
-45. Back up the manager work directory (prompts, verdicts, evidence) to a
+45. Back up the manager work directory (prompts, verdicts, evidence) to a <!-- fresh:skip -->
     durable place.
-46. Carry the parked preset adoption (P1 row) into the next core tag train.
+46. Carry the parked preset adoption (P1 row) into the next core tag train. <!-- fresh:skip -->
 
 ## g) Questions (cannot derive)
 
