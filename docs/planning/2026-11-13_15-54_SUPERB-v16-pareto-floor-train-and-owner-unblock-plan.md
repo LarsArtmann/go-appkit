@@ -1,6 +1,6 @@
 # SUPERB v16 — Pareto Execution Plan: Floor Train, Owner Unblock, and the Full Queue
 
-**Date:** 2026-11-13 15:54 CET · **Type:** comprehensive execution plan (Pareto-ranked, two granularity levels) · **Sources:** `TODO_LIST.md` (rewritten 2026-11-13), `docs/status/2026-11-13_14-43_dedup-to-zero-session.md` §f, `docs/status/2026-11-13_15-39_docs-health-corpus-pass-preset-shutdown-fix-and-brutal-self-review.md` §f, this session's two real findings (preset deadlock, GO-2026-6859).
+**Date:** 2026-11-13 15:54 CET · **Type:** comprehensive execution plan (Pareto-ranked, two granularity levels) · **Sources:** `TODO_LIST.md` (rewritten 2026-11-13), `docs/status/archived/2026-11-13_14-43_dedup-to-zero-session.md` §f, `docs/status/archived/2026-11-13_15-39_docs-health-corpus-pass-preset-shutdown-fix-and-brutal-self-review.md` §f, this session's two real findings (preset deadlock, GO-2026-6859).
 
 > **Method note (Step 0):** every task below was freshness-checked against the
 > TODO rewritten this session and today's two status reports. One stale row was
@@ -256,8 +256,8 @@ flowchart TD
 ## Sources
 
 - `TODO_LIST.md` — rewritten 2026-11-13 (the living source; this plan is a snapshot).
-- `docs/status/2026-11-13_14-43_dedup-to-zero-session.md` §f — the dedup session's 35-item queue (harvested into TODO + this plan).
-- `docs/status/2026-11-13_15-39_docs-health-corpus-pass-preset-shutdown-fix-and-brutal-self-review.md` §f — this pass's queue + the three open owner questions.
+- `docs/status/archived/2026-11-13_14-43_dedup-to-zero-session.md` §f — the dedup session's 35-item queue (harvested into TODO + this plan).
+- `docs/status/archived/2026-11-13_15-39_docs-health-corpus-pass-preset-shutdown-fix-and-brutal-self-review.md` §f — this pass's queue + the three open owner questions.
 - Prior plans: SUPERB v14 (`2026-11-07_04-09`), v15 close-out (`2026-11-08_08-40`) — checked for re-dispatch (Step 0); nothing re-ranked here already shipped.
 - Standing register cross-refs: AGENTS Deferred Register + the TODO P3 watchlist rows.
 

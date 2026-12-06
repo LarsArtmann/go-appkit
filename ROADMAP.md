@@ -180,7 +180,7 @@ calcified keep-out:
 - BuildFlow-repo link-check config: lychee excludes for archived
   dependency-diagram trees (`docs/library-analysis/archive`) so the link
   checker stops re-walking settled diagrams.
-- appshell (the UI composition shell, a design at note v3.2 with no code): raw
+- appshell (the UI composition shell: the module landed unreleased on 2026-12-05 at design note v4.2, see `appshell/README.md`): raw
   ideas from the 2026-12-04 spikes, not commitments: re-check the
   page-scoped-regions trigger once another module must add a tile to a
   page; reconsider a reverse-route table (plugmarket's `routes.Links`); an
@@ -191,3 +191,4 @@ calcified keep-out:
   consumer-side library pin bumps (v1.27.2 to v1.28.0 cost two apps zero
   fixes); per-page and query-value detectors at note v4. Source: `docs/status/2026-12-04_17-45_appshell-design-v3.2-three-spikes-green-hung-writer-and-usage-wall-status-and-next-36.md`
   §f items 29 to 36.
+- appshell migration train (design note section 8): browser-history first (served pages, the cookie theme), then CV (`NavBoost`, the lock state), bank-sync (framed handlers, the kiosk policy), dnsblockd (a second, script-free shell) and webphone (`CSPNoInline`, `ThemePreload`, `NavPartialSwap`); each proves one policy surface. After the first tag: the preset leg (one-call assembly with appkit's own contributors) and the integration E2E legs that pin published tags.

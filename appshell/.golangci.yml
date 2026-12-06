@@ -140,6 +140,10 @@ linters:
             - pkg: github\.com/larsartmann/cqrs-htmx/setup/v4
               desc: setup is NEVER a dependency of appkit — the direction is setup → appkit (SUPERB v4 C3)
         no-appkit-siblings:
+          # lax: everything is allowed unless denied, and an allow entry wins over
+          # a deny entry. Without the mode the allow entry below turns the rule into
+          # an allow list and the standard library itself is rejected (seen 2026-12-05).
+          list-mode: lax
           deny:
             - pkg: github\.com/larsartmann/go-appkit
               desc: appshell imports no sibling module of this repository; the Router interface is structural, so core satisfies it without an import
@@ -158,6 +162,14 @@ linters:
         - ifElseChain
     gomoddirectives:
       replace-local: true
+    # templ-components props embed utils.BaseProps and the library constructs
+    # them with the nested literal everywhere (87 sites at v1.28.0). The
+    # elided embedded-field form that modernize's embedlit suggests hides
+    # which struct a field belongs to, so this module keeps the library's
+    # form (decided 2026-12-05).
+    modernize:
+      disable:
+        - embedlit
     gosec:
       excludes:
         - G304
@@ -169,7 +181,6 @@ linters:
         - anon
         - stdlib
         - generic
-        - github.com/larsartmann/go-codec.Codec # the family codec contract — returning it IS the negotiation battery's interface (otel OTel-API precedent)
         - github.com/a-h/templ.Component # templ's component contract: every frame, region and hook returns it (templ-components precedent)
         - github.com/larsartmann/go-appkit/appshell.Router # MuxRouter returns the registry contract; the interface is the module's own seam
     makezero:
@@ -186,26 +197,6 @@ linters:
           name: exported
         - disabled: true
           name: package-comments
-    # align:false is deliberate: this module's public tag grammar mixes
-    # present/absent keys (required fields carry no default), where tagalign's
-    # align mode (collapse absent keys) and the golines formatter's
-    # realign-tags (pad absent keys) produce incompatible canonical forms.
-    # Sort order (default before env) stays enforced; spacing belongs to the
-    # formatter. Probed 2026-11-06: align:false accepts the golines form and
-    # still flags env-before-default.
-    tagalign:
-      align: false
-    # The battery's documented wire stance (B2): wire tags are snake_case
-    # ("wire tags snake_case (tagliatelle stance)" in the battery spec).
-    # The json default (camel) is diverged deliberately.
-    tagliatelle:
-      case:
-        rules:
-          json: snake
-    testifylint:
-      disable:
-        - go-require
-      enable-all: true
     varnamelen:
       ignore-map-index-ok: true
       ignore-names:
@@ -239,10 +230,10 @@ linters:
         - .WithStack(
         # go-error-family IS the wrapping layer — its constructors are the
         # sanctioned terminal forms (v2.15.0 wrapcheck drift, 2026-11-07).
-        # .WithHTTPStatus( covers the CHAINED builder method: v2.15.0 flags
-        # the chain, v2.14.0 does not — a config sig is version-inert, an
-        # inline nolint would trip nolintlint as unused under v2.14.0 (the
-        # CI fleet-lint red of 2026-11-08).
+        # .WithHTTPStatus( and .WithContext( cover the CHAINED builder methods:
+        # v2.15.0 flags the chain, v2.14.0 does not — a config sig is
+        # version-inert, an inline nolint would trip nolintlint as unused under
+        # v2.14.0 (the CI fleet-lint red of 2026-11-08).
         - Newf(
         - NewRejection(
         - WrapInfrastructuref(
@@ -250,6 +241,7 @@ linters:
         - WrapRejection(
         - WrapRejectionf(
         - .WithHTTPStatus(
+        - .WithContext(
   exclusions:
     generated: lax
     rules:

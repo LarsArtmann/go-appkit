@@ -29,10 +29,10 @@ Module changes live in their module CHANGELOGs' `[Unreleased]` sections (the
   dependency: `github.com/larsartmann/httputil/endpoints v0.1.0`
   (stdlib-only). New codes: `appkit.route_rejected` on the Rejection
   `Handle`/`HandleFunc` return for a pattern the mux refused, and
-  `appkit.endpoints_config_invalid`. Pinned by `endpoints_test.go` (13 tests:
-  listing content including the framework routes, negotiation, Basic Auth,
-  `Guard`, custom path, construction rejections, the raw-mux caveat, and a
-  static guard that no core route bypasses the seam).
+  `appkit.endpoints_config_invalid`. Pinned by `endpoints_test.go` (5 tests:
+  listing content including the framework routes, negotiation, the raw-mux
+  caveat) and `endpoints_wiring_test.go` (8 tests: Basic Auth, `Guard`, custom path,
+  construction rejections, and a static guard that no core route bypasses the seam).
 
 ### Changed
 

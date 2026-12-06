@@ -5,6 +5,15 @@
 > narrows and updates the httputil rows of `docs/research/2026-09-16_larsartmann-ecosystem-deep-dive.html`
 > and the 2026-10-11 sibling audit (newer and narrower wins).
 
+> **⚠ DATED ERRATA 2026-12-06 (post-audit errata — supersedes every "server-seam refactor pending or planned" statement below).**
+> The server-seam refactor SHIPPED as core v0.12.0 on 2026-11-07: `Service` composes on
+> `httputil.Server` through `NewServerListener` and delegates only the server loop (root
+> `CHANGELOG.md` section 0.12.0; AGENTS "Architecture and Control Flow"). That corrects the
+> verdict paragraph, capability row 13 (now fully leveraged), the F1 heading and item (1) of
+> the "use it MORE" list. Still true: CORS and trusted-proxy stay demand-gated battery
+> candidates and compression stays declined; item (3), the otel Recovery delegation, shipped
+> the same day (SUPERB v11).
+
 ## Verdict
 
 **USED — the deepest sibling adoption in the repo, at the latest tag (v1.7.0), but roughly

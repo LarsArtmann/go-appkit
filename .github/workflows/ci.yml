@@ -84,6 +84,7 @@ jobs:
       matrix:
         module: [
           ".",
+          ./appshell,
           ./cqrs,
           ./realtime,
           ./security,
@@ -272,6 +273,25 @@ jobs:
           go-version-file: go.mod
       - name: Check go.mod tidy stability
         run: ./scripts/check-go-tidy-stable.sh
+
+  # Generated templ freshness (2026-12-05): appshell commits the output of
+  # the templ generator (a consumer of a published module cannot run a
+  # generator), so a .templ edit without a regeneration ships stale markup.
+  # The generator is pinned to the version the module graph selects (templ
+  # v0.3.1100 at templ-components v1.28.0); another generator may emit other
+  # code and would fail here for a reason that is not the module's.
+  templ-fresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: appshell/go.mod
+      - name: Regenerate templ files
+        working-directory: appshell
+        run: GOWORK=off go run github.com/a-h/templ/cmd/templ@v0.3.1100 generate
+      - name: The committed files match the generator's output
+        run: git diff --exit-code --stat -- appshell/
 
   # AGENTS deps-table drift guard (found twice 2026-11-03; script 530d71a,
   # pre-tag-wired same day): every Core Dependencies table row must equal the

@@ -39,6 +39,40 @@ to a TODO row purged in a later wave). Suggested direction: an
 generic (DF>=8) so sweeps can re-anchor them before they resurface as
 regressions.
 
+## Note 4 (added 2026-12-06) — `archive` counts struck section f items as open
+
+`docs-gates archive` decides with `len(docsfreshness.ExtractItems(...))` in
+`internal/docsarchive/docsarchive.go` (docs-gates checkout `3ef15eb`, read
+2026-12-05): an item counts as open whether or not it carries a strike. A
+report whose section f is fully struck is therefore never a candidate, while a
+report without section f is, and the verb's banner would claim a green
+`audit-all` for it. Verified with a scratch probe against the verb's own
+extraction (2026-12-05). In go-appkit this blocked the whole archive ritual:
+43 reports were unarchived against a threshold of 15, and the only reports the
+verb could have moved were the three without section f. The ritual ran by hand
+instead (`docs/agents/status-report-judge-pipeline.md`): 15 reports archived
+2026-12-06 after every section f item got a judged verdict.
+
+Suggested direction: let `archive` count only unstruck items (the same closure
+rule freshness applies: `~~` or `<!-- fresh:skip`), and print the count it used
+per report so a refused report names its open items.
+
+## Note 5 (added 2026-12-06) — proposal: a disposition pass as two verbs
+
+The gap behind Note 4 is that nothing between `annotate` and `archive` decides
+an open item. go-appkit now runs that pass by hand and it is generic: a
+read-only judge writes one verdict per item into a TSV (done with a read
+`path:line`, rejected with a source, routed to the OPEN or PARTIAL row that
+owns it, harvested, moot), a validator-applier refuses what it cannot check
+(unknown hash, missing path, closed or wrong target row, quote not in the row)
+and strikes the item in annotate.go's prose shape, and an archive step prepends
+the banner, moves the file, rewrites the index and re-points references. Two
+verbs would make it fleet tooling: `docs-gates disposition <report>` (emit the
+judge prompt and the item list; apply a verdicts TSV with the same validation)
+and an `archive` that honors Note 4. The reference implementation (ten Python
+files, about 1,400 lines) is machine-local until then; the recipe is in the
+go-appkit repo.
+
 ## Provenance
 
 All three observed 2026-11-13 in go-appkit's docs-health full pass (128

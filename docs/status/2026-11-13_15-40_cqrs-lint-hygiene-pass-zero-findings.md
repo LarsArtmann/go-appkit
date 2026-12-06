@@ -190,108 +190,108 @@ measured. Honest near-misses that did NOT rise to fucked-up:
 
 ## f) NEXT — 50 things, impact-ranked (a brainstorm, not a commitment list)
 
-1. Verify tip-CI green on the final pushed commit (session-close ritual; covers
-   this session AND the dedup session's still-unverified run).
-2. Build the mechanical workspace go-cqrs-lite pin-consistency guard (extend
-   `check-pin-drift.sh`; offline+fast; restores the net V006's disable removed).
-3. Add the `.cqrs-lint.json` lockstep guard (diff root vs module disable sets).
-4. Run `buildflow format` / dprint over the new root `.cqrs-lint.json`; resolve any
-   JSONC formatting churn now, not in a later daemon commit.
+1. ~~Verify tip-CI green on the final pushed commit (session-close ritual; covers~~ done — tip-CI verified 43/44 SUCCESS (only the designed ci-preflight red) on final tree 25945b8, run 43456484511 (2026-11-13_19-24_SUPERB-v16-closeout-tip-ci-green-and-honest-gaps.md:11)
+   ~~this session AND the dedup session's still-unverified run).~~
+2. ~~Build the mechanical workspace go-cqrs-lite pin-consistency guard (extend~~ done — scripts/check-pin-drift.sh gained check 2b judging integration go-cqrs-lite pins against the upstream repo, with offline fallback and --self-test (AGENTS.md:143)
+   ~~`check-pin-drift.sh`; offline+fast; restores the net V006's disable removed).~~
+3. ~~Add the `.cqrs-lint.json` lockstep guard (diff root vs module disable sets).~~ routed to AGENTS "cqrs-lint suppression LAW (supersedes the 2026-11-06 directive-shape law" (AGENTS.md:120; judged 2026-12-06)
+4. ~~Run `buildflow format` / dprint over the new root `.cqrs-lint.json`; resolve any~~ done — dprint ran repo-wide green in the 2026-11-21 docs-health audit, covering the new root .cqrs-lint.json (json plugin on, no exclude) (2026-11-21_02-10_docs-health-audit-floor-drift-and-master-ci-red.md:29)
+   ~~JSONC formatting churn now, not in a later daemon commit.~~
 5. Harvest this report's section f into TODO_LIST (docs-health HARVEST — the skill
    mandates it; this list is brainstorm fuel, not entombed).
-6. Run the root module suite (close the dedup session's `testhelpers_test.go`
-   change under a green run).
-7. Fleet-wide `scripts/check-golangci-configs.sh` (cheap belt after touching cqrs's
-   config).
-8. Investigate the 03:24Z govulncheck nightly CI failure (flagged by the dedup
-   session, still open, out of my scope today).
-9. Re-baseline buildflow timings at quiet load; clear the polluted regression
-   table (quiet-run gate per the load-flake protocol).
-10. Fix BuildFlow's cqrs-lint provider (per-module invocation or nearest-config
-    discovery) — the root-cause fix for the scan-scope duality.
-11. File the cqrs-lint upstream feedback batch (six heuristic findings, evidence
-    attached; per-item verify-before-filing source checks first).
-12. File go-structure-linter upstream: strip comments in package-naming validation.
-13. cqrs-lint upstream: scope-aware stale-suppression warnings (or documented
-    two-scope semantics).
-14. Decide on `--fail-on-stale-suppressions` adoption once 13 lands (currently
-    warnings-only; the flag would turn scope artifacts into hard failures).
-15. Opt-in `EventConfig` idempotency knob (durable-store seam the consumer
-    supplies) — structural A016/F007 answer.
-16. Replace `inFlightTracker.Drain`'s 2ms poll with cond/channel-close — structural
-    F009 answer.
-17. Evaluate a metaengine-native DLQ/checkpoint store — structural E023 answer.
-18. ADR: framework-wrapper rule-disable policy (one rationale class, six rules,
-    two JSON files today).
-19. Next cqrs release train: date the accumulated go-cqrs-lite bumps + hygiene
-    pass; integration re-pin ritual + fresh-consumer proxy check ride it.
-20. Check cqrs README for a consumer idempotency recipe
-    (`middleware.CommandIdempotency` via `EventConfig.CommandMiddleware`); add if
-    absent.
-21. Surface the in-memory-only FoldedEvent contract in the struct's godoc (today it
-    lives only in the suppression directive's reason text).
-22. Add cqrs-lint to the guard venue matrix (it rides BuildFlow/CI only today; no
-    pre-tag row exists).
-23. Probe `cqrs-lint baseline` (seen in `explain`) as an alternative mechanism to
-    rule disables for accepted findings — unexplored.
-24. Watch the next dependabot cycle for conflicts with today's manual pin bumps.
-25. Fix or annotate the standing `sse_test.go` scanner.Err() warning (dedup
-    session's file; LSP-visible, lint-invisible).
-26. Sweep gopls `infertypeargs` infos in cqrs tests (8 sites, cosmetic).
-27. Record the scorecard "no delta" ritual note in the CHANGELOG (one line).
-28. AGENTS.md count-truth pass: "twelve standing guards" (Release Ritual step 5)
-    vs the README index's "NINE guards" vs today's actual count — the file
-    disagrees with itself across sections.
-29. rg sweep for other stale suppression citations in LIVING docs (module-details,
-    READMEs, DOMAIN_LANGUAGE) — the archived-report exemption does not extend
-    there.
-30. Home the framework-wrapper policy sentence in `docs/agents/module-details.md`
-    §cqrs (deep content belongs there per the AGENTS.md cap).
-31. Consider a shared dependabot group for go-cqrs-lite modules across workspace
-    go.mods (config-level mitigation for the V006 drift class).
-32. Pin the cqrs-lint binary version used by BuildFlow/CI (today's E014 anchor
-    drift WAS an unpinned-tool upgrade; the same class will recur on the next
-    cqrs-lint release).
-33. Add "re-run both scan scopes after every cqrs-lint upgrade" to the upgrade
-    checklist (rule anchors can move; today's block suppression on FoldedEvent is
-    anchor-dependent too).
-34. Verify the block suppression's resilience: plant a probe that C013/D014 would
-    fire if the block anchor drifts (a canary test like the documentedPins
-    fixture pattern).
-35. Confirm the nightly govulncheck leg passes after today's dependency bumps
-    (ties to 8).
-36. `cqrs-lint doctor` from cqrs/ scope (config resolution proof post-edit —
-    findings already prove it; one-line belt).
-37. Review the integration go.sum diff for hygiene (canonical-verified already;
-    eyeball-only step).
-38. TODO_LIST: check the dedup session's routed P2 floor-train row still resolves
-    (routed-destinations guard passed, but eyeball the row's freshness).
-39. Decide the root config's long-term preset posture (none today; if root-scope
-    F-rules fire later, preset vs per-rule becomes a live decision).
-40. Verify `cqrs-lint`'s "library-framework" preset matches our disable intent —
-    maybe upstream our disable set as a preset improvement.
-41. Update `docs/agents/module-details.md` §cqrs with the two-config lockstep
-    contract (deep-content home for the AGENTS.md pointer).
-42. Ship `scripts/check-cqrs-lint.sh` (both scopes; findings fail, stale warnings
-    tolerated) so local verification matches BuildFlow exactly.
-43. Cross-check FEATURES.md for FoldedEvent wording that could imply
-    serializability (the D014 saga's documentation mirror).
-44. Audit whether any other module needs a `.cqrs-lint.json` (realtime and
-    integration import go-cqrs-lite; neither has a config — root config covers
-    root-scope runs, module rituals would use defaults).
-45. Note in the next train's CHANGELOG that integration pre-adapted the
-    dependency set (the compat story for consumers reading the wave).
-46. Confirm pkg.go.dev cqrs page unaffected (no API change — ritual row, likely
-    skip).
-47. Consider a `doc.go` note in cqrs naming the supported linters (cqrs-lint,
-    golangci config links) for consumer discoverability.
-48. Re-run `check-status-index.sh` after this report lands (index→disk + disk→index
-    guard; born-red-proven guard class).
-49. Sweep `docs/planning/` for the W5-C2 design note's FoldedEvent field list — if
-    it documents `occurredAt time.Time`, the suppression rationale should be
-    mirrored there or the doc marked historical.
-50. Post-push, re-run the full `verify-all.sh` once at quiet load as the standing
-    per-module proof (the documented bar — fleet-lint + CI matrix).
+6. ~~Run the root module suite (close the dedup session's `testhelpers_test.go`~~ done — the root + integration suites ran -race green in the same-day floor-train verify; the testhelpers change closed green under M5 (2026-11-13_19-24_SUPERB-v16-closeout-tip-ci-green-and-honest-gaps.md:13)
+   ~~change under a green run).~~
+7. ~~Fleet-wide `scripts/check-golangci-configs.sh` (cheap belt after touching cqrs's~~ done — the fleet-wide golangci-configs guard ran PASS in the docs-health audit battery, 10/10 offline guards incl. golangci-configs (2026-11-21_02-10_docs-health-audit-floor-drift-and-master-ci-red.md:29)
+   ~~config).~~
+8. ~~Investigate the 03:24Z govulncheck nightly CI failure (flagged by the dedup~~ done — triaged as GO-2026-6859 (net/http@1.27.3, fixed in 1.27.4) and cleared same-day by the floor train (TODO_LIST.md:60)
+   ~~session, still open, out of my scope today).~~
+9. ~~Re-baseline buildflow timings at quiet load; clear the polluted regression~~ routed to TODO_LIST "Machine ops (from the 2026-11-02 12-25 release-train report" (TODO_LIST.md:120; judged 2026-12-06)
+   ~~table (quiet-run gate per the load-flake protocol).~~
+10. ~~Fix BuildFlow's cqrs-lint provider (per-module invocation or nearest-config~~ routed to TODO_LIST "cqrs-lint follow-ups, eight legs" (TODO_LIST.md:130; judged 2026-12-06)
+    ~~discovery) — the root-cause fix for the scan-scope duality.~~
+11. ~~File the cqrs-lint upstream feedback batch (six heuristic findings, evidence~~ routed to TODO_LIST "cqrs-lint follow-ups, eight legs" (TODO_LIST.md:130; judged 2026-12-06)
+    ~~attached; per-item verify-before-filing source checks first).~~
+12. ~~File go-structure-linter upstream: strip comments in package-naming validation.~~ routed to TODO_LIST "go-structure-linter: file the comment-parsing defect upstream" (TODO_LIST.md:136; judged 2026-12-06)
+13. ~~cqrs-lint upstream: scope-aware stale-suppression warnings (or documented~~ done — the two-scope stale-suppression semantics are documented as standing law, warnings-only with zero findings both ways (AGENTS.md:120)
+    ~~two-scope semantics).~~
+14. ~~Decide on `--fail-on-stale-suppressions` adoption once 13 lands (currently~~ routed to TODO_LIST "cqrs-lint follow-ups, eight legs" (TODO_LIST.md:130; judged 2026-12-06)
+    ~~warnings-only; the flag would turn scope artifacts into hard failures).~~
+15. ~~Opt-in `EventConfig` idempotency knob (durable-store seam the consumer~~ routed to TODO_LIST "cqrs: EventConfig opt-ins for event encryption/signing" (TODO_LIST.md:186; judged 2026-12-06)
+    ~~supplies) — structural A016/F007 answer.~~
+16. ~~Replace `inFlightTracker.Drain`'s 2ms poll with cond/channel-close — structural~~ routed to TODO_LIST "cqrs: replace inFlightTracker.Drain's 2ms poll" (TODO_LIST.md:132; judged 2026-12-06)
+    ~~F009 answer.~~
+17. ~~Evaluate a metaengine-native DLQ/checkpoint store — structural E023 answer.~~ routed to TODO_LIST "cqrs: evaluate a metaengine-native DLQ and checkpoint store" (TODO_LIST.md:131; judged 2026-12-06)
+18. ~~ADR: framework-wrapper rule-disable policy (one rationale class, six rules,~~ done — the framework-wrapper rule-disable rationale is durably recorded in module-details section cqrs, the AGENTS suppression law and the cqrs CHANGELOG (docs/agents/module-details.md:373)
+    ~~two JSON files today).~~
+19. ~~Next cqrs release train: date the accumulated go-cqrs-lite bumps + hygiene~~ done — the accumulated go-cqrs-lite bumps + the 2026-11-13 hygiene pass shipped dated as cqrs/v0.10.0 on 2026-11-22; v0.11.0 (2026-12-03) followed with the pin sweep + proxy checks (cqrs/CHANGELOG.md:81)
+    ~~pass; integration re-pin ritual + fresh-consumer proxy check ride it.~~
+20. ~~Check cqrs README for a consumer idempotency recipe~~ routed to TODO_LIST "cqrs: EventConfig opt-ins for event encryption/signing" (TODO_LIST.md:186; judged 2026-12-06)
+    ~~(`middleware.CommandIdempotency` via `EventConfig.CommandMiddleware`); add if~~
+    ~~absent.~~
+21. ~~Surface the in-memory-only FoldedEvent contract in the struct's godoc (today it~~ routed to TODO_LIST "cqrs: say the in-memory-only FoldedEvent contract in the struct godoc" (TODO_LIST.md:133; judged 2026-12-06)
+    ~~lives only in the suppression directive's reason text).~~
+22. ~~Add cqrs-lint to the guard venue matrix (it rides BuildFlow/CI only today; no~~ routed to TODO_LIST "cqrs-lint follow-ups, eight legs" (TODO_LIST.md:130; judged 2026-12-06)
+    ~~pre-tag row exists).~~
+23. ~~Probe `cqrs-lint baseline` (seen in `explain`) as an alternative mechanism to~~ routed to TODO_LIST "cqrs-lint follow-ups, eight legs" (TODO_LIST.md:130; judged 2026-12-06)
+    ~~rule disables for accepted findings — unexplored.~~
+24. ~~Watch the next dependabot cycle for conflicts with today's manual pin bumps.~~ moot — the watched dependabot cycles arrived and were processed — 10 open PRs rebased off the healed base 2026-11-21 as httputil v1.9.0 bumps, no conflict with the 2026-11-13 manual pins recorded (TODO_LIST.md:59)
+25. ~~Fix or annotate the standing `sse_test.go` scanner.Err() warning (dedup~~ done — the scanner.Err() check now exists in cqrs/sse_test.go — fixed, not annotated (cqrs/sse_test.go:194; TODO_LIST.md:119)
+    ~~session's file; LSP-visible, lint-invisible).~~
+26. ~~Sweep gopls `infertypeargs` infos in cqrs tests (8 sites, cosmetic).~~ done — the 5 test-site type args were dropped and the 2 production passthroughs are a recorded deliberate keep (TODO_LIST.md:119; 2026-11-13_14-43_dedup-to-zero-session.md:106)
+27. ~~Record the scorecard "no delta" ritual note in the CHANGELOG (one line).~~ done — the v0.11.0 CHANGELOG entry carries the one-line post-train scorecard note "10/32 relevant modules, Modernity Modern" (cqrs/CHANGELOG.md:34)
+28. ~~AGENTS.md count-truth pass: "twelve standing guards" (Release Ritual step 5)~~ done — guard counts were removed from prose — "the loop in the script IS the list, prose carries no count" (AGENTS.md:145)
+    ~~vs the README index's "NINE guards" vs today's actual count — the file~~
+    ~~disagrees with itself across sections.~~
+29. ~~rg sweep for other stale suppression citations in LIVING docs (module-details,~~ done — the sweep ran 2026-12-06 over the living docs: suppressions are cited only as laws and config disables, no directive citation carries a file line; one stale count is corrected (docs/agents/module-details.md:373) and the three-rule difference between the two configs is recorded (docs/agents/module-details.md:376)
+    ~~READMEs, DOMAIN_LANGUAGE) — the archived-report exemption does not extend~~
+    ~~there.~~
+30. ~~Home the framework-wrapper policy sentence in `docs/agents/module-details.md`~~ done — the framework-wrapper policy sentence is homed in module-details section cqrs — "A/P-series findings on this wrapper ... are by design" (docs/agents/module-details.md:373)
+    ~~§cqrs (deep content belongs there per the AGENTS.md cap).~~
+31. ~~Consider a shared dependabot group for go-cqrs-lite modules across workspace~~ routed to TODO_LIST "dependabot: consider one shared group for the go-cqrs-lite modules" (TODO_LIST.md:134; judged 2026-12-06)
+    ~~go.mods (config-level mitigation for the V006 drift class).~~
+32. ~~Pin the cqrs-lint binary version used by BuildFlow/CI (today's E014 anchor~~ done — cqrs-lint is pinned at v4.21.0 in the CI install leg with the bump ritual documented at the job (.github/workflows/ci.yml:201; TODO_LIST.md:105)
+    ~~drift WAS an unpinned-tool upgrade; the same class will recur on the next~~
+    ~~cqrs-lint release).~~
+33. ~~Add "re-run both scan scopes after every cqrs-lint upgrade" to the upgrade~~ routed to TODO_LIST "cqrs-lint follow-ups, eight legs" (TODO_LIST.md:130; judged 2026-12-06)
+    ~~checklist (rule anchors can move; today's block suppression on FoldedEvent is~~
+    ~~anchor-dependent too).~~
+34. ~~Verify the block suppression's resilience: plant a probe that C013/D014 would~~ routed to TODO_LIST "cqrs-lint follow-ups, eight legs" (TODO_LIST.md:130; judged 2026-12-06)
+    ~~fire if the block anchor drifts (a canary test like the documentedPins~~
+    ~~fixture pattern).~~
+35. ~~Confirm the nightly govulncheck leg passes after today's dependency bumps~~ done — the nightly govulncheck leg was green in the run list and the nightly failures root cause GO-2026-6859 was cleared by the same-day 1.27.4 floor train (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:71)
+    ~~(ties to 8).~~
+36. ~~`cqrs-lint doctor` from cqrs/ scope (config resolution proof post-edit —~~ done — config resolution was proven via cqrs-lint doctor in the session verified list (section h close-out of this report, line 54)
+    ~~findings already prove it; one-line belt).~~
+37. ~~Review the integration go.sum diff for hygiene (canonical-verified already;~~ moot — the session go.sum diff was canonical-verified green at close and the file has since been rewritten under the gosum-canonical and go-tidy-stable guards, so nothing remains to eyeball
+    ~~eyeball-only step).~~
+38. ~~TODO_LIST: check the dedup session's routed P2 floor-train row still resolves~~ done — the routed P2 floor-train row was executed and CLOSED same-day with full verification (TODO_LIST.md:60)
+    ~~(routed-destinations guard passed, but eyeball the row's freshness).~~
+39. ~~Decide the root config's long-term preset posture (none today; if root-scope~~ done — the posture is decided and recorded as the suppression law: root carries disables only, no preset or features (AGENTS.md:120)
+    ~~F-rules fire later, preset vs per-rule becomes a live decision).~~
+40. ~~Verify `cqrs-lint`'s "library-framework" preset matches our disable intent —~~ done — preset intent verified in the living module doc: library-framework disables ALL F-series adoption-coaching rules on this wrapper (docs/agents/module-details.md:373)
+    ~~maybe upstream our disable set as a preset improvement.~~
+41. ~~Update `docs/agents/module-details.md` §cqrs with the two-config lockstep~~ done — the two-config lockstep contract now lives in section cqrs of the module doc (docs/agents/module-details.md:376)
+    ~~contract (deep-content home for the AGENTS.md pointer).~~
+42. ~~Ship `scripts/check-cqrs-lint.sh` (both scopes; findings fail, stale warnings~~ routed to TODO_LIST "cqrs-lint follow-ups, eight legs" (TODO_LIST.md:130; judged 2026-12-06)
+    ~~tolerated) so local verification matches BuildFlow exactly.~~
+43. ~~Cross-check FEATURES.md for FoldedEvent wording that could imply~~ moot — the only FEATURES.md FoldedEvent row (FEATURES.md:112) describes structural consumption by FoldedSignal and implies no serializability, so there is nothing to fix
+    ~~serializability (the D014 saga's documentation mirror).~~
+44. ~~Audit whether any other module needs a `.cqrs-lint.json` (realtime and~~ done — audit settled on disk and in law: only root and cqrs carry configs (integration and realtime have none) because integration E2Es must not inherit the cqrs feature profile (AGENTS.md:120)
+    ~~integration import go-cqrs-lite; neither has a config — root config covers~~
+    ~~root-scope runs, module rituals would use defaults).~~
+45. ~~Note in the next train's CHANGELOG that integration pre-adapted the~~ done — the compat note shipped in the dated v0.10.0 section: integration bumped onto cqrs unreleased go-cqrs-lite set so the next train inherits a proven composition (cqrs/CHANGELOG.md:148)
+    ~~dependency set (the compat story for consumers reading the wave).~~
+46. ~~Confirm pkg.go.dev cqrs page unaffected (no API change — ritual row, likely~~ routed to TODO_LIST "Watchlist refresh (standing; swept" (TODO_LIST.md:191; judged 2026-12-06)
+    ~~skip).~~
+47. ~~Consider a `doc.go` note in cqrs naming the supported linters (cqrs-lint,~~ routed to TODO_LIST "cqrs doc.go: consider a linter note" (TODO_LIST.md:182; judged 2026-12-06)
+    ~~golangci config links) for consumer discoverability.~~
+48. ~~Re-run `check-status-index.sh` after this report lands (index→disk + disk→index~~ done — status-index proven GREEN on origin by the tip CI run on the final pushed tree, after this report landed (2026-11-13_19-24_SUPERB-v16-closeout-tip-ci-green-and-honest-gaps.md:11)
+    ~~guard; born-red-proven guard class).~~
+49. ~~Sweep `docs/planning/` for the W5-C2 design note's FoldedEvent field list — if~~ moot — no docs/planning file documents occurredAt except the later owner-decision memo and the v16 plan, so the W5-C2 design note carries no field list needing the mirrored rationale
+    ~~it documents `occurredAt time.Time`, the suppression rationale should be~~
+    ~~mirrored there or the doc marked historical.~~
+50. ~~Post-push, re-run the full `verify-all.sh` once at quiet load as the standing~~ done — scripts/verify-all.sh ran ALL GREEN (30 PASS / 0 FAIL) in the same-day close-out with tip-CI 43/44 green on the final pushed tree (2026-11-13_19-24_SUPERB-v16-closeout-tip-ci-green-and-honest-gaps.md:13)
+    ~~per-module proof (the documented bar — fleet-lint + CI matrix).~~
 
 ## g) QUESTIONS I CANNOT FIGURE OUT MYSELF
 

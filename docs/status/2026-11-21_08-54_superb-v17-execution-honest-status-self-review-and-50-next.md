@@ -278,25 +278,25 @@ corrects the record.
 
 **Corrections first (my mess):**
 
-1. Rule on Q1, then keep/soften/revert the ruling in all six surfaces (global AGENTS is already on crush-config's origin).
-2. Rule on Q2 for PapDashboard: keep the security pin + core v0.12.0 (their suites pass on it) or revert to v0.10.0 + drop the delegation; then `go mod tidy` there (security is a direct import now) and re-run their FULL suite, diffing the failure set against the pre-change baseline.
-3. Annotate the PapDashboard verdict doc: correct "adds nothing transitively" (core moved v0.10.0→v0.12.0).
-4. Annotate the dnsblockd review header ("not a dependency / zero go-appkit entries") against the new banner.
-5. Run cmdguard's full suite + their lint + website (mdx) build; add the CHANGELOG `[Unreleased]` entry for the taskctl `--output` wiring; decide whether root `taskctl-audit.html` should be gitignored there.
-6. Commit the go-cqrs-lite SKILL.md edit (it sits uncommitted in another session's 77-file tree) — coordinate, don't clobber.
-7. Clean the ~4.3 GB of session scratch in /tmp (`chmod -R u+w` then remove `/tmp/go-appkit-gosum-*`, `/tmp/fresh-sec2`, `/tmp/fresh-sec3`, `/tmp/fresh-consumer-v13`, `/tmp/taskctl`, the pretag logs).
-8. Write an errata appendix on the 08-30 status report (arithmetic + overclaims) — annotate, don't rewrite.
-9. Push the docs-only go-appkit commit `d32d3a3` (TODO_LIST T24 fix) or fold it into the next docs push.
-10. Fix `docs/CAPABILITIES.md` staleness (seams → v0.13.0; refresh the As-of line; add a README pointer) and the design note's "rides the next core tag" line.
+1. ~~Rule on Q1, then keep/soften/revert the ruling in all six surfaces (global AGENTS is already on crush-config's origin).~~ done — Q1 ruled KEEP: the-default ruling IS the owner's 2026-11-21 directive "make go-appkit THE default"; surfaces stay encoded (TODO_LIST.md:97)
+2. ~~Rule on Q2 for PapDashboard: keep the security pin + core v0.12.0 (their suites pass on it) or revert to v0.10.0 + drop the delegation; then `go mod tidy` there (security is a direct import now) and re-run their FULL suite, diffing the failure set against the pre-change baseline.~~ done — Q2 ruled KEEP: PapDashboard go.mod still pins core v0.12.0 + security v0.3.0 (repo:PapDashboard:go.mod:12-13); suite failures diffed as pre-existing (TODO_LIST.md:145)
+3. ~~Annotate the PapDashboard verdict doc: correct "adds nothing transitively" (core moved v0.10.0→v0.12.0).~~ routed to TODO_LIST "Adoption-wave battery-swap recipes (routed 2026-11-06" (TODO_LIST.md:147; judged 2026-12-06)
+4. ~~Annotate the dnsblockd review header ("not a dependency / zero go-appkit entries") against the new banner.~~ done — dnsblockd go-appkit review corrected and re-issued as THIRD EDITION superseding the 2026-11-21 peer banner refresh (dnsblockd checkout, go-appkit.md line 4)
+5. ~~Run cmdguard's full suite + their lint + website (mdx) build; add the CHANGELOG `[Unreleased]` entry for the taskctl `--output` wiring; decide whether root `taskctl-audit.html` should be gitignored there.~~ routed to TODO_LIST "cmdguard follow-ups after the taskctl" (TODO_LIST.md:184; judged 2026-12-06)
+6. ~~Commit the go-cqrs-lite SKILL.md edit (it sits uncommitted in another session's 77-file tree) — coordinate, don't clobber.~~ done — the skill-file fleet-default paragraph landed in go-cqrs-lite (TODO_LIST.md:97) and that file is no longer uncommitted in their tree (git status read)
+7. ~~Clean the ~4.3 GB of session scratch in /tmp (`chmod -R u+w` then remove `/tmp/go-appkit-gosum-*`, `/tmp/fresh-sec2`, `/tmp/fresh-sec3`, `/tmp/fresh-consumer-v13`, `/tmp/taskctl`, the pretag logs).~~ moot — all five named /tmp scratch paths are gone from disk today, so nothing remains to clean or track
+8. ~~Write an errata appendix on the 08-30 status report (arithmetic + overclaims) — annotate, don't rewrite.~~ done — the 08-30 report carries a dated errata section now: the repository count, the every-guard-green overclaim, and the T4 and T3 over-claims (2026-11-21_08-30_superb-v17-full-execution-status.md:51)
+9. ~~Push the docs-only go-appkit commit `d32d3a3` (TODO_LIST T24 fix) or fold it into the next docs push.~~ done at `d32d3a3`
+10. ~~Fix `docs/CAPABILITIES.md` staleness (seams → v0.13.0; refresh the As-of line; add a README pointer) and the design note's "rides the next core tag" line.~~ done — docs/CAPABILITIES.md names both seams as v0.13.0 with a 2026-12-06 As-of line, the README module section points at the capability map, and the listener design note says SHIPPED in core v0.13.0 (docs/CAPABILITIES.md:9; docs/planning/2026-11-21_listener-injection-seam-design-note.md:3)
 
 **Release follow-through:**
-11. Add the 2026-11-21 graduation row to `docs/planning/core-v1-exit-criteria.md` (criterion 1: the v0.12.0→v0.13.0 cycle carried two additions; a fresh additions-empty pair is required before v1.0.0) + sync the TODO v1.0.0 row.
-12. Run the literal ritual step-1 `go doc -all` diff for v0.12.0→v0.13.0 once and file it with the train record (source diff already confirms; close the method gap), then script it (`scripts/check-api-diff.sh`) so it can never be skipped again.
-13. Execute ritual 7(b) as a measured sweep (already measured today): ship or hold-note cqrs's 76-line `[Unreleased]` backlog + 4 code files, realtime's and httpx's un-changelogged code drift, and the eight go.mod-only drifts.
-14. Ritual 7(a): post (or explicitly drop) the lockstep heads-up to cqrs-htmx #43 and PapDashboard #6 — approval-gated.
-15. Annotate the ghost-API TODO row: `security.APIKeyMatches` has its first consumer now (PapDashboard).
-16. Run the docs-gates close-out: verify/annotate the 2026-08-16 storage/v4.7.0 retraction item (audit-all is red), then the status archive ritual (cadence red at 17 unarchived reports).
-17. Add a TODO_LIST header paragraph for this session; update the preset row's gate baseline to point at the 2026-11-21 baseline file.
+11. ~~Add the 2026-11-21 graduation row to `docs/planning/core-v1-exit-criteria.md` (criterion 1: the v0.12.0→v0.13.0 cycle carried two additions; a fresh additions-empty pair is required before v1.0.0) + sync the TODO v1.0.0 row.~~ routed to TODO_LIST "Define v1.0.0 exit criteria for core" (TODO_LIST.md:104; judged 2026-12-06)
+12. ~~Run the literal ritual step-1 `go doc -all` diff for v0.12.0→v0.13.0 once and file it with the train record (source diff already confirms; close the method gap), then script it (`scripts/check-api-diff.sh`) so it can never be skipped again.~~ routed to TODO_LIST "Release ritual step 1: file the" (TODO_LIST.md:53; judged 2026-12-06)
+13. ~~Execute ritual 7(b) as a measured sweep (already measured today): ship or hold-note cqrs's 76-line `[Unreleased]` backlog + 4 code files, realtime's and httpx's un-changelogged code drift, and the eight go.mod-only drifts.~~ done — cqrs [Unreleased] backlog shipped as cqrs/v0.10.0 (cqrs/CHANGELOG.md:81, tag 2026-11-22); realtime/httpx drift hold-noted in [Unreleased] (realtime/CHANGELOG.md:3); go.mod directive drifts swept (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:56)
+14. ~~Ritual 7(a): post (or explicitly drop) the lockstep heads-up to cqrs-htmx #43 and PapDashboard #6 — approval-gated.~~ routed to TODO_LIST "Consumer heads-up for the v0.13.0 seams" (TODO_LIST.md:102; judged 2026-12-06)
+15. ~~Annotate the ghost-API TODO row: `security.APIKeyMatches` has its first consumer now (PapDashboard).~~ routed to TODO_LIST "Ghost-API review: security.APIKeyMatches — DECIDED" (TODO_LIST.md:154; judged 2026-12-06)
+16. ~~Run the docs-gates close-out: verify/annotate the 2026-08-16 storage/v4.7.0 retraction item (audit-all is red), then the status archive ritual (cadence red at 17 unarchived reports).~~ routed to TODO_LIST "Docs-gates hygiene pair (docs-health audit 2026-11-21)" (TODO_LIST.md:124; judged 2026-12-06)
+17. ~~Add a TODO_LIST header paragraph for this session; update the preset row's gate baseline to point at the 2026-11-21 baseline file.~~ routed to TODO_LIST "SUPERB v12 preset spine (routed 2026-11-06" (TODO_LIST.md:97; judged 2026-12-06)
 18. Annotate the v17 plan HTML with per-task verdicts (docs-health ANNOTATE mode) — the fleet convention I skipped.
 19. Verify the thing on :8080 that served the SigNoz UI during my probe — the TODO row says "no live SigNoz instance is known"; if one now exists, the "SigNoz live validation" item unblocks.
 

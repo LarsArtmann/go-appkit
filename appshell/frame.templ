@@ -1,0 +1,68 @@
+package appshell
+
+import (
+	"github.com/larsartmann/templ-components/layout"
+)
+
+// assetView pairs one frozen asset with the request nonce for the document head.
+type assetView struct {
+	asset Asset
+	nonce string
+}
+
+// headAssetsProps carries what the document head loads: the Datastar script, the frozen assets and extra content.
+type headAssetsProps struct {
+	Datastar templ.Component
+	Assets   []assetView
+	Extra    templ.Component
+	Nonce    string
+}
+
+// headAssets renders the Datastar script when set, then every asset in order, then the extra head component when set.
+templ headAssets(p headAssetsProps) {
+	@optional(p.Datastar)
+	for _, asset := range p.Assets {
+		if asset.asset.Kind == AssetScript {
+			<script
+				src={ templ.SafeURL(asset.asset.URL) }
+				if asset.asset.Defer {
+					defer
+				}
+				if asset.asset.Nonced && asset.nonce != "" {
+					nonce={ asset.nonce }
+				}
+			></script>
+		}
+		if asset.asset.Kind == AssetStylesheet {
+			<link
+				rel="stylesheet"
+				href={ templ.SafeURL(asset.asset.URL) }
+				if asset.asset.Nonced && asset.nonce != "" {
+					nonce={ asset.nonce }
+				}
+			/>
+		}
+	}
+	@optional(p.Extra)
+}
+
+// frameProps carries everything one full document render needs: page props, shell props, banner and tail components.
+type frameProps struct {
+	Base   layout.PageProps
+	Shell  layout.AppShellProps
+	Banner templ.Component
+	Tail   []templ.Component
+}
+
+// frame renders the full document: the banner, the app shell and the tail components inside the base layout.
+templ frame(p frameProps) {
+	@layout.Base(p.Base) {
+		if p.Banner != nil {
+			@p.Banner
+		}
+		@layout.AppShell(p.Shell)
+		for _, tail := range p.Tail {
+			@tail
+		}
+	}
+}

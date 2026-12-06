@@ -226,9 +226,12 @@ github.com/larsartmann/templ-components/charts/echarts v1.24.0/go.mod h1:Lb8XHcz
 github.com/larsartmann/templ-components/charts/echarts v1.26.0/go.mod h1:BxuoyBPt67IgPXY73EmdjvW3Jhba5Oy5wbEpLoLre1c=
 github.com/larsartmann/templ-components/charts/echarts v1.27.0/go.mod h1:MX72P5O4y+C19/TCn6mL3AxVWS4LdVxV57CHX6UKFOo=
 github.com/larsartmann/templ-components/charts/echarts v1.27.2/go.mod h1:qslBtSf0oMLrj4iieYYxyPnGHEoypv6oVizjhC+YsFw=
+github.com/larsartmann/templ-components/charts/echarts v1.28.0/go.mod h1:bmrcy6NaD4DSAMw5SGpnK4M+K16VGmTj3sAOM44xxH4=
 github.com/larsartmann/templ-components/datastar v1.24.0/go.mod h1:DwBK5kTpJtURX5B9OU5qtM8vLPhHdeEDNowXkNrQyw8=
 github.com/larsartmann/templ-components/errorpage v1.24.0 h1:2PL6n8CfXgLFGNDnHIR9R49prTFww2WsPXlxeApIs8A=
 github.com/larsartmann/templ-components/errorpage v1.24.0/go.mod h1:KPygTKMXTmffz7CsoIZ9LP1gA2vKPxXcrE5RbR6Q8pQ=
+github.com/larsartmann/templ-components/errorpage v1.28.0 h1:InfjCejMbJJ+GL1MSScaT2qszGlvjr51aI4AQ2g0vyg=
+github.com/larsartmann/templ-components/errorpage v1.28.0/go.mod h1:0AuOvWdUM0mxANlWy+DS6rNzK2tT/pO+wfjWs86uTRY=
 github.com/larsartmann/templ-components/htmx v1.24.0/go.mod h1:upDK88I9Uofj1nQLl4rBQfuSxcOGfI4n9QRXIe5EU1w=
 github.com/larsartmann/templ-components/icons v1.24.0/go.mod h1:Rqs/azV4cokfE/X5sh/joD9qnph8Z1lybcNHKirf5Q0=
 github.com/larsartmann/templ-components/utils v1.24.0/go.mod h1:BURiNlU0euT637JDbo1klsPuJeBQ30flHZs1STunT+w=

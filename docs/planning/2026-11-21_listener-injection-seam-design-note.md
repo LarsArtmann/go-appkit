@@ -1,7 +1,7 @@
 # Design note: the listener-injection seam (`ServiceConfig.Listener`)
 
-**Date:** 2026-11-21 · Status: EXECUTED same session (core [Unreleased], rides the
-next core tag) · Demand: FIRED twice — go-compliance ("appkit core binds TCP only,
+**Date:** 2026-11-21 · Status: EXECUTED same session; SHIPPED in core v0.13.0
+(2026-11-21; status line corrected 2026-12-06) · Demand: FIRED twice — go-compliance ("appkit core binds TCP only,
 `service.go:133-134`") and nsfw-classifier ("grep WithListener: zero hits") name
 the SAME missing seam in their adoption reviews. Plan: SUPERB v17 leg (b),
 `docs/planning/2026-11-21_01_56-SUPERB-v17-the-default-onramp-plan.html` T5/T6.

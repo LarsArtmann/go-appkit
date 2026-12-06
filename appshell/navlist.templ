@@ -1,0 +1,300 @@
+package appshell
+
+import (
+	"strings"
+	"unicode/utf8"
+
+	"github.com/larsartmann/templ-components/icons"
+	"github.com/larsartmann/templ-components/utils"
+)
+
+// ownListOrientation names the layout the own list renders in.
+type ownListOrientation int8
+
+// ownListVertical is the sidebar layout: an aside with brand, grouped rows and footer.
+const ownListVertical ownListOrientation = iota
+
+// ownListHorizontal is the one-line strip layout without groups.
+const ownListHorizontal ownListOrientation = 1
+
+// ownListRail is the icon-only column layout.
+const ownListRail ownListOrientation = 2
+
+// ownRow is one row of the own list with its entry and its resolved badge component.
+type ownRow struct {
+	row   navRow
+	nav   NavEntry
+	badge templ.Component
+}
+
+// ownListProps are the props of the shell's own navigation list.
+type ownListProps struct {
+	ID          string
+	Label       string
+	Class       string
+	Attrs       templ.Attributes
+	Orientation ownListOrientation
+	ContentID   string
+	NavWiring   NavWiring
+	Brand       templ.Component
+	Footer      templ.Component
+	Rows        []ownRow
+}
+
+// ownGroup is one run of consecutive rows with the same section label.
+type ownGroup struct {
+	label string
+	rows  []ownRow
+}
+
+// triggerButtonClass carries the focus and hover classes of the library's hamburger button.
+const triggerButtonClass = "inline-flex items-center justify-center rounded-md p-2 text-gray-400 dark:text-gray-500 " +
+	"hover:bg-gray-100 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-blue-500 " +
+	"dark:focus:ring-blue-400 dark:hover:bg-gray-800 dark:hover:text-gray-300 " + utils.TransitionColors
+
+// triggerOpenLabel is the drawer trigger's accessible label.
+const triggerOpenLabel = "Open navigation"
+
+// ownListAsideClass is the sidebar aside's fixed classes.
+const ownListAsideClass = "flex h-full w-64 flex-col border-e border-[var(--tc-sidebar-border)] " +
+	"bg-[var(--tc-sidebar-bg)]"
+
+// ownListNavClass lays out the sidebar's navigation.
+const ownListNavClass = "flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-2"
+
+// ownListSummaryClass styles a section's summary.
+const ownListSummaryClass = "flex cursor-pointer list-none items-center justify-between rounded-lg px-3 pt-3 pb-1 " +
+	"text-xs font-semibold uppercase tracking-wider text-[var(--tc-sidebar-muted)] " +
+	"hover:text-[var(--tc-sidebar-muted-hover)] [&::-webkit-details-marker]:hidden"
+
+// ownListChevronClass styles the chevron a section's summary shows.
+const ownListChevronClass = "h-3 w-3 shrink-0 text-gray-600 transition-transform duration-200 " +
+	"motion-reduce:transition-none group-open:rotate-180 dark:text-gray-500"
+
+// ownItemClass is a labeled item's fixed classes.
+const ownItemClass = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium " + utils.TransitionColors
+
+// ownItemActiveClass marks the active item.
+const ownItemActiveClass = "bg-blue-600 text-white dark:bg-blue-500"
+
+// ownItemIdleClass styles an inactive item and its hover state.
+const ownItemIdleClass = "text-[var(--tc-sidebar-fg)] hover:bg-[var(--tc-sidebar-item-hover-bg)] " +
+	"hover:text-[var(--tc-sidebar-fg-hover)]"
+
+// ownItemLockMarginClass pushes a locked item's lock icon and badge to the end of the sidebar row.
+const ownItemLockMarginClass = "ms-auto h-3.5 w-3.5 shrink-0 text-[var(--tc-sidebar-muted)]"
+
+// ownItemLockClass sizes a locked item's lock icon without a margin.
+const ownItemLockClass = "h-3.5 w-3.5 shrink-0 text-[var(--tc-sidebar-muted)]"
+
+// ownListStripSlotClass keeps the strip's brand and footer from shrinking.
+const ownListStripSlotClass = "shrink-0"
+
+// ownListRailItemClass is a rail item's fixed classes.
+const ownListRailItemClass = "flex items-center justify-center rounded-lg p-2 text-sm font-medium " +
+	utils.TransitionColors
+
+// triggerButton renders the button that opens the mobile navigation drawer with the given id.
+templ triggerButton(id string) {
+	<button
+		type="button"
+		class={ triggerButtonClass }
+		data-tc-overlay-trigger={ id }
+		aria-controls={ id }
+		aria-expanded="false"
+	>
+		<span class="sr-only">{ triggerOpenLabel }</span>
+		@icons.Icon(icons.Menu, "h-6 w-6")
+	</button>
+}
+
+// ownList renders the shell's own navigation list in the orientation its props name.
+templ ownList(p ownListProps) {
+	if p.Orientation == ownListVertical {
+		<aside
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			class={ utils.Class(ownListAsideClass, p.Class) }
+			aria-label={ ownListSurfaceLabel(p) }
+			{ p.Attrs... }
+		>
+			if p.Brand != nil {
+				<div class="flex items-center gap-2.5 px-4 py-5">@p.Brand</div>
+			}
+			<nav class={ ownListNavClass } aria-label="Sidebar navigation">
+				for _, group := range ownGroups(p.Rows) {
+					if group.label == "" {
+						for _, row := range group.rows {
+							@ownItem(row, p, ownItemLockMarginClass)
+						}
+					} else {
+						<details
+							class="group"
+							if ownGroupHasActive(group) {
+								open
+							}
+						>
+							<summary class={ ownListSummaryClass }>
+								<span>{ group.label }</span>
+								@icons.Icon(icons.ChevronDown, ownListChevronClass)
+							</summary>
+							<div class="flex flex-col gap-0.5">
+								for _, row := range group.rows {
+									@ownItem(row, p, ownItemLockMarginClass)
+								}
+							</div>
+						</details>
+					}
+				}
+			</nav>
+			if p.Footer != nil {
+				<div class="px-4 py-3 text-xs text-gray-500 dark:text-gray-400">@p.Footer</div>
+			}
+		</aside>
+	} else {
+		<nav
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			class={ utils.Class(ownListMobileNavClass(p), p.Class) }
+			aria-label={ ownListSurfaceLabel(p) }
+			{ p.Attrs... }
+		>
+			if p.Brand != nil {
+				<div class={ ownListStripSlotClass }>@p.Brand</div>
+			}
+			if p.Orientation == ownListHorizontal {
+				for _, row := range p.Rows {
+					@ownItem(row, p, ownItemLockClass)
+				}
+			} else {
+				for _, row := range p.Rows {
+					<a
+						href={ templ.SafeURL(row.row.href) }
+						class={ ownListRailItemClass,
+							templ.KV(ownItemActiveClass, row.row.meta.Active),
+							templ.KV(ownItemIdleClass, !row.row.meta.Active) }
+						aria-label={ row.row.label }
+						if row.row.meta.Active {
+							aria-current="page"
+						}
+						{ ownItemHxAttrs(p, row.row.href)... }
+					>
+						if row.row.meta.Icon != "" {
+							@icons.Icon(row.row.meta.Icon, "h-5 w-5 flex-shrink-0")
+						} else {
+							<span class="text-sm font-semibold leading-5">{ railGlyph(row) }</span>
+						}
+					</a>
+				}
+			}
+			if p.Footer != nil {
+				<div class={ ownListStripSlotClass }>@p.Footer</div>
+			}
+		</nav>
+	}
+}
+
+// ownItem renders one labeled row as a link; lockClass is the class of its lock icon.
+templ ownItem(row ownRow, p ownListProps, lockClass string) {
+	<a
+		href={ templ.SafeURL(row.row.href) }
+		class={ ownItemClass,
+			templ.KV(ownItemActiveClass, row.row.meta.Active),
+			templ.KV(ownItemIdleClass, !row.row.meta.Active) }
+		if row.row.meta.Active {
+			aria-current="page"
+		}
+		{ ownItemHxAttrs(p, row.row.href)... }
+	>
+		if row.row.meta.Icon != "" {
+			@icons.Icon(row.row.meta.Icon, "h-5 w-5 flex-shrink-0")
+		}
+		{ row.row.label }
+		if row.row.meta.Locked {
+			@icons.Icon(icons.Lock, lockClass)
+		}
+		@optional(row.badge)
+	</a>
+}
+
+// ownListSurfaceLabel returns the props' label, or the fallback of the props' orientation.
+func ownListSurfaceLabel(p ownListProps) string {
+	if p.Label != "" {
+		return p.Label
+	}
+
+	if p.Orientation == ownListVertical {
+		return "Primary"
+	}
+
+	return "Mobile navigation"
+}
+
+// ownGroups splits the rows into runs of consecutive equal section labels, in row order.
+func ownGroups(rows []ownRow) []ownGroup {
+	groups := make([]ownGroup, 0, len(rows))
+	for _, row := range rows {
+		if count := len(groups); count > 0 && groups[count-1].label == row.row.meta.SectionLabel {
+			groups[count-1].rows = append(groups[count-1].rows, row)
+
+			continue
+		}
+
+		groups = append(groups, ownGroup{label: row.row.meta.SectionLabel, rows: []ownRow{row}})
+	}
+
+	return groups
+}
+
+// ownGroupHasActive reports whether the group holds the active row.
+func ownGroupHasActive(group ownGroup) bool {
+	for _, row := range group.rows {
+		if row.row.meta.Active {
+			return true
+		}
+	}
+
+	return false
+}
+
+// ownListMobileNavClass returns the fixed classes of the strip or the rail navigation.
+func ownListMobileNavClass(p ownListProps) string {
+	if p.Orientation == ownListHorizontal {
+		return "flex items-center gap-1 overflow-x-auto whitespace-nowrap"
+	}
+
+	return "flex flex-col items-center gap-1 overflow-y-auto"
+}
+
+// ownItemHxAttrs returns the htmx attributes a local link carries under NavPartialSwap, else nil.
+func ownItemHxAttrs(p ownListProps, href string) templ.Attributes {
+	if p.NavWiring != NavPartialSwap || !localHref(href) {
+		return nil
+	}
+
+	return templ.Attributes{
+		"hx-get":      href,
+		"hx-push-url": href,
+		"hx-target":   "#" + p.ContentID,
+		"hx-swap":     "outerHTML",
+	}
+}
+
+// localHref reports whether the href is a local path, one that starts with a slash but not with two,
+// because the runtime refuses a cross-origin request and cancels the click of a wired link.
+func localHref(href string) bool {
+	return strings.HasPrefix(href, "/") && !strings.HasPrefix(href, "//")
+}
+
+// railGlyph returns the first character of the row label in upper case, or an empty string.
+func railGlyph(row ownRow) string {
+	if row.row.label == "" {
+		return ""
+	}
+
+	first, _ := utf8.DecodeRuneInString(row.row.label)
+
+	return strings.ToUpper(string(first))
+}

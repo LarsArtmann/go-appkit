@@ -136,26 +136,26 @@ two of its assumptions WRONG and finished the backlog. Corrections:
 
 **P0 — truth and green (1-12)**
 
-1. Correct `AGENTS.md:7` to "go.work floor `go 1.27`; module directives are tidy-stable minimums".
-2. Correct `AGENTS.md:50` ("All 15 go.mods … declare `go 1.27`") to the 4-floor + 11-forced reality, naming tidy as the authority.
-3. Correct `README.md:74-76` and `README.md:495-496` the same way.
-4. Correct the `TODO_LIST.md:89` superseded note ("all 15 … major.minor" is false).
-5. Rewrite the `.buildflow.yml` gvac note: the class is NOT retired; 11 modules sit above the machine toolchain.
-6. Add a design note under `docs/planning/` for the directive policy + belt + tidy-forced exception.
-7. Run `./scripts/verify-all.sh` with lint (sequential) and record the result.
-8. Run `govulncheck ./...` on root/otel/preset/cqrs/integration at the go1.27.4 belt.
-9. Run `./scripts/check-pin-drift.sh`.
-10. Run `./scripts/check-gosum-canonical.sh integration`.
-11. Run `check-dependabot-parity`, `check-workspace-charter`, `check-sse-protocol`, `check-routed-destinations`, `check-golangci-configs`.
-12. Run `go-structure-linter .` and `./scripts/example-smoke.sh`.
+1. ~~Correct `AGENTS.md:7` to "go.work floor `go 1.27`; module directives are tidy-stable minimums".~~ done — AGENTS.md headline corrected to the root go.mod floor + tidy-stable satellite minimums, read on disk (AGENTS.md:7; 2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:44)
+2. ~~Correct `AGENTS.md:50` ("All 15 go.mods … declare `go 1.27`") to the 4-floor + 11-forced reality, naming tidy as the authority.~~ done — AGENTS.md toolchain paragraph now carries the 4-floor + 11-forced reality with tidy as the authority (AGENTS.md:53)
+3. ~~Correct `README.md:74-76` and `README.md:495-496` the same way.~~ done — both README surfaces corrected to floor + dependency-forced minimums (README.md:76; README.md:555)
+4. ~~Correct the `TODO_LIST.md:92` superseded note ("all 15 … major.minor" is false).~~ done — TODO_LIST row 89 stale all-major.minor note corrected in the doc-truth pass; no stale claim string left (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:44)
+5. ~~Rewrite the `.buildflow.yml` gvac note: the class is NOT retired; 11 modules sit above the machine toolchain.~~ done — .buildflow.yml gvac note rewritten: b04fc20 window OPEN, respect_patch_floor stays live (.buildflow.yml:47)
+6. ~~Add a design note under `docs/planning/` for the directive policy + belt + tidy-forced exception.~~ done — policy design note exists and read at docs/planning/2026-11-23_go-directive-floor-policy.md (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:45)
+7. ~~Run `./scripts/verify-all.sh` with lint (sequential) and record the result.~~ done — scripts/verify-all.sh FULL with sequential lint ALL GREEN 15/15, run twice (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:57)
+8. ~~Run `govulncheck ./...` on root/otel/preset/cqrs/integration at the go1.27.4 belt.~~ done — govulncheck spot checks root/otel/preset/cqrs/integration: 5/5 clean, exactly the modules named (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:60)
+9. ~~Run `./scripts/check-pin-drift.sh`.~~ done — check-pin-drift among the 16 standing guards all exit 0, workspace rule fixed to the >= policy (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:58)
+10. ~~Run `./scripts/check-gosum-canonical.sh integration`.~~ done — gosum-canonical integration leg exit 0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:59)
+11. ~~Run `check-dependabot-parity`, `check-workspace-charter`, `check-sse-protocol`, `check-routed-destinations`, `check-golangci-configs`.~~ done — all five named guards (dependabot-parity, workspace-charter, sse-protocol, routed-destinations, golangci-configs) exit 0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:58)
+12. ~~Run `go-structure-linter .` and `./scripts/example-smoke.sh`.~~ done — structure-linter total=0 and example-smoke exit 0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:59)
 
 **P1 — the integration break (13-20)**
 
-13. Confirm in a scratch module that `go-health-dashboard v0.13.3` compiles against `templ v0.3.1100`.
-14. Decide the fix axis: bump dashboard (needs a `health` release) vs raise/remove the integration `templ` pin.
-15. Remove the stale templ-pin comment (references templ-components v1.22.0).
-16. Re-pin integration after the health tag; run its suite `-race`.
-17. Add a TODO row for the templ/dashboard incompatibility with the unblock trigger.
+13. ~~Confirm in a scratch module that `go-health-dashboard v0.13.3` compiles against `templ v0.3.1100`.~~ done — dashboard v0.13.3 proven compiling against templ v0.3.1100, in-tree not scratch; suite -race green local+CI (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:50)
+14. ~~Decide the fix axis: bump dashboard (needs a `health` release) vs raise/remove the integration `templ` pin.~~ done — fix axis decided: MVS-bump dashboard to v0.13.3 in integration without waiting for a health release (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:47)
+15. ~~Remove the stale templ-pin comment (references templ-components v1.22.0).~~ done — stale templ-pin comment replaced with the true pairing story; no templ-components v1.22.0 reference remains (integration/go.mod:48)
+16. ~~Re-pin integration after the health tag; run its suite `-race`.~~ routed to TODO_LIST "health module train — adopt go-health v0.10.0" (TODO_LIST.md:161; judged 2026-12-06)
+17. ~~Add a TODO row for the templ/dashboard incompatibility with the unblock trigger.~~ done — the requested TODO row exists with its unblock trigger, recorded as TODO_LIST +3 rows (TODO_LIST.md:159; 2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:63)
 18. Add a CI note/guard so "integration compiles" is checked where it can be seen early (it is already in the matrix; make the failure message name the held pin).
 19. Re-check `go mod why -m github.com/a-h/templ` after the fix to confirm no `catalog/docserver` surprise.
 20. Verify `go-health` v0.10.x forward-compat claim from TODO_LIST still holds after this fix.

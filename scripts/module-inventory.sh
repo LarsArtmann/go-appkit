@@ -45,13 +45,13 @@ module_dir() {
 tag_pattern() {
 	case "$1" in
 	core) echo "v*" ;;
-	cqrs | otel | flightrecorder | health | realtime | docs | errorpages | security | systemd | config | preset | httpx) echo "$1/v*" ;;
+	cqrs | otel | flightrecorder | health | realtime | docs | errorpages | security | systemd | config | preset | httpx | appshell) echo "$1/v*" ;;
 	frh) echo "flightrecorderhealth/v*" ;;
 	*) return 1 ;;
 	esac
 }
 
-shorts=(core cqrs realtime security otel flightrecorder frh health httpx docs errorpages systemd config preset)
+shorts=(core cqrs realtime security otel flightrecorder frh health httpx docs errorpages systemd config preset appshell)
 
 rows=""
 for short in "${shorts[@]}"; do

@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "threshold": 1,
-  "recordedAt": "2026-11-06T22:38:26.257492599Z",
+  "recordedAt": "2026-12-06T05:58:53.454015731Z",
   "entries": [
     {
       "hash": "046e9eb31c880db3",
@@ -28,12 +28,53 @@
       "tokens": 4
     },
     {
+      "hash": "1c253bf29a49edbf",
+      "files": [
+        "appshell/navlist.templ",
+        "appshell/navview.go",
+        "appshell/render.go"
+      ],
+      "tokens": 3
+    },
+    {
+      "hash": "224b58c8db937aac",
+      "files": [
+        "appshell/navlist.templ",
+        "appshell/navlist.templ"
+      ],
+      "tokens": 2
+    },
+    {
+      "hash": "28503ad334de3167",
+      "files": [
+        "appshell/navlist.templ",
+        "appshell/navlist.templ"
+      ],
+      "tokens": 2
+    },
+    {
       "hash": "350332641a1c2cfc",
       "files": [
         "realtime/handler.go",
         "health/mount.go"
       ],
       "tokens": 2
+    },
+    {
+      "hash": "376cb21d6cc09ca6",
+      "files": [
+        "appshell/mobilenav.templ",
+        "appshell/views.templ"
+      ],
+      "tokens": 2
+    },
+    {
+      "hash": "3ff7f2c7ab2b6d0a",
+      "files": [
+        "appshell/mobilenav.templ",
+        "appshell/mobilenav.templ"
+      ],
+      "tokens": 4
     },
     {
       "hash": "5ccca1191e9c3242",
@@ -44,12 +85,38 @@
       "tokens": 2
     },
     {
-      "hash": "791c7ed6852eb825",
+      "hash": "77f56da083fe11bd",
       "files": [
-        "otel/client.go",
-        "otel/middleware.go"
+        "health/mount.go",
+        "preset/preset.go"
+      ],
+      "tokens": 4
+    },
+    {
+      "hash": "8f9b2065b51e6e98",
+      "files": [
+        "appshell/navlist.templ",
+        "appshell/views.templ",
+        "appshell/views.templ"
+      ],
+      "tokens": 3
+    },
+    {
+      "hash": "95a5beb7f8e19237",
+      "files": [
+        "appshell/mobilenav.templ",
+        "appshell/views.templ"
       ],
       "tokens": 2
+    },
+    {
+      "hash": "a6b06ca5c40238ad",
+      "files": [
+        "appshell/region.templ",
+        "appshell/frame.templ",
+        "appshell/navlist.templ"
+      ],
+      "tokens": 3
     },
     {
       "hash": "b55107c4e5cd74f8",
@@ -60,6 +127,30 @@
         "otel/setup.go"
       ],
       "tokens": 4
+    },
+    {
+      "hash": "b59733dfcd9acf3d",
+      "files": [
+        "appshell/navlist.templ",
+        "appshell/navlist.templ"
+      ],
+      "tokens": 2
+    },
+    {
+      "hash": "d334264ebba8df9e",
+      "files": [
+        "cqrs/audit.go",
+        "otel/diagnostics.go"
+      ],
+      "tokens": 2
+    },
+    {
+      "hash": "e7893cad3440f723",
+      "files": [
+        "appshell/navlist.templ",
+        "appshell/navlist.templ"
+      ],
+      "tokens": 2
     },
     {
       "hash": "f80309c9400bd042",

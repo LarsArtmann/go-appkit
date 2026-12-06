@@ -1,0 +1,93 @@
+# Generator command (2026-12-06, the appshell landing session):
+#   art-dupl . --type-aware -t 1 --rich-text   (gate mode; default test-threshold 30)
+#   art-dupl --sort total-tokens -t 1 .        (user mode; wider set, 21 groups shown)
+# Re-generate with the SAME binary the gate pins: v0.9.1-0.20261017225421-93432fd910fb.
+#
+# Re-baseline of 2026-12-06 (scripts/art-dupl-baseline.json, 19 entries). Both passes
+# were reconciled before the baseline was written:
+#   EXTRACTED (the real clones of appshell):
+#     - mobileRail + mobileStrip, two templates that differed by one token, became one
+#       mobileNav template with a Class field (appshell/mobilenav.templ); the goldens
+#       stayed byte-identical.
+#     - the shared tail of pageMeta and linkMeta (nav entry section and order, then the
+#       section label) became applyNavEntry (appshell/freeze.go).
+#     - earlier in the same landing: the nil-guarded slot renders became @optional(...)
+#       (the optional component), which removed the larger template clones.
+#   BASELINED (10 groups, one to four tokens each, all but three lines inside templ
+#   templates, which art-dupl reads as text): single identifiers in expressions
+#   (ownRow, ownGroup, templ.Attributes, three label constants), the heads of const and
+#   type declarations, a function signature shape, the nil-guard before a bare render
+#   that stays bare because templ turns the newline after a closed if into one space
+#   byte (golden whitespace fidelity), a two-line render call in the drawer and in
+#   mobileNav, and a two-line render loop in two template positions of the own list.
+#   None of these can be extracted without changing the markup or adding a component
+#   per identifier.
+#   The baseline carries 19 entries: the 17 groups listed below plus 2 groups that are
+#   accepted in source by //art-dupl:accept directives (cqrs/audit.go with
+#   otel/diagnostics.go, preset/preset.go with health/mount.go); `art-dupl baseline`
+#   records every group regardless of directives, `art-dupl check` honors the directives.
+#   One entry of the 2026-11-13 baseline (otel/client.go with otel/middleware.go) is no
+#   longer reported and left the baseline.
+#   User mode shows one appshell group that the gate does not, because it pairs a test
+#   file below the gate's test threshold with a source file:
+#     appshell/goldentrace_test.go:147-149 and appshell/href.go:148-150, `if x == "" {`
+#     guards inside loops (continue when empty); accepted as the guard-clause idiom.
+found 2 clones: [low] [type-1] assignment (5 tokens, 11 lines) suggestion: Extract shared assignment or initialization pattern
+  flightrecorder/example/main.go:47-57  | cfg := appkit.DefaultServiceConfig()
+  otel/example/main.go:53-63  | cfg := appkit.DefaultServiceConfig()
+found 3 clones: [low] [type-1] assignment (3 tokens, 6 lines) suggestion: Extract shared assignment or initialization pattern
+  errorpages/example/main.go:27-32  | cfg := appkit.DefaultServiceConfig()
+  example/main.go:33-38  | cfg := appkit.DefaultServiceConfig()
+  systemd/example/main.go:28-33  | cfg := appkit.DefaultServiceConfig()
+found 2 clones: [low] [type-1] assignment (2 tokens, 4 lines) suggestion: Extract shared assignment or initialization pattern
+  otel/exceptions.go:63-66  | span := trace.SpanFromContext(ctx)
+  otel/exceptions.go:77-80  | span := trace.SpanFromContext(ctx)
+found 2 clones: [low] [type-1] assignment (2 tokens, 2 lines) suggestion: Extract shared assignment or initialization pattern
+  flightrecorder/example/main.go:40-41  | demoMaxSnapshots   = 5
+  otel/example/main.go:46-47  | demoMaxSnapshots   = 5
+found 2 clones: [low] [type-1] call (2 tokens, 2 lines) suggestion: Parameterize the component or extract shared markup to a child component
+  appshell/mobilenav.templ:44-45  | @p.List
+  appshell/mobilenav.templ:62-63  | @p.List
+found 2 clones: [low] [type-1] unknown (1 token, 1 line) suggestion: Review and extract common logic
+  flightrecorder/middleware.go:19-19  | MiddlewareOption func(*middlewareConfig)
+  otel/middleware.go:19-19  | MiddlewareOption func(*middlewareConfig)
+found 2 clones: [low] [type-1] unknown (1 token, 1 line) suggestion: Review and extract common logic
+  appshell/navlist.templ:236-236  | ownRow
+  appshell/navlist.templ:292-292  | ownRow
+found 2 clones: [medium] [type-1] conditional (1 token, 3 lines) suggestion: Extract the shared markup block to a child templ component
+  appshell/mobilenav.templ:29-31  | if p.Trigger != nil {
+  appshell/views.templ:79-81  | if p.Trigger != nil {
+found 2 clones: [low] [type-1] expression (1 token, 1 line) suggestion: Extract repeated expression or builder chain
+  appshell/navlist.templ:223-223  | func ownListSurfaceLabel(p ownListProps) string
+  appshell/navlist.templ:263-263  | func ownListMobileNavClass(p ownListProps) string
+found 4 clones: [medium] [type-2] conditional (1 token, 3 lines) suggestion: Consider strategy pattern or early returns
+  otel/setup.go:67-69  | if err != nil {
+  otel/setup.go:72-74  | if err != nil {
+  otel/setup.go:77-79  | if err != nil {
+  otel/setup.go:82-84  | if err != nil {
+found 2 clones: [low] [type-1] unknown (1 token, 1 line) suggestion: Review and extract common logic
+  appshell/navlist.templ:236-236  | ownGroup
+  appshell/navlist.templ:252-252  | ownGroup
+found 2 clones: [low] [type-3] expression (1 token, 2 lines) suggestion: Extract repeated expression or builder chain
+  appshell/mobilenav.templ:9-10  | const mobileRailClass = "lg:hidden print:hidden fixed inset…
+  appshell/views.templ:9-9  | const headerBarRowClass = "flex items-center gap-x-3 gap-y-…
+found 2 clones: [medium] [type-1] loop (1 token, 3 lines) suggestion: Extract the shared markup block to a child templ component
+  appshell/navlist.templ:128-130  | for _, row := range group.rows {
+  appshell/navlist.templ:143-145  | for _, row := range group.rows {
+found 3 clones: [low] [type-3] expression (1 token, 7 lines) suggestion: Extract repeated expression or builder chain
+  appshell/frame.templ:8-11  | type assetView struct {
+  appshell/navlist.templ:12-12  | type ownListOrientation int8
+  appshell/region.templ:4-10  | type regionProps struct {
+found 2 clones: [low] [type-1] unknown (1 token, 1 line) suggestion: Review and extract common logic
+  health/mount.go:14-14  | MountOption func(*mountConfig)
+  realtime/handler.go:30-30  | MountOption func(*mountConfig)
+found 3 clones: [low] [type-2] expression (1 token, 1 line) suggestion: Extract repeated expression or builder chain
+  appshell/navlist.templ:106-106  | triggerOpenLabel
+  appshell/views.templ:112-112  | lockedCardHeading
+  appshell/views.templ:113-113  | lockedCardBody
+found 3 clones: [low] [type-1] expression (1 token, 1 line) suggestion: Extract repeated expression or builder chain
+  appshell/navlist.templ:272-272  | templ.Attributes
+  appshell/navview.go:162-162  | templ.Attributes
+  appshell/render.go:162-162  | templ.Attributes
+
+Detected 1017 clone groups, 17 shown (707 non-actionable, 293 filtered suppressed). [art-dupl v0.9.1-0.20261017225421-93432fd910fb]

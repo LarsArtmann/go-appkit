@@ -1,0 +1,21 @@
+package appshell
+
+// regionProps are the props of a partial answer: the page, the content, the element flag and the out-of-band component.
+type regionProps struct {
+	ContentID string
+	Page      PageMeta
+	Content   templ.Component
+	Element   bool
+	OutOfBand templ.Component
+}
+
+// region renders the partial answer: the content, wrapped in the region element when Element is set,
+// followed by the out-of-band component when it is present.
+templ region(p regionProps) {
+	if p.Element {
+		<div id={ p.ContentID } tabindex="-1" data-page={ p.Page.ID }>@p.Content</div>
+	} else {
+		@p.Content
+	}
+	@optional(p.OutOfBand)
+}
