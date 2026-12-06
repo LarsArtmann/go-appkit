@@ -4,19 +4,19 @@ go 1.27.4
 
 require (
 	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
-	github.com/larsartmann/go-appkit v0.13.1
+	github.com/larsartmann/go-appkit v0.14.0
 	github.com/larsartmann/go-appkit/cqrs v0.11.0
-	github.com/larsartmann/go-appkit/docs v0.3.4
-	github.com/larsartmann/go-appkit/errorpages v0.1.3
-	github.com/larsartmann/go-appkit/flightrecorder v0.2.0
-	github.com/larsartmann/go-appkit/flightrecorderhealth v0.1.7
-	github.com/larsartmann/go-appkit/health v0.3.2
-	github.com/larsartmann/go-appkit/httpx v0.2.0
-	github.com/larsartmann/go-appkit/otel v0.4.0
-	github.com/larsartmann/go-appkit/preset v0.1.1
-	github.com/larsartmann/go-appkit/realtime v0.2.0
-	github.com/larsartmann/go-appkit/security v0.3.0
-	github.com/larsartmann/go-appkit/systemd v0.2.0
+	github.com/larsartmann/go-appkit/docs v0.3.5
+	github.com/larsartmann/go-appkit/errorpages v0.1.4
+	github.com/larsartmann/go-appkit/flightrecorder v0.2.1
+	github.com/larsartmann/go-appkit/flightrecorderhealth v0.1.8
+	github.com/larsartmann/go-appkit/health v0.4.0
+	github.com/larsartmann/go-appkit/httpx v0.3.0
+	github.com/larsartmann/go-appkit/otel v0.4.1
+	github.com/larsartmann/go-appkit/preset v0.1.2
+	github.com/larsartmann/go-appkit/realtime v0.2.1
+	github.com/larsartmann/go-appkit/security v0.3.1
+	github.com/larsartmann/go-appkit/systemd v0.2.1
 	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
 	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.0
