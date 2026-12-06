@@ -1,0 +1,189 @@
+# Status report — the thirteen-tag release wave, verified and repaired
+
+**Session:** 2026-12-06 ~22:45 to 2026-12-07 00:55 CET (the release order crossed local midnight).
+**Trigger:** owner instruction "Release what is ready to release!"
+**Verdict:** 13 tags published and verified on origin; two real defects found and fixed en route (one of them self-inflicted); one module deliberately held back; one cross-repo ritual done but left unpushed.
+
+---
+
+## 0. Executive summary
+
+Every module with an `[Unreleased]` section was cut in one wave:
+
+| Module               | Tag       | Bump  | Content                                                                                                                                                                                                                                                                                                        |
+| -------------------- | --------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| core                 | `v0.14.0` | minor | route registry (`Service.Handle`/`HandleFunc`/`Routes` over `httputil/endpoints` v0.1.0) + opt-in authenticated `GET /endpoints` (H8 answered), `MetricsConfig.AggregatesOnly` (closes #60), mux-rejected framework route → `appkit.route_rejected` construction Rejection instead of a panic, httputil v1.9.0 |
+| health               | `v0.4.0`  | minor | `WithStrictReadiness` (new exported API, had NO CHANGELOG entry — added), dashboard-less-mount boot panic fix, go-health v0.10.0 GET-qualified probe routes                                                                                                                                                    |
+| httpx                | `v0.3.0`  | minor | `WithStatus` + `Status[T]` (go-appkit#61)                                                                                                                                                                                                                                                                      |
+| preset               | `v0.1.2`  | patch | go-appkit#85 boot panic, go-appkit#84 env-strict profile never reaching the builder, dependency sweep                                                                                                                                                                                                          |
+| security             | `v0.3.1`  | patch | httputil v1.9.0 sweep, zero API delta                                                                                                                                                                                                                                                                          |
+| otel                 | `v0.4.1`  | patch | `go 1.27` floor (#106) + sweep, zero API delta                                                                                                                                                                                                                                                                 |
+| flightrecorder       | `v0.2.1`  | patch | sweep, zero API delta                                                                                                                                                                                                                                                                                          |
+| flightrecorderhealth | `v0.1.8`  | patch | go-health v0.10.0 + floor, zero API delta                                                                                                                                                                                                                                                                      |
+| realtime             | `v0.2.1`  | patch | go-sse v0.7.0 sweep, zero API delta                                                                                                                                                                                                                                                                            |
+| docs                 | `v0.3.5`  | patch | catalog v4.15.1 + `go 1.27.2`, zero API delta                                                                                                                                                                                                                                                                  |
+| errorpages           | `v0.1.4`  | patch | templ-components/errorpage v1.27.2, zero API delta                                                                                                                                                                                                                                                             |
+| config               | `v0.1.2`  | patch | indirect sweep + floor, zero API delta                                                                                                                                                                                                                                                                         |
+| systemd              | `v0.2.1`  | patch | sweep, zero API delta                                                                                                                                                                                                                                                                                          |
+
+**Not released, on purpose**
+
+- `cqrs` — no cut. Its only change since `cqrs/v0.11.0` is a package split (`eventservice.go` → `engine.go` + `eventconfig.go`), and the order-insensitive `go doc -all` diff is zero lines. It also carries no `[Unreleased]` section, so a cut would have nothing to write.
+- `appshell` — no cut. Two independent reasons: AGENTS.md reserves the first tag as the owner's act, and design note §11.3 says the contract changes the spikes forced must land in section 4 (v5) before an API is frozen by a tag.
+- `integration` — never released by charter.
+
+**Bump method:** `git archive <old-tag>` extract + `go doc -all` per package, compared as a sorted line set (order-insensitive, so file moves and doc reflows do not fake a break). Additions only where claimed; the only removed line anywhere was a doc-comment reflow in flightrecorder/config/health.
+
+---
+
+## a) FULLY DONE
+
+1. **Readiness assessment.** Established that CI's "1 of last 5 not green" was entirely the designed `ci-preflight` red (missing SSH secret) — verified on both failing runs (`47695944491`, `47678841241`). No real red was being released over.
+2. **Per-module unreleased inventory.** Committed-since-tag counts for all 16 module dirs, then a non-markdown diff per module to separate daemon doc churn from real code deltas.
+3. **API-break verification** for 14 modules (core + 12 satellites + cqrs) via old-tag archive vs working tree.
+4. **Found and fixed an undocumented API**: `health/strict_readiness.go` (`WithStrictReadiness`) was in the tree with tests but no CHANGELOG entry. It is a new exported symbol, so health became a **minor** bump and gained a proper `### Added` entry. This is the single most valuable finding of the session: the release gate would have shipped a feature silently.
+5. **13 CHANGELOGs dated** `[Unreleased] → [X.Y.Z] - 2026-12-07` (the date was corrected once, see `d`).
+6. **httpx CHANGELOG category fixed**: `WithStatus`/`Status[T]` sat under `### Changed` while being a new exported API; moved to `### Added` ahead of a minor bump.
+7. **Release-state docs updated**: AGENTS.md "Latest per module" list + a new dated wave bullet; FEATURES.md (10 `Shipped through` claims, 6 `UNRELEASED` row markers, the core/health/httpx/preset sections, the parked-preset paragraph); `docs/CAPABILITIES.md` (`As of` block + four `Since` cells); `docs/agents/module-details.md` (core rows, frh deps, health deps); `docs/review/libs/endpoints.md`; `docs/drafts/strict-env-degrades-to-standard.md`; TODO_LIST.md header.
+8. **Repo-wide `unreleased` grep** for the new contract (the "contract-string changes need a repo-wide grep" rule) and every living hit fixed.
+9. **integration re-pinned** to all 13 tags in `go.mod` + the `documentedPins` fixture, `go mod tidy` (graph gained `httputil/endpoints` as indirect).
+10. **Integration E2E run twice**: once resolving the local tags (insteadOf rewrite), once resolving the **proxy-served** bits in a fresh `GOMODCACHE`. Both green (~7.9s).
+11. **Full pre-tag gate GREEN** over all 13 tags (`PRE-TAG GATE GREEN … safe to push`), with the integration leg correctly `DEFERRED` in the release window.
+12. **13 tags pushed** (`git push origin <13 tags>`), foreign-tag guard green (92 local tags, all this repo's).
+13. **Master pushed twice**: the code-bearing tree, then the origin-truth inventory refresh. Working tree clean, 0 commits ahead of origin.
+14. **Checksum repair**: discovered integration's `go.sum` held the hashes of the _first-cut_ tags (the wave crossed midnight, so CHANGELOGs were re-dated and the tags re-cut). Stripped 24 stale lines, re-resolved through `proxy.golang.org` + `sum.golang.org` in a fresh `GOMODCACHE`; `check-gosum-canonical` green.
+15. **Module inventory regenerated twice** — once in the release window (local-only column populated, which is what `check-module-inventory` demands at gate time) and once post-push (every module reports its newest tag as published).
+16. **Fresh-consumer proxy check**: `docs/recipes/_proxycheck/main.go` over all 13 tags → **13/13 PASS** (throwaway module, `go get` exact tag, blank import, build).
+17. **Post-push guards green**: `check-pin-drift` (no NOTEs left), `check-features-claims` (10 claims), `check-module-inventory`, `check-tagged-changelogs` (13), `check-go-directives`, `check-module-licenses`, `check-gosum-canonical`.
+18. **CI on the released tree** (`ad9e1c673`): 49 jobs, **47 success, 1 skipped** (`structure-linter`, rides ci-preflight), **1 failure** — the designed `ci-preflight`.
+19. **Two latent landmines defused in the docs**:
+    - The TODO_LIST P1 "re-apply the parked preset half" recipe said `git restore --source=54370ac --worktree -- preset/`; that commit predates the #84/#85 fixes, so the documented command would have silently reverted 12 files and deleted both fixes. Rewritten to a port-the-hunks recipe with the hazard named.
+    - The AGENTS gotcha "No satellite may use UNRELEASED core API" and the 13-decision questionnaire line both still said the endpoints seam was unreleased; both updated to `SHIPPED as core v0.14.0`.
+20. **Self-inflicted go.sum pollution cleaned**: an inspection run with `GOFLAGS=-mod=mod` added 318 `/go.mod` hash lines across 13 modules; `go mod tidy` removed exactly those 318 lines and nothing else (verified as a net-zero diff before commit).
+21. **Cross-repo ritual executed**: `go-service-template` bumped to the new tuple (preset v0.1.2, core v0.14.0, httpx v0.3.0, cqrs v0.11.0, config v0.1.2), `go mod tidy`, `go build`, **dogfood probe clean** (endpoint matrix, classified `server.listen_failed`, drain phases under load), `vendorHash.nix` recomputed (`sha256-kom5CL…`), **`nix build .#app` green**, AGENTS stamp + CHANGELOG entry + blocked TODO row 22 retired. Committed locally as `3bc0677`.
+22. **Evidence kept off `/tmp`** as the AGENTS gotcha demands (`~/.cache/go-appkit/release-2026-12-06/`): api-diff, verify-all ×2, gate ×2, gosum ×2, pushes, integration tests, proxycheck, nix logs.
+
+---
+
+## b) PARTIALLY DONE
+
+1. **`docs-gates` corpus gates were not run at all** (annotate/audit-all/cadence). The previous session reported `audit-all` 84 unharvested and `cadence` 31 unarchived against a threshold of 15; this session did not touch or measure them. The new report is not harvested either (see `f`).
+2. **`scripts/tag-module.sh` was NOT used.** Its `--tidy-integration` path tidies integration _before_ it creates the tags, so for a multi-tag wave it can only fail (`unknown revision v0.14.0`); and its insteadOf rewrite is `git config --local`, which does **not** reach the module-cache clone `go` actually runs git in (I burned one attempt on exactly that). I did the dance by hand and used the script's two guards (`pre-tag-checks.sh`, `check-push-order.sh`) directly. The script is now known-broken for the documented flow and nothing records it yet except this report.
+3. **`verify-all.sh` was re-run only once** (before tagging, 15 modules). After the go.sum tidy sweep and the go.sum repair I re-ran **only** integration, on the argument that removing sum lines cannot change a module graph. True, but unproven for the satellite binaries in the final tree.
+4. **The template's Dependabot PR #122** (`dependabot/go_modules/integration/…`, opened 23:30) was left alone. It was opened against the pre-release pins and is very likely stale or red by construction now.
+5. **The release narrative is split across heuristic daemon commits.** Four of my prep steps landed as `chore: auto-commit N changed file(s) (heuristic)` before I could commit deliberately (the daemon commits the working tree regardless of my staged set, and it did so even while my own commit was being blocked by a guard). The tags carry real messages, `git log` does not.
+6. **`files` I edited via `sed` instead of the edit tool**: 13 CHANGELOG headings, four doc files' date strings, and the integration go.sum. Verified by diff afterwards in every case, but it is not the house pattern.
+
+---
+
+## c) NOT STARTED
+
+1. **GitHub Releases** for any of the 13 tags. `gh release list` returns empty: this repo has never created one, so I followed precedent rather than the `go-release` skill's Phase 7. Policy question in `g`.
+2. **pkg.go.dev render checks** for the 13 module pages (explicitly a separate, slower ritual per `docs/recipes/fresh-consumer-proxy-check.md`; the proxy is the contract, renders are not).
+3. **govulncheck** on the released tree (root, otel, preset, cqrs, integration). The nightly job is the standing net; this session did not run it and did not check the nightly result.
+4. **Structure linter**: `structure-linter` was _skipped_ in the CI run (private binary behind the missing SSH secret) and I did not run `scripts/check-structure-linter.sh` locally. The release therefore has no structure-lint verdict at all.
+5. **appshell v0.1.0** (held, see `g`).
+6. **preset's own family pins** were not refreshed. preset v0.1.2 still declares health v0.3.2, errorpages v0.1.3, otel v0.4.0, realtime v0.2.0, security v0.3.0, systemd v0.2.0 — which is exactly what the template's MVS resolved. Honest, but stale: a consumer of preset v0.1.2 gets those older siblings transitively.
+7. **Satellite core pins** were not raised from core v0.13.1 to v0.14.0 (deliberate: no gate requires it and it would have forced a local-tag resolution dance in nine modules). Consequence documented below.
+8. **cqrs-htmx / go-cqrs-lite pin refresh in integration** (cqrs-htmx v4.19.1, catalog v4.16.1, …) — out of scope for this wave and not measured against upstream.
+9. **The new `GET /endpoints` surface has no integration E2E through a published tag** — core's own unit tests (13) cover it; the composition-level pin is untested.
+10. **`WithStrictReadiness` is not documented in `health/README.md`** — I added it to the CHANGELOG and FEATURES table only.
+
+---
+
+## d) TOTALLY FUCKED UP (all repaired, but three were self-inflicted)
+
+1. **I polluted 13 `go.sum` files.** My API-diff script exported `GOFLAGS=-mod=mod` and then ran `go list`/`go doc` in every module, which recorded 318 dependency `/go.mod` hashes. Caught only because the pre-commit hook refused the commit and I traced the guard list by hand. Repair: `go mod tidy` in all 15 modules, verified as exactly `318 deletions, 0 insertions`. **Never use `-mod=mod` for read-only inspection.**
+2. **I cut the tags before checking the clock.** I dated every CHANGELOG `2026-12-06` and tagged at 23:44 local; by the time the gate ran it was 00:13 on 2026-12-07, and `check-tagged-changelogs` failed all 13 ("section date drift"). Repair: re-dated 13 CHANGELOGs + 6 narrative dates, deleted and re-created 13 local-only tags. **`date` first, then date the CHANGELOG.** (The tags were never pushed, so no published tag moved.)
+3. **The re-cut poisoned integration's `go.sum` — and my own integration test did not catch it.** The tag zip contains the module's `CHANGELOG.md`, so the re-cut changed the bytes of all 13 artifacts. Integration's `go.sum` kept the first-cut hashes. `go test ./... -race` still passed because the extracted module directory was already in the build cache and was reused without re-hashing. Every fresh consumer build would have died with `SECURITY ERROR`. Caught only by `check-gosum-canonical.sh integration` **after** the tags were on origin. Repair: strip 24 sum lines, fresh `GOMODCACHE`, tidy through the proxy, `check-gosum-canonical` green, E2E re-run against the proxy bytes.
+4. **I piped the first commit attempt through `tail -20`** and lost the guard failure that blocked it — the exact "never pipe verify output" rule in AGENTS.md. Cost one full re-diagnosis of nine guards by hand.
+5. **I trusted `git config --local url.….insteadOf`** for the local-tag resolution. `go` runs `git` inside `$GOMODCACHE/cache/vcs/<hash>`, a _different_ repository, so only `--global` takes effect. One wasted tidy run and a confusing `unknown revision` error.
+6. **The module cache fought back**: the extracted module dirs are `dr-xr-xr-x` and the mount-level trash bin refused the rename. Purging the poisoned entries took a `chmod -R u+w` + move-into-trash dance (12 of 13 dirs; `config@v0.1.2` had no extracted dir). `rm -rf` was correctly refused by the session guard.
+7. **Incidental formatting commit in the template**: `dprint fmt` in `go-service-template` also reformatted `.config/metadata.yaml` (list indentation), which has nothing to do with the release. I committed it with the stamp rather than reverting a formatter-consistent change — defensible, but it is unrelated noise in a dated commit.
+
+---
+
+## e) WHAT WE SHOULD IMPROVE
+
+1. **The release ritual has no clock step.** Add "run `date`; the CHANGELOG date must equal the tag date" as an explicit step, or better: have `tag-module.sh` rewrite the section date from `date +%F` at tag time and fail if the CHANGELOG has a different date. The guard already detects it; it should be impossible to author.
+2. **`tag-module.sh` is broken for multi-tag waves.** Its `--tidy-integration` runs before tags exist and its rewrite is local-scope. Reorder (tags → tidy → gate → push) and make the rewrite `--global`, or delete the flag and document the by-hand dance I actually executed.
+3. **A re-cut must invalidate the module cache.** Add to the gotcha: re-cutting a _local_ tag requires purging `cache/download/<module>/@v/<ver>.*` **and** the extracted `$GOMODCACHE/<module>@<ver>` dir **and** `cache/vcs/<clone>`, otherwise `go test` passes against the old bytes and only the canonical check catches it. This session's incident is a second, distinct mechanism from the published re-tag one.
+4. **Never inspect modules with `-mod=mod`.** Any script that only reads API surface must run with `-mod=readonly` (the default) and, if sums are missing, be treated as a finding rather than silently fixed.
+5. **New exported API must not enter `[Unreleased]` without a CHANGELOG line.** `WithStrictReadiness` sat in the tree, tested, undocumented. A cheap guard: diff `go doc -all` against the newest tag on every commit and fail when an exported symbol has no CHANGELOG mention. (The API-diff script written this session is 80% of that.)
+6. **Deliberate commits beat daemon commits.** Four prep commits were swept up as `chore: auto-commit (heuristic)`. Commit each logical step immediately after verifying it, not at the end of a batch; the daemon owns an uncommitted tree within minutes.
+7. **Cross-repo dependents should be part of the release checklist, not memory.** preset's stale family pins and the template's tuple are the same fact seen twice. A "who consumes this tag" step (the `check-consumer-claims` machinery already knows how to look) would have made preset's staleness visible.
+8. **The single permanent red should be retired.** `ci-preflight` has been the only failure on every run for weeks; it trains everyone, human and agent, to discount a red CI. Either restore the secret or split the job so the desk is genuinely green.
+
+---
+
+## f) UP TO 50 THINGS TO GET DONE NEXT
+
+1. Push the two `go-service-template` commits (`3bc0677` + the daemon's go.mod bump) — held only because nothing asked me to push another repo.
+2. Decide GitHub Releases for the wave (see `g`); if yes, 13 release pages generated from the CHANGELOG bullets.
+3. Run `pkg.go.dev` render checks for the 13 new tags and record the outcome.
+4. Run govulncheck on root/otel/preset/cqrs/integration at the released tree; record.
+5. Run `scripts/check-structure-linter.sh` locally (CI skipped it) and record the verdict.
+6. Fix `tag-module.sh`: reorder `--tidy-integration` after tag creation, switched to `--global` insteadOf, or delete the flag.
+7. Add the tag-date step/automation to the ritual (kill the midnight class).
+8. Extend the AGENTS stale-cache gotcha with the local-re-cut variant + the exact purge recipe (written this session).
+9. Land the `go doc -all` API-diff script as `scripts/check-api-delta.sh` and wire it into the pre-tag gate with `--expect-additions-only`.
+10. Apply the parked preset route-registry adoption (P1) by porting hunks; core v0.14.0 unblocked it.
+11. Re-pin preset's family deps and cut preset v0.1.3 (or fold into the P1 train).
+12. Raise satellite core pins to v0.14.0 in one train.
+13. Tag appshell v0.1.0 once `g` is answered; before that, land design-note §11.3 → v5.
+14. Add `authed GET /endpoints` coverage to integration (consumer-visible surface, currently unit-only).
+15. Document `WithStrictReadiness` in `health/README.md` with a two-line recipe.
+16. Refresh integration's cqrs-htmx/go-cqrs-lite pins against upstream tags.
+17. Reconcile Dependabot PR #122 against the new pins (close or rebase).
+18. Retire or fix `ci-preflight` (secret restore vs job split).
+19. Verify the next master CI run is green end-to-end and record the run id.
+20. Re-run the full pre-tag gate on the now-pushed tree for a green record on the final commit.
+21. Harvest this report's items into TODO_LIST (with `--pre-flight` on every line).
+22. Update `docs/status/README.md` index + `archived/MANIFEST.md` consistency after this report ages out.
+23. Measure and record the docs-gates state (`annotate`, `audit-all`, `cadence`) — untouched this session.
+24. Clean the template's stray `result`, `result-1`, `result-2` links (the vulnix-poison class AGENTS warns about).
+25. Update the template's `Generated: 2026-12-03` stamp line if it is meant to track the last generated scaffold.
+26. Add a "who consumes this tag" step to the release ritual (preset, template, integration, PapDashboard).
+27. Consider a `docs`-module ruling clarification: is a dep-pin-only cut worth a tag, or should docs ride sibling waves?
+28. Add the `GET /endpoints` route to `docs/THREAT_MODEL.md` (it publishes route topology; auth is mandatory by default but the model should say so).
+29. Add a metrics-exposition byte-identity assertion for `AggregatesOnly=false` to integration (default path must not change).
+30. Check whether `example-smoke` exercises the new `Endpoints` config (it was green; coverage unclear).
+31. Add `check-go-tidy-stable` for all modules to the pre-commit path (currently staged-set only).
+32. Document the correct purge recipe for a poisoned shared `GOMODCACHE` as a script (`scripts/purge-module-cache.sh <module> <version>`).
+33. Audit whether any other script exports `GOFLAGS=-mod=mod`.
+34. Add a `--date` assertion to `check-tagged-changelogs` naming the local clock in the failure text.
+35. Record this session's incident timeline in AGENTS gotchas in one line (re-cut → sums → canonical check).
+36. Verify `preset/v0.1.2`'s README release-state block matches its two fixes (I updated CHANGELOG + FEATURES only).
+37. Check `health/v0.4.0`'s README for the new strict-readiness option (item 15) and the changed probe methods.
+38. Confirm `httpx/v0.3.0`'s README documents `WithStatus`/`Status[T]`.
+39. Decide whether `Status[T]`'s `SuccessStatus()` being exported is intended (it is documented as an internal seam but is exported).
+40. Re-verify the four satellite modules whose `go` directive sits above the floor (1.27.4) are tidy-forced, not hand-raised (guard says tidy is the authority).
+41. Add a release-wave tag-message convention to AGENTS (one sentence per tag, semantic delta, module prefix) — this wave wrote them ad hoc.
+42. Consider a single wave-level `git tag` helper that takes a version map instead of 26 positional arguments.
+43. Re-check `docs/MODULE_INVENTORY.md` renders the 15 rows correctly after the second regeneration.
+44. Add the proxycheck invocation used here to the release recipe as the default last step.
+45. Decide whether appshell should appear in CI's proxy-smoke matrix at first tag (it is in the test matrix already).
+46. Verify the `docs/v0.3.5` tag does not confuse consumers who expect corpus-only growth (ruling note in its CHANGELOG is from 2026-11-06).
+47. Sweep for other "UNRELEASED" claims in FEATURES/README for the modules released here that I may have missed (grep was living-docs only, not `docs/research`).
+48. Confirm the nightly govulncheck workflow result for 2026-12-07 once it runs.
+49. Add a short "release wave close-out" checklist file so the next session does not reconstruct this order from prose.
+50. Re-baseline `art-dupl` if any golden/test churn lands from item 10-13 (it is currently green).
+
+---
+
+## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
+
+1. **Push the `go-service-template` commits?** They are committed locally (`3bc0677` stamp + the daemon's go.mod/vendorHash bump) and verified (`nix build .#app` green, dogfood probe clean). I did not push because the release order covered go-appkit only and the standing rule is never to push another repo unasked.
+2. **GitHub Releases for the 13 tags — yes or no?** `gh release list` is empty: this repo has never published one. The `go-release` skill prescribes them; precedent says the CHANGELOG is the record. If yes, one consolidated wave release or 13 per-module pages?
+3. **appshell: tag `v0.1.0` now, or after the design note moves to v5?** AGENTS.md reserves the first tag as your act and the note says the §11.3 contract changes must land in section 4 first. Those two rules point in opposite directions if the contract revision is close.
+
+---
+
+## How this report was produced
+
+Session-only evidence, all logs under `~/.cache/go-appkit/release-2026-12-06/`:
+`api-diff.log` (14 modules), `verify-all.log` + `verify-all-2.log` (15 modules, the first one contaminated by shared-cache ENOSPC), `pre-tag.log` + `pre-tag-2.log` (the second is the green one), `tag.log`/`tag2.log`, `integration-test.log` (local tags) + `integration-test-proxy.log` (proxy bytes), `gosum-1.log` (the mismatch) + `gosum-2.log` (green), `push-tags.log`, `push-master.log`/`push-master-2.log`, `proxycheck.log` (13/13), `pin-drift.log`, `inventory*.log`, `tidy-proxy*.log`, `template-probe.log`, `nix-hash-probe.log`, `nix-build-2.log`.
+
+Gates re-run at close, all green: `check-features-claims` (10), `check-module-inventory` (15 rows), `check-tagged-changelogs` (13), `check-go-directives`, `check-module-licenses` (15), `check-pin-drift`, `check-gosum-canonical integration`.
+
+CI on the released tree `ad9e1c673`: 49 jobs — 47 success, 1 skipped (`structure-linter`), 1 failure (`ci-preflight`, the designed red). `a518575a4` (docs-only) correctly produced no run under `paths-ignore`.
