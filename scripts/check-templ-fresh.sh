@@ -16,7 +16,7 @@
 #
 # Usage:
 #   scripts/check-templ-fresh.sh              # every module that tracks *.templ
-#   scripts/check-templ-fresh.sh --self-test  # prove the green and the born-red leg
+#   scripts/check-templ-fresh.sh --self-test  # prove the green leg and the two born-red legs
 #
 # The generator version is the `github.com/a-h/templ` require of the module
 # that owns the templates, never the machine's templ CLI. The templates are

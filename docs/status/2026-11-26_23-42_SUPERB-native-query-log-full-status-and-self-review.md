@@ -237,39 +237,39 @@ Not mine, but true and relevant to "is master green":
     ~~`#check-test-runtime`, repo-level cqrs-lint.~~
 17. ~~Rebase onto master (the other session is active), fast-forward, push~~ done — the branch was rebased twice and fast-forward-pushed to go-cqrs-lite master as 9e1c62d7f..9d5d3014c, which resolves in that checkout (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:53)
     ~~(question 2).~~
-18. Owner ruling on the `system` surface (question 1).
-19. Tag wave: `query/v4` minor, `system/v4` minor (the `DomainConfig` field),
-    `sqliteengine/v4` patch, so consumers can re-pin.
-20. go-appkit re-pin, then `EventService.TrimQueryLogBefore` and
-    `TrimCommandLogBefore` (or the `System` methods if ruled), verified end to
-    end on the new extractor.
-21. cqrs-htmx re-pin: `query.WithClientID` instead of the string-keyed custom
-    entry; dashboardui reads `query.MetadataKeyClientID`.
+18. ~~Owner ruling on the `system` surface (question 1).~~ done — ruled in effect: System.TrimQueryLogBefore/TrimCommandLogBefore shipped on go-cqrs-lite origin master with the surface ratchet raised (2026-12-02_07-42_SUPERB-native-query-log-ninth-pass-release-wave-started-status-and-next-50.md:17)
+19. ~~Tag wave: `query/v4` minor, `system/v4` minor (the `DomainConfig` field),~~ done — the go-cqrs-lite tag wave is complete and on origin: all four tags published, incl. query/v4 v4.11.0, system/v4 v4.20.0, sqliteengine v4.10.0 (2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:11)
+    ~~`sqliteengine/v4` patch, so consumers can re-pin.~~
+20. ~~go-appkit re-pin, then `EventService.TrimQueryLogBefore` and~~ done — cqrs re-pinned onto the four tags; EventService.TrimQueryLogBefore/TrimCommandLogBefore shipped in cqrs v0.11.0 with the integration E2E green (cqrs/CHANGELOG.md:44)
+    ~~`TrimCommandLogBefore` (or the `System` methods if ruled), verified end to~~
+    ~~end on the new extractor.~~
+21. ~~cqrs-htmx re-pin: `query.WithClientID` instead of the string-keyed custom~~ done — the query carries its device key under the shared client.id key and dashboardui reads it (cqrs-htmx checkout, CHANGELOG.md line 30)
+    ~~entry; dashboardui reads `query.MetadataKeyClientID`.~~
 22. Decision on the backfill of pre-change audit rows.
 
 **Client tracking (the second half of the ask):**
 
-23. T14 `tracking.go`: `TrackedEvent`, `TrackedPageview`, `TrackedEngagement`,
-    `TrackedClick`, `TrackedImpression`, `TrackingSink`, `TrackHandler`
-    (POST and JSON only, same-origin before the body is read, 64 KiB, 50
-    signals, capped strings, 202 with accepted and dropped counts).
-24. T15 `tracking/tracker.js` on the fetchLater pattern, device key, three
-    opt-outs, four signals, batching at 20 or 5 s.
-25. T16 `tracking_embed.go`, `TrackerScriptHandler`, Node test suite under
-    `tracking/jstests`, signature pins in `api_surface_compat_test.go`.
-26. T17 `setup/tracking_journal.go`: `system.AdapterCore[*TrackedEvent]`,
-    collection `signals`, streams `user:`, `client:`, `anonymous`; the four
-    config fields; mount inside session and enrichment middleware; route
-    postures; dep budget 25 to 27; dep-footprint table regen.
-27. T18 Playwright `tracker.spec.ts` (signals arrive attributed; opt-outs send
-    nothing).
-28. T19 `examples/tracking-demo` with a read-your-signals page; smoke.
-29. T20 gate battery: root-size baseline bump, root-files, dep budgets, module
-    layers, re-export policy, route postures, coverage thresholds,
-    `check-modules`.
-30. T21 cqrs-htmx skill section (append-only) plus the claims and snippet
-    gates.
-31. README sections for tracking (root, setup) and CHANGELOG rows.
+23. ~~T14 `tracking.go`: `TrackedEvent`, `TrackedPageview`, `TrackedEngagement`,~~ done — T14, the cqrs-htmx tracker, shipped: types, caps, same-origin guard before the body read, 202 receipt, tests green; stage 1 is on cqrs-htmx master (2026-11-27_05-23_SUPERB-native-query-log-second-execution-status-and-next-50.md:43)
+    ~~`TrackedClick`, `TrackedImpression`, `TrackingSink`, `TrackHandler`~~
+    ~~(POST and JSON only, same-origin before the body is read, 64 KiB, 50~~
+    ~~signals, capped strings, 202 with accepted and dropped counts).~~
+24. ~~T15 `tracking/tracker.js` on the fetchLater pattern, device key, three~~ done — tracker.js written, reviewed line by line against the spec, 23/23 Node tests green (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:41)
+    ~~opt-outs, four signals, batching at 20 or 5 s.~~
+25. ~~T16 `tracking_embed.go`, `TrackerScriptHandler`, Node test suite under~~ done — runJSSuite, TestTrackerJSSuite and the API signature pins landed green (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:42)
+    ~~`tracking/jstests`, signature pins in `api_surface_compat_test.go`.~~
+26. ~~T17 `setup/tracking_journal.go`: `system.AdapterCore[*TrackedEvent]`,~~ done — T17 shipped: journal on system.AdapterCore, four config fields, postures, 18 setup tests green, dep budget 25 to 27, commit e7712ed1 (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:40)
+    ~~collection `signals`, streams `user:`, `client:`, `anonymous`; the four~~
+    ~~config fields; mount inside session and enrichment middleware; route~~
+    ~~postures; dep budget 25 to 27; dep-footprint table regen.~~
+27. ~~T18 Playwright `tracker.spec.ts` (signals arrive attributed; opt-outs send~~ done — T18 shipped: e2e server surfaces and tracker.spec.ts committed 0fc722fd; Chromium 3/3, Firefox 3/3 (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:42)
+    ~~nothing).~~
+28. ~~T19 `examples/tracking-demo` with a read-your-signals page; smoke.~~ done — T19 shipped: examples/tracking-demo committed e72a67df; test ok under -race and boot/probe/graceful-stop smoke green (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:43)
+29. ~~T20 gate battery: root-size baseline bump, root-files, dep budgets, module~~ done — the gate battery ran green on the pushed stage-2 tip ebd71bbe: 20 gates (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:41)
+    ~~layers, re-export policy, route postures, coverage thresholds,~~
+    ~~`check-modules`.~~
+30. ~~T21 cqrs-htmx skill section (append-only) plus the claims and snippet~~ done — skill section 'Who did what' shipped; skill-claims 98 and skill-snippets 49 fences green (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:44)
+    ~~gates.~~
+31. ~~README sections for tracking (root, setup) and CHANGELOG rows.~~ done — root README 'Client tracking' section, setup README rows and three CHANGELOG entries shipped (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:44)
 
 **Design and quality:**
 
