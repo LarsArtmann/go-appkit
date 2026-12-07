@@ -46,6 +46,7 @@ cd "$root"
 message=""
 push=true
 tidy_integration=false
+proxy_pass=true
 tags=()
 while (($# > 0)); do
 	case "$1" in
