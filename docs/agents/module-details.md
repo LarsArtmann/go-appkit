@@ -317,7 +317,7 @@ The module `github.com/larsartmann/go-appkit/appshell` has shipped as `v0.1.0` (
 - `NavProjection.Rows` is an empty slice, never nil, when no row passes its gate.
 - A row whose href is not a local path is never wired under `NavPartialSwap` (`localHref` in `navlist.templ`): the runtime refuses a cross-origin request and would cancel the click.
 - `Shell.Nav` is gate-filtered and applies `CarryParams` and the navigation policy. `appshelltest.TestPartialsScriptFree` therefore does not reach a page that a gate or the policy hides, unless it is passed as an extra path.
-- Integration tests that would pin another repository's composition (the note's test plan rows "Mount composition" and "Integration E2E through published tags") wait for the first tag: the integration module pins published tags only.
+- Integration tests that pin another repository's composition (the note's test plan rows "Mount composition" and "Integration E2E through published tags") are integration work since the first tag, `appshell/v0.1.0` (2026-12-07): the integration module pins published tags only, so before that tag no such test could require the module.
 
 ## integration Module — Code Organization
 
