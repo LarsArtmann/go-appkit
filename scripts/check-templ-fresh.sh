@@ -6,10 +6,13 @@
 # Damage class (2026-12-07): an automated format pass rewrote
 # appshell/frame.templ and did not regenerate appshell/frame_templ.go. Nothing
 # local noticed, CI's `templ-fresh` job stayed red for twelve hours, and it
-# blocked a release until someone ran the generator by hand. This script is
-# the local twin of that CI job (.github/workflows/ci.yml, job `templ-fresh`):
-# run it after any change to a template or its generated file, and before a
-# tag (it rides scripts/pre-tag-checks.sh and scripts/verify-all.sh).
+# blocked a release until someone ran the generator by hand. The template had
+# landed unformatted (the generator does not format), so a format leg runs
+# first: it stops the next such rewrite at the commit that lands it. This
+# script is the local twin of that CI job (.github/workflows/ci.yml, job
+# `templ-fresh`): run it after any change to a template or its generated file,
+# and before a tag (it rides scripts/pre-tag-checks.sh and
+# scripts/verify-all.sh).
 #
 # Usage:
 #   scripts/check-templ-fresh.sh              # every module that tracks *.templ
