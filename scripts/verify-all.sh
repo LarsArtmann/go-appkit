@@ -110,6 +110,20 @@ if [[ $SKIP_TESTS == false ]]; then
 	done
 fi
 
+# Templ freshness (2026-12-07): the local twin of CI's `templ-fresh` job. An
+# automated format pass can rewrite a *.templ without regenerating its
+# *_templ.go; on 2026-12-07 that stayed unnoticed locally and CI was red for
+# twelve hours. The guard needs the pinned generator in the module cache.
+if [[ $SKIP_TESTS == false ]]; then
+	log="$LOG_DIR/templ-fresh.log"
+	echo "--- templ-fresh ---"
+	if ./scripts/check-templ-fresh.sh >"$log" 2>&1; then
+		verdict "templ-fresh" 0 "$log"
+	else
+		verdict "templ-fresh" "$?" "$log"
+	fi
+fi
+
 if [[ $SKIP_LINT == false ]]; then
 	if ! command -v golangci-lint >/dev/null 2>&1; then
 		echo "FAIL  golangci-lint not on PATH - install it or pass --skip-lint" >&2

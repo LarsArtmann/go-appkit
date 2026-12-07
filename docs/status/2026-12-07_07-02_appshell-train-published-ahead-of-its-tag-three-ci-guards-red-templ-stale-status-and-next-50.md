@@ -198,3 +198,27 @@ Nothing outside this session. Evidence: `~/.cache/go-appkit/appshell-train-2026-
 Local verdicts at close: `check-features-claims.sh` 10 OK, 1 FAIL (the appshell claim against a missing tag, expected until the tag exists); `check-pin-drift.sh` exit 1 (CI's copy of the same guard names the appshell line); `check-go-tidy-stable.sh` green for the four modules; `install-hooks.sh --check` green; docs-gates `--audit-all` exit 1 with 89 unharvested items, identical before and after this window's corpus edits. Not run this window: `verify-all.sh`, `dprint check`, lint, the pre-tag gate, integration, and appshell's tests in the repo.
 
 **Closing note (07:31):** this report, the errata block on report #2 and the index row are committed locally in daemon commits `4f425d275` to `c0d1718a1` (local master 4 ahead of `origin/master` = `fcfd161dd` at that minute; not pushed by me). `dprint check` on the three files, `check-status-index.sh` and `check-routed-destinations.sh` are green. No tag exists; the session waits for instructions.
+
+## Errata (appended 2026-12-07 16:50 CET)
+
+- Outcome, verified against `git log`, `git ls-remote --tags origin`, the push log
+  `~/.cache/go-appkit/who-pushed.log` and proxy.golang.org: the tag this report waited for
+  exists. `appshell/frame_templ.go` was regenerated on master at 12:26 CET (commit
+  `10138ec1e`); `appshell/v0.1.0` was created at 13:40 CET on commit `345398aa3` and pushed at
+  13:54 by another session; the proxy serves it, and the fresh-consumer proxy check printed
+  `PASS` at 15:40.
+- Answer to question 2, verified against the formatter probes of the 11:34 report (`fmt-A.txt`
+  to `fmt-D.txt` and `fmt-all-*.txt` under
+  `~/.cache/go-appkit/appshell-release-2026-12-06/logs/`): keep the collapsed form, because it
+  is the formatter's output. The templ `v0.3.1100` formatter and the machine CLI `v0.3.1123`
+  each turn the source as it was before 01:05 CET into the committed form in one pass and
+  change nothing in a second pass, and both leave the committed file unchanged. The template
+  had landed unformatted at the 2026-12-06 landing, daemon commit `e88e9e375` carries the
+  formatted template without a regenerated file, and the fix was the regeneration of commit
+  `10138ec1e`, not a restore. In the same decision, `navlist.templ` and `views.templ` keep
+  their committed form: the pinned formatter would only move two comments there, and the
+  machine CLI formatter leaves all five templates unchanged.
+- Reader's map: the appshell reports of 2026-12-07 are three. The 02:55 report holds the
+  verdict and the documentation half of the train, this report holds the train on origin ahead
+  of its tag, and the 11:34 report holds the second session's status with the fix and the
+  formatter probes.
