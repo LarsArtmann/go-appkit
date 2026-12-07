@@ -2,13 +2,15 @@
 //
 // Usage — run from anywhere, stdlib only, no workspace interference:
 //
-//	go run doc/recipes/_proxycheck/main.go \
+//	go run docs/recipes/_proxycheck/main.go \
 //	    github.com/larsartmann/go-appkit@v0.5.1 \
 //	    github.com/larsartmann/go-appkit/realtime@v0.1.1
 //
-// For each module@version argument it creates a throwaway module, fetches
-// the EXACT version from the module proxy, blank-imports it, and builds.
-// Exit 0 means every target passed as a fresh consumer would.
+// For each module@version argument it creates a throwaway module AND a
+// throwaway module cache, fetches the EXACT version through proxy.golang.org
+// (GOPROXY forced, the host's GOPRIVATE cleared, no direct fallback),
+// blank-imports it, and builds. Exit 0 means every target passed as a fresh
+// consumer would.
 package main
 
 import (
@@ -22,7 +24,7 @@ import (
 func main() {
 	targets := os.Args[1:]
 	if len(targets) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: go run doc/recipes/_proxycheck/main.go <module>@<version> [...]")
+		fmt.Fprintln(os.Stderr, "usage: go run docs/recipes/_proxycheck/main.go <module>@<version> [...]")
 		os.Exit(2)
 	}
 
@@ -64,7 +66,23 @@ func check(target string) error {
 		return fmt.Errorf("main.go: %w", err)
 	}
 
-	env := append(os.Environ(), "GOWORK=off")
+	// A throwaway module cache: a zip that an earlier VCS download left in the
+	// default cache would satisfy `go get` without the proxy ever being asked.
+	modCache, err := os.MkdirTemp("", "proxycheck-modcache-")
+	if err != nil {
+		return fmt.Errorf("scratch module cache: %w", err)
+	}
+	defer os.RemoveAll(modCache)
+
+	env := append(os.Environ(),
+		"GOWORK=off",
+		// The contract is the PROXY: no `direct` fallback, and none of the
+		// host's private-module settings, or `go get` silently goes to git.
+		"GOPROXY=https://proxy.golang.org",
+		"GOPRIVATE=",
+		"GONOSUMDB=",
+		"GOMODCACHE="+modCache,
+	)
 	for _, argv := range [][]string{
 		{"go", "get", target},
 		{"go", "build", "./..."},
