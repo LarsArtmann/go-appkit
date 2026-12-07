@@ -35,6 +35,13 @@ if [[ -z "$origin_tags" ]]; then
 	origin_reachable=0
 fi
 
+# --check judges origin truth only (see the header): hide every local tag
+# from the comparison while origin is reachable. Regen still shows them.
+local_tags_hidden=0
+if [[ "$mode" == "--check" && "$origin_reachable" == 1 ]]; then
+	local_tags_hidden=1
+fi
+
 # module_dir <short>: the go.work directory for a short name.
 module_dir() {
 	case "$1" in
