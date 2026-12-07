@@ -27,8 +27,8 @@
 # alone, with its fix line). The working tree is never written. Offline it
 # runs once the pinned module is in the module cache.
 #
-# Exit codes: 0 fresh · 1 stale (or a template module with no pinned
-# generator) · 2 usage.
+# Exit codes: 0 fresh · 1 stale or unformatted (or a template module with no
+# pinned generator) · 2 usage.
 
 set -euo pipefail
 
