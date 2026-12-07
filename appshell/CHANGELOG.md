@@ -13,6 +13,15 @@ exported API, and a test freezes them.
 
 - No entries yet.
 
+### Changed
+
+- The five templates are laid out as `templ fmt` leaves them (the pinned templ version):
+  `navlist.templ` and `views.templ` move one doc comment each into the shape that both the
+  pinned version and the machine's newer templ CLI keep; the two generated files carry the
+  moved comments and their new line positions. No rendered output differs (the goldens are
+  untouched). CI's `templ-fresh` job and `scripts/check-templ-fresh.sh` run `fmt -fail` before
+  they regenerate.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added — initial module (the UI composition shell)
