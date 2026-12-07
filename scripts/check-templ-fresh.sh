@@ -22,8 +22,10 @@
 # that owns the templates, never the machine's templ CLI. The templates are
 # copied into a scratch directory, generated there with
 # `go run github.com/a-h/templ/cmd/templ@<version> generate`, and every
-# generated file is compared with the committed one; the working tree is never
-# written. Offline it runs once the pinned module is in the module cache.
+# generated file is compared with the committed one; before that, the same
+# pinned version runs `fmt -fail` on the copies (a format failure is reported
+# alone, with its fix line). The working tree is never written. Offline it
+# runs once the pinned module is in the module cache.
 #
 # Exit codes: 0 fresh · 1 stale (or a template module with no pinned
 # generator) · 2 usage.
