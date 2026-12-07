@@ -129,7 +129,7 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 13. Add the two claim guards to `.githooks/pre-push` for master pushes.
 14. Add the templ freshness leg to `verify-all.sh` and a `.templ`-changed leg to the pre-commit hook.
 15. Write the first-tag runbook under `docs/agents/` (the tag-first order of `e1`).
-16. Record this incident in the agent notes as a gotcha: claims before tag under a live daemon (2026-12-07), with the one-line rule.
+16. ~~Record this incident in the agent notes as a gotcha: claims before tag under a live daemon (2026-12-07), with the one-line rule.~~ **DONE 2026-12-07 07:30:** the Gotchas section of `AGENTS.md` carries "Claims before tag under a live daemon (2026-12-07 incident)" with the tag-first rule and the `templ-fresh` fact.
 17. Inspect `go-service-template`'s daemon commit `0727637` and confirm the stamp is what master carries.
 18. Confirm the 13 wave tags' SHAs are unchanged (the immutability audit after this much movement).
 
@@ -183,7 +183,7 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
 
-1. **GitHub Releases:** the repository has 14 tags and has never had a release page. Do you want a release per tag from now on, or stay tag-only? (Carried from both earlier reports; it is a policy, not a fact I can look up.)
+1. **GitHub Releases:** the repository has cut dozens of module tags (14 released modules today) and has never had a release page. Do you want a release per tag from now on, or stay tag-only? (Carried from both earlier reports; it is a policy, not a fact I can look up.)
 2. **The `appshell/frame.templ` rewrite of 01:05 CET (inside daemon commit `e88e9e375`):** was that you or a tool you run? It collapsed the import and the `<script>` block and left the generated file stale. I will restore a clean shape and regenerate before the tag unless you want that collapsed form kept.
 3. **preset's family bump is documented but unreleased:** cut `preset/v0.1.3` now (it carries the core v0.14.0 pin and six family pins), or let it ride the P1 route-registry adoption train? Both are defensible; it is a cadence call.
 
@@ -196,3 +196,5 @@ _(Not asked, decided: I keep the daemon's four-module bump as is. It is verified
 Nothing outside this session. Evidence: `~/.cache/go-appkit/appshell-train-2026-12-07/` (the four-module test log, the failed-job log of run `47742550126`, the per-run `templ-fresh` history, the docs-gates before/after outputs, the scratch regeneration and its log), `~/.cache/go-appkit/who-pushed.log`, and this window's reads: `scripts/pre-tag-checks.sh`, `scripts/check-features-claims.sh`, `scripts/check-pin-drift.sh`, `.github/workflows/ci.yml` (triggers, `proxy-smoke`, `templ-fresh`), `dprint.json`, `git show` of `a67b6378c`, `3312d2aaa`, `ff7b30b25`, `9bf5a504e`, `076c8db92`, `bf073c83d`, `fcfd161dd`, `e88e9e375` and `565915794`.
 
 Local verdicts at close: `check-features-claims.sh` 10 OK, 1 FAIL (the appshell claim against a missing tag, expected until the tag exists); `check-pin-drift.sh` exit 1 (CI's copy of the same guard names the appshell line); `check-go-tidy-stable.sh` green for the four modules; `install-hooks.sh --check` green; docs-gates `--audit-all` exit 1 with 89 unharvested items, identical before and after this window's corpus edits. Not run this window: `verify-all.sh`, `dprint check`, lint, the pre-tag gate, integration, and appshell's tests in the repo.
+
+**Closing note (07:31):** this report, the errata block on report #2 and the index row are committed locally in daemon commits `4f425d275` to `c0d1718a1` (local master 4 ahead of `origin/master` = `fcfd161dd` at that minute; not pushed by me). `dprint check` on the three files, `check-status-index.sh` and `check-routed-destinations.sh` are green. No tag exists; the session waits for instructions.
