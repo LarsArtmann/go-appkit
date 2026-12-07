@@ -102,27 +102,27 @@ and the go-cqrs-lite module row). T22 for the tracking work. The plan file close
 
 ## f) Next, in order
 
-1. Compile, format, vet and lint the setup wiring; run `go mod tidy` hermetically.
-2. Read `tracker.js` line by line against the spec and the two retrieved guides.
-3. Write `tracking/jstests/tracker.test.js` (cases a to s from the spec) and get it green.
-4. Add the shared `runJSSuite` helper; point the sync test at it; add `TestTrackerJSSuite`.
-5. Add the API signature pins for every new root symbol.
-6. Read job 293's lint output and fix what it names.
-7. Setup tests: journal streams per subject, `ForUser`/`ForClient`/`All`, off-by-default with
-   one log line, `TrackingSink` and `TrackingBackend` both set is rejected, posture rows.
-8. Update the route-posture golden and its opt-in test.
+1. ~~Compile, format, vet and lint the setup wiring; run `go mod tidy` hermetically.~~ done — setup wiring compiles and is formatted (gofmt, gofumpt, golines), go vet clean, hermetic go mod tidy done, setup suite ok and lint 0 issues (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:36)
+2. ~~Read `tracker.js` line by line against the spec and the two retrieved guides.~~ done — tracker.js reviewed line by line against T15.1 to T15.9 and the five cached guides; all six named deviations ruled (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:41)
+3. ~~Write `tracking/jstests/tracker.test.js` (cases a to s from the spec) and get it green.~~ done — the Node suite of the tracker landed on cqrs-htmx master as d5405139 (the commit resolves in that checkout and carries tracking/jstests/tracker.test.js) and passed with 23 of 23 tests (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:255)
+4. ~~Add the shared `runJSSuite` helper; point the sync test at it; add `TestTrackerJSSuite`.~~ done — the Go harness for the tracker's JavaScript suite (the js suite test file and the tracking js test: the helper, TestTrackerJSSuite and the sync test) landed on cqrs-htmx master as d5405139 (the commit resolves in that checkout), and the suite it runs passed with 23 of 23 tests (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:255)
+5. ~~Add the API signature pins for every new root symbol.~~ done — the API compatibility pins for every new tracking symbol, the TrackingSink method set included, landed on cqrs-htmx master as d5405139, the commit that carries the API surface compatibility test (resolves in that checkout) (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:255)
+6. ~~Read job 293's lint output and fix what it names.~~ done — root lint of the tracking files re-run: 14 issues at first, 4 after the rewrite, then 0 issues (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:245)
+7. ~~Setup tests: journal streams per subject, `ForUser`/`ForClient`/`All`, off-by-default with~~ done — 16 setup tests green in workspace mode: journal per subject in a transaction, bundle off with one log line, sink wins, posture rows (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:37)
+   ~~one log line, `TrackingSink` and `TrackingBackend` both set is rejected, posture rows.~~
+8. ~~Update the route-posture golden and its opt-in test.~~ done — the opt-in route-postures test of the cqrs-htmx setup module now expects POST /-/track public and GET /-/tracker.js public; the default golden is unchanged (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:38)
 9. Dep budget 25 to 27, `dep-footprint.sh` regeneration, root-size and root-clusters baselines.
-10. Run the setup and root suites in workspace mode AND `GOWORK=off` (workspace mode resolves
-    go-cqrs-lite from the local checkout, which carries unreleased code).
-11. Commit T14, T16 and T17 as separate authored commits; fast-forward master; check CI.
-12. go-cqrs-lite heavy gates, then fast-forward master and push per plan decision D10.
-13. Push go-appkit master; confirm `art-dupl-gate`, `cqrs-lint`, `pin-drift`,
-    `module-doc-claims` green on `385212d` or later.
-14. Playwright e2e: page view, dwell, click, impression arrive attributed; GPC and
-    `data-tracking="off"` send nothing.
-15. `examples/tracking-demo` with a read-your-signals page; boot, probe, graceful stop.
-16. cqrs-htmx README section, setup README rows, CHANGELOG entries, `examples/README.md`.
-17. Skill section for cqrs-htmx; module row for the go-cqrs-lite audit writer; snippet gates.
+10. ~~Run the setup and root suites in workspace mode AND `GOWORK=off` (workspace mode resolves~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 182; judged 2026-12-07)
+    ~~go-cqrs-lite from the local checkout, which carries unreleased code).~~
+11. ~~Commit T14, T16 and T17 as separate authored commits; fast-forward master; check CI.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 182; judged 2026-12-07)
+12. ~~go-cqrs-lite heavy gates, then fast-forward master and push per plan decision D10.~~ done — the heavy gates of go-cqrs-lite ran, then the branch went to its master as a pure fast-forward, 9e1c62d7f..9d5d3014c (which resolves in that checkout), with CI read (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:53)
+13. ~~Push go-appkit master; confirm `art-dupl-gate`, `cqrs-lint`, `pin-drift`,~~ done — go-appkit master pushed (f0e0437, then 92adc07); cqrs-lint green on 92adc07 (2026-11-28_04-53_SUPERB-native-query-log-fifth-session-status-and-next-50.md:50); pin-drift and module-doc-claims success in the later all-green master run 47856449248 (2026-12-07_07-02_appshell-train-published-ahead-of-its-tag-three-ci-guards-red-templ-stale-status-and-next-50.md:123)
+    ~~`module-doc-claims` green on `385212d` or later.~~
+14. ~~Playwright e2e: page view, dwell, click, impression arrive attributed; GPC and~~ done — e2e/tests/tracker.spec.ts with three tests (page view and dwell, click and impression, GPC and data-tracking=off) passes in Chromium and Firefox (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:46)
+    ~~`data-tracking="off"` send nothing.~~
+15. ~~`examples/tracking-demo` with a read-your-signals page; boot, probe, graceful stop.~~ done — examples/tracking-demo smoke on port 8094: /health 200, tracker tag, POST /-/track 202, /signals lists the rows, SIGTERM exit 0 (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:44)
+16. ~~cqrs-htmx README section, setup README rows, CHANGELOG entries, `examples/README.md`.~~ done — Docs committed: root README section "Client tracking", setup README rows, FEATURES rows, three CHANGELOG entries, skill section (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:44)
+17. ~~Skill section for cqrs-htmx; module row for the go-cqrs-lite audit writer; snippet gates.~~ done — Skill section written and snippet gates green (skill-claims 98, skill-snippets 49 fences); go-cqrs-lite skill rows for the audit writer written in c1966db57 (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:44)
 18. Plan file section 10, section 8, a deviations record, header status.
 19. TODO rows in go-appkit and cqrs-htmx for the follow-ups.
 20. Decide and record whether `anonymous` needs its own read accessor.
