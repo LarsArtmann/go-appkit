@@ -3,8 +3,8 @@ module github.com/larsartmann/go-appkit/health
 go 1.27.4
 
 require (
-	github.com/larsartmann/go-appkit v0.13.1
-	github.com/larsartmann/go-appkit/security v0.3.0
+	github.com/larsartmann/go-appkit v0.14.0
+	github.com/larsartmann/go-appkit/security v0.3.1
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-health v0.10.0
 	github.com/larsartmann/go-health-dashboard v0.13.3
@@ -36,6 +36,7 @@ require (
 	github.com/larsartmann/go-etag/server v0.6.2 // indirect
 	github.com/larsartmann/go-sse v0.7.0 // indirect
 	github.com/larsartmann/httputil v1.9.0 // indirect
+	github.com/larsartmann/httputil/endpoints v0.1.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
 	github.com/larsartmann/templ-components v1.27.2 // indirect
 	github.com/larsartmann/templ-components/datastar v1.27.2 // indirect

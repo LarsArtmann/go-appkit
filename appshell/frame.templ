@@ -1,8 +1,6 @@
 package appshell
 
-import (
-	"github.com/larsartmann/templ-components/layout"
-)
+import "github.com/larsartmann/templ-components/layout"
 
 // assetView pairs one frozen asset with the request nonce for the document head.
 type assetView struct {
@@ -23,15 +21,11 @@ templ headAssets(p headAssetsProps) {
 	@optional(p.Datastar)
 	for _, asset := range p.Assets {
 		if asset.asset.Kind == AssetScript {
-			<script
-				src={ templ.SafeURL(asset.asset.URL) }
-				if asset.asset.Defer {
-					defer
-				}
-				if asset.asset.Nonced && asset.nonce != "" {
-					nonce={ asset.nonce }
-				}
-			></script>
+			<script src={ templ.SafeURL(asset.asset.URL) } if asset.asset.Defer {
+	defer
+} if asset.asset.Nonced && asset.nonce != "" {
+	nonce={ asset.nonce }
+}></script>
 		}
 		if asset.asset.Kind == AssetStylesheet {
 			<link
