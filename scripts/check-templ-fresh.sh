@@ -191,11 +191,36 @@ EOF
 		cat "$scratch/leg2.log" >&2
 		return 1
 	fi
+
+	# Leg 3 (born-red, an unformatted template): the construct the pinned
+	# formatter rewrites, a doc comment directly above a templ declaration
+	# that follows a Go const. Should a future pinned version accept it, the
+	# leg fails loudly and the sample is replaced.
+	cat >>"$demo/demo.templ" <<'EOF'
+
+const demoClass = "a"
+
+// Bye says bye.
+templ Bye() {
+	<p>bye</p>
+}
+EOF
+	if templ_fresh "$demo" >"$scratch/leg3.log" 2>&1; then
+		echo "self-test leg 3 (born-red, an unformatted template) FAILED: the format leg passed it" >&2
+		return 1
+	fi
+	if grep -qF 'FAIL: .: a template is not formatted' "$scratch/leg3.log"; then
+		echo "self-test leg 3 (born-red, an unformatted template): OK"
+	else
+		echo "self-test leg 3 (born-red) FAILED: no format line in:" >&2
+		cat "$scratch/leg3.log" >&2
+		return 1
+	fi
 }
 
 if [[ "$self_test" == true ]]; then
 	self_test
-	echo "TEMPL FRESH SELF-TEST: both legs behave (github.com/a-h/templ from appshell/go.mod)"
+	echo "TEMPL FRESH SELF-TEST: all three legs behave (github.com/a-h/templ from appshell/go.mod)"
 	exit 0
 fi
 

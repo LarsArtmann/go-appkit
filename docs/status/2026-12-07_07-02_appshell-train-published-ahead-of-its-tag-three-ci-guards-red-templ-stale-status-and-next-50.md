@@ -222,3 +222,47 @@ Local verdicts at close: `check-features-claims.sh` 10 OK, 1 FAIL (the appshell 
   verdict and the documentation half of the train, this report holds the train on origin ahead
   of its tag, and the 11:34 report holds the second session's status with the fix and the
   formatter probes.
+
+## Repair close-out (2026-12-07, 20:10 CET, the session that cut the tag)
+
+**Outcome.** `appshell/v0.1.0` is on origin (tag object on `345398aa3`, created 13:40 CET,
+pushed alone at 13:54) and resolves for a fresh consumer through proxy.golang.org with a
+throwaway module cache (`PASS`, 13:55). pkg.go.dev lists the version (its documentation is
+license-gated, as decided on 2026-09-16). Master is green on the last two code pushes: CI run
+`47856449248` on `d97d9ddaf` (49 jobs, 47 success) and CI run `47892975009` on `9ee1528ae`
+(50 jobs, 48 success); in both, `ci-preflight` is the designed red and `structure-linter` the
+designed skip, and `module-doc-claims`, `pin-drift`, `proxy-smoke (…/appshell)`, `templ-fresh`,
+`test (./appshell)` and `test (./integration)` are success. All 93 local tags equal their SHAs
+on origin.
+
+**What the repair changed, beyond the ten steps.**
+
+- `integration/appshell_e2e_test.go` (the P1 row's third step): `integration/go.mod` pins the
+  published tag, `documentedPins` lists it, and the test mounts a shell on a core `Service`
+  through `Shell.Mount(svc)`; the pin raises integration's templ-components to v1.28.0 and
+  makes `a-h/templ` a direct require.
+- `scripts/module-inventory.sh --check` judges origin truth only while origin is reachable
+  (born-red proven with the pre-fix script in the real tag window: it leaked the local tag
+  into the newest-on-origin column).
+- `scripts/check-templ-fresh.sh` (new, rides `verify-all.sh` and the pre-tag gate;
+  `--self-test`) and `scripts/check-claims-before-push.sh` (new, called by `.githooks/pre-push`
+  for every master push; `--self-test`); `check-features-claims.sh` gained the two environment
+  overrides they use.
+- `docs/recipes/_proxycheck/main.go` forces proxy.golang.org and a throwaway module cache
+  (with the fleet's `GOPRIVATE`, the old tool went to git and proved nothing about the proxy).
+- Stale claims corrected: `FEATURES.md` (the security example pin, which made
+  `check-consumer-claims.sh` red), `appshell/STACK.md`, `docs/agents/module-details.md`,
+  `AGENTS.md` (the `Endpoints` "UNRELEASED" sentence, the ritual's clock step), `TODO_LIST.md`
+  (lines 6, 56 and 66 rewritten after a SAFE pre-flight, plus the follow-ups row).
+
+**Owner questions.** (1) GitHub Releases: open, in the new TODO_LIST row. (2) The
+`frame.templ` shape: answered by evidence, the committed form is the formatter's output.
+(3) preset's documented family bump: the default was taken, it rides the P1 route-registry
+adoption train; no extra cut was made.
+
+**Not done.** The full sixteen-module `verify-all.sh` sweep was not run locally (CI's matrix
+and `fleet-lint` were green on both pushes). The pre-commit templ leg was deliberately not
+added. The Z.ai subagents stopped at the provider's five-hour usage limit at about 15:40; the
+remaining single-file edits were made directly. A second session kept working on the same tree
+while this one ran (templ hygiene, the `fmt -fail` step in CI, the `[Unreleased]` scaffold in
+`appshell/CHANGELOG.md`); its changes are not judged here.
