@@ -80,6 +80,13 @@ check_module() {
 		cp "$repo/$template" "$work/$rel_template"
 	done < <(git -C "$repo" ls-files -- "$rel/*.templ")
 
+	local format_output
+	if ! format_output="$(cd "$work" && GOWORK=off GOTOOLCHAIN="$toolchain" GOFLAGS='' go run "github.com/a-h/templ/cmd/templ@$version" fmt -fail . 2>&1)"; then
+		echo "FAIL: $rel: a template is not formatted with the pinned formatter (github.com/a-h/templ $version). Fix: cd $rel && GOWORK=off GOTOOLCHAIN=$toolchain go run github.com/a-h/templ/cmd/templ@$version fmt . && go run github.com/a-h/templ/cmd/templ@$version generate"
+		printf '%s\n' "$format_output"
+		return 1
+	fi
+
 	local output
 	if ! output="$(cd "$work" && GOWORK=off GOTOOLCHAIN="$toolchain" GOFLAGS='' go run "github.com/a-h/templ/cmd/templ@$version" generate 2>&1)"; then
 		echo "FAIL: $rel: the pinned generator (github.com/a-h/templ $version) did not run:"
