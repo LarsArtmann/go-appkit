@@ -150,7 +150,7 @@ templ_fresh() {
 	return "$status"
 }
 
-# self_test proves both legs on a throwaway git repository under the scratch
+# self_test proves all three legs on a throwaway git repository under the scratch
 # directory: the generator's real output passes, and one appended line fails.
 self_test() {
 	local demo="$scratch/selftest"
