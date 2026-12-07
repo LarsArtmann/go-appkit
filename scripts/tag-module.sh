@@ -25,6 +25,10 @@
 #      pins (the 2026-12-03 incident). The order changed on 2026-12-07: one
 #      push for both let CI resolve a module's first tag before the proxy
 #      had it.
+#      Between the wait and the master push the proxy-resolution pass runs
+#      by default (scripts/check-gosum-canonical.sh integration: the gate
+#      deferred that leg inside the release window, so this is the first
+#      moment the proxy can answer it); --skip-proxy-pass opts out.
 #
 # What it deliberately does NOT do: date the CHANGELOG, update AGENTS/
 # FEATURES release state, or run the API-break diff — those are judgment
