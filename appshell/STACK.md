@@ -46,7 +46,7 @@
 
 ## Wiring order
 
-1. **root**: `go get github.com/larsartmann/go-appkit/appshell` (no tag exists yet: require a commit until the first tag). The module's graph brings templ-components v1.28.0 and go-error-family v0.12.0.
+1. **root**: `go get github.com/larsartmann/go-appkit/appshell@v0.1.0` (the first tag, cut 2026-12-07; before it, consumers had to require a commit). The module's graph brings templ-components v1.28.0 and go-error-family v0.12.0.
 2. **root**: build the shell: `appshell.New(cfg)`, the record methods (`Section`, `Gate`, `Page`, `Link`, `Slot`, `Contribute`), then `Build`.
 3. **root**: serve it: `shell.Mount(appshell.MuxRouter(mux))`, or frame your own handlers with `shell.Frame`, `shell.Region` and `shell.IsPartial`.
 4. **root**: load the `templ-components` skill for component props, icons and the wire attributes.

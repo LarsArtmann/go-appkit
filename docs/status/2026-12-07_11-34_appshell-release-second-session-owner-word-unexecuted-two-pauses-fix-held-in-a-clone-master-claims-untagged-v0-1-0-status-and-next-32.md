@@ -85,8 +85,9 @@ fix for the red `templ-fresh` job, and that fix sits in a private clone.
 - `./scripts/verify-all.sh`, `docs-gates` (freshness, annotate, audit-all) and a structure-lint
   run were not run in this window. The owner asked for a report, so the HARVEST of section f
   into `TODO_LIST.md` was not started either.
-- The claims of the two other sessions' reports (00:55, 02:55, 07:02) are theirs; I read the
-  07:02 report in full and re-verified only what the list above names.
+- The claims of the other sessions' reports are theirs. I read the 00:55 report in full, the
+  07:02 report up to its section e (lines 1 to 110), and of the 02:55 report only its index row;
+  I re-verified only what the list above names.
 
 HEAD at report time: `git rev-parse --short HEAD` printed `9520a8833` (12:18 CET; local master is
 11 commits ahead of `origin/master` `fcfd161dd`; the tree has a live daemon and at least two
@@ -358,6 +359,17 @@ Ranked by impact on the release first. Items 1 to 9 are the release; item 10 and
     states `shell.Mount(svc)` for core `v0.14.0` and later; the compile proof is in this
     report's scope list and should become a line in the integration E2E (item 10). Low, S,
     Documentation.
+29. Annotate the "Open, owner acts" part of my first report (2026-12-06 08:11) with the outcome:
+    the daemon committed and pushed the tree on 2026-12-06, CI's first live runs for the module
+    were green (run `47695944491`), and the tag is still open. Medium, S, Documentation.
+30. Answer the other session's owner question about the `frame.templ` rewrite in the tree (its
+    07:02 report, question 2) with the probe result: keep the committed form; both formatter
+    versions produce it. Low, S, Documentation.
+31. Decide whether `navlist.templ` and `views.templ` take the pinned formatter's two
+    comment-only changes, and if yes format and regenerate in one change with an explained
+    diff. Low, S, Quality.
+32. Point the three appshell reports of 2026-12-07 at each other (one errata line each), so a
+    reader of one finds the other two. Low, S, Documentation.
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
 
