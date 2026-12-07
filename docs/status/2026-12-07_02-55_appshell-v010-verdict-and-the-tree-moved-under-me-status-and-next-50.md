@@ -204,4 +204,9 @@ _(Still unanswered from report #1, not re-asked: GitHub Releases policy for the 
 
 Nothing outside this session. Evidence: `~/.cache/go-appkit/release-2026-12-06/` (all release logs, listed in report #1), plus this window's reads — the design note's revision history, `appshell/go.mod`, `appshell/exported_test.go`, `appshell/README.md`, `go.work`, `.github/dependabot.yml`, `.github/workflows/ci.yml` (test matrix, `templ-fresh`, `proxy-smoke`), `.github/workflows/govulncheck.yml`, `scripts/check-pin-drift.sh`, `scripts/check-features-claims.sh`, `scripts/module-inventory.sh`, and `git show 565915794` / `git show f871ef60c`.
 
-Guards re-run at close (report #1): features-claims (10), module-inventory (15 rows), tagged-changelogs (13), go-directives, module-licenses (15), pin-drift, gosum-canonical `integration` — all green. `check-status-index` green for this file.
+Guards re-run at close (report #1): features-claims (10), module-inventory (15 rows), tagged-changelogs (13), go-directives, module-licenses (15), pin-drift, gosum-canonical `integration` — all green.
+
+## Errata (appended 2026-12-07 07:05)
+
+- Correction 2026-12-07, verified against `origin/master` at `fcfd161dd` and CI runs `47736185223` and `47742550126`: "nothing has been changed for it yet … nothing is half-wired" held until 02:55 only. Between 02:52 and 04:26 the documentation half of the train (section f items 1 to 11) was applied in the live tree, committed by the auto-commit daemon and pushed by `git sync` runs, so master claims `appshell/v0.1.0` while no tag exists (`module-doc-claims`, `pin-drift` and `proxy-smoke (appshell)` are red). The record is the 07:02 report of the same day.
+- Correction 2026-12-07, verified against CI run `47722502443` and a scratch regeneration with `templ@v0.3.1100`: fact 10 (the `templ-fresh` job covers appshell) is true, but the job has been red since the push run for `565915794` (01:27 CET): daemon commit `e88e9e375` reformatted `appshell/frame.templ` without regenerating `frame_templ.go`. The "templ-fresh green" wording of the session summary was wrong. `check-status-index` green for this file.
