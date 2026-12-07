@@ -58,6 +58,10 @@ while (($# > 0)); do
 		push=false
 		shift
 		;;
+	--skip-proxy-pass)
+		proxy_pass=false
+		shift
+		;;
 	--tidy-integration)
 		tidy_integration=true
 		shift
@@ -79,7 +83,7 @@ while (($# > 0)); do
 done
 
 if ((${#tags[@]} == 0)); then
-	echo "usage: $0 --message \"<semantic delta>\" <tag> [<tag>...] [--no-push] [--tidy-integration]"
+	echo "usage: $0 --message \"<semantic delta>\" <tag> [<tag>...] [--no-push] [--tidy-integration] [--skip-proxy-pass]"
 	exit 2
 fi
 if [[ -z "$message" ]]; then
