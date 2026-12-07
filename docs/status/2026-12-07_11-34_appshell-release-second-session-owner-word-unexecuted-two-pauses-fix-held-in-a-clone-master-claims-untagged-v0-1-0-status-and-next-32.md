@@ -13,6 +13,38 @@ origin, 14 hours after it was given. Master carries the documentation half of th
 version that does not exist. This session's only output that master lacks is a verified one-file
 fix for the red `templ-fresh` job, and that fix sits in a private clone.
 
+**Outcome (appended 2026-12-07 17:40 CET; verified against `git log`, `git ls-remote --tags origin`,
+the push log `~/.cache/go-appkit/who-pushed.log`, proxy.golang.org and the CI run list):** the
+release was executed between 12:26 and 17:05 CET, by other hands than this session's, which was
+paused from 12:47. The regenerated `appshell/frame_templ.go` reached master at 12:26 (commit
+`10138ec1e`; its blob is the one this report's clone held) and `appshell/STACK.md` line 49 at 12:31.
+The tag `appshell/v0.1.0` was created at 13:40 CET on commit `345398aa3` and pushed at 13:54; the
+proxy serves it (the `.info` answer named that hash at 15:25, and the fresh-consumer proxy check
+printed `PASS` at about 15:40), and `docs/MODULE_INVENTORY.md` carries the tag. The integration leg
+landed between 14:04 and 15:42: `integration/go.mod` requires the published tag, `documentedPins`
+in `integration/pin_drift_test.go` lists it, and `integration/appshell_e2e_test.go` mounts a shell
+on a core `Service`. Verified at 17:00 on `05f25db08`: `./scripts/check-go-tidy-stable.sh
+integration` exit 0, the integration suite `ok` under `-race`, and
+`TestAppshellMountsOnCoreServiceThroughPublishedTags` passes. The TODO row "appshell release
+train" was closed at 16:14. CI run `47862015111` on `05f25db08` (pushed 17:05): 47 jobs success,
+among them `templ-fresh`, `test (./appshell)`, `test (./integration)`, `proxy-smoke (appshell)`,
+`module-doc-claims`, `pin-drift`, `go-tidy-stable` and `fleet-lint`; `ci-preflight` red by design,
+`structure-linter` skipped, and `cqrs-lint` failed in its install step on a proxy stream error (a
+rerun of the failed jobs was requested at 17:25).
+
+Section f: items 1 to 10 are done, and items 29 to 32 are closed by the errata the reports carry
+since 16:50 (the outcome block of the 08:11 report, the answer to question 2 and the formatter
+decision in the errata of the 07:02 report, and one reader's-map line in each of the three reports
+of 2026-12-07). Items 11 to 28 were not touched after this report and stand as written. Section g:
+question 1 is answered by the tag, question 2 by the push log (another session cut it), question 3
+is still open (the repository stays tag-only; `gh release list` was empty at 15:25). Reader's map:
+the 02:55 report holds the verdict and the documentation half of the train, the 07:02 report the
+train on origin ahead of its tag, and this report the second session's status with the fix and the
+formatter probes. Since the owner's "get this all done" this session wrote only those errata blocks
+and the `[Unreleased]` scaffold of `appshell/CHANGELOG.md` (daemon commits of 17:14 and later); the
+private clone, the compile proof and the formatter probes were trashed at 17:18, and `logs/` and
+`logs/patches/` stay as the evidence.
+
 ## Scope
 
 **Verified here (command and result, 2026-12-07):**
