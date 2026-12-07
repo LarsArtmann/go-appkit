@@ -187,3 +187,21 @@ Session-only evidence, all logs under `~/.cache/go-appkit/release-2026-12-06/`:
 Gates re-run at close, all green: `check-features-claims` (10), `check-module-inventory` (15 rows), `check-tagged-changelogs` (13), `check-go-directives`, `check-module-licenses` (15), `check-pin-drift`, `check-gosum-canonical integration`.
 
 CI on the released tree `ad9e1c673`: 49 jobs — 47 success, 1 skipped (`structure-linter`), 1 failure (`ci-preflight`, the designed red). `a518575a4` (docs-only) correctly produced no run under `paths-ignore`.
+
+---
+
+## Errata (appended 2026-12-07 02:50, verified against the artifacts)
+
+1. **The appshell hold reason in §0 and §g item 3 is WRONG.** This report said appshell was
+   held partly because "the contract is still moving to note v5". It is not. The design note is
+   at **v4.2**: **v4** applied the ten REQUIRED §11.3 rows, and **v4.2** is the implementation
+   record, which states that the landed module changed **no exported symbol**;
+   `exported_test.go` freezes section 4.2 against the code and passes. The API is frozen by a
+   test today, so a `v0.1.0` tag adds no new freeze. The hold stood **only** on the owner's-act
+   rule in AGENTS.md, which the owner has since exercised.
+2. **The "0 commits ahead of origin / clean tree" statement in §a was true at 00:55 and false by
+   02:00.** This tree has at least three writers (this session, the auto-commit daemon, and a
+   concurrent docs-health agent). By 02:43 master carried two further commits: `565915794`
+   (the daemon bumped core v0.14.0 into otel, preset, security and systemd, and preset onto the
+   new family tags, **with no CHANGELOG line**) and `f871ef60c` (a foreign annotation on the
+   2026-12-06 report, still unpushed). State claims in a report are a snapshot and need to say so.
