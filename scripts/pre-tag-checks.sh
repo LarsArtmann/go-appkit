@@ -8,14 +8,16 @@
 #
 #   git tag -a <tag> -m "..."
 #   ./scripts/pre-tag-checks.sh <tag>   # <- this must be green
-#   git push origin master <tag>
+#   git push origin <tag>               # the tags leave first
+#   ./scripts/wait-for-proxy.sh <module>@<version>   # then the proxy answers
+#   git push origin master              # and master is last (2026-12-07)
 #
 # Multi-tag waves (2026-10-12): pass every tag of the wave — the standing
 # guards run ONCE, then each TAGGED ARTIFACT is asserted. An
 # 8-tag wave is one gate run, not eight:
 #
 #   ./scripts/pre-tag-checks.sh v0.9.0 health/v0.2.0 ...
-#   git push origin master v0.9.0 health/v0.2.0 ...
+#   git push origin v0.9.0 health/v0.2.0 ...   # tags, proxy wait, then master
 #
 # Checks:
 #   1. The standing guards: the loop in section 1 IS the list. Prose carries
@@ -106,7 +108,7 @@ done
 #        tags this gate runs for as the tags the push carries.
 echo "== check-push-order.sh (master, ${tags[*]}) =="
 if ! ./scripts/check-push-order.sh master "${tags[@]}"; then
-	fail "check-push-order.sh failed: push master and the pinned tag(s) in one command (git push origin master ${tags[*]}), never master alone"
+	fail "check-push-order.sh failed: push the pinned tag(s) first (git push origin ${tags[*]}), then wait for the proxy and push master; never master alone"
 fi
 
 # --- 1c) Hook wiring (WARN only): the pre-push leg of the two tag guards

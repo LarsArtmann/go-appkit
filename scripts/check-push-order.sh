@@ -7,7 +7,7 @@
 # red CI by construction, so the order is a guard:
 #
 #   Every go-appkit family tag pinned by integration/go.mod at the COMMIT
-#   being pushed must be on origin, or be pushed in the same command.
+#   being pushed must be on origin, or leave before or with master.
 #
 #   ./scripts/check-push-order.sh <commit> [<tag>...]
 #
@@ -91,7 +91,7 @@ judge() { # judge <commit> [<tag>...] ; prints one verdict, returns 1 on a red
 		if [[ "$in_push" == true ]]; then
 			continue
 		fi
-		missing+=("$tag is LOCAL-ONLY: push it in the same command (git push origin master $tag) or first")
+		missing+=("$tag is LOCAL-ONLY: push it first (git push origin $tag), then master after the proxy serves it")
 	done <<<"$tags"
 	if ((${#missing[@]} > 0)); then
 		echo "FAIL: pushing $commit would publish an integration pin ahead of its tag:"
