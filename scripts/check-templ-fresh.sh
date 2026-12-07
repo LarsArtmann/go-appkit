@@ -151,7 +151,8 @@ templ_fresh() {
 }
 
 # self_test proves all three legs on a throwaway git repository under the scratch
-# directory: the generator's real output passes, and one appended line fails.
+# directory: the generator's real output passes, an appended line fails, and a
+# space-indented element fails the format leg.
 self_test() {
 	local demo="$scratch/selftest"
 	local version toolchain
@@ -192,17 +193,14 @@ EOF
 		return 1
 	fi
 
-	# Leg 3 (born-red, an unformatted template): the construct the pinned
-	# formatter rewrites, a doc comment directly above a templ declaration
-	# that follows a Go const. Should a future pinned version accept it, the
-	# leg fails loudly and the sample is replaced.
+	# Leg 3 (born-red, an unformatted template): an element indented with four
+	# spaces instead of a tab, which the pinned formatter rewrites (the machine
+	# CLI would too). Should a future pinned version accept it, the leg fails
+	# loudly and the sample is replaced.
 	cat >>"$demo/demo.templ" <<'EOF'
 
-const demoClass = "a"
-
-// Bye says bye.
 templ Bye() {
-	<p>bye</p>
+    <p>bye</p>
 }
 EOF
 	if templ_fresh "$demo" >"$scratch/leg3.log" 2>&1; then
