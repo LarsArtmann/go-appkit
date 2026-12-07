@@ -17,7 +17,7 @@ independently versioned satellite modules.
 
 The module bay is built (cqrs, realtime, otel, health, flightrecorder,
 flightrecorderhealth, errorpages, docs, security, httpx, config, systemd,
-preset — 14 released modules plus the unreleased integration suite).
+preset, appshell — 15 released modules plus the unreleased integration suite).
 Filling it is demand-driven — the canonical demand analysis and per-battery
 specs live in `docs/feedback/processed/2026-09-04_batteries-included-sdk-gap-analysis.md`
 (waves W1–W3 shipped — B6/B8 remain H8-owner-gated; W4–W5 are routed into
@@ -180,7 +180,7 @@ calcified keep-out:
 - BuildFlow-repo link-check config: lychee excludes for archived
   dependency-diagram trees (`docs/library-analysis/archive`) so the link
   checker stops re-walking settled diagrams.
-- appshell (the UI composition shell: the module landed unreleased on 2026-12-05 at design note v4.2, see `appshell/README.md`): raw
+- appshell (the UI composition shell: shipped as `appshell/v0.1.0` on 2026-12-07 at design note v4.2, see `appshell/README.md`): raw
   ideas from the 2026-12-04 spikes, not commitments: re-check the
   page-scoped-regions trigger once another module must add a tile to a
   page; reconsider a reverse-route table (plugmarket's `routes.Links`); an

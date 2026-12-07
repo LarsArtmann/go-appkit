@@ -408,9 +408,13 @@ moves the realtime hub drain to
 | Endpoints passthrough verbatim (code-only, no env switch; the realtime leg mounted through `svc.Handle`, so the listing carries core routes, the realtime stream and consumer routes)                                            | PLANNED (unblocked 2026-12-07 by core v0.14.0; prepared in commits `f3338d2`..`54370ac`, re-apply recipe in TODO_LIST P1) | none yet                                                                   |
 | 35-LOC example app (acceptance: full production posture)                                                                                                                                                                         | FULLY_FUNCTIONAL                                                                                                          | `example/main.go`, example-smoke green                                     |
 
-## appshell (`github.com/larsartmann/go-appkit/appshell` — unreleased)
+## appshell (`github.com/larsartmann/go-appkit/appshell` — v0.1.0)
 
-The module sits on master and is UNRELEASED: no tag exists, and the first tag is the repository owner's act. It has no dependency on a go-appkit sibling module. Its contract is the design note `docs/planning/2026-12-03_ui-composition-shell-design-note.md` (v4.2), and `exported_test.go` freezes the exported symbol set against that note.
+Shipped through appshell **v0.1.0** (2026-12-07: the initial module, its contract
+frozen against design note v4.2 — no contract change rode the tag). It has no
+dependency on a go-appkit sibling module. Its contract is the design note
+`docs/planning/2026-12-03_ui-composition-shell-design-note.md` (v4.2), and
+`exported_test.go` freezes the exported symbol set against that note.
 
 | Feature                                                                                                                                                                                                      | Status           | Evidence                                                                                                                                                                       |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -6,7 +6,7 @@ semantic versioning. The contract is the design note
 (`docs/planning/2026-12-03_ui-composition-shell-design-note.md`, v4.2); its
 section 4 code blocks are the exported API, and a test freezes them.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-07
 
 ### Added — initial module (the UI composition shell)
 

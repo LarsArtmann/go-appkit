@@ -9,7 +9,8 @@ document (the frame) or as a partial answer (the content region), decided per re
 It exists because the fleet re-assembles the same shell by hand: five apps (dnsblockd, webphone, bank-sync, CV,
 browser-history) each build a sidebar from their own page list, decide on their own whether a request wants a document
 or only the content region, and wire the runtime script their own way. The differences live in the pages, not in the
-frame around them, so the frame is stated once here. This module is UNRELEASED: no tag exists.
+frame around them, so the frame is stated once here. Version v0.1.0 is the first release; the contract is
+0.x, so a change to it is a new minor version.
 
 ## Quick start
 
@@ -50,13 +51,12 @@ only when the htmx or Datastar runtime header is present.
 
 ## Install
 
-The module path is `github.com/larsartmann/go-appkit/appshell`. It is unreleased: no tag exists, and the first tag is
-the repository owner's act, so `go get` resolves only after it. Until then a checkout resolves the module through a
-workspace `use` directive or a module `replace` directive, as the migration spikes did.
+The module path is `github.com/larsartmann/go-appkit/appshell`, released as `v0.1.0`:
+`go get github.com/larsartmann/go-appkit/appshell@v0.1.0`.
 
-The module depends on no other module of go-appkit. `Router` has one method, `Handle(pattern, handler, summary) error`, and `MuxRouter` adapts a `*http.ServeMux`; go-appkit core's published v0.13.1 `Service` has no `Handle` method
-yet (it rides core's next tag), so a core-hosted app mounts through its mux today:
-`shell.Mount(appshell.MuxRouter(svc.Mux))`.
+The module depends on no other module of go-appkit. `Router` has one method, `Handle(pattern, handler, summary) error`,
+the shape of core's `Service.Handle` since core v0.14.0, so `shell.Mount(svc)` mounts straight onto a core-hosted app;
+for an older core, or any other mux, `MuxRouter` adapts a `*http.ServeMux`: `shell.Mount(appshell.MuxRouter(svc.Mux))`.
 
 ## Two ways to use a shell
 
@@ -307,5 +307,5 @@ final strings; an app serving several locales builds one shell per locale). No h
 
 ## Release state
 
-Unreleased. The first migration app is browser-history, per the design note's migration order; that migration has not
-started.
+v0.1.0 (2026-12-07) is the first tag. The first migration app is browser-history, per the design note's migration order;
+that migration has not started.

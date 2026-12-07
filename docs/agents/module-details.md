@@ -254,7 +254,7 @@ context, NOT user documentation — each module's user-facing docs live in its o
 
 ## appshell Module
 
-The module `github.com/larsartmann/go-appkit/appshell` is UNRELEASED: no tag exists, and the first tag is the repository owner's act. Its contract is the design note `docs/planning/2026-12-03_ui-composition-shell-design-note.md` (v4.2), and the user-facing docs are the module's own `README.md`.
+The module `github.com/larsartmann/go-appkit/appshell` has shipped as `v0.1.0` (2026-12-07; the tag carried no contract change). Its contract is the design note `docs/planning/2026-12-03_ui-composition-shell-design-note.md` (v4.2), and the user-facing docs are the module's own `README.md`.
 
 ### Code Organization
 

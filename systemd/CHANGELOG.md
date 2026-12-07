@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Dependency sweep onto the 2026-12-07 family tags: core `v0.13.1` → `v0.14.0`
+  (`httputil/endpoints` v0.1.0 becomes an indirect require; `go.yaml.in/yaml/v3`
+  left the graph). No API change.
+
 ## [0.2.1] - 2026-12-07
 
 ### Changed
