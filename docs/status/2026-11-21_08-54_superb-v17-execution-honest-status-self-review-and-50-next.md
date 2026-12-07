@@ -298,23 +298,23 @@ corrects the record.
 16. ~~Run the docs-gates close-out: verify/annotate the 2026-08-16 storage/v4.7.0 retraction item (audit-all is red), then the status archive ritual (cadence red at 17 unarchived reports).~~ routed to TODO_LIST "Docs-gates hygiene pair (docs-health audit 2026-11-21)" (TODO_LIST.md:124; judged 2026-12-06)
 17. ~~Add a TODO_LIST header paragraph for this session; update the preset row's gate baseline to point at the 2026-11-21 baseline file.~~ routed to TODO_LIST "SUPERB v12 preset spine (routed 2026-11-06" (TODO_LIST.md:97; judged 2026-12-06)
 18. Annotate the v17 plan HTML with per-task verdicts (docs-health ANNOTATE mode) — the fleet convention I skipped.
-19. Verify the thing on :8080 that served the SigNoz UI during my probe — the TODO row says "no live SigNoz instance is known"; if one now exists, the "SigNoz live validation" item unblocks.
+19. ~~Verify the thing on :8080 that served the SigNoz UI during my probe — the TODO row says "no live SigNoz instance is known"; if one now exists, the "SigNoz live validation" item unblocks.~~ routed to TODO_LIST "SigNoz live validation — ACCEPTED-RISK (Q2" (TODO_LIST.md:198; judged 2026-12-07)
 
 **Template hardening (go-service-template):**
-20. Fix the Dockerfile: templ generator v0.3.1100 (lockstep with the runtime), declare `ARG VERSION`, then build the image once.
-21. Add the LICENSE file (proprietary posture per the 2026-09-16 ruling — no re-litigation, just the file).
-22. Add `--build-tags events` to local + CI lint, fix the two exhaustruct findings, and either add an events-tagged CI leg or delete the stub.
-23. Replace the hand-written `.config/metadata.yaml` with a proper `meta set` registration (tags: template/lib) so stack-selection discovery finds it.
-24. Reconcile the dual config stacks (cmdguard's config layer vs appkit/config) and fix the "flag > env > file > default" comments to match what is actually wired.
+20. ~~Fix the Dockerfile: templ generator v0.3.1100 (lockstep with the runtime), declare `ARG VERSION`, then build the image once.~~ **Superseded — go-service-template checkout, 0001-oci-images-from-nix.md.**
+21. ~~Add the LICENSE file (proprietary posture per the 2026-09-16 ruling — no re-litigation, just the file).~~ done — LICENSE file added, proprietary posture (go-service-template checkout, LICENSE line 1)
+22. ~~Add `--build-tags events` to local + CI lint, fix the two exhaustruct findings, and either add an events-tagged CI leg or delete the stub.~~ done — events CI leg shipped and exhaustruct resolved (go-service-template checkout, ci.yml line 34)
+23. ~~Replace the hand-written `.config/metadata.yaml` with a proper `meta set` registration (tags: template/lib) so stack-selection discovery finds it.~~ done — .config/metadata.yaml refreshed to the meta schema (go-service-template checkout, 2026-11-23_02-43_docs-health-audit-status.md line 69)
+24. ~~Reconcile the dual config stacks (cmdguard's config layer vs appkit/config) and fix the "flag > env > file > default" comments to match what is actually wired.~~ done — config comments now state the actual wiring (go-service-template checkout, service.go line 62)
 25. Drop `views.Mount`'s never-failing error return.
-26. Script the dogfood (`scripts/smoke.sh`: build, boot, `/healthz /readyz /startupz /version /api/status`, CLI verbs `version/doctor/describe`, SIGTERM drain) and wire it into CI.
-27. Run `nix flake check`, `nix develop`, `nix fmt` once each and record results; run the BuildFlow preflight (its license-check will flag the missing LICENSE).
-28. Verify/harden the systemd unit (`User=` vs `DynamicUser=`, `ProtectSystem=strict` vs the events.db write, `systemd-analyze verify`).
-29. Add dependabot.yml or an explicit CI check that the AGENTS stamp equals the resolved go.mod pins (drift control with teeth).
-30. Bump the template to core v0.13.0 (showcase Listener/LogHandler) and re-dogfood — the first exercise of the T23 stamp ritual.
-31. Clean the copied `.golangci.yml` header (orphaned satellite/depguard comments) and decide whether the cqrs-htmx depguard rule stays.
-32. Actually perform the README's rename instructions on a throwaway clone once (the "one mechanical step" claim is untested).
-33. Run `nix build` from a clean tree and `nix flake check` (the green build so far was on a `-dirty` tree).
+26. ~~Script the dogfood (`scripts/smoke.sh`: build, boot, `/healthz /readyz /startupz /version /api/status`, CLI verbs `version/doctor/describe`, SIGTERM drain) and wire it into CI.~~ done — dogfood scripted as the template's probe script, row closed (go-service-template checkout, probe.sh line 2; go-service-template checkout, CHANGELOG.md line 244)
+27. ~~Run `nix flake check`, `nix develop`, `nix fmt` once each and record results; run the BuildFlow preflight (its license-check will flag the missing LICENSE).~~ done — nix flake check ran green and was recorded (go-service-template checkout, 2026-11-23_02-43_tooling-hygiene-verification-loop-status.md line 40)
+28. ~~Verify/harden the systemd unit (`User=` vs `DynamicUser=`, `ProtectSystem=strict` vs the events.db write, `systemd-analyze verify`).~~ done — systemd-analyze verify wired as a flake check (go-service-template checkout, CHANGELOG.md line 98)
+29. ~~Add dependabot.yml or an explicit CI check that the AGENTS stamp equals the resolved go.mod pins (drift control with teeth).~~ done — .github/dependabot.yml added, gomod+github-actions weekly (go-service-template checkout, dependabot.yml line 6)
+30. ~~Bump the template to core v0.13.0 (showcase Listener/LogHandler) and re-dogfood — the first exercise of the T23 stamp ritual.~~ done — template bumped to core v0.13.1 with the stamp ritual (go-service-template checkout, CHANGELOG.md line 109)
+31. ~~Clean the copied `.golangci.yml` header (orphaned satellite/depguard comments) and decide whether the cqrs-htmx depguard rule stays.~~ done — depguard decision recorded in place, rule stays (go-service-template checkout, .golangci.yml line 133)
+32. ~~Actually perform the README's rename instructions on a throwaway clone once (the "one mechanical step" claim is untested).~~ done — rename flow performed on a clean git archive copy (go-service-template checkout, CHANGELOG.md line 262)
+33. ~~Run `nix build` from a clean tree and `nix flake check` (the green build so far was on a `-dirty` tree).~~ done — CI ran nix build and all jobs green from clean push ebca772 (go-service-template checkout, CHANGELOG.md line 299)
 
 **Core/module improvements:**
 34. Replace the post-shutdown dial assertion in `listener_test.go` with `listener.Accept()` → `net.ErrClosed` (ephemeral-port reuse can false-fail under parallel load).
@@ -322,20 +322,20 @@ corrects the record.
 36. Migrate the integration unix E2E onto `testkit.Serve` (regain leak-checked teardown) — add a testkit helper for non-TCP listeners if that is what it takes.
 37. Benchmark the LogHandler seam (slog.Text/JSON vs charmbracelet) into the AGENTS perf-baselines section.
 38. security module: add `CSPConfig.ReportURI` and report-only/enforce header support plus `StyleSrcAttr` — demand signals recorded by dnsblockd and ChastityAPI; make it an appkit TODO row.
-39. Execute the systemd leaf decoupling (T8 option A) on the next systemd train; afterwards dnsblockd's sdnotify becomes takeable.
-40. Fleet log-lane ruling (the memo is waiting on you); it decides whether the charmbracelet default ever flips.
+39. ~~Execute the systemd leaf decoupling (T8 option A) on the next systemd train; afterwards dnsblockd's sdnotify becomes takeable.~~ routed to TODO_LIST "systemd leaf decoupling (T8 spike verdict: option" (TODO_LIST.md:100; judged 2026-12-07)
+40. ~~Fleet log-lane ruling (the memo is waiting on you); it decides whether the charmbracelet default ever flips.~~ routed to TODO_LIST "Fleet log lane — OWNER GATE (memo:" (TODO_LIST.md:101; judged 2026-12-07)
 41. Add the README pointer for the module inventory (T11.2's missing half) and make `module-inventory.sh` dprint-stable + `mktemp`-based + fix the "15 modules" count.
-42. Refresh AGENTS's guard lists/venue matrix (guard count, the new inventory guard's venue) — the docs and the loop have drifted.
+42. ~~Refresh AGENTS's guard lists/venue matrix (guard count, the new inventory guard's venue) — the docs and the loop have drifted.~~ done — AGENTS guard lists refreshed: ritual step 5 now says the loop in the script IS the list, prose carries no count, naming tidy-stable (added 2026-11-23) and foreign-tags (2026-12-04) (AGENTS.md:149); the inventory guard rides the pre-tag loop (scripts/pre-tag-checks.sh:39).
 43. Add the listener-seam E2E row to the integration pinned-compositions table and `docs/agents/module-details.md` (new test files, inventory script).
 
 **Fleet/process + adoption:**
 44. Compile-check the README start-here recipes in a scratch module (fleet rule skipped for T9/T10).
 45. Sibling-skill hygiene: CHANGELOG entries (SKILLS, cqrs-htmx, go-cqrs-lite), their dprint/lint, and update stack-selection's frontmatter description so the trigger surfaces the default.
-46. Push or hand off the unpushed local commits: dnsblockd (1), ChastityAPI (1), pbx-lens (1), PapDashboard (7, their session's), SKILLS (2), go-cqrs-lite (4, shared tree).
-47. Next PapDashboard legs (their deployment ruling): RateLimit with a trusted-proxy key extractor (fixes the recorded XFF-spoofing caveat) and the BodyLimit 413-cutover.
-48. Next dnsblockd legs (after 39): `internal/otel` 777 LOC and logging-sampling vs the LogHandler seam comparison; their middleware requestid → httputil.
-49. ChastityAPI: evaluate the now-PUBLISHED realtime v0.2.0 folded contract against their spine T10/T11 trigger; design the config→F1 cutover if they want it.
-50. Cut the first real greenfield service FROM the template (the actual success metric of this whole plan), then re-run `count-adopters.sh` — dnsblockd becomes an "any" adopter once its commit lands.
+46. ~~Push or hand off the unpushed local commits: dnsblockd (1), ChastityAPI (1), pbx-lens (1), PapDashboard (7, their session's), SKILLS (2), go-cqrs-lite (4, shared tree).~~ done — all six named checkouts are pushed: after git fetch, git rev-list --count @{u}..HEAD is 0 in ChastityAPI, pbx-lens and PapDashboard, and dnsblockd (2), SKILLS (6) and go-cqrs-lite (4) are ahead only by commits dated 2026-12-06 22:08 or later (2026-12-06_18-35_manager-session-12-judge-pipeline-332-verdicts-15-reports-archived-27-rows-harvested-daemon-recovered-and-pushed-status-and-next-46.md:263)
+47. ~~Next PapDashboard legs (their deployment ruling): RateLimit with a trusted-proxy key extractor (fixes the recorded XFF-spoofing caveat) and the BodyLimit 413-cutover.~~ routed to TODO_LIST "Adoption-wave battery-swap recipes (routed 2026-11-06" (TODO_LIST.md:147; judged 2026-12-07)
+48. ~~Next dnsblockd legs (after 39): `internal/otel` 777 LOC and logging-sampling vs the LogHandler seam comparison; their middleware requestid → httputil.~~ routed to TODO_LIST "Adoption-wave battery-swap recipes (routed 2026-11-06" (TODO_LIST.md:147; judged 2026-12-07)
+49. ~~ChastityAPI: evaluate the now-PUBLISHED realtime v0.2.0 folded contract against their spine T10/T11 trigger; design the config→F1 cutover if they want it.~~ done — ChastityAPI was re-judged and refreshed 2026-11-21 (T14) in the battery-swap row: ADR-0004 doctrine re-affirmed, realtime v0.2.0 folded contract recorded as PUBLISHED for their trigger, swap legs re-judged and declined (TODO_LIST.md:147).
+50. ~~Cut the first real greenfield service FROM the template (the actual success metric of this whole plan), then re-run `count-adopters.sh` — dnsblockd becomes an "any" adopter once its commit lands.~~ routed to TODO_LIST "SUPERB v17 default-onramp package (routed 2026-11-21" (TODO_LIST.md:99; judged 2026-12-07)
 
 ## g) Three questions I cannot answer myself
 

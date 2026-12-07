@@ -114,62 +114,62 @@ The 02:45 report's central assumption ("go.work floor = go 1.27") was **measured
 
 **P0 — this week / next train**
 
-1. Fix the stale fixture hold-comment clause ("catalog has not migrated" → catalog v4.15.0 IS the 1100 source; the hold's remaining condition is the cqrs-htmx v4.16+ verification only).
-2. Push-state ritual: run `check-tip-ci.sh` creation (mechanize the check I did by hand today) — wire into post-commit head-watch or cron.
-3. Answer the dependabot integration PR (2671ed4c33): close-with-reason or rebase after the hold decision — a red PR sitting on the queue is queue noise.
-4. health/v0.4.0 train planning: go-health v0.10.0 + dashboard v0.13.x + WithVersion-stamp-by-default (behavior change → minor), drop `versionlessProbeRoutes` + fixture note, re-pin integration same-wave (drift-tax lockstep rule).
-5. Family re-tag wave decision memo (owner gate): scope = all 15 go.mods at the floor; order = core first, then reverse-dependency; prerequisite = go-cqrs-lite directive drop ask.
-6. Send the go-cqrs-lite upstream ask (their `go 1.27.2` forces cqrs/docs to 1.27.2 forever otherwise).
+1. ~~Fix the stale fixture hold-comment clause ("catalog has not migrated" → catalog v4.15.0 IS the 1100 source; the hold's remaining condition is the cqrs-htmx v4.16+ verification only).~~ done — stale fixture hold clause gone: hold lifted, documentedPins and its comment rewritten in the same change (TODO_LIST.md:165; integration/pin_drift_test.go:43)
+2. ~~Push-state ritual: run `check-tip-ci.sh` creation (mechanize the check I did by hand today) — wire into post-commit head-watch or cron.~~ routed to TODO_LIST "Mechanize the session-close ritual — scripts/check-tip-ci.sh" (TODO_LIST.md:123; judged 2026-12-07)
+3. ~~Answer the dependabot integration PR (2671ed4c33): close-with-reason or rebase after the hold decision — a red PR sitting on the queue is queue noise.~~ done — all 13 dependabot PRs including the integration one superseded by master after the hold lift, branches deleted (2026-11-29_07-03_fix-all-close-out-what-shipped-what-went-wrong-and-next-30.md:28)
+4. ~~health/v0.4.0 train planning: go-health v0.10.0 + dashboard v0.13.x + WithVersion-stamp-by-default (behavior change → minor), drop `versionlessProbeRoutes` + fixture note, re-pin integration same-wave (drift-tax lockstep rule).~~ routed to TODO_LIST "health module train — adopt go-health v0.10.0 + go-health-dashboard v0.13.x" (TODO_LIST.md:161; judged 2026-12-07)
+5. ~~Family re-tag wave decision memo (owner gate): scope = all 15 go.mods at the floor; order = core first, then reverse-dependency; prerequisite = go-cqrs-lite directive drop ask.~~ routed to TODO_LIST "Family re-tag wave at go 1.27 — OWNER GATE" (TODO_LIST.md:163; judged 2026-12-07)
+6. ~~Send the go-cqrs-lite upstream ask (their `go 1.27.2` forces cqrs/docs to 1.27.2 forever otherwise).~~ routed to TODO_LIST "Family re-tag wave at go 1.27 — OWNER GATE" (TODO_LIST.md:163; judged 2026-12-07)
 7. Record the two cross-project lessons in crush-config `references/lessons.md` (commit there, not in-session).
-8. docs-gates `freshness . --pre-flight` over the three new TODO_LIST rows + the policy note; reword any WOULD-DRIFT flips.
+8. ~~docs-gates `freshness . --pre-flight` over the three new TODO_LIST rows + the policy note; reword any WOULD-DRIFT flips.~~ moot — the pre-flight is a pre-landing check and the three rows plus the policy note landed on 2026-11-23; every docs-gates run since passed freshness over them, and the judge sweep now gives every older item its own verdict whatever its freshness state, so a flipped token can hide nothing
 9. Born-red test: plant a directive drift + a dirty go.mod in a throwaway worktree; capture FAIL output for tidy-stable + directives + the bash -n gate.
 10. Branch protection: add `go-tidy-stable` as a required check (with ci-preflight's designed-red kept out of required or handled as the standing exception).
 
 **P1 — next two weeks**
-11. Fleet-wide local gosum-canonical (all 15 legs) at quiet load via quiet-run.
-12. Fleet-wide local govulncheck (all 15) same window.
+11. ~~Fleet-wide local gosum-canonical (all 15 legs) at quiet load via quiet-run.~~ done — fleet-wide local gosum-canonical: 15 modules verified in the cqrs/v0.11.0 gate, config and preset included (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:31); repeated 2026-12-06_08-11:142
+12. ~~Fleet-wide local govulncheck (all 15) same window.~~ done — fleet-wide govulncheck over all 15 module dirs is mechanized as the nightly CI leg (.github/workflows/govulncheck.yml:6)
 13. `toolchain.sh` parity guard (constant vs README/CI belt strings).
 14. go.work explanatory comment (after charter-guard comment-tolerance test).
 15. Health README consumer warning (go-health MVS-raised-past-pin hazard + the escape hatch recipe).
 16. integration/doc.go: document the pairing matrix (dashboard v0.13.x ↔ go-health v0.10.0 ↔ templ v0.3.1100) as part of the pin charter prose.
-17. README module-table parity guard (pre-existing row).
-18. docs-gates `--margins` cadence + fresh:skip subcommand (pre-existing pair).
-19. Dependabot config: consider grouping/holding rules that stop dependabot from opening PRs against held pins in integration (it will keep filing red PRs every week otherwise).
+17. ~~README module-table parity guard (pre-existing row).~~ routed to TODO_LIST "Mechanize the session-close ritual — scripts/check-tip-ci.sh" (TODO_LIST.md:123; judged 2026-12-07)
+18. ~~docs-gates `--margins` cadence + fresh:skip subcommand (pre-existing pair).~~ routed to TODO_LIST "Docs-gates hygiene pair (docs-health audit 2026-11-21)" (TODO_LIST.md:124; judged 2026-12-07)
+19. ~~Dependabot config: consider grouping/holding rules that stop dependabot from opening PRs against held pins in integration (it will keep filing red PRs every week otherwise).~~ moot — The held pins are gone: the hold was lifted 2026-11-29 and held_pins emptied (TODO_LIST.md:165), so no red dependabot PRs against a hold remain
 20. `documentedPins` light-weight drift script: grep-level pins-vs-go.mod check without a full compile (the fixture test needs the whole module green; a cheap guard could run in pre-commit).
-21. Verify the pre-commit staged-go.mod scoping with an `integration/go.mod` staged set (subset mode was tested with cqrs/httpx only).
-22. `APPKIT_TOOLCHAIN_PATCH` bump procedure note: what happens when 1.27.5 ships (one constant + README/CI strings — spell out the lockstep).
-23. Watch the nightly govulncheck CI leg for the 1.27.5/next-stdlib-CVE cycle; the belt-constant follows it.
+21. ~~Verify the pre-commit staged-go.mod scoping with an `integration/go.mod` staged set (subset mode was tested with cqrs/httpx only).~~ done — subset mode proven on the integration module: ./scripts/check-go-tidy-stable.sh integration exits 0 on the tree at a67b6378c (2026-12-06_18-35_manager-session-12-judge-pipeline-332-verdicts-15-reports-archived-27-rows-harvested-daemon-recovered-and-pushed-status-and-next-46.md:264)
+22. ~~`APPKIT_TOOLCHAIN_PATCH` bump procedure note: what happens when 1.27.5 ships (one constant + README/CI strings — spell out the lockstep).~~ done — scripts/lib/toolchain.sh header states the lockstep: keep APPKIT_TOOLCHAIN_PATCH in step with the GOTOOLCHAIN belts in READMEs/AGENTS/CI when a patched release is adopted (scripts/lib/toolchain.sh:12)
+23. ~~Watch the nightly govulncheck CI leg for the 1.27.5/next-stdlib-CVE cycle; the belt-constant follows it.~~ routed to TODO_LIST "Go toolchain watch — re-checked 2026-11-07: nixpkgs-unstable" (TODO_LIST.md:192; judged 2026-12-07)
 24. Consumer heads-up draft: health v0.3.2 consumers pairing dashboard v0.13.x (the go-health v0.10.0 panic is a live trap for PapDashboard-class adopters) — the filing queue rule applies (search before posting).
-25. AGENTS "Toolchain" paragraph: add the go.work=1.27.4 fact to the headline bullet's parenthetical (it currently says "currently 1.27.4" — fine, but tie it to the fixture value so the next bump updates both).
+25. ~~AGENTS "Toolchain" paragraph: add the go.work=1.27.4 fact to the headline bullet's parenthetical (it currently says "currently 1.27.4" — fine, but tie it to the fixture value so the next bump updates both).~~ done — AGENTS Toolchain paragraph now ties go.work forced to 1.27.4 to the documentedGoDirective fixture pin 1.27.4 in one paragraph (AGENTS.md:55)
 
 **P2 — next month / demand-gated**
-26. cqrs-htmx v4.19.0 + go-sse v0.7.0 un-hold ritual (fresh-cache proof), then update held_pins + fixture comment in ONE change.
-27. preset module: verify the spine composes against dashboard v0.13.x in its own graph (preset pins health; the integration preset E2E covers the published pairing — local preset graph check is extra assurance).
-28. otel: nothing this session; re-verify its dashboard artifact guard legs stay green through the health train (gosum-canonical fleet run covers).
+26. ~~cqrs-htmx v4.19.0 + go-sse v0.7.0 un-hold ritual (fresh-cache proof), then update held_pins + fixture comment in ONE change.~~ done — Hold lifted 2026-11-29: integration suite green on cqrs-htmx v4.19.1 + go-sse v0.7.0, held_pins emptied, documentedPins and its comment rewritten in the same change (TODO_LIST.md:165)
+27. ~~preset module: verify the spine composes against dashboard v0.13.x in its own graph (preset pins health; the integration preset E2E covers the published pairing — local preset graph check is extra assurance).~~ done — Template dogfood probe ran the preset v0.1.1 spine green with go-health-dashboard v0.13.3 committed aligned in its graph (TODO_LIST.md:98)
+28. ~~otel: nothing this session; re-verify its dashboard artifact guard legs stay green through the health train (gosum-canonical fleet run covers).~~ done — the health train ran in the thirteen-tag wave (health v0.4.0, frh v0.1.8) and the post-push fleet run of check-gosum-canonical over every module is green (2026-12-07_00-55_thirteen-tag-release-wave-verified-and-stale-hash-repaired-status-and-next-50.md:57)
 29. errorpages/templ-components: watch templ-components v1.28+ for another templ-version coupling; the fixture's templ line is the canary.
-30. Consider `go work` vendor/config docs: one paragraph in AGENTS on what go-work-sync will and won't touch (it normalizes the go line; it does not re-add integration) — replace the archaeological leak narrative with the current contract.
-31. Status-report cadence: the five 2026-11-07 status reports still unarchived (docs-gates cadence flag from the 11-21 audit).
-32. Ghost-API review triggers: none fired this session; keep the re-review trigger list current after the health train touches auth-adjacent code.
-33. Adoption census: next six-month gate ~2027-05 (baseline 7/42 standing).
-34. go-service-template stamp: the template repo's stamp block references the 1.27.4-everywhere policy — refresh it to the floor policy + re-run the dogfood probe (SUPERB v17 T23 standing ritual).
-35. PapDashboard consumer-#2 pin freshness check: their v0.3.0 requires go-appkit v0.4.0; the claims guard parses it OK, but a fresh usage-surface verdict is owed on their next release.
-36. cqrs-htmx setup consumer leg: setup/v4.19.0 watch (the claims guard fails loudly when they ship — that's the trigger).
-37. Pre-tag-checks dry run: execute `./scripts/pre-tag-checks.sh` with a throwaway tag in a worktree to prove the tidy-stable guard's fleet-mode wiring end-to-end (throwaway-tag discipline: create, probe, delete in one chain, ls-remote closure check).
+30. ~~Consider `go work` vendor/config docs: one paragraph in AGENTS on what go-work-sync will and won't touch (it normalizes the go line; it does not re-add integration) — replace the archaeological leak narrative with the current contract.~~ done — AGENTS Toolchain paragraph now states go-work-sync's re-raise of the forced go.work line is correct and integration is not a workspace member (AGENTS.md:55)
+31. ~~Status-report cadence: the five 2026-11-07 status reports still unarchived (docs-gates cadence flag from the 11-21 audit).~~ done — All 2026-11-07 reports are archived: the index marks them archived (docs/status/README.md:109, docs/status/README.md:236) and none remain in docs/status/
+32. ~~Ghost-API review triggers: none fired this session; keep the re-review trigger list current after the health train touches auth-adjacent code.~~ routed to TODO_LIST "Ghost-API review: security.APIKeyMatches — DECIDED 2026-11-02" (TODO_LIST.md:154; judged 2026-12-07)
+33. ~~Adoption census: next six-month gate ~2027-05 (baseline 7/42 standing).~~ routed to AGENTS "Adoption census (SUPERB v17 T19, standing): re-run" (AGENTS.md:159; judged 2026-12-07)
+34. ~~go-service-template stamp: the template repo's stamp block references the 1.27.4-everywhere policy — refresh it to the floor policy + re-run the dogfood probe (SUPERB v17 T23 standing ritual).~~ routed to AGENTS "go-service-template stamp (SUPERB v17 T23, standing): every" (AGENTS.md:158; judged 2026-12-07)
+35. ~~PapDashboard consumer-#2 pin freshness check: their v0.3.0 requires go-appkit v0.4.0; the claims guard parses it OK, but a fresh usage-surface verdict is owed on their next release.~~ routed to TODO_LIST "Watchlist refresh (standing; swept 2026-10-13" (TODO_LIST.md:193; judged 2026-12-07)
+36. ~~cqrs-htmx setup consumer leg: setup/v4.19.0 watch (the claims guard fails loudly when they ship — that's the trigger).~~ routed to TODO_LIST "Watchlist refresh (standing; swept 2026-10-13" (TODO_LIST.md:193; judged 2026-12-07)
+37. ~~Pre-tag-checks dry run: execute `./scripts/pre-tag-checks.sh` with a throwaway tag in a worktree to prove the tidy-stable guard's fleet-mode wiring end-to-end (throwaway-tag discipline: create, probe, delete in one chain, ls-remote closure check).~~ done — the pre-tag gate ran every guard incl. tidy-stable green end-to-end on cqrs/v0.11.0 (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:10)
 38. Improve check-go-tidy-stable failure output to emit the exact per-module fix command with the resolved GOTOOLCHAIN prefix.
 39. Add `--jobs N` sequential-batch mode to check-go-tidy-stable? NO — golangci-lint's concurrency lesson applies to any parallel go-meta work on the shared cache; keep sequential, document why.
 40. Docs: a one-page "go directive policy" consumer-facing summary in the root README (already partly there) + link the policy record from AGENTS Project Type bullet.
 
 **P3 — watchlist / demand-gated**
-41. Upstream watchlist row: go-sse's breaking `ssetest.WithLastEventID` + `DefaultSubscriberBuffer` (absorb via re-pin ritual when it ships).
-42. go-etag root-shim removal plan (v1.0.0) — unchanged trigger.
-43. go-idempotency CHANGELOG hygiene — unchanged trigger.
-44. httputil next train: server_timing pairing + apidiff frozen-API gate — unchanged.
-45. Auth-bridge owner decision memo (drafted 2026-11-07, pending).
-46. Realtime subscribe-before-flush (demand-gated, unchanged).
-47. go-health restart/rearm upstream ask (owner-gated, unchanged).
-48. fr cooldown trigger combinator (filed upstream #2, unchanged).
-49. Machine-side: bump the default/nix toolchain to ≥ go1.27.4 so the gvac b04fc20 precondition window CLOSES structurally (11 modules currently sit above the machine default) — then reconsider `respect_patch_floor` entirely.
-50. The 02:45 report's backlog items consciously folded here rather than lost: items it numbered beyond this session's scope (doc-claims guard shape, shellcheck fleet-wide, AGENTS ritual notes) are superseded by the rows above.
+41. ~~Upstream watchlist row: go-sse's breaking `ssetest.WithLastEventID` + `DefaultSubscriberBuffer` (absorb via re-pin ritual when it ships).~~ routed to TODO_LIST "Upstream watchlist (consolidated 2026-11-03, sources" (TODO_LIST.md:149; judged 2026-12-07)
+42. ~~go-etag root-shim removal plan (v1.0.0) — unchanged trigger.~~ routed to TODO_LIST "Upstream watchlist (consolidated 2026-11-03, sources" (TODO_LIST.md:149; judged 2026-12-07)
+43. ~~go-idempotency CHANGELOG hygiene — unchanged trigger.~~ routed to TODO_LIST "Upstream watchlist (consolidated 2026-11-03, sources" (TODO_LIST.md:149; judged 2026-12-07)
+44. ~~httputil next train: server_timing pairing + apidiff frozen-API gate — unchanged.~~ routed to TODO_LIST "Upstream watchlist (consolidated 2026-11-03, sources" (TODO_LIST.md:149; judged 2026-12-07)
+45. ~~Auth-bridge owner decision memo (drafted 2026-11-07, pending).~~ routed to TODO_LIST "Auth-bridge DECISION — OWNER GATE (memo DRAFTED" (TODO_LIST.md:148; judged 2026-12-07)
+46. ~~Realtime subscribe-before-flush (demand-gated, unchanged).~~ routed to TODO_LIST "Realtime handler subscribe-before-flush (17-49 f12;" (TODO_LIST.md:156; judged 2026-12-07)
+47. ~~go-health restart/rearm upstream ask (owner-gated, unchanged).~~ routed to TODO_LIST "go-health restart/rearm upstream ask — OWNER decision" (TODO_LIST.md:159; judged 2026-12-07)
+48. ~~fr cooldown trigger combinator (filed upstream #2, unchanged).~~ routed to TODO_LIST "Upstream ask FILED 2026-10-13: [go-flightrecorder#2]" (TODO_LIST.md:158; judged 2026-12-07)
+49. ~~Machine-side: bump the default/nix toolchain to ≥ go1.27.4 so the gvac b04fc20 precondition window CLOSES structurally (11 modules currently sit above the machine default) — then reconsider `respect_patch_floor` entirely.~~ routed to TODO_LIST "Machine default Go toolchain: bump the per-user nix" (TODO_LIST.md:142; judged 2026-12-07)
+50. ~~The 02:45 report's backlog items consciously folded here rather than lost: items it numbered beyond this session's scope (doc-claims guard shape, shellcheck fleet-wide, AGENTS ritual notes) are superseded by the rows above.~~ moot — the item only records the fold of the 02:45 backlog into this section: the folded asks are this section's own items and were judged with them; the one ask without an item here, a claims guard for the docs' go-directive sentences, is harvested from the 02:45 report
 
 ## g) Three questions I cannot answer myself
 
