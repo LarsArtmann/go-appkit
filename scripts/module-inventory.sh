@@ -6,9 +6,12 @@
 #   ./scripts/module-inventory.sh --check   # fail if the committed table is stale
 #
 # The table reports the newest tag ON ORIGIN per module (what a fresh consumer
-# actually resolves) plus local-only tags as an informational column. Because
-# a brand-new local tag is invisible to origin, `--check` stays green through
-# the whole release window (tag → pre-tag-checks → push) and the post-push
+# actually resolves) plus local-only tags as an informational column. While
+# origin is reachable, `--check` judges ORIGIN truth only: a local-only tag is
+# the release window itself (tag → pre-tag-checks → push) and never turns the
+# gate red, a module's FIRST tag included (2026-12-07, appshell/v0.1.0: with
+# no origin tag to fall back on, the local tag leaked into the newest-on-origin
+# column and the gate needed a regenerate before the push). The post-push
 # re-run (the deferred-leg slot, alongside check-gosum-canonical) is what
 # lands the updated row on master. Offline: degrades to local-only with a
 # loud NOTE and passes --check (same posture as check-pin-drift.sh).
