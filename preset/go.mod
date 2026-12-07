@@ -3,13 +3,13 @@ module github.com/larsartmann/go-appkit/preset
 go 1.27.4
 
 require (
-	github.com/larsartmann/go-appkit v0.13.1
-	github.com/larsartmann/go-appkit/errorpages v0.1.3
-	github.com/larsartmann/go-appkit/health v0.3.2
-	github.com/larsartmann/go-appkit/otel v0.4.0
-	github.com/larsartmann/go-appkit/realtime v0.2.0
-	github.com/larsartmann/go-appkit/security v0.3.0
-	github.com/larsartmann/go-appkit/systemd v0.2.0
+	github.com/larsartmann/go-appkit v0.14.0
+	github.com/larsartmann/go-appkit/errorpages v0.1.4
+	github.com/larsartmann/go-appkit/health v0.4.0
+	github.com/larsartmann/go-appkit/otel v0.4.1
+	github.com/larsartmann/go-appkit/realtime v0.2.1
+	github.com/larsartmann/go-appkit/security v0.3.1
+	github.com/larsartmann/go-appkit/systemd v0.2.1
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-health v0.10.0
 	github.com/larsartmann/go-sse v0.7.0
@@ -51,6 +51,7 @@ require (
 	github.com/larsartmann/go-flightrecorder v0.2.1 // indirect
 	github.com/larsartmann/go-health-dashboard v0.13.3 // indirect
 	github.com/larsartmann/go-sse/sseparse v0.2.1 // indirect
+	github.com/larsartmann/httputil/endpoints v0.1.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
 	github.com/larsartmann/templ-components v1.27.2 // indirect
 	github.com/larsartmann/templ-components/datastar v1.27.2 // indirect
