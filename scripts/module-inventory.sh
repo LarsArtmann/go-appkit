@@ -69,6 +69,9 @@ for short in "${shorts[@]}"; do
 	dir="$(module_dir "$short")"
 
 	local_latest="$(git tag -l -- "$pattern" | sort -V | tail -n1)"
+	if ((local_tags_hidden)); then
+		local_latest=""
+	fi
 
 	origin_latest=""
 	if [[ "$origin_reachable" == 1 ]]; then
