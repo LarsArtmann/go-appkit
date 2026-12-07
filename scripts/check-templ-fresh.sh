@@ -61,7 +61,7 @@ check_module() {
 	directive="$(awk '/^go /{ print $2; exit }' "$mod/go.mod")"
 	toolchain="$(go_toolchain_for "$directive")"
 
-	local work="$scratch/$rel"
+	local work="$scratch/work/$rel"
 	mkdir -p "$work"
 	local template rel_template
 	while IFS= read -r template; do
