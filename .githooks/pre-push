@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# pre-push hook: the two tag guards, at the last moment before refs leave.
+# pre-push hook: the two tag guards and the claims guard, at the last moment
+# before refs leave.
 #
 # Damage class (2026-12-03): this checkout carried 1030 tags of a sibling
 # repo, so every `git push --tags` (what `git town sync` runs) died on a
@@ -16,7 +17,13 @@
 #   2. master in this push   -> scripts/check-push-order.sh <local sha> <tags>:
 #      every go-appkit tag that commit's integration/go.mod pins must be on
 #      origin or ride in this same push.
-# Offline, both guards degrade to a NOTE and pass (a push needs the network).
+#   3. master in this push   -> scripts/check-claims-before-push.sh <local sha>
+#      <tags> (2026-12-07): every "Shipped through <module> **vX.Y.Z**" claim
+#      of the PUSHED commit's FEATURES.md must be backed by a tag that is on
+#      origin or rides in this same push. The 2026-12-07 incident: master
+#      claimed appshell v0.1.0 hours before the tag existed, and two CI
+#      guards stayed red until it landed.
+# Offline, every guard degrades to a NOTE and pass (a push needs the network).
 # A push to any remote other than origin is not checked.
 # Every push to origin is logged (who pushed, from which process chain) to
 # ~/.cache/go-appkit/who-pushed.log, outside the repository on purpose.
@@ -74,6 +81,11 @@ fi
 if [[ -n "$master_sha" ]]; then
 	if ! ./scripts/check-push-order.sh "$master_sha" ${tags[@]+"${tags[@]}"}; then
 		echo "pre-push: check-push-order.sh FAILED: push the pinned tag(s) in the same command, or not at all"
+		status=1
+	fi
+	if ! ./scripts/check-claims-before-push.sh "$master_sha" ${tags[@]+"${tags[@]}"}; then
+		echo "pre-push: check-claims-before-push.sh FAILED: a FEATURES claim of the pushed master has no tag on origin and none in this push"
+		echo "pre-push: push the tag with master (git push origin master <tag>), or push the tag first; bypass only with --no-verify and the reason written down"
 		status=1
 	fi
 fi
