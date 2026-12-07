@@ -151,7 +151,7 @@ zero API delta). Prior cut: **v0.3.0** (2026-11-21: the 2026-11-02-authorized
 samber/lo runtime adoption shipped + example dep consolidated at v0.12.0;
 zero package API delta. Prior cut v0.2.0, 2026-09-29: `example/`
 hardened-chain demo, `THREAT_MODEL.md`, example-only core dependency). The example dep
-tracks the latest core it needs (pinned v0.13.1 — swept forward from the
+tracks the latest core it needs (pinned v0.14.0 — swept forward from the
 2026-11-06 v0.10.0 pin by the daemon's dependency sweeps; every core delta
 since v0.10.0 is additions-only, so the example
 edge stays demo-only and the package itself stays appkit-free).
