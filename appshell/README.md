@@ -280,8 +280,9 @@ cd appshell && golangci-lint run ./...
 ```
 
 The templ generator is pinned to the version the module graph selects. Its output is committed, because a consumer of
-a published module cannot run a generator, so a changed `.templ` file is always followed by a regeneration in the same
-change. Run the last line after any import change:
+a published module cannot run a generator, so a changed `.templ` file is always formatted with the pinned formatter
+and then regenerated in the same change (the generator does not format, and CI's `templ-fresh` job checks both). Run
+the two lines after any template change, and the last line after any import change:
 
 ```bash
 cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go run github.com/a-h/templ/cmd/templ@v0.3.1100 generate
