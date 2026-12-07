@@ -198,45 +198,45 @@ Not mine, but true and relevant to "is master green":
 
 **Stop the bleeding (my reds on origin, about 20 minutes):**
 
-1. cqrs-htmx: land the on-disk fix of `TestDispatchPipeline_QueryCarriesClientID`
-   (`app.Middleware()(handler)`), re-run the root suite, confirm CI `test` green.
-2. cqrs-htmx dashboardui: fix the 3 lint findings in
-   `detail_items_attribution_test.go` (import grouping, `BeforeEach` for the
-   shared `userID`, blank line above the constant).
-3. cqrs-htmx setup: bring `validateDisableService` back to 12 (move the
-   audit-store rejection into `validateAuditStores` with a shell-aware message).
-4. Run golangci-lint from the root, `setup`, and `dashboardui` directories, one
-   at a time; fix everything it reports.
-5. Watch the cqrs-htmx tip run; only the three foreign reds may remain.
+1. ~~cqrs-htmx: land the on-disk fix of `TestDispatchPipeline_QueryCarriesClientID`~~ done — the pipeline test fix landed (daemon commit 1d17ecd9) and the CI test job is green on 5afc85fd (2026-11-27_05-23_SUPERB-native-query-log-second-execution-status-and-next-50.md:32)
+   ~~(`app.Middleware()(handler)`), re-run the root suite, confirm CI `test` green.~~
+2. ~~cqrs-htmx dashboardui: fix the 3 lint findings in~~ done — the three dashboardui lint findings fixed in b7f42483 and golangci-lint from dashboardui/ reports 0 issues (2026-11-27_05-23_SUPERB-native-query-log-second-execution-status-and-next-50.md:33)
+   ~~`detail_items_attribution_test.go` (import grouping, `BeforeEach` for the~~
+   ~~shared `userID`, blank line above the constant).~~
+3. ~~cqrs-htmx setup: bring `validateDisableService` back to 12 (move the~~ done — audit-store rejection moved into validateAuditStores and validateDisableService is byte-identical to its pre-audit-trail state, diffed against 0fb2e591 (2026-11-27_05-23_SUPERB-native-query-log-second-execution-status-and-next-50.md:34)
+   ~~audit-store rejection into `validateAuditStores` with a shell-aware message).~~
+4. ~~Run golangci-lint from the root, `setup`, and `dashboardui` directories, one~~ done — golangci-lint ran from root, setup and dashboardui one at a time with 0 issues each, after the b7f42483 and 5afc85fd fixes (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:40)
+   ~~at a time; fix everything it reports.~~
+5. ~~Watch the cqrs-htmx tip run; only the three foreign reds may remain.~~ done — the tip run was watched: CI run 45918251601 on 5afc85fd green with exactly the three foreign reds remaining (2026-11-27_05-23_SUPERB-native-query-log-second-execution-status-and-next-50.md:13)
 
 **go-appkit tip (foreign reds, each small):**
 
-6. art-dupl: annotate the nil-logger guard in `cqrs/audit.go` as an accepted
-   idiom, or extract one helper.
-7. cqrs-lint: move the F032 suppression to the firing line `cqrs/audit.go:8`.
-8. pin-drift and module-doc-claims: truth AGENTS, FEATURES, and the integration
-   pin to core `v0.13.1` (owner: who owns that tag's release state?).
+6. ~~art-dupl: annotate the nil-logger guard in `cqrs/audit.go` as an accepted~~ done — //art-dupl:accept annotated on the nil-logger guard in cqrs/audit.go with the gate green (2026-11-27_05-23_SUPERB-native-query-log-second-execution-status-and-next-50.md:38)
+   ~~idiom, or extract one helper.~~
+7. ~~cqrs-lint: move the F032 suppression to the firing line `cqrs/audit.go:8`.~~ **Superseded — .cqrs-lint.json.**
+8. ~~pin-drift and module-doc-claims: truth AGENTS, FEATURES, and the integration~~ done — AGENTS, FEATURES and the integration pin trued to core v0.13.1 with check-pin-drift and check-features-claims rc 0 (2026-11-27_05-23_SUPERB-native-query-log-second-execution-status-and-next-50.md:40)
+   ~~pin to core `v0.13.1` (owner: who owns that tag's release state?).~~
 
 **Bookkeeping:**
 
-9. Plan section 10 and section 8 with this session's results.
-10. Plan section 9: record the three deviations and their reasons.
-11. T07.3: the audit-wiring line in `docs/agents/module-details.md`.
-12. TODO rows in go-appkit and cqrs-htmx for every follow-up below.
-13. Plan header: status line and commit hashes.
+9. ~~Plan section 10 and section 8 with this session's results.~~ done — plan sections 8 and 10 written in close-out commit 636d319, pushed (2026-11-29_10-31_SUPERB-native-query-log-seventh-pass-tracker-endpoint-and-plan-close-out-status-and-next-25.md:25)
+10. ~~Plan section 9: record the three deviations and their reasons.~~ done — the deviations record (plan section 9.5) written in close-out commit 636d319 (2026-11-29_10-31_SUPERB-native-query-log-seventh-pass-tracker-endpoint-and-plan-close-out-status-and-next-25.md:25)
+11. ~~T07.3: the audit-wiring line in `docs/agents/module-details.md`.~~ done — the audit-wiring Notes line landed in docs/agents/module-details.md (2026-11-27_05-23_SUPERB-native-query-log-second-execution-status-and-next-50.md:37)
+12. ~~TODO rows in go-appkit and cqrs-htmx for every follow-up below.~~ done — TODO rows created in both repos: the go-appkit cqrs-adoption row (8c1e679) and the cqrs-htmx TrackerScriptTag row (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:56)
+13. ~~Plan header: status line and commit hashes.~~ done — the plan header status line written in close-out commit 636d319 (2026-11-29_10-31_SUPERB-native-query-log-seventh-pass-tracker-endpoint-and-plan-close-out-status-and-next-25.md:25)
 
 **go-cqrs-lite landing:**
 
-14. Split `a76ded1c7` into a v4-train commit and a core/v5 commit, each with
-    its own golden regen (contract 21).
-15. Blast radius: `GOWORK=off go test` in every module that imports
-    `query/v4` or `system/v4` (stack, benchkit, systemscenario, systemcatalog,
-    systemtest, `cmd/*`).
-16. Heavy gates on the branch: `#verify` (exclusive), `#check-coverage`,
-    `#erraudit`, `#check-gosec`, `#check-cycles`, `#check-arch`,
-    `#check-test-runtime`, repo-level cqrs-lint.
-17. Rebase onto master (the other session is active), fast-forward, push
-    (question 2).
+14. ~~Split `a76ded1c7` into a v4-train commit and a core/v5 commit, each with~~ done — the go-cqrs-lite split landed as two commits (2d1818232 and 35fa58baf, both resolve in the go-cqrs-lite checkout), each with its golden regenerated (2026-11-27_05-23_SUPERB-native-query-log-second-execution-status-and-next-50.md:41)
+    ~~its own golden regen (contract 21).~~
+15. ~~Blast radius: `GOWORK=off go test` in every module that imports~~ done — GOWORK=off go test ran in every consumer module with all rc 0 (2026-11-27_05-23_SUPERB-native-query-log-second-execution-status-and-next-50.md:42)
+    ~~`query/v4` or `system/v4` (stack, benchkit, systemscenario, systemcatalog,~~
+    ~~systemtest, `cmd/*`).~~
+16. ~~Heavy gates on the branch: `#verify` (exclusive), `#check-coverage`,~~ moot — the branch landed on origin master and was deleted, so the pre-landing gate runs have no subject left; CI gates the landed tip instead
+    ~~`#erraudit`, `#check-gosec`, `#check-cycles`, `#check-arch`,~~
+    ~~`#check-test-runtime`, repo-level cqrs-lint.~~
+17. ~~Rebase onto master (the other session is active), fast-forward, push~~ done — the branch was rebased twice and fast-forward-pushed to go-cqrs-lite master as 9e1c62d7f..9d5d3014c, which resolves in that checkout (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:53)
+    ~~(question 2).~~
 18. Owner ruling on the `system` surface (question 1).
 19. Tag wave: `query/v4` minor, `system/v4` minor (the `DomainConfig` field),
     `sqliteengine/v4` patch, so consumers can re-pin.
