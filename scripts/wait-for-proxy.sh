@@ -93,7 +93,7 @@ mkdir -p "$scratch/run"
 served() {
 	(
 		cd "$scratch/run"
-		GOWORK=off GOFLAGS='' GOPROXY="https://proxy.golang.org" GONOPROXY= GOPRIVATE= GONOSUMDB= GOMODCACHE="$scratch/modcache" \
+		GOWORK=off GOFLAGS='' GOPROXY="https://proxy.golang.org" GONOPROXY='' GOPRIVATE='' GONOSUMDB='' GOMODCACHE="$scratch/modcache" \
 			go list -m -json "$1" >/dev/null 2>&1
 	)
 }
@@ -162,7 +162,7 @@ version=""
 for target in "${targets[@]}"; do
 	module="${target%@*}"
 	version="${target##*@}"
-	if [[ -z "$module" || -z "$version" || "$module" == *@* ]]; then
+	if [[ "$target" != *@* || "$target" == *@*@* || -z "$module" || -z "$version" ]]; then
 		echo "usage: every target is <module>@<version> (got: $target)" >&2
 		exit 2
 	fi
