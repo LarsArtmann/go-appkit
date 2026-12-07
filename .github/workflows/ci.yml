@@ -125,7 +125,7 @@ jobs:
   # Fresh-consumer proxy smoke: a clean module resolves each RELEASED module
   # from the module proxy, imports it, and builds. Catches proxy-unresolvable
   # tags and missing-dep packaging before consumers do. The matrix covers all
-  # thirteen released modules (integration is never released and stays out).
+  # fourteen released modules (integration is never released and stays out).
   proxy-smoke:
     runs-on: ubuntu-latest
     # Deliberately NOT needs:test: this job verifies the module PROXY and
@@ -152,6 +152,7 @@ jobs:
           github.com/larsartmann/go-appkit/preset,
           github.com/larsartmann/go-appkit/docs,
           github.com/larsartmann/go-appkit/systemd,
+          github.com/larsartmann/go-appkit/appshell,
         ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
