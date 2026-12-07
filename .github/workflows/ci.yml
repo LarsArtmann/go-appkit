@@ -281,6 +281,10 @@ jobs:
   # The generator is pinned to the version the module graph selects (templ
   # v0.3.1100 at templ-components v1.28.0); another generator may emit other
   # code and would fail here for a reason that is not the module's.
+  # Format check (2026-12-07): the generator does not format, and a template
+  # that landed unformatted was rewritten by a commit-time format pass without
+  # a regeneration. The pinned formatter's output is stable under the newer
+  # machine CLI too (v0.3.1123 leaves it unchanged).
   templ-fresh:
     runs-on: ubuntu-latest
     steps:
@@ -288,6 +292,9 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: appshell/go.mod
+      - name: The templates are formatted (the pinned formatter)
+        working-directory: appshell
+        run: GOWORK=off go run github.com/a-h/templ/cmd/templ@v0.3.1100 fmt -fail .
       - name: Regenerate templ files
         working-directory: appshell
         run: GOWORK=off go run github.com/a-h/templ/cmd/templ@v0.3.1100 generate
