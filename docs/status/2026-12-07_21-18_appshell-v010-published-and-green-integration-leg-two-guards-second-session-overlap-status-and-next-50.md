@@ -156,9 +156,11 @@ behind; the tree is clean.
 2. **The harvest of report #3's section f:** 20 of 50 struck; items 12, 17, 19 to 23, 26 to 37,
    39 to 46, 48 and 49 are open and routed by the follow-ups row and the older rows only in
    part. Effort M.
-3. **The templ freshness guard's self-test:** my two legs are green and proven; the format leg
+3. **The templ freshness guard's self-test:** ~~my two legs are green and proven; the format leg
    the second session added on top fails its own self-test on HEAD. The check itself is green.
-   Owner of that leg: the second session. Effort S.
+   Owner of that leg: the second session. Effort S.~~ done 2026-12-07 — at 21:33 CET on
+   `02531785e` the second session's replaced sample passes: `./scripts/check-templ-fresh.sh
+   --self-test` exits 0 with all three legs OK and the real check is green (5 templates).
 4. **The claims guard's reach:** it judges FEATURES.md of the pushed commit. The "Latest per
    module" line of AGENTS.md is still judged at the tag gate and by CI only. Effort S to M.
 5. **Master on origin:** `9ee1528ae`; 13 newer commits are local (mine: the report's closing
@@ -319,3 +321,16 @@ proxy logs (`s8-*`), the integration logs (`s9-*`, `s10-*`), the docs-gates pre-
 (`todolist/pf*`), the guard runs and self-tests (`s13-*`, `s14-*`, `s15-*`, `s17-*`, `s20-*`),
 the CI job lists (`s12-ci-47856449248-jobs.json`, `s18-ci-47892975009-jobs.txt`), the tag audit
 (`s16-ls-remote-all.txt`), and the push log `~/.cache/go-appkit/who-pushed.log`.
+
+---
+
+**Addendum 2026-12-07 21:35 CET (at index time; verified against `git log`, `git rev-list` and
+`./scripts/check-templ-fresh.sh --self-test` on `02531785e`):**
+
+- The daemon committed this report at 21:25 and two edits of `scripts/check-templ-fresh.sh` by
+  the second session at 21:27 and 21:31. HEAD is `02531785e`, 16 commits ahead of
+  `origin/master` (`9ee1528ae`), 0 behind, tree clean; nothing was pushed (the owner's wait).
+- The red flag of the headline and item b(3) are resolved: the self-test exits 0 with all three
+  legs OK on `02531785e` and the real check is green (log `s21-templ-fresh-selftest.log`). Item
+  b(5) now counts 16 local commits; three of them are the daemon's commits named above.
+- The index row of this report landed in `docs/status/README.md`.
