@@ -159,3 +159,32 @@ The twenty guards of the final loop, all exit 0: check-git-mutation-in-substitut
 - `AGENTS.md` gained one sentence in its docs-gates gotcha (the batch shape of a pre-flight).
 - The scratch root's work copies (93), drafts (57), briefs and the integration copy were trashed with `trash`; its `logs/` directory stays (1.7 MB) as the evidence this report cites.
 - HEAD is still `4f0331c31`; nothing is committed, published or tagged.
+
+## Outcome (appended 2026-12-07 17:40 CET)
+
+Section f items 1 to 3 are done. The record with commands and results is the 11:34 report of
+2026-12-07 and its outcome block.
+
+- Item 1 (commit, push, read CI back): the daemon committed the tree on 2026-12-06 (`70d4174a0`
+  to `7c6229976`) and the pushes landed. CI run `47695944491` on `7c6229976`: 49 jobs, 47
+  success, `ci-preflight` red by design, `structure-linter` skipped; the first live runs of
+  `test (./appshell)`, `templ-fresh`, `art-dupl-gate` and `fleet-lint` succeeded.
+- Item 2 (the tag): `appshell/v0.1.0` was created at 13:40 CET on 2026-12-07, on commit
+  `345398aa3`, and pushed at 13:54 by another session. The changelog is dated, the release-state
+  wording, the `proxy-smoke` slot and the module inventory row (`docs/MODULE_INVENTORY.md`) carry
+  the tag, the proxy serves it, and the fresh-consumer proxy check printed `PASS`.
+- Item 3 (the integration leg): `integration/go.mod` requires the published tag, `documentedPins`
+  in `integration/pin_drift_test.go` lists it, and `integration/appshell_e2e_test.go` mounts a
+  shell on a core `Service` through `Shell.Mount`, exercises a `LockBanner` and runs
+  `appshelltest.TestPartialsScriptFree`. Verified at 17:00 CET on `05f25db08`:
+  `./scripts/check-go-tidy-stable.sh integration` exit 0, the integration suite `ok` under
+  `-race`, and `TestAppshellMountsOnCoreServiceThroughPublishedTags` passes. CI run
+  `47862015111` on `05f25db08`: `test (./integration)`, `go-tidy-stable`, `test (./appshell)`,
+  `templ-fresh`, `proxy-smoke (appshell)`, `module-doc-claims`, `pin-drift` and `fleet-lint`
+  success.
+- The TODO row "appshell release train" was closed at 16:14 CET. Items 4 to 8 stay open where
+  they were routed.
+- The formatter fact behind the red `templ-fresh` job of 2026-12-07: the committed
+  `appshell/frame.templ` form is the formatter's output (the template had landed unformatted),
+  and the regenerated file landed at 12:26 CET as commit `10138ec1e`. Evidence: the 11:34 report
+  and the errata of the 07:02 report.
