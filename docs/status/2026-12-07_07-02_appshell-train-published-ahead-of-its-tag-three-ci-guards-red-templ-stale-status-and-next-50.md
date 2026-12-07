@@ -111,9 +111,9 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 
 **Repair, in order (1 to 10)**
 
-1. Regenerate `appshell/frame_templ.go` with `templ@v0.3.1100` and confirm the diff is exactly the import shape plus the four error positions.
-2. Settle the `frame.templ` formatting: restore the pre-`e88e9e375` shape or run the pinned tool's own formatter, then regenerate again so both files agree.
-3. `TODO_LIST.md`: the header line and the P1 appshell release-train row → tag cut; the integration leg stays open.
+1. ~~Regenerate `appshell/frame_templ.go` with `templ@v0.3.1100` and confirm the diff is exactly the import shape plus the four error positions.~~ done 2026-12-07 — commit `10138ec1e`: the diff is the import shape plus the four error positions, 12 lines.
+2. ~~Settle the `frame.templ` formatting: restore the pre-`e88e9e375` shape or run the pinned tool's own formatter, then regenerate again so both files agree.~~ done 2026-12-07 — nothing was restored: `templ@v0.3.1100 fmt` on the committed file prints it unchanged (the committed form is the formatter's own output), so only the generated file was regenerated.
+3. ~~`TODO_LIST.md`: the header line and the P1 appshell release-train row → tag cut; the integration leg stays open.~~ done 2026-12-07 — lines 6, 56 and 66 of `TODO_LIST.md` were rewritten after a SAFE pre-flight (land-parity OK); the integration leg landed the same day, so the row is closed.
 4. Sweep the living docs for the old claims ("first tag is the owner's act", "unreleased", "no tag exists") with `rg` before the tag.
 5. Full verification on the final tree: `verify-all.sh`, `dprint check`, `./scripts/check-art-dupl.sh` (regeneration may move clone groups).
 6. Run `date` and confirm the CHANGELOG date is the tag's day; re-date first if the tag lands on 2026-12-08.
