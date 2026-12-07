@@ -74,7 +74,7 @@ check_module() {
 	done < <(git -C "$repo" ls-files -- "$rel/*.templ")
 
 	local output
-	if ! output="$(cd "$work" && GOWORK=off GOTOOLCHAIN="$toolchain" GOFLAGS= go run "github.com/a-h/templ/cmd/templ@$version" generate 2>&1)"; then
+	if ! output="$(cd "$work" && GOWORK=off GOTOOLCHAIN="$toolchain" GOFLAGS='' go run "github.com/a-h/templ/cmd/templ@$version" generate 2>&1)"; then
 		echo "FAIL: $rel: the pinned generator (github.com/a-h/templ $version) did not run:"
 		printf '%s\n' "$output"
 		return 1
@@ -145,7 +145,7 @@ self_test() {
 	toolchain="$(go_toolchain_for "$(awk '/^go /{ print $2; exit }' "$root/appshell/go.mod")")"
 	mkdir -p "$demo"
 	git -C "$demo" init -q
-	printf 'module example.com/demo\n\ngo 1.27\n\nrequire github.com/a-h/templ %s\n' "$version" >"$demo/go.mod"
+	printf 'module example.com/demo\n\ngo 1.27\n\nrequire (\n\tgithub.com/a-h/templ %s\n)\n' "$version" >"$demo/go.mod"
 	cat >"$demo/demo.templ" <<'EOF'
 package demo
 
@@ -154,7 +154,7 @@ templ Hello() {
 }
 EOF
 	git -C "$demo" add go.mod demo.templ
-	(cd "$demo" && GOWORK=off GOTOOLCHAIN="$toolchain" GOFLAGS= go run "github.com/a-h/templ/cmd/templ@$version" generate) >/dev/null
+	(cd "$demo" && GOWORK=off GOTOOLCHAIN="$toolchain" GOFLAGS='' go run "github.com/a-h/templ/cmd/templ@$version" generate) >/dev/null
 	git -C "$demo" add demo_templ.go
 
 	if templ_fresh "$demo" >"$scratch/leg1.log" 2>&1; then
