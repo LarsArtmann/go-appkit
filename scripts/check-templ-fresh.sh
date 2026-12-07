@@ -50,8 +50,9 @@ scratch="$(mktemp -d /tmp/go-appkit-templ-fresh-XXXXXX)"
 trap 'rm -rf "$scratch"' EXIT
 
 # check_module <repo-root> <module-dir, absolute>: generate the module's
-# tracked templates in a scratch copy and compare every generated file with
-# the committed one. Returns 1 and prints one FAIL line per stale file.
+# tracked templates in a scratch copy (after `fmt -fail` on the same copies)
+# and compare every generated file with the committed one. Returns 1 and
+# prints one FAIL line per unformatted module or stale file.
 check_module() {
 	local repo="$1" mod="$2"
 	local rel="${mod#"$repo"/}"
