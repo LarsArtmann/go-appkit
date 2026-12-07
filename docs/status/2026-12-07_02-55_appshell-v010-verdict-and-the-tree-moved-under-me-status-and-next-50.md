@@ -131,7 +131,7 @@ Guard-side consequences of a tag: `check-pin-drift.sh` **already** knows `appshe
 
 **appshell `v0.1.0` train (1-14, ordered and complete)**
 
-1. `appshell/CHANGELOG.md`: `## [Unreleased]` → `## [0.1.0] - 2026-12-07` (verify `date` first — the midnight class bit me once).
+1. ~~`appshell/CHANGELOG.md`: `## [Unreleased]` → `## [0.1.0] - 2026-12-07` (verify `date` first — the midnight class bit me once).~~ done — the changelog entry carries the release date: the heading of the 0.1.0 section reads "## [0.1.0] - 2026-12-07" (appshell/CHANGELOG.md:16)
 2. `appshell/README.md`: three claim sites — line 12 ("This module is UNRELEASED: no tag exists"), line 53 ("It is unreleased: no tag exists…"), line 310 ("Unreleased. The first migration app is browser-history…") → `v0.1.0`, and keep the migration statement as _not yet migrated_.
 3. `FEATURES.md`: section heading (line 411) drop "— unreleased", the paragraph at 413 rewritten to a release record, and a `Shipped through appshell **v0.1.0** (2026-12-07: …)` claim added.
 4. `scripts/check-features-claims.sh`: extend `tag_pattern()` with `appshell) echo "appshell/v*"` **before** the claim lands, or step 3 fails its own guard.
