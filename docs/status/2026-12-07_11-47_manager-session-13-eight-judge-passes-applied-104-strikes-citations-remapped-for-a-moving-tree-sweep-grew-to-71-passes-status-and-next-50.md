@@ -181,43 +181,43 @@ theirs and was not touched.
 
 ## f) Up to 50 things to get done next
 
-1. Harvest the 29 HARVEST verdicts: write the candidate rows, run the pre-flight, land them byte-exact, remap citations, strike the items with manager files.
-2. Make the four direct changes: README pointer to the module inventory, the listener E2E row in `docs/agents/module-details.md`, the templ-components leg in the upstream watchlist row, the policy-record link in the AGENTS Project Type bullet.
-3. Post the mount-namespace evidence as a comment on pma#358 and mark the draft under `docs/feedback/outgoing/` as its duplicate (approved).
-4. Make the pure proxy-resolution pass the mandatory last step of every integration re-pin in `scripts/tag-module.sh` and the AGENTS ritual (approved), and record the script's broken multi-tag path found by the release session.
-5. Close the approved row above in `TODO_LIST.md` once both halves are in.
-6. Strike the four meta items with manager files citing the verification records of the 18:35 report.
-7. Judge pass: `2026-11-26_12-36` items 18 to 34 (table rows).
-8. Judge pass: `2026-11-26_12-36` items 35 to 40.
-9. Judge passes: `2026-11-26_23-42` (45 items) in three chunks.
-10. Judge passes: `2026-11-27_05-23` (50) in three chunks.
-11. Judge passes: `2026-11-27_11-53` (30) in two chunks.
-12. Judge passes: `2026-11-27_22-53` (41) in three chunks.
-13. Judge passes: `2026-11-28_04-53` (34) and `2026-11-28_09-05` (33), two each.
-14. Judge passes: `2026-11-28_13-58` (23) and `2026-11-28_19-17` (28), two each.
-15. Judge passes: `2026-11-29_05-30` (50) in three chunks.
-16. Judge passes: `2026-11-29_07-03` (29), `2026-11-29_10-31` (20), `2026-11-29_22-01` (44).
-17. Judge passes: `2026-12-02_07-42`, `2026-12-03_12-56`, `2026-12-03_20-33` (50 each).
-18. Judge passes: `2026-12-03_20-31` (24 bare), `2026-12-04_05-15` (31), `2026-12-04_14-23` (26).
-19. Judge passes: `2026-12-04_05-38` (42), `2026-12-04_17-45` (36), `2026-12-04_21-54` (35).
-20. Judge passes: `2026-12-05_13-05` (30), `2026-12-05_20-20` (17), `2026-12-05_21-12` (40), `2026-12-06_08-11` (8).
-21. Judge passes over the three reports of the other sessions (`2026-12-07_00-55`, `2026-12-07_02-55`, `2026-12-07_07-02`), after their authors are done with them.
-22. A manager disposition for the 46 skip-marked items of the 18:35 report and the 50 of this one.
-23. Regenerate the eight unharvested-item prompts over the archived reports and dispatch them.
-24. Archive `2026-11-21_08-54` and `2026-11-23_02-45` once their HARVEST items are struck.
-25. Dispatch the nine worker tasks of section c, one file each, with an exact verification command per task.
-26. Record the LogHandler benchmark in the AGENTS performance baselines under a quiet-run gate.
-27. Fix the two stale TODO rows the judges named (the hygiene pair's leg (c), the watchlist's hold wording).
-28. Correct the native-query-log plan: its section 9.5 still says T12 is not built while the errata below say it shipped.
-29. Copy the seven manager tools to a durable home under `~/.local/share/go-appkit/` with paths derived from the script location.
-30. Update `docs/agents/status-report-judge-pipeline.md`: the moving-tree rule, the resume recipe, the three new tools, the table-row shape.
-31. Record the deliberate pre-flight exception next to the pre-flight rule in `AGENTS.md`.
-32. Add the pointer from the status index guard paragraph to the pipeline recipe.
-33. Read CI on every commit after `70d4174a0` and triage anything but the designed red.
-34. Run `scripts/verify-all.sh` once on the final tree of this session.
-35. Write the judge-dispatch snapshot step into the recipe before the next batch leaves.
-36. BuildFlow preflight: decide the lychee exclude for `docs/library-analysis/archive` (fix if the directory exists, otherwise a deliberate non-fix).
-37. Clear the build cache of stray root-level scratch files if any survived the 2026-12-06 slip (none seen at 11:47).
+1. Harvest the 29 HARVEST verdicts: write the candidate rows, run the pre-flight, land them byte-exact, remap citations, strike the items with manager files. <!-- fresh:skip -->
+2. Make the four direct changes: README pointer to the module inventory, the listener E2E row in `docs/agents/module-details.md`, the templ-components leg in the upstream watchlist row, the policy-record link in the AGENTS Project Type bullet. <!-- fresh:skip -->
+3. Post the mount-namespace evidence as a comment on pma#358 and mark the draft under `docs/feedback/outgoing/` as its duplicate (approved). <!-- fresh:skip -->
+4. Make the pure proxy-resolution pass the mandatory last step of every integration re-pin in `scripts/tag-module.sh` and the AGENTS ritual (approved), and record the script's broken multi-tag path found by the release session. <!-- fresh:skip -->
+5. Close the approved row above in `TODO_LIST.md` once both halves are in. <!-- fresh:skip -->
+6. Strike the four meta items with manager files citing the verification records of the 18:35 report. <!-- fresh:skip -->
+7. Judge pass: `2026-11-26_12-36` items 18 to 34 (table rows). <!-- fresh:skip -->
+8. Judge pass: `2026-11-26_12-36` items 35 to 40. <!-- fresh:skip -->
+9. Judge passes: `2026-11-26_23-42` (45 items) in three chunks. <!-- fresh:skip -->
+10. Judge passes: `2026-11-27_05-23` (50) in three chunks. <!-- fresh:skip -->
+11. Judge passes: `2026-11-27_11-53` (30) in two chunks. <!-- fresh:skip -->
+12. Judge passes: `2026-11-27_22-53` (41) in three chunks. <!-- fresh:skip -->
+13. Judge passes: `2026-11-28_04-53` (34) and `2026-11-28_09-05` (33), two each. <!-- fresh:skip -->
+14. Judge passes: `2026-11-28_13-58` (23) and `2026-11-28_19-17` (28), two each. <!-- fresh:skip -->
+15. Judge passes: `2026-11-29_05-30` (50) in three chunks. <!-- fresh:skip -->
+16. Judge passes: `2026-11-29_07-03` (29), `2026-11-29_10-31` (20), `2026-11-29_22-01` (44). <!-- fresh:skip -->
+17. Judge passes: `2026-12-02_07-42`, `2026-12-03_12-56`, `2026-12-03_20-33` (50 each). <!-- fresh:skip -->
+18. Judge passes: `2026-12-03_20-31` (24 bare), `2026-12-04_05-15` (31), `2026-12-04_14-23` (26). <!-- fresh:skip -->
+19. Judge passes: `2026-12-04_05-38` (42), `2026-12-04_17-45` (36), `2026-12-04_21-54` (35). <!-- fresh:skip -->
+20. Judge passes: `2026-12-05_13-05` (30), `2026-12-05_20-20` (17), `2026-12-05_21-12` (40), `2026-12-06_08-11` (8). <!-- fresh:skip -->
+21. Judge passes over the three reports of the other sessions (`2026-12-07_00-55`, `2026-12-07_02-55`, `2026-12-07_07-02`), after their authors are done with them. <!-- fresh:skip -->
+22. A manager disposition for the 46 skip-marked items of the 18:35 report and the 50 of this one. <!-- fresh:skip -->
+23. Regenerate the eight unharvested-item prompts over the archived reports and dispatch them. <!-- fresh:skip -->
+24. Archive `2026-11-21_08-54` and `2026-11-23_02-45` once their HARVEST items are struck. <!-- fresh:skip -->
+25. Dispatch the nine worker tasks of section c, one file each, with an exact verification command per task. <!-- fresh:skip -->
+26. Record the LogHandler benchmark in the AGENTS performance baselines under a quiet-run gate. <!-- fresh:skip -->
+27. Fix the two stale TODO rows the judges named (the hygiene pair's leg (c), the watchlist's hold wording). <!-- fresh:skip -->
+28. Correct the native-query-log plan: its section 9.5 still says T12 is not built while the errata below say it shipped. <!-- fresh:skip -->
+29. Copy the seven manager tools to a durable home under `~/.local/share/go-appkit/` with paths derived from the script location. <!-- fresh:skip -->
+30. Update `docs/agents/status-report-judge-pipeline.md`: the moving-tree rule, the resume recipe, the three new tools, the table-row shape. <!-- fresh:skip -->
+31. Record the deliberate pre-flight exception next to the pre-flight rule in `AGENTS.md`. <!-- fresh:skip -->
+32. Add the pointer from the status index guard paragraph to the pipeline recipe. <!-- fresh:skip -->
+33. Read CI on every commit after `70d4174a0` and triage anything but the designed red. <!-- fresh:skip -->
+34. Run `scripts/verify-all.sh` once on the final tree of this session. <!-- fresh:skip -->
+35. Write the judge-dispatch snapshot step into the recipe before the next batch leaves. <!-- fresh:skip -->
+36. BuildFlow preflight: decide the lychee exclude for `docs/library-analysis/archive` (fix if the directory exists, otherwise a deliberate non-fix). <!-- fresh:skip -->
+37. Clear the build cache of stray root-level scratch files if any survived the 2026-12-06 slip (none seen at 11:47). <!-- fresh:skip -->
 
 ## g) Questions (cannot derive)
 
