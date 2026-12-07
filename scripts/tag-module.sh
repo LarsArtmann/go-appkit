@@ -18,9 +18,13 @@
 #      exists — "exactly once").
 #   4. Runs scripts/pre-tag-checks.sh over every tag (all standing guards +
 #      tagged artifacts + tagged-CHANGELOG dating).
-#   5. Pushes master + tags, unless --no-push. Right before the push the
-#      push-order guard runs once more (scripts/check-push-order.sh): master
-#      must not leave before a tag it pins (the 2026-12-03 incident).
+#   5. Pushes the tags, waits until proxy.golang.org serves them
+#      (scripts/wait-for-proxy.sh), then pushes master, unless --no-push.
+#      Right before the first push the push-order guard runs once more
+#      (scripts/check-push-order.sh): master must not leave before a tag it
+#      pins (the 2026-12-03 incident). The order changed on 2026-12-07: one
+#      push for both let CI resolve a module's first tag before the proxy
+#      had it.
 #
 # What it deliberately does NOT do: date the CHANGELOG, update AGENTS/
 # FEATURES release state, or run the API-break diff — those are judgment
@@ -129,6 +133,17 @@ if [[ "$tidy_integration" == true ]]; then
 	fi
 fi
 
+# The module version every tag publishes, for the proxy wait before master
+# leaves: `vX.Y.Z` is the root module, `name/vX.Y.Z` the module in `name/`.
+targets=()
+for tag in "${tags[@]}"; do
+	if [[ "$tag" == */v* ]]; then
+		targets+=("github.com/larsartmann/go-appkit/${tag%%/v*}@v${tag##*/v}")
+	else
+		targets+=("github.com/larsartmann/go-appkit@$tag")
+	fi
+done
+
 # 3) Annotated tags, exactly once each.
 for tag in "${tags[@]}"; do
 	echo "== tag $tag =="
@@ -143,8 +158,15 @@ done
 #    hooks has nothing else between the gate and `git push`.
 ./scripts/check-push-order.sh master "${tags[@]}"
 if [[ "$push" == true ]]; then
-	git push origin master "${tags[@]}"
-	echo "PUSHED: master ${tags[*]}"
+	# The tags alone first, then master once the proxy serves them (2026-12-07):
+	# one `git push origin master <tags>` let the first CI run on master resolve
+	# a module's FIRST tag before proxy.golang.org had it (proxy-smoke red on a
+	# green tree). A wait that times out exits here with the tags on origin and
+	# master unpushed: re-run the wait, never move a tag.
+	git push origin "${tags[@]}"
+	./scripts/wait-for-proxy.sh "${targets[@]}"
+	git push origin master
+	echo "PUSHED: ${tags[*]}, then master after the proxy served them"
 else
-	echo "GREEN (no push): ${tags[*]} — push with: git push origin master ${tags[*]}"
+	echo "GREEN (no push): ${tags[*]} — push with: git push origin ${tags[*]} && ./scripts/wait-for-proxy.sh ${targets[*]} && git push origin master"
 fi
