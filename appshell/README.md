@@ -285,6 +285,7 @@ and then regenerated in the same change (the generator does not format, and CI's
 the two lines after any template change, and the last line after any import change:
 
 ```bash
+cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go run github.com/a-h/templ/cmd/templ@v0.3.1100 fmt .
 cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go run github.com/a-h/templ/cmd/templ@v0.3.1100 generate
 cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go mod tidy
 ```

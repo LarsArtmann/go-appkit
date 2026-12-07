@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Templ freshness guard (2026-12-07): every committed *_templ.go must equal
-# what the PINNED generator produces from its .templ source.
+# what the PINNED generator produces from its .templ source, and every .templ
+# must be formatted with the PINNED formatter (`templ@<version> fmt -fail .`).
 #
 # Damage class (2026-12-07): an automated format pass rewrote
 # appshell/frame.templ and did not regenerate appshell/frame_templ.go. Nothing
