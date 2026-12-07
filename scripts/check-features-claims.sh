@@ -12,6 +12,9 @@
 # deliberately NOT checked — only the section-level Shipped-through claims
 # are version-truth.
 #
+# Env overrides (2026-12-07, for scripts/check-claims-before-push.sh): with
+# CLAIMS_FEATURES_FILE set, that file is read instead of FEATURES.md; with
+# CLAIMS_TAG_ALLOWLIST set, only the local tags it lists count as existing.
 # Exit codes: 0 green · 1 drift found · 2 usage.
 
 set -euo pipefail
@@ -31,6 +34,27 @@ tag_pattern() {
 	esac
 }
 
+# feature_lines: FEATURES.md, or the file CLAIMS_FEATURES_FILE names (the
+# pre-push guard judges the PUSHED commit's claims, not the working tree's).
+feature_lines() {
+	if [[ -n "${CLAIMS_FEATURES_FILE:-}" ]]; then
+		cat "$CLAIMS_FEATURES_FILE"
+	else
+		cat FEATURES.md
+	fi
+}
+
+# visible_tags <pattern>: the local tags, restricted to CLAIMS_TAG_ALLOWLIST
+# when it names a file of tag names (origin's tags plus the tags of the push,
+# 2026-12-07). Unset, every local tag counts, as before.
+visible_tags() {
+	if [[ -n "${CLAIMS_TAG_ALLOWLIST:-}" ]]; then
+		git tag -l -- "$1" | grep -xF -f "$CLAIMS_TAG_ALLOWLIST" || true
+	else
+		git tag -l -- "$1"
+	fi
+}
+
 while IFS= read -r line; do
 	# Capture: Shipped through <name> **vX.Y.Z**
 	name="$(sed -n 's/^Shipped through \([a-z]*\) \*\*v[0-9][0-9.]*\*\*.*/\1/p' <<<"$line")"
@@ -43,10 +67,14 @@ while IFS= read -r line; do
 		status=1
 		continue
 	fi
-	newest="$(git tag -l -- "$pattern" | sort -V | tail -n1)"
+	newest="$(visible_tags "$pattern" | sort -V | tail -n1)"
 	newest_version="${newest##*/}" # core: v0.10.0 · satellite: v0.1.0
 	if [[ -z "$newest" ]]; then
-		echo "FAIL: FEATURES claims $name v$version but no tags match $pattern"
+		if [[ -n "${CLAIMS_TAG_ALLOWLIST:-}" ]]; then
+			echo "FAIL: FEATURES claims $name v$version but no VISIBLE tag matches $pattern (origin plus this push): push the tag with master, or fix the claim"
+		else
+			echo "FAIL: FEATURES claims $name v$version but no tags match $pattern"
+		fi
 		status=1
 	elif [[ "v$version" == "$newest_version" ]]; then
 		echo "OK:   FEATURES $name claim v$version == newest tag $newest"
@@ -54,7 +82,7 @@ while IFS= read -r line; do
 		echo "FAIL: FEATURES claims $name v$version but the newest tag is $newest (module shipped without the FEATURES version-truth update)"
 		status=1
 	fi
-done < <(grep "Shipped through" FEATURES.md)
+done < <(feature_lines | grep "Shipped through")
 
 if ((claims == 0)); then
 	echo "FAIL: no 'Shipped through <module> **vX.Y.Z**' claims found in FEATURES.md (claim format drift?)"
