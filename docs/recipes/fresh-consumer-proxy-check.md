@@ -15,13 +15,16 @@ slower ritual (TODO_LIST pkg.go.dev item).
 ## Fast path (script, generic for any module)
 
 ```bash
-go run doc/recipes/_proxycheck/main.go \
+go run docs/recipes/_proxycheck/main.go \
     github.com/larsartmann/go-appkit@v0.5.1 \
     github.com/larsartmann/go-appkit/realtime@v0.1.1
 ```
 
 Exit 0 = every target fetched and built as a fresh consumer. The script
-creates a throwaway module per target, `go get`s the exact version,
+creates a throwaway module AND a throwaway module cache per target, `go get`s
+the exact version through proxy.golang.org (the proxy is forced, the host's
+`GOPRIVATE` is cleared and there is no `direct` fallback, so a tag the proxy
+does not serve yet FAILS even on a machine that could clone it from git),
 blank-imports it, and runs `go build` with `GOWORK=off`.
 
 ## Full path (manual, includes a behavioral check for core)
