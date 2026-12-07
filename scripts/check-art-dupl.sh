@@ -24,14 +24,16 @@
 # --type-aware, `art-dupl --sort total-tokens -t 1`) reports a WIDER set
 # (14 groups vs the gate's 8). A sweep must reconcile BOTH passes before
 # re-baselining — a group visible only in user mode is still a real clone.
-# Verify the local binary matches the CI pin
-# (v0.9.1-0.20261017225421-93432fd910fb) before any re-baseline: a tag
-# build lags commits and false-flags accepted groups (the 2026-10-19
-# art-dupl-gate incident).
+# The gate runs the commit CI pins, through `go run`, never a binary from
+# PATH (v0.9.1-0.20261017225421-93432fd910fb, in lockstep with the install
+# step of the CI job): a tag build lags commits and false-flags accepted
+# groups (the 2026-10-19 art-dupl-gate incident), and so does a stale local
+# build (2026-12-07: the v0.7.2 binary in ~/go/bin failed the gate on the
+# very baseline it had been judged green with).
 #
 # Re-baselining (extract-or-accept): if a new group is INTENTIONAL, rerun
-#   art-dupl baseline . --type-aware -t 1 \
-#     --baseline-path scripts/art-dupl-baseline.json
+#   go run github.com/LarsArtmann/art-dupl/cmd/art-dupl@<the pin> baseline . \
+#     --type-aware -t 1 --baseline-path scripts/art-dupl-baseline.json
 # and refresh scripts/art-dupl-gate-snapshot-*.txt — and say why in the
 # commit message. A baseline bump without a justification will be flagged in
 # review. (scripts/ is deliberate: .gitignore's any-depth `reports/` pattern
@@ -42,12 +44,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
 baseline="scripts/art-dupl-baseline.json"
-
-if ! command -v art-dupl >/dev/null 2>&1; then
-	echo "FAIL: art-dupl binary not found in PATH."
-	echo "  install: go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@latest (public repo)"
-	exit 1
-fi
+pin="github.com/LarsArtmann/art-dupl/cmd/art-dupl@v0.9.1-0.20261017225421-93432fd910fb"
 
 if [ ! -f "$baseline" ]; then
 	echo "FAIL: baseline $baseline missing — regenerate it (see this script's header)."
@@ -57,7 +54,7 @@ fi
 out="$(mktemp)"
 trap 'rm -f "$out"' EXIT
 
-if ! art-dupl check . --type-aware -t 1 --baseline-path "$baseline" >"$out" 2>&1; then
+if ! GOFLAGS='' go run "$pin" check . --type-aware -t 1 --baseline-path "$baseline" >"$out" 2>&1; then
 	echo "FAIL: new clone groups detected against the committed baseline:"
 	sed -n '1,40p' "$out"
 	echo ""
