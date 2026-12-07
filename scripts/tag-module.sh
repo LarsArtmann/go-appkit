@@ -35,6 +35,12 @@
 # calls the ritual keeps manual (steps 1-3); this script is the mechanical
 # tail. Run it only after they are done.
 #
+# Known limitation (2026-12-07): --tidy-integration tidies integration
+# BEFORE the tags exist, so a multi-tag wave fails with `unknown revision`,
+# and its `git config --local` insteadOf rewrite does not reach the clone the
+# module cache runs git in. Until the flag is reordered, do the pin bump by
+# hand (AGENTS.md release ritual step 6).
+#
 # Usage:
 #   scripts/tag-module.sh --message "<semantic delta>" <tag> [<tag>...]
 #   scripts/tag-module.sh --message "..." --no-push <tag>       # dry tail
