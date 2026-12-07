@@ -7,6 +7,12 @@ semantic versioning. The contract is the design note
 the contract is unchanged since v4.2); its section 4 code blocks are the
 exported API, and a test freezes them.
 
+## [Unreleased]
+
+### Added
+
+- No entries yet.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added — initial module (the UI composition shell)

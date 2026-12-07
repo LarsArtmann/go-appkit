@@ -42,7 +42,9 @@
 #      foreign-tags (the 2026-12-03 incident: 1030 sibling-repo tags sat in
 #      this checkout and every `git push --tags` died on a GitHub 500 per
 #      ref; the grammar leg is offline, the orphan leg needs origin and
-#      degrades to a NOTE without it).
+#      degrades to a NOTE without it). 2026-12-07 addition: templ-fresh,
+#      the local twin of the CI job (a format pass rewrote a template
+#      without regenerating its output and nothing local noticed).
 #   1a. SELF-PROTECTION (2026-12-04): scripts/check-git-mutation-in-substitution.sh
 #      runs first; a guard that prints a git command must hold it as text (the
 #      2026-11-06 to 2026-12-04 pushing hint in check-gosum-canonical.sh).
@@ -92,7 +94,7 @@ fail() {
 }
 
 # --- 1) Standing guards -----------------------------------------------------
-for guard in check-git-mutation-in-substitution.sh check-go-directives.sh check-go-tidy-stable.sh check-agents-deps.sh check-pin-drift.sh check-foreign-tags.sh check-dependabot-parity.sh check-workspace-charter.sh check-routed-destinations.sh check-status-index.sh check-golangci-configs.sh check-consumer-claims.sh check-sse-protocol.sh check-gosum-canonical.sh check-art-dupl.sh check-module-licenses.sh check-features-claims.sh check-response-drain.sh check-module-inventory.sh; do
+for guard in check-git-mutation-in-substitution.sh check-go-directives.sh check-go-tidy-stable.sh check-agents-deps.sh check-pin-drift.sh check-foreign-tags.sh check-dependabot-parity.sh check-workspace-charter.sh check-routed-destinations.sh check-status-index.sh check-golangci-configs.sh check-consumer-claims.sh check-sse-protocol.sh check-gosum-canonical.sh check-art-dupl.sh check-templ-fresh.sh check-module-licenses.sh check-features-claims.sh check-response-drain.sh check-module-inventory.sh; do
 	echo "== $guard =="
 	if ! "./scripts/$guard"; then
 		fail "$guard failed — fix before pushing ${tags[*]}"
