@@ -114,24 +114,24 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 1. ~~Regenerate `appshell/frame_templ.go` with `templ@v0.3.1100` and confirm the diff is exactly the import shape plus the four error positions.~~ done 2026-12-07 — commit `10138ec1e`: the diff is the import shape plus the four error positions, 12 lines.
 2. ~~Settle the `frame.templ` formatting: restore the pre-`e88e9e375` shape or run the pinned tool's own formatter, then regenerate again so both files agree.~~ done 2026-12-07 — nothing was restored: `templ@v0.3.1100 fmt` on the committed file prints it unchanged (the committed form is the formatter's own output), so only the generated file was regenerated.
 3. ~~`TODO_LIST.md`: the header line and the P1 appshell release-train row → tag cut; the integration leg stays open.~~ done 2026-12-07 — lines 6, 56 and 66 of `TODO_LIST.md` were rewritten after a SAFE pre-flight (land-parity OK); the integration leg landed the same day, so the row is closed.
-4. Sweep the living docs for the old claims ("first tag is the owner's act", "unreleased", "no tag exists") with `rg` before the tag.
-5. Full verification on the final tree: `verify-all.sh`, `dprint check`, `./scripts/check-art-dupl.sh` (regeneration may move clone groups).
-6. Run `date` and confirm the CHANGELOG date is the tag's day; re-date first if the tag lands on 2026-12-08.
-7. `git tag -a appshell/v0.1.0 -m "…"` at the final commit, then `./scripts/pre-tag-checks.sh appshell/v0.1.0`.
-8. Push the tag alone; `go run docs/recipes/_proxycheck/main.go github.com/larsartmann/go-appkit/appshell@v0.1.0`.
-9. Regenerate `docs/MODULE_INVENTORY.md` while the tag is on origin and master is not pushed yet, so the master push carries the row.
-10. Push master; read CI back: `module-doc-claims`, `pin-drift`, `proxy-smoke (appshell)` and `templ-fresh` must be green; record the run id.
+4. ~~Sweep the living docs for the old claims ("first tag is the owner's act", "unreleased", "no tag exists") with `rg` before the tag.~~ done 2026-12-07 — the wiring line of `appshell/STACK.md`, the appshell section of `docs/agents/module-details.md`, the `Endpoints` "UNRELEASED" sentence in `AGENTS.md` and the TODO_LIST lines were corrected.
+5. ~~Full verification on the final tree: `verify-all.sh`, `dprint check`, `./scripts/check-art-dupl.sh` (regeneration may move clone groups).~~ done 2026-12-07 — appshell and integration: build, vet, `go test -race` and lint at 0 issues; `dprint check` and `scripts/check-art-dupl.sh` green; every other module's test job and `fleet-lint` are green in CI run `47856449248` (the full local `verify-all.sh` sweep was not run).
+6. ~~Run `date` and confirm the CHANGELOG date is the tag's day; re-date first if the tag lands on 2026-12-08.~~ done 2026-12-07 — the tag is dated 2026-12-07 like the CHANGELOG section (`check-tagged-changelogs.sh` green); the clock step is now step 2 of the release ritual in `AGENTS.md`.
+7. ~~`git tag -a appshell/v0.1.0 -m "…"` at the final commit, then `./scripts/pre-tag-checks.sh appshell/v0.1.0`.~~ done 2026-12-07 — the tag was cut on `345398aa3` at 13:40 CET and the gate printed `PRE-TAG GATE GREEN` (every guard, push order, tagged artifact, tagged CHANGELOG).
+8. ~~Push the tag alone; `go run docs/recipes/_proxycheck/main.go github.com/larsartmann/go-appkit/appshell@v0.1.0`.~~ done 2026-12-07 — pushed at 13:54 CET; the fresh-consumer proxy check printed `PASS github.com/larsartmann/go-appkit/appshell@v0.1.0` at 13:55 through proxy.golang.org with a throwaway module cache.
+9. ~~Regenerate `docs/MODULE_INVENTORY.md` while the tag is on origin and master is not pushed yet, so the master push carries the row.~~ done 2026-12-07 — the row `appshell/v0.1.0` is on master; `scripts/module-inventory.sh --check` now judges origin truth only while origin is reachable, so a first tag no longer turns the gate red (born-red proven on the pre-fix script in the real tag window).
+10. ~~Push master; read CI back: `module-doc-claims`, `pin-drift`, `proxy-smoke (appshell)` and `templ-fresh` must be green; record the run id.~~ done 2026-12-07 — master was pushed at 16:38 CET (`d97d9ddaf`); CI run `47856449248`: 49 jobs, 47 success, `ci-preflight` the designed red, `structure-linter` skipped by design; `module-doc-claims`, `pin-drift`, `proxy-smoke (github.com/larsartmann/go-appkit/appshell)` and `templ-fresh` are success.
 
 **Close-out (11 to 18)**
 
-11. Record the run id and the job matrix in the closing block of this report.
+11. ~~Record the run id and the job matrix in the closing block of this report.~~ done 2026-12-07 — in the repair close-out block of this report.
 12. Harvest this report's §f into `TODO_LIST.md` with a `--pre-flight` per line and a scratch-worktree audit diff.
-13. Add the two claim guards to `.githooks/pre-push` for master pushes.
-14. Add the templ freshness leg to `verify-all.sh` and a `.templ`-changed leg to the pre-commit hook.
-15. Write the first-tag runbook under `docs/agents/` (the tag-first order of `e1`).
+13. ~~Add the two claim guards to `.githooks/pre-push` for master pushes.~~ done 2026-12-07 — `scripts/check-claims-before-push.sh` and the new pre-push leg judge the FEATURES claims of the PUSHED commit against origin's tags plus the tags of the push (green and born-red legs proven by feeding the hook its stdin protocol); the agent notes' version claims stay with the tag gate and CI (TODO_LIST row).
+14. ~~Add the templ freshness leg to `verify-all.sh` and a `.templ`-changed leg to the pre-commit hook.~~ done 2026-12-07 for `verify-all.sh` and the pre-tag gate — `scripts/check-templ-fresh.sh` (self-test: a green and a born-red leg; on the pre-regeneration commit it names `appshell/frame_templ.go`); the pre-commit leg was not added on purpose, because the daemon commits unhooked.
+15. ~~Write the first-tag runbook under `docs/agents/` (the tag-first order of `e1`).~~ won't be a separate file, decided 2026-12-07 — the tag-first order lives in the AGENTS.md gotcha "Claims before tag under a live daemon" and in the release ritual; a second copy would drift.
 16. ~~Record this incident in the agent notes as a gotcha: claims before tag under a live daemon (2026-12-07), with the one-line rule.~~ **DONE 2026-12-07 07:30:** the Gotchas section of `AGENTS.md` carries "Claims before tag under a live daemon (2026-12-07 incident)" with the tag-first rule and the `templ-fresh` fact.
 17. Inspect `go-service-template`'s daemon commit `0727637` and confirm the stamp is what master carries.
-18. Confirm the 13 wave tags' SHAs are unchanged (the immutability audit after this much movement).
+18. ~~Confirm the 13 wave tags' SHAs are unchanged (the immutability audit after this much movement).~~ done 2026-12-07 — all 93 local tags equal the SHAs on origin (`git ls-remote --tags origin` against `git rev-parse refs/tags/<name>`), the 13 wave tags and `appshell/v0.1.0` included.
 
 **Templ and CI hygiene (19 to 24)**
 
@@ -140,11 +140,11 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 21. Decide on `ci-preflight` so one run can be green (carried).
 22. Run `scripts/check-structure-linter.sh` locally and record the verdict (carried).
 23. `govulncheck` at the released tree, appshell included (carried).
-24. pkg.go.dev render check for appshell after the tag (carried).
+24. ~~pkg.go.dev render check for appshell after the tag (carried).~~ done 2026-12-07 — the module page lists v0.1.0 (Dec 7, 2026) with its 10 non-stdlib imports; the documentation is license-gated, as decided on 2026-09-16.
 
 **appshell follow-through (25 to 32)**
 
-25. Integration leg: pin `appshell/v0.1.0` with `documentedPins`; an E2E that mounts a shell on a core `Service` and asserts the frame, the region, the lock banner and `TestPartialsScriptFree`.
+25. ~~Integration leg: pin `appshell/v0.1.0` with `documentedPins`; an E2E that mounts a shell on a core `Service` and asserts the frame, the region, the lock banner and `TestPartialsScriptFree`.~~ done 2026-12-07 — `integration/go.mod` requires the published tag, `documentedPins` lists it, and `integration/appshell_e2e_test.go` mounts a shell on a core `Service` through `Shell.Mount(svc)` (document, partial, locked document with banner, member document, locked partial without banner, `TestPartialsScriptFree`); the suite, lint and CI are green; the pin raises integration's templ-components to v1.28.0 and makes `a-h/templ` a direct require.
 26. The preset leg for appshell (design note §8, leg 2), unblocked by the tag.
 27. The P1 preset route-registry adoption, by porting hunks.
 28. Decide preset's family bump: `preset/v0.1.3` now or the P1 train.
@@ -160,7 +160,7 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 35. Land the API-diff script as a repo script and wire it into the gate (carried).
 36. `scripts/purge-module-cache.sh` for the stale-cache repair (carried).
 37. Audit every script for `GOFLAGS=-mod=mod` (carried).
-38. A clock step in the release ritual's dating (carried).
+38. ~~A clock step in the release ritual's dating (carried).~~ done 2026-12-07 — step 2 of the release ritual in `AGENTS.md`.
 39. Extend the agent notes' stale-cache gotcha with the local re-cut variant (carried).
 40. A release close-out checklist file (carried).
 41. Make the daemon's go-mod-update step write CHANGELOG lines (carried).
@@ -175,7 +175,7 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 47. Decide the GitHub Releases policy (carried twice; see `g1`).
 48. Add appshell to the go-service-template tuple once a consumer needs it (the preset leg).
 49. Re-run the adoption census baseline row if the appshell tag changes the count (it should not).
-50. Re-baseline `art-dupl` if the templ regeneration moves clone groups (only if item 5 says so).
+50. ~~Re-baseline `art-dupl` if the templ regeneration moves clone groups (only if item 5 says so).~~ done 2026-12-07 — nothing to re-baseline: `scripts/check-art-dupl.sh` reports no new clone group after the regeneration and the new integration test.
 
 **Carry-over from report #2's list:** items 1 to 11 exist as edits (items 1 to 10 above finish them); 15, 16 and 17 are done; 21 is moot (`f871ef60c` is on origin); 12 to 14, 18 to 20 and 22 to 50 remain open and are folded into the list above.
 
