@@ -126,7 +126,7 @@ reports; cqrs-htmx moved under us mid-session (setup now pins **core v0.5.0**, t
 38. Add a cited-fact freshness rule to the docs-health flow: sibling-repo line-number citations re-verified on use (A15's lesson).
 39. lychee (or equivalent) link check in CI — this session used a manual python check.
 40. Cap future status-report §f lists at ~10 items; overflow goes straight into TODO_LIST (kills harvest debt at the source).
-41. Verify `doc/planning/README.md` needs no plan index (checked today: it indexes none — keep it that way or decide otherwise).
+41. ~~Verify `doc/planning/README.md` needs no plan index (checked today: it indexes none — keep it that way or decide otherwise).~~ done — the plan-index question was closed as leave-as-is: the planning README exists and indexes no dated plan, only its five founding docs (2026-10-10_10-21_i18n-resolution-and-httputil-docdebt-session-status.md:183, 2026-10-10_01-43_i18n-research-session-status.md:197, docs/planning/README.md:10)
 42. Decide the archived-index granularity: current one-line-per-recent-report vs full listing (counts rot; the script from 37 solves it).
 
 **Batteries (demand-gated — re-confirm demand first)**
