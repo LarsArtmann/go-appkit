@@ -141,25 +141,25 @@ and the go-cqrs-lite module row). T22 for the tracking work. The plan file close
 32. Subject-keyed layout for the query log at about 100,000 rows.
 33. The three foreign cqrs-htmx reds, each a small change in an area another session owns.
 34. `cmd/cqrs-bench/v4` test build on go-cqrs-lite master.
-35. `cqrs-gen` on PATH for the go-cqrs-lite pre-commit hook.
+35. ~~`cqrs-gen` on PATH for the go-cqrs-lite pre-commit hook.~~ moot — cqrs-gen now resolves on PATH (/run/current-system/sw/bin/cqrs-gen, checked with command -v), so the go-generate step of the go-cqrs-lite pre-commit hook has its binary and nothing remains to track
 36. Fold-over-signals in a dedicated event collection: when folds are wanted.
-37. Sweep the remaining stale cqrs-lint warning at `cqrs/commands.go:187` (documented noise).
-38. Formal deep-dive for the native query log: none required.
-39. Owner question 3 below: query strings in tracked paths.
+37. ~~Sweep the remaining stale cqrs-lint warning at `cqrs/commands.go:187` (documented noise).~~ done — the stale warning is swept: cqrs/.cqrs-lint.json disables F032 for the module scope, on origin at 92adc07, and the cqrs-lint CI job is green (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:56; 2026-11-28_04-53_SUPERB-native-query-log-fifth-session-status-and-next-50.md:50)
+38. ~~Formal deep-dive for the native query log: none required.~~ **NOT-DO — 2026-11-26_12-36_SUPERB-native-query-log-honest-status-self-review-and-50-next.md:257 formal HTML deep-dive recorded NOT-DO, none required.**
+39. ~~Owner question 3 below: query strings in tracked paths.~~ done — ruling recorded: tracked paths stay pathname only, no per-path opt-in for the query string (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:229)
 40. Retention for the `signals` collection: the SQLite typed-WAL change makes audit rows
     sweepable, but nothing sweeps `signals` yet.
 41. Docs for the `TrackedEvent` JSON shape as a wire contract for consumers' own sinks.
 42. Confirm the tracker under a nonce-only CSP in the e2e.
-43. Hermetic build of the tracking-demo as an example module in `check-module-isolation
-    --examples`.
-44. Register the demo in every example gate (dependabot, workspace, examples table).
+43. ~~Hermetic build of the tracking-demo as an example module in `check-module-isolation~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after" (cqrs-htmx checkout, TODO_LIST.md line 182; judged 2026-12-07)
+    ~~--examples`.~~
+44. ~~Register the demo in every example gate (dependabot, workspace, examples table).~~ done — demo registered in go.work, the examples table, the root README and AGENTS (14 demos) on feat/client-tracking-setup (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:47)
 45. Status of the `fetchLater` quota on long-lived tabs: nothing measured yet.
 46. Update `docs/DOMAIN_LANGUAGE.md` with signal, signals journal, tracked event.
-47. Update go-appkit `FEATURES.md` when cqrs next tags (audit trail row exists, unreleased).
-48. Re-pin go-appkit and cqrs-htmx onto the go-cqrs-lite tags that carry T08 to T12.
-49. `docs/MODULE_INVENTORY.md` and AGENTS.md were uncommitted at 05:23; confirm the daemon
-    committed them before judging the tip CI.
-50. Close this report's rows into TODO_LIST (docs-health HARVEST) before the next session.
+47. ~~Update go-appkit `FEATURES.md` when cqrs next tags (audit trail row exists, unreleased).~~ done — FEATURES.md is level with the cqrs v0.11.0 tag of 2026-12-03: the cqrs section says shipped through v0.11.0 and the audit-trail row is FULLY_FUNCTIONAL (FEATURES.md:86; FEATURES.md:118)
+48. ~~Re-pin go-appkit and cqrs-htmx onto the go-cqrs-lite tags that carry T08 to T12.~~ done — go-appkit cqrs re-pinned onto query/v4 v4.11.0, system/v4 v4.20.0, metaengine/v4 v4.27.0 and sqliteengine/v4 v4.10.0, shipped as cqrs v0.11.0 (TODO_LIST.md:86); cqrs-htmx master pins query/v4 v4.11.0 (cqrs-htmx checkout, go.mod line 16)
+49. ~~`docs/MODULE_INVENTORY.md` and AGENTS.md were uncommitted at 05:23; confirm the daemon~~ moot — both files are tracked and clean in the working tree now (git status --porcelain prints nothing for them), so the uncommitted-at-05:23 state is gone and there is nothing left to confirm
+    ~~committed them before judging the tip CI.~~
+50. ~~Close this report's rows into TODO_LIST (docs-health HARVEST) before the next session.~~ done — the plan follow-ups behind the rows of this report were closed into TODO rows in go-appkit and cqrs-htmx on 2026-11-28 (T23 close-out) (TODO_LIST.md:86; 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:56)
 
 ## Addendum, 2026-11-27 05:25 CET
 
