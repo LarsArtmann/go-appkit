@@ -3,8 +3,10 @@ module github.com/larsartmann/go-appkit/integration
 go 1.27.4
 
 require (
+	github.com/a-h/templ v0.3.1118 // held by go-health-dashboard v0.13.3+ (its generated templ code targets v0.3.1100; dashboard v0.12.x predates the rename and does not compile here)
 	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
 	github.com/larsartmann/go-appkit v0.14.0
+	github.com/larsartmann/go-appkit/appshell v0.1.0
 	github.com/larsartmann/go-appkit/cqrs v0.11.0
 	github.com/larsartmann/go-appkit/docs v0.3.5
 	github.com/larsartmann/go-appkit/errorpages v0.1.4
@@ -45,7 +47,6 @@ require (
 require (
 	github.com/Oudwins/tailwind-merge-go v0.2.3 // indirect
 	github.com/ThreeDotsLabs/watermill v1.5.3 // indirect
-	github.com/a-h/templ v0.3.1118 // indirect; held by go-health-dashboard v0.13.3+ (its generated templ code targets v0.3.1100; dashboard v0.12.x predates the rename and does not compile here)
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/aymerick/douceur v0.2.0 // indirect
 	github.com/bits-and-blooms/bitset v1.29.0 // indirect
@@ -86,7 +87,6 @@ require (
 	github.com/knadh/koanf/v2 v2.4.1 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
-	github.com/larsartmann/go-appkit/appshell v0.1.0 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-codec v0.3.4 // indirect
 	github.com/larsartmann/go-cqrs-lite/claiming/v4 v4.0.2 // indirect
