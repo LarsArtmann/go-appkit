@@ -14,8 +14,8 @@ require (
 	github.com/a-h/templ v0.3.1100 // indirect
 	github.com/fxamacker/cbor/v2 v2.10.0 // indirect
 	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
-	github.com/larsartmann/templ-components/errorpage v1.27.2 // indirect
-	github.com/larsartmann/templ-components/icons v1.27.2 // indirect
-	github.com/larsartmann/templ-components/utils v1.27.2 // indirect
+	github.com/larsartmann/templ-components/errorpage v1.28.0 // indirect
+	github.com/larsartmann/templ-components/icons v1.28.0 // indirect
+	github.com/larsartmann/templ-components/utils v1.28.0 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 )
