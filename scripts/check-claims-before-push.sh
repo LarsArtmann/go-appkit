@@ -73,7 +73,10 @@ if [[ "$mode" == run ]]; then
 	on_origin="$(origin_tags)"
 	allowlist=""
 	if [[ -n "$on_origin" ]]; then
-		{ printf '%s\n' "$on_origin"; printf '%s\n' ${tags[@]+"${tags[@]}"}; } | sort -u >"$scratch/visible.txt"
+		{
+			printf '%s\n' "$on_origin"
+			printf '%s\n' ${tags[@]+"${tags[@]}"}
+		} | sort -u >"$scratch/visible.txt"
 		allowlist="$scratch/visible.txt"
 	else
 		echo "NOTE: origin unreachable: the allowlist leg is skipped and every local tag counts"
