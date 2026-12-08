@@ -59,6 +59,37 @@ Decode failures are Rejection/400 under the `bind.*` codes:
 `bind.empty_body`, `bind.body_too_large` (1 MiB bind limit),
 `bind.unreadable_body`, `bind.invalid_body`.
 
+## Success status: WithStatus and Status[T]
+
+Not every happy path answers 200: a create answers 201 Created, a job
+dispatch 202 Accepted. A `ResultHandler` can produce those without giving
+up return-(T, error): the handler's result type becomes `httpx.Status[T]`
+(the struct `{ Code int; Body T }`, built with `httpx.WithStatus`), the
+battery serializes the body under the named 2xx code, and everything else
+about the happy path (serialization, the direct-write ownership rule) is
+unchanged.
+
+```go
+mux.Handle("POST /api/jobs", httpx.ResultHandler(
+	func(c *httpx.Context) (httpx.Status[*Job], error) {
+		job, err := svc.Create(c.Request.Context())
+		if err != nil {
+			return httpx.Status[*Job]{}, err
+		}
+
+		return httpx.WithStatus(http.StatusCreated, job), nil
+	},
+))
+```
+
+The code must be 2xx; a failure status is a handler bug and becomes an
+error answer of the documented kind below (500 with the code
+`httpx.success_status_invalid`, the payload never echoed), a 204 writes no
+body even when a payload is given, and any other 2xx code serializes the
+body under that code. The rule is pinned by `TestResultHandler_WithStatus`
+and `TestResultHandler_WithStatusRejectsNon2xx`. Errors still go through
+`WriteError` unchanged (the error contract section below).
+
 ## The error contract (one taxonomy, two renderings)
 
 Errors map through go-error-family exactly like the
