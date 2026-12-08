@@ -71,8 +71,15 @@ in `verify-all.sh` and the gate; 26: its docs-gates record). The outcome block's
   grammar was run against all 93 local tags: the proxy serves 92, and the one it does not serve is
   the known `docs@v0.2.0` ghost (the module lived under `docs-mod/` at that tag). The push-order
   prose of `scripts/pre-tag-checks.sh` and `scripts/check-push-order.sh` follows. Another session
-  kept building on the script after 23:30 (a proxy-resolution pass between the wait and the master
-  push); that part is theirs and was not verified here.
+  added a `--skip-proxy-pass` flag and its header text after 23:30 and went idle before the use;
+  this session completed it on 2026-12-08 (the proxy-resolution pass
+  `check-gosum-canonical.sh integration` runs between the wait and the master push; `bash -n`,
+  `shellcheck -x` and the grammar test are green; the pass itself was not exercised live).
+- CI run `48039783978` on `a866507ab` (pushed 2026-12-08 11:26 CET): 48 jobs success, among them
+  `templ-fresh` with its new format step, `art-dupl-gate`, `test (./appshell)`,
+  `test (./integration)`, `proxy-smoke (appshell)`, `module-doc-claims`, `pin-drift`,
+  `go-tidy-stable`, `fleet-lint`, `cqrs-lint` and `example-smoke`; `ci-preflight` red by design,
+  `structure-linter` skipped.
 - `scripts/check-art-dupl.sh` runs the commit CI pins through `go run`, never a binary from PATH.
   The first full gate run of the evening failed at art-dupl because `~/go/bin` carries v0.7.2,
   which reports a group the pinned version does not; with the pinned version the tree has no new
