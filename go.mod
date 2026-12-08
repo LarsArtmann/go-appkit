@@ -5,8 +5,8 @@ go 1.27
 require (
 	github.com/charmbracelet/log v1.0.0
 	github.com/larsartmann/go-error-family v0.12.0
-	github.com/larsartmann/httputil v1.9.0
-	github.com/larsartmann/httputil/endpoints v0.1.0
+	github.com/larsartmann/httputil v1.9.1
+	github.com/larsartmann/httputil/endpoints v0.2.0
 	github.com/larsartmann/httputil/server_timing v1.0.3
 )
 
