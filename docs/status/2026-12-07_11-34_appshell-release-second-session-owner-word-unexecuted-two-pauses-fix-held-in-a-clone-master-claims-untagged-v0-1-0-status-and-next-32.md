@@ -45,6 +45,51 @@ and the `[Unreleased]` scaffold of `appshell/CHANGELOG.md` (daemon commits of 17
 private clone, the compile proof and the formatter probes were trashed at 17:18, and `logs/` and
 `logs/patches/` stay as the evidence.
 
+**Addendum (appended 2026-12-08 00:20 CET; the owner's "get this all done" of the evening, after
+two more pauses; every line below rests on a command this session ran, logs under
+`~/.cache/go-appkit/appshell-release-2026-12-06/logs/execute/`):** section f items 11, 14, 15,
+20, 21, 22, 25, 26, 27 and 31 are done, some by another session (16: `check-claims-before-push.sh`
+in the pre-push hook; 20: the clock step in the agent notes; 25 and 27: `check-templ-fresh.sh`
+in `verify-all.sh` and the gate; 26: its docs-gates record). The outcome block's sentence "items
+11 to 28 were not touched" held at 17:40 only.
+
+- Templ hygiene (items 15 and 31). The two formatter versions disagree on one construct: a doc
+  comment directly above a `templ` declaration that follows a multi-line `const`. The pinned
+  formatter's shape is the one both keep (`templ fmt -fail` of the machine CLI v0.3.1123 and of
+  `templ@v0.3.1100` both exit 0 in `appshell/`), so `navlist.templ` and `views.templ` took it (one
+  comment each) and the two generated files were regenerated with the pinned generator: module
+  suite `ok` under `-race`, lint 0 issues, goldens untouched. The recipe reads "format, then
+  regenerate" in `appshell/README.md`, the agent notes and `docs/agents/module-details.md`.
+- The format leg in both twins of the check: CI's `templ-fresh` job runs `fmt -fail` before it
+  regenerates, and so does `scripts/check-templ-fresh.sh`; its `--self-test` proves a green leg and
+  two born-red legs (a stale file, a space-indented element). A first sample for the third leg (a
+  comment after a single-line const) was accepted by the pinned formatter and proved nothing; the
+  probe run `fmtprobe2-samples.txt` replaced it.
+- The push order (item 14). `scripts/tag-module.sh` pushes the tags, waits
+  (`scripts/wait-for-proxy.sh`, new: the proxy forced, a throwaway module cache, a self-test with
+  a published version and a version that exists nowhere) and pushes master last. The tag-to-module
+  grammar was run against all 93 local tags: the proxy serves 92, and the one it does not serve is
+  the known `docs@v0.2.0` ghost (the module lived under `docs-mod/` at that tag). The push-order
+  prose of `scripts/pre-tag-checks.sh` and `scripts/check-push-order.sh` follows. Another session
+  kept building on the script after 23:30 (a proxy-resolution pass between the wait and the master
+  push); that part is theirs and was not verified here.
+- `scripts/check-art-dupl.sh` runs the commit CI pins through `go run`, never a binary from PATH.
+  The first full gate run of the evening failed at art-dupl because `~/go/bin` carries v0.7.2,
+  which reports a group the pinned version does not; with the pinned version the tree has no new
+  clone group and no re-baseline was needed.
+- Recorded verdicts on the tree after the tag: `./scripts/pre-tag-checks.sh appshell/v0.1.0`
+  GREEN at 23:43 on `5a9697d0e` (every guard, gosum-canonical over 16 modules included);
+  `./scripts/verify-all.sh appshell` ALL GREEN; `check-structure-linter.sh` 0 findings;
+  `docs-gates annotate .` CLEAN (234 files, 5015 struck items); pkg.go.dev lists `v0.1.0`
+  (item 11; its `/fetch/` endpoint answered 404 at about 17:45).
+- Routed: one P2 row for Dependabot's #120 and #126 (pre-flighted SAFE, landed byte-exact).
+
+Still open: item 12 is a habit, and the agent notes carry its mechanical net since the other
+session's claims guard; items 18 and 19 are owner decisions and sit in the P2 row "appshell after
+the first tag". Three subagents of the evening died on the dispatch service's five-hour usage
+wall (reset 2026-12-08 04:04); their edits had landed, and this session verified and completed
+them itself, with the format sample and the target validation of the new scripts fixed on the way.
+
 ## Scope
 
 **Verified here (command and result, 2026-12-07):**
