@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/larsartmann/go-appkit v0.14.0
-	github.com/larsartmann/httputil v1.9.0
+	github.com/larsartmann/httputil v1.9.1
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/samber/lo v1.53.0
 )
@@ -26,7 +26,7 @@ require (
 	github.com/larsartmann/go-error-family v0.12.0 // indirect
 	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
 	github.com/larsartmann/go-etag/server v0.6.2 // indirect
-	github.com/larsartmann/httputil/endpoints v0.1.0 // indirect
+	github.com/larsartmann/httputil/endpoints v0.2.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
