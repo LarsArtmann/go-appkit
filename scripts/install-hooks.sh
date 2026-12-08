@@ -18,7 +18,11 @@
 #   ./scripts/install-hooks.sh              # install into this checkout (idempotent)
 #   ./scripts/install-hooks.sh --check      # exit 1 when a tracked hook is inert
 #   ./scripts/install-hooks.sh --uninstall  # remove the trampolines this wrote
-#   ./scripts/install-hooks.sh --self-test  # the three modes in a scratch clone
+#   ./scripts/install-hooks.sh --self-test  # the three modes in a scratch clone,
+#                                           # a commit that fires a hook, and a
+#                                           # master push that runs the claims
+#                                           # guard: green on HEAD, red on a
+#                                           # claim without a tag
 #
 # A trampoline replaces only what this script owns (an older trampoline) or
 # the inert pre-commit stub that .git/hooks carried for the same reason; any
@@ -196,6 +200,30 @@ if [[ "$mode" == self-test ]]; then
 		echo "self-test ok: $label"
 	}
 
+	# prepush_leg <label> <want-exit> <needle>: feeds the clone's installed
+	# pre-push trampoline git's protocol line for its HEAD as master, and
+	# passes only when the exit code matches and the output carries <needle>.
+	prepush_leg() {
+		local label="$1" want="$2" needle="$3" head origin_sha got out
+		head="$(git -C "$repo" rev-parse HEAD)"
+		origin_sha="$(git -C "$repo" rev-parse refs/remotes/origin/master)"
+		# The tracked hook cd's to the toplevel of the cwd's repo, so the leg
+		# runs from inside the clone; HOME stays in the scratch because the
+		# hook appends to $HOME/.cache/go-appkit/who-pushed.log and this
+		# machine's log must not learn about the test.
+		if out="$(cd "$repo" && printf 'refs/heads/master %s refs/heads/master %s\n' "$head" "$origin_sha" | HOME="$scratch_home" bash "$repo/.git/hooks/pre-push" origin "$root" 2>&1)"; then
+			got=0
+		else
+			got=$?
+		fi
+		if [[ "$got" != "$want" || "$out" != *"$needle"* ]]; then
+			echo "self-test FAIL: $label: expected exit $want with '$needle' in the output, got exit $got" >&2
+			printf '%s\n' "$out" >&2
+			return 1
+		fi
+		echo "self-test ok: $label (exit $got)"
+	}
+
 	# The tracked post-commit hook leaves a state file after a commit it
 	# ran for: that file is the proof that a hook actually fired.
 	state="$repo/.git/head-advance.last"
@@ -209,6 +237,17 @@ if [[ "$mode" == self-test ]]; then
 	verdict "a second install is idempotent" 0
 	git -C "$repo" "${ident[@]}" commit --quiet --allow-empty -m 'self-test: after the install'
 	require "after the install a commit runs the tracked post-commit hook" test -e "$state"
+
+	# The pre-push legs drive the clone's installed trampoline by hand with
+	# the protocol line git feeds a hook on a push.
+	scratch_home="$scratch/home"
+	mkdir -p "$scratch_home"
+	prepush_leg "a master push of HEAD runs the claims guard: green" 0 'CLAIMS BEFORE PUSH: green'
+	# The fixture commit may skip the clone's own hooks: the checks above
+	# already proved they fire, and this one only needs a claim no tag backs.
+	printf '\nShipped through appshell **v0.2.0**\n' >>"$repo/FEATURES.md"
+	git -C "$repo" -c core.hooksPath=/dev/null "${ident[@]}" commit --quiet -am 'self-test: a claim with no tag behind it'
+	prepush_leg "a master push with a claim whose tag is on neither origin nor in the push: red" 1 'check-claims-before-push.sh FAILED'
 
 	verdict "uninstall" 0 --uninstall
 	verdict "the hooks are inert again" 1 --check
