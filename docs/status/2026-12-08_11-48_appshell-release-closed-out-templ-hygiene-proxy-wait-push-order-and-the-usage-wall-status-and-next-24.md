@@ -267,39 +267,39 @@ report).
 
 Ranked by impact. Items 1 and 2 close this train; 3 and 4 are decisions only the owner can make.
 
-1. Push master (2 commits plus the two files once the daemon commits them) and read CI back:
-   expect `templ-fresh`, `art-dupl-gate` and the status jobs green, only `ci-preflight` red.
-   Critical, S, Release.
+1. ~~Push master (2 commits plus the two files once the daemon commits them) and read CI back:~~ done — master pushed and even with origin at e0166c836, newest CI run 48068519299 green except designed-red ci-preflight (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:6)
+   ~~expect `templ-fresh`, `art-dupl-gate` and the status jobs green, only `ci-preflight` red.~~
+   ~~Critical, S, Release.~~
 2. Run the next tag of any module through `scripts/tag-module.sh` and record its log (tags,
    proxy wait, proxy-resolution pass, master). High, S, Quality.
-3. Decide the GitHub Releases policy: tag-only, or one page per module tag from its CHANGELOG
-   section. High, S, Decision. **→ TODO P2 — appshell after the first tag**
-4. Decide when the preset leg starts: now, or after the browser-history migration. High, S,
-   Decision. **→ TODO P2 — appshell after the first tag**
-5. Repair or retire `--tidy-integration` in `scripts/tag-module.sh` (its own header now calls it
-   broken). Medium, S, Quality. **→ TODO P2 — appshell after the first tag**
-6. Dependabot `#120`: close it, or move the three templ pins together with a regeneration.
-   Medium, S, Release. **→ TODO P2 — Dependabot's open updates against the pins of 2026-12-07**
-7. Dependabot `#126`: the two new family versions in the pin fixture inside the pull request, or
-   a close. Medium, S, Release. **→ TODO P2 — Dependabot's open updates against the pins of
-   2026-12-07**
-8. Extend the pre-push claims guard to the "Latest per module" sentence of the agent notes.
-   Medium, S, Quality. **→ TODO P2 — appshell after the first tag**
-9. Audit the guards for a `PATH` binary against the CI pin (cqrs-lint, go-structure-linter,
-   govulncheck) and move each to its pin. Medium, S, Quality.
+3. ~~Decide the GitHub Releases policy: tag-only, or one page per module tag from its CHANGELOG~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-08)
+   ~~section. High, S, Decision. **→ TODO P2 — appshell after the first tag**~~
+4. ~~Decide when the preset leg starts: now, or after the browser-history migration. High, S,~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-08)
+   ~~Decision. **→ TODO P2 — appshell after the first tag**~~
+5. ~~Repair or retire `--tidy-integration` in `scripts/tag-module.sh` (its own header now calls it~~ done — --tidy-integration in scripts/tag-module.sh repaired and proven live in a private clone (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:42)
+   ~~broken). Medium, S, Quality. **→ TODO P2 — appshell after the first tag**~~
+6. ~~Dependabot `#120`: close it, or move the three templ pins together with a regeneration.~~ routed to TODO_LIST "Dependabot's open updates against the pins of 2026-12-07" (TODO_LIST.md:164; judged 2026-12-08)
+   ~~Medium, S, Release. **→ TODO P2 — Dependabot's open updates against the pins of 2026-12-07**~~
+7. ~~Dependabot `#126`: the two new family versions in the pin fixture inside the pull request, or~~ routed to TODO_LIST "Dependabot's open updates against the pins of 2026-12-07" (TODO_LIST.md:164; judged 2026-12-08)
+   ~~a close. Medium, S, Release. **→ TODO P2 — Dependabot's open updates against the pins of~~
+   ~~2026-12-07**~~
+8. ~~Extend the pre-push claims guard to the "Latest per module" sentence of the agent notes.~~ done — the pre-push claims guard now judges the agent notes' Latest per module sentence too (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:44)
+   ~~Medium, S, Quality. **→ TODO P2 — appshell after the first tag**~~
+9. ~~Audit the guards for a `PATH` binary against the CI pin (cqrs-lint, go-structure-linter,~~ done — the PATH audit ran; cqrs-lint and govulncheck have no guard to move, structure-linter has no CI pin to move to (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:45)
+   ~~govulncheck) and move each to its pin. Medium, S, Quality.~~
 10. Harvest the 10 open section f items of the 21:18 report (the claiming session's). Medium, M,
     Documentation.
-11. Update the "half done" wording of the push-order item in the claimed P2 row once item 2 has
-    its log. Low, S, Documentation. **→ TODO P2 — appshell after the first tag**
+11. ~~Update the "half done" wording of the push-order item in the claimed P2 row once item 2 has~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-08)
+    ~~its log. Low, S, Documentation. **→ TODO P2 — appshell after the first tag**~~
 12. Investigate the daemon's 11.5-hour commit stall in the automation repository (the build gate
     was still building at 11:32). Medium, M, Process.
 13. Look at the failed user unit `go-cqrs-nightly-bench.service`. Low, S, Process.
 14. Decide `ci-preflight` (the designed red) so that one run can read green. Medium, S, Process.
 15. Read the pkg.go.dev documentation page of `appshell` at `v0.1.0` (only the versions page was
     read). Low, S, Documentation.
-16. Trash the three scratch directories this session created after the first cleanup
-    (`fmtprobe2/`, `waitprobe/`, `artdupl-pin/` under
-    `~/.cache/go-appkit/appshell-release-2026-12-06/`); keep `logs/`. Low, S, Cleanup.
+16. ~~Trash the three scratch directories this session created after the first cleanup~~ done — fmtprobe2, waitprobe and artdupl-pin trashed, logs kept (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:51)
+    ~~(`fmtprobe2/`, `waitprobe/`, `artdupl-pin/` under~~
+    ~~`~/.cache/go-appkit/appshell-release-2026-12-06/`); keep `logs/`. Low, S, Cleanup.~~
 17. Write the hot-token list for TODO drafts (the `--margins` output of one run) into the agent
     notes' docs-gates gotcha. Low, S, Documentation.
 18. Add a born-red sample rule to the subagent brief template: the probe output that proves the
@@ -310,8 +310,8 @@ Ranked by impact. Items 1 and 2 close this train; 3 and 4 are decisions only the
     the count with its 21:18 record. Low, S, Documentation.
 21. Run `./scripts/verify-all.sh` over all modules once on the pushed master (CI covers it; the
     local record of this train covers appshell only). Low, M, Quality.
-22. The browser-history migration on appshell (leg 3 of the module row), after decision 4.
-    High, L, Feature.
+22. ~~The browser-history migration on appshell (leg 3 of the module row), after decision 4.~~ routed to ROADMAP "appshell migration train (design note section 8)" (ROADMAP.md:194; judged 2026-12-08)
+    ~~High, L, Feature.~~
 23. A `GET /endpoints` E2E in integration (the other session's open item). Low, S, Feature.
 24. `example-smoke` against the new `Endpoints` config (the other session's open item). Low, S,
     Feature.
