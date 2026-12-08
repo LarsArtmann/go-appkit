@@ -20,7 +20,7 @@ nothing of mine on origin.
 **Companions.** Plan of record:
 [`../planning/2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md`](../planning/2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md)
 (23 tasks, 1475 minutes estimated). Previous report:
-[`2026-11-26_12-36_SUPERB-native-query-log-honest-status-self-review-and-50-next.md`](2026-11-26_12-36_SUPERB-native-query-log-honest-status-self-review-and-50-next.md).
+[`2026-11-26_12-36_SUPERB-native-query-log-honest-status-self-review-and-50-next.md`](archived/2026-11-26_12-36_SUPERB-native-query-log-honest-status-self-review-and-50-next.md).
 
 **Position in the plan.**
 
@@ -245,7 +245,7 @@ Not mine, but true and relevant to "is master green":
     ~~end on the new extractor.~~
 21. ~~cqrs-htmx re-pin: `query.WithClientID` instead of the string-keyed custom~~ done — the query carries its device key under the shared client.id key and dashboardui reads it (cqrs-htmx checkout, CHANGELOG.md line 30)
     ~~entry; dashboardui reads `query.MetadataKeyClientID`.~~
-22. Decision on the backfill of pre-change audit rows.
+22. ~~Decision on the backfill of pre-change audit rows.~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:147; judged 2026-12-08)
 
 **Client tracking (the second half of the ask):**
 
@@ -273,17 +273,17 @@ Not mine, but true and relevant to "is master green":
 
 **Design and quality:**
 
-32. Device key on commands (split brain S2): `command.WithClientID` upstream
-    and `CommandOptionsFromContext` in cqrs-htmx.
-33. `command.AuditMiddleware` upstream, so go-appkit's `commandAuditor` can go.
-34. Subject-keyed layout for the query log when a deployment passes about
-    100,000 rows.
-35. `JournalSweeper` and the dated-envelope rule on the Postgres, MySQL, and
-    DuckDB typed WALs.
-36. Should the audit level be operator config (YAML) in go-appkit, or stay a
-    consumer decision? Decide and document.
-37. go-appkit integration E2E: "a query dispatched through the fleet-default
-    stack is recorded with user and device", once cqrs-htmx re-pins.
+32. ~~Device key on commands (split brain S2): `command.WithClientID` upstream~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:147; judged 2026-12-08)
+    ~~and `CommandOptionsFromContext` in cqrs-htmx.~~
+33. ~~`command.AuditMiddleware` upstream, so go-appkit's `commandAuditor` can go.~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:147; judged 2026-12-08)
+34. ~~Subject-keyed layout for the query log when a deployment passes about~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:147; judged 2026-12-08)
+    ~~100,000 rows.~~
+35. ~~`JournalSweeper` and the dated-envelope rule on the Postgres, MySQL, and~~ **Won't implement — 2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:658 deliberately not built; trigger is the first consumer on pebble, Postgres, MySQL or DuckDB that needs age-based retention.**
+    ~~DuckDB typed WALs.~~
+36. ~~Should the audit level be operator config (YAML) in go-appkit, or stay a~~ done — the audit level stays a consumer decision: it ships as the opt-in EventConfig.AuditPayload knob, documented with its default and the operator-config boundary below it (cqrs/README.md:60)
+    ~~consumer decision? Decide and document.~~
+37. ~~go-appkit integration E2E: "a query dispatched through the fleet-default~~ done — integration E2E shipped as TestCQRSQueryLogPerUserThroughPublishedPins: one record per dispatched query, read back per user with request and correlation IDs through the published pins (2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:35)
+    ~~stack is recorded with user and device", once cqrs-htmx re-pins.~~
 38. AGENTS.md memory for all three repos: audit wiring and the retention limit
     (go-appkit), tracking posture (cqrs-htmx), the dated-envelope rule and the
     ratchet-driven shapes (go-cqrs-lite).
@@ -291,16 +291,16 @@ Not mine, but true and relevant to "is master green":
     signals journal.
 40. Lessons for `references/lessons.md`: private branch first, gates before
     design, CI after every daemon push.
-41. go-appkit `cqrs` release train (owner) once T07.3 and the lint state are
-    clean.
-42. Run the docs-gates freshness pre-flight before landing this report and the
-    plan update (this report adds lines).
-43. Heal or route the four red go-cqrs-lite gates that are not mine (the other
-    session's), so the tag wave in item 19 can pass `#verify`.
-44. Decide the signals default for non-system stores (off with a log line, as
-    planned) and write it into the setup README.
-45. Re-run the adoption and drift rituals from AGENTS.md after the tag wave
-    (`check-pin-drift`, `module-inventory.sh`, consumer claims).
+41. ~~go-appkit `cqrs` release train (owner) once T07.3 and the lint state are~~ done — the cqrs release train shipped as cqrs/v0.11.0: tag on origin and proxy-served, commit 193eb053d (2026-12-04_01-15_foreign-tags-blocked-tag-push-cqrs-v0.11.0-published-release-claims-owed-status-and-next-50.md:21)
+    ~~clean.~~
+42. ~~Run the docs-gates freshness pre-flight before landing this report and the~~ done — the docs-gates freshness check ran FRESH with 0 unharvested on the plan close-out commit 636d319 before its push (2026-11-29_10-31_SUPERB-native-query-log-seventh-pass-tracker-endpoint-and-plan-close-out-status-and-next-25.md:25)
+    ~~plan update (this report adds lines).~~
+43. ~~Heal or route the four red go-cqrs-lite gates that are not mine (the other~~ routed to the go-cqrs-lite TODO_LIST "CI on master is red from `4b01f3e7a`" (go-cqrs-lite checkout, TODO_LIST.md line 195; judged 2026-12-08)
+    ~~session's), so the tag wave in item 19 can pass `#verify`.~~
+44. ~~Decide the signals default for non-system stores (off with a log line, as~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 185; judged 2026-12-08)
+    ~~planned) and write it into the setup README.~~
+45. ~~Re-run the adoption and drift rituals from AGENTS.md after the tag wave~~ done — after the cqrs/v0.11.0 wave all six claim and drift guards are green: pin-drift, features-claims, consumer-claims, module-inventory, tidy-stable, gosum-canonical (2026-12-04_01-15_foreign-tags-blocked-tag-push-cqrs-v0.11.0-published-release-claims-owed-status-and-next-50.md:118)
+    ~~(`check-pin-drift`, `module-inventory.sh`, consumer claims).~~
 
 ## g) Three questions I cannot answer myself
 

@@ -91,7 +91,7 @@ Impact-ordered. `[S]` = surfaced this session; `[R]` = standing queue.
 
 **P1 — close this session's last loop**
 
-1. ~~`[S]` Confirm tonight's govulncheck nightly GREEN (03:24 — first candidate clean night since 11-10; the floor train should clear GO-2026-6859 from the runner).~~ done — GO-2026-6859 cleared by the same-day 1.27.4 floor train and the nightly govulncheck CI leg green in the run list (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:71)
+1. ~~`[S]` Confirm tonight's govulncheck nightly GREEN (03:24 — first candidate clean night since 11-10; the floor train should clear GO-2026-6859 from the runner).~~ done — GO-2026-6859 cleared by the same-day 1.27.4 floor train and the nightly govulncheck CI leg green in the run list (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:73)
 2. ~~`[S]` Confirm the flake nightly alongside it.~~ done — flake nightly green on all nine nights 2026-11-08 to 2026-11-16 per the run-record review (2026-11-08_12-13_release-wave-closeout-verified-and-self-review.md:238)
 3. ~~`[R]` Collect the EIGHT owner rulings from `docs/planning/2026-11-13_16-20_owner-decision-batch.md` — one owner hour unblocks items 4-11 below.~~ routed to TODO_LIST "D014 wire-format ruling — OWNER GATE (question" (TODO_LIST.md:117; judged 2026-12-06)
 

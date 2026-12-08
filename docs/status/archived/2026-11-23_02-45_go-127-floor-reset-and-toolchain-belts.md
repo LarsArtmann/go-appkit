@@ -1,3 +1,5 @@
+> **Live remainder:** archived 2026-12-08 by the cadence ritual, run by hand because the archive verb counts struck items as open. Every section f item carries an inline verdict judged on {JUDGED} against a line that was read: done with evidence, rejected with a source, or routed to the living row that owns it. Owning sections live in the living docs (TODO_LIST.md, ROADMAP.md).
+
 # Status: go 1.27 directive reset, toolchain belts, and a pre-existing integration break
 
 **Date:** 2026-11-23 02:45 CET (Monday)
@@ -136,44 +138,44 @@ two of its assumptions WRONG and finished the backlog. Corrections:
 
 **P0 — truth and green (1-12)**
 
-1. ~~Correct `AGENTS.md:7` to "go.work floor `go 1.27`; module directives are tidy-stable minimums".~~ done — AGENTS.md headline corrected to the root go.mod floor + tidy-stable satellite minimums, read on disk (AGENTS.md:7; 2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:44)
+1. ~~Correct `AGENTS.md:7` to "go.work floor `go 1.27`; module directives are tidy-stable minimums".~~ done — AGENTS.md headline corrected to the root go.mod floor + tidy-stable satellite minimums, read on disk (AGENTS.md:7; 2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:46)
 2. ~~Correct `AGENTS.md:50` ("All 15 go.mods … declare `go 1.27`") to the 4-floor + 11-forced reality, naming tidy as the authority.~~ done — AGENTS.md toolchain paragraph now carries the 4-floor + 11-forced reality with tidy as the authority (AGENTS.md:53)
 3. ~~Correct `README.md:74-76` and `README.md:495-496` the same way.~~ done — both README surfaces corrected to floor + dependency-forced minimums (README.md:76; README.md:555)
-4. ~~Correct the `TODO_LIST.md:92` superseded note ("all 15 … major.minor" is false).~~ done — TODO_LIST row 89 stale all-major.minor note corrected in the doc-truth pass; no stale claim string left (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:44)
+4. ~~Correct the `TODO_LIST.md:92` superseded note ("all 15 … major.minor" is false).~~ done — TODO_LIST row 89 stale all-major.minor note corrected in the doc-truth pass; no stale claim string left (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:46)
 5. ~~Rewrite the `.buildflow.yml` gvac note: the class is NOT retired; 11 modules sit above the machine toolchain.~~ done — .buildflow.yml gvac note rewritten: b04fc20 window OPEN, respect_patch_floor stays live (.buildflow.yml:47)
-6. ~~Add a design note under `docs/planning/` for the directive policy + belt + tidy-forced exception.~~ done — policy design note exists and read at docs/planning/2026-11-23_go-directive-floor-policy.md (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:45)
-7. ~~Run `./scripts/verify-all.sh` with lint (sequential) and record the result.~~ done — scripts/verify-all.sh FULL with sequential lint ALL GREEN 15/15, run twice (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:57)
-8. ~~Run `govulncheck ./...` on root/otel/preset/cqrs/integration at the go1.27.4 belt.~~ done — govulncheck spot checks root/otel/preset/cqrs/integration: 5/5 clean, exactly the modules named (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:60)
-9. ~~Run `./scripts/check-pin-drift.sh`.~~ done — check-pin-drift among the 16 standing guards all exit 0, workspace rule fixed to the >= policy (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:58)
-10. ~~Run `./scripts/check-gosum-canonical.sh integration`.~~ done — gosum-canonical integration leg exit 0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:59)
-11. ~~Run `check-dependabot-parity`, `check-workspace-charter`, `check-sse-protocol`, `check-routed-destinations`, `check-golangci-configs`.~~ done — all five named guards (dependabot-parity, workspace-charter, sse-protocol, routed-destinations, golangci-configs) exit 0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:58)
-12. ~~Run `go-structure-linter .` and `./scripts/example-smoke.sh`.~~ done — structure-linter total=0 and example-smoke exit 0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:59)
+6. ~~Add a design note under `docs/planning/` for the directive policy + belt + tidy-forced exception.~~ done — policy design note exists and read at docs/planning/2026-11-23_go-directive-floor-policy.md (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:47)
+7. ~~Run `./scripts/verify-all.sh` with lint (sequential) and record the result.~~ done — scripts/verify-all.sh FULL with sequential lint ALL GREEN 15/15, run twice (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:59)
+8. ~~Run `govulncheck ./...` on root/otel/preset/cqrs/integration at the go1.27.4 belt.~~ done — govulncheck spot checks root/otel/preset/cqrs/integration: 5/5 clean, exactly the modules named (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:62)
+9. ~~Run `./scripts/check-pin-drift.sh`.~~ done — check-pin-drift among the 16 standing guards all exit 0, workspace rule fixed to the >= policy (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:60)
+10. ~~Run `./scripts/check-gosum-canonical.sh integration`.~~ done — gosum-canonical integration leg exit 0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:61)
+11. ~~Run `check-dependabot-parity`, `check-workspace-charter`, `check-sse-protocol`, `check-routed-destinations`, `check-golangci-configs`.~~ done — all five named guards (dependabot-parity, workspace-charter, sse-protocol, routed-destinations, golangci-configs) exit 0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:60)
+12. ~~Run `go-structure-linter .` and `./scripts/example-smoke.sh`.~~ done — structure-linter total=0 and example-smoke exit 0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:61)
 
 **P1 — the integration break (13-20)**
 
-13. ~~Confirm in a scratch module that `go-health-dashboard v0.13.3` compiles against `templ v0.3.1100`.~~ done — dashboard v0.13.3 proven compiling against templ v0.3.1100, in-tree not scratch; suite -race green local+CI (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:50)
-14. ~~Decide the fix axis: bump dashboard (needs a `health` release) vs raise/remove the integration `templ` pin.~~ done — fix axis decided: MVS-bump dashboard to v0.13.3 in integration without waiting for a health release (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:47)
+13. ~~Confirm in a scratch module that `go-health-dashboard v0.13.3` compiles against `templ v0.3.1100`.~~ done — dashboard v0.13.3 proven compiling against templ v0.3.1100, in-tree not scratch; suite -race green local+CI (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:52)
+14. ~~Decide the fix axis: bump dashboard (needs a `health` release) vs raise/remove the integration `templ` pin.~~ done — fix axis decided: MVS-bump dashboard to v0.13.3 in integration without waiting for a health release (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:49)
 15. ~~Remove the stale templ-pin comment (references templ-components v1.22.0).~~ done — stale templ-pin comment replaced with the true pairing story; no templ-components v1.22.0 reference remains (integration/go.mod:48)
 16. ~~Re-pin integration after the health tag; run its suite `-race`.~~ routed to TODO_LIST "health module train — adopt go-health v0.10.0" (TODO_LIST.md:161; judged 2026-12-06)
-17. ~~Add a TODO row for the templ/dashboard incompatibility with the unblock trigger.~~ done — the requested TODO row exists with its unblock trigger, recorded as TODO_LIST +3 rows (TODO_LIST.md:159; 2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:63)
-18. Add a CI note/guard so "integration compiles" is checked where it can be seen early (it is already in the matrix; make the failure message name the held pin).
-19. ~~Re-check `go mod why -m github.com/a-h/templ` after the fix to confirm no `catalog/docserver` surprise.~~ done — the templ requirer re-check ran as a captured go mod graph analysis: templ v0.3.1100 hard-forced by docs v0.3.4 + catalog v4.15.0 + templ-components v1.27.0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:46)
-20. ~~Verify `go-health` v0.10.x forward-compat claim from TODO_LIST still holds after this fix.~~ done — the go-health v0.10.x forward-compat claim holds: integration composes go-health v0.10.0 via dashboard v0.13.3 with the escape hatch, suite -race green local+CI (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:50)
+17. ~~Add a TODO row for the templ/dashboard incompatibility with the unblock trigger.~~ done — the requested TODO row exists with its unblock trigger, recorded as TODO_LIST +3 rows (TODO_LIST.md:159; 2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:65)
+18. ~~Add a CI note/guard so "integration compiles" is checked where it can be seen early (it is already in the matrix; make the failure message name the held pin).~~ routed to TODO_LIST "CI: name the held pin when the integration jobs fail" (TODO_LIST.md:152; judged 2026-12-08)
+19. ~~Re-check `go mod why -m github.com/a-h/templ` after the fix to confirm no `catalog/docserver` surprise.~~ done — the templ requirer re-check ran as a captured go mod graph analysis: templ v0.3.1100 hard-forced by docs v0.3.4 + catalog v4.15.0 + templ-components v1.27.0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:48)
+20. ~~Verify `go-health` v0.10.x forward-compat claim from TODO_LIST still holds after this fix.~~ done — the go-health v0.10.x forward-compat claim holds: integration composes go-health v0.10.0 via dashboard v0.13.3 with the escape hatch, suite -race green local+CI (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:52)
 
 **P2 — mechanism (21-32)**
 
-21. ~~Add `scripts/check-go-tidy-stable.sh` (per-module `go mod tidy -diff` must be empty).~~ done — scripts/check-go-tidy-stable.sh shipped (tidy -diff must be empty, subset + fleet modes), 15/15 OK (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:51)
-22. ~~Wire it into `pre-tag-checks.sh` and a CI job (network venue, not pre-commit).~~ done — wired into the scripts/pre-tag-checks.sh guard loop, the new CI go-tidy-stable job and the staged pre-commit leg; job born-live 1m55s green on origin (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:52)
+21. ~~Add `scripts/check-go-tidy-stable.sh` (per-module `go mod tidy -diff` must be empty).~~ done — scripts/check-go-tidy-stable.sh shipped (tidy -diff must be empty, subset + fleet modes), 15/15 OK (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:53)
+22. ~~Wire it into `pre-tag-checks.sh` and a CI job (network venue, not pre-commit).~~ done — wired into the scripts/pre-tag-checks.sh guard loop, the new CI go-tidy-stable job and the staged pre-commit leg; job born-live 1m55s green on origin (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:54)
 23. ~~Add a Go test asserting every module directive ≥ the go.work floor.~~ **Superseded — scripts/check-go-directives.sh.**
 24. ~~Add a Go test asserting go.work == min(module directives).~~ **Superseded — scripts/check-go-directives.sh.**
 25. ~~Add a pre-flight in `verify-all.sh` that validates the resolved `GOTOOLCHAIN` with `go version` before the loop.~~ done — scripts/verify-all.sh fail-fast toolchain preflight shipped: the resolved GOTOOLCHAIN is proven with go version before the loop, with an APPKIT_TOOLCHAIN_PATCH hint (scripts/verify-all.sh:77)
-26. Add a `--toolchain` flag to `verify-all.sh` (env-only today).
-27. ~~Smoke-test both branches of `go_toolchain_for` (patch directive, major.minor directive).~~ done — go_toolchain_for smoke-tested on both branches plus the env override (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:53)
+26. ~~Add a `--toolchain` flag to `verify-all.sh` (env-only today).~~ routed to TODO_LIST "Toolchain belt, four legs" (TODO_LIST.md:153; judged 2026-12-08)
+27. ~~Smoke-test both branches of `go_toolchain_for` (patch directive, major.minor directive).~~ done — go_toolchain_for smoke-tested on both branches plus the env override (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:55)
 28. ~~Shellcheck the 10 touched scripts (manual run; BuildFlow's step deadlocks here).~~ done — shellcheck ran clean over every script and hook, 0 findings at all severities (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:56)
-29. Consider surfacing the go-directive matrix (module → directive) in the sweep's header.
+29. ~~Consider surfacing the go-directive matrix (module → directive) in the sweep's header.~~ routed to TODO_LIST "Toolchain belt, four legs" (TODO_LIST.md:153; judged 2026-12-08)
 30. ~~Reconsider `tool_options.go-version-auto-configure.respect_patch_floor` now that patch pins are mandatory in 11 modules.~~ done — the reconsider is recorded: the gvac window stays OPEN, respect_patch_floor remains live, scripts/check-go-directives.sh is the standing net (docs/planning/2026-11-23_go-directive-floor-policy.md:59)
 31. ~~Bump the machine/nix toolchain to ≥1.27.4 so gvac's at-or-below precondition holds again.~~ routed to TODO_LIST "Machine default Go toolchain: bump the per-user nix profile" (TODO_LIST.md:142; judged 2026-12-07)
-32. ~~Document the `GOTOOLCHAIN` partial-version trap next to the Toolchain paragraph (it cost two red runs).~~ done — the invalid partial-GOTOOLCHAIN failure mode is documented in the policy record constraint 3 and in AGENTS (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:20)
+32. ~~Document the `GOTOOLCHAIN` partial-version trap next to the Toolchain paragraph (it cost two red runs).~~ done — the invalid partial-GOTOOLCHAIN failure mode is documented in the policy record constraint 3 and in AGENTS (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:22)
 
 **P3 — release and drift (33-42)**
 
@@ -183,7 +185,7 @@ two of its assumptions WRONG and finished the backlog. Corrections:
 36. ~~Refresh `docs/MODULE_INVENTORY.md` after tags (`module-inventory.sh`).~~ done — docs/MODULE_INVENTORY.md regenerated with ./scripts/module-inventory.sh after the cqrs/v0.11.0 tag (2026-12-04_05-15_release-claims-levelled-daemon-never-pushed-hooks-inert-push-order-guard-red-status-and-next-30.md:43)
 37. ~~Update `FEATURES.md` if the policy change is treated as a capability note.~~ done — the policy change became a FEATURES capability note through core v0.13.1 (FEATURES.md:55)
 38. ~~Re-verify pkg.go.dev rendering after tags.~~ routed to TODO_LIST "Watchlist refresh (standing; swept 2026-10-13" (TODO_LIST.md:193; judged 2026-12-07)
-39. ~~Add the 2026-11-23 policy change to each module CHANGELOG's `[Unreleased]` before the next tag.~~ done — CHANGELOG [Unreleased] directive entries added on all 7 directive-changed modules (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:56)
+39. ~~Add the 2026-11-23 policy change to each module CHANGELOG's `[Unreleased]` before the next tag.~~ done — CHANGELOG [Unreleased] directive entries added on all 7 directive-changed modules (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:58)
 40. ~~Run the drift-tax ritual (lockstep tag, `[Unreleased]` sweep) at the next wave.~~ routed to TODO_LIST "Consumer heads-up for the v0.13.0 seams (drift-tax ritual step 7a" (TODO_LIST.md:102; judged 2026-12-07)
 41. ~~Re-run `count-adopters.sh --baseline` at the next six-month gate only.~~ routed to AGENTS "Adoption census (SUPERB v17 T19" (AGENTS.md:159; judged 2026-12-07)
 42. ~~Update `docs/agents/module-details.md` where "runs plain on the 1.27.2 floor" reads as current.~~ done — the named claim reads historical now: ran plain on the 1.27.2 floor at the 2026-10-12 train, with the 2026-11-23 floor-policy parenthetical (docs/agents/module-details.md:335)
@@ -191,13 +193,13 @@ two of its assumptions WRONG and finished the backlog. Corrections:
 **P4 — hygiene (43-50)**
 
 43. ~~Decide whether the `GOTOOLCHAIN=go1.27.4` literal in ~20 README commands should become "the belt" wording (done) or a generated block.~~ done — decision recorded: the README GOTOOLCHAIN literals stay as determinism belts, no generated block (TODO_LIST.md:192)
-44. Add a pre-commit check that docs' `go 1.27` claims match the guard's output (a claims-style guard).
+44. ~~Add a pre-commit check that docs' `go 1.27` claims match the guard's output (a claims-style guard).~~ routed to TODO_LIST "Docs go-directive claims: a claims-style guard" (TODO_LIST.md:154; judged 2026-12-08)
 45. ~~Add the `bash -n` sweep for `scripts/*.sh` to pre-commit (cheap, caught nothing today but would have).~~ done — bash -n over staged .sh files runs in the pre-commit hook (.githooks/pre-commit:66; AGENTS.md:104)
-46. Record the session's two failure modes (partial toolchain name, tidy-forced directive) in `references/lessons.md`.
-47. ~~Re-run `check-art-dupl.sh` (new `scripts/lib/toolchain.sh` could add a clone group).~~ done — art-dupl re-run exit 0 among the 16 standing guards (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:58)
-48. ~~Re-run cqrs-lint from `cqrs/` (cheap, catches nothing expected).~~ done — cqrs-lint re-run clean, 2 documented-noise warnings, zero findings (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:59)
+46. ~~Record the session's two failure modes (partial toolchain name, tidy-forced directive) in `references/lessons.md`.~~ routed to TODO_LIST "Cross-project lessons: commit the two 2026-11-23 toolchain lessons" (TODO_LIST.md:155; judged 2026-12-08)
+47. ~~Re-run `check-art-dupl.sh` (new `scripts/lib/toolchain.sh` could add a clone group).~~ done — art-dupl re-run exit 0 among the 16 standing guards (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:60)
+48. ~~Re-run cqrs-lint from `cqrs/` (cheap, catches nothing expected).~~ done — cqrs-lint re-run clean, 2 documented-noise warnings, zero findings (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:61)
 49. ~~Note in AGENTS that gopls errors of the form "requires go >= 1.27.4 (running go 1.27.3)" are the LSP's local toolchain, not a repo break.~~ done — AGENTS gotcha records the gopls error as LSP-local noise, not a repo break (AGENTS.md:103)
-50. ~~Close-out: re-run `check-go-directives.sh` after the daemon's next commit (post-train ritual).~~ done — guard re-ran against the daemon's overnight commit, FAIL branch fired live, then rewritten and 16 OK exit 0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:42)
+50. ~~Close-out: re-run `check-go-directives.sh` after the daemon's next commit (post-train ritual).~~ done — guard re-ran against the daemon's overnight commit, FAIL branch fired live, then rewritten and 16 OK exit 0 (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:44)
 
 ---
 

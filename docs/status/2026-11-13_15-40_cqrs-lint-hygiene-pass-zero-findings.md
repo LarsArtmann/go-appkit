@@ -258,7 +258,7 @@ measured. Honest near-misses that did NOT rise to fucked-up:
 34. ~~Verify the block suppression's resilience: plant a probe that C013/D014 would~~ routed to TODO_LIST "cqrs-lint follow-ups, eight legs" (TODO_LIST.md:130; judged 2026-12-06)
     ~~fire if the block anchor drifts (a canary test like the documentedPins~~
     ~~fixture pattern).~~
-35. ~~Confirm the nightly govulncheck leg passes after today's dependency bumps~~ done — the nightly govulncheck leg was green in the run list and the nightly failures root cause GO-2026-6859 was cleared by the same-day 1.27.4 floor train (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:71)
+35. ~~Confirm the nightly govulncheck leg passes after today's dependency bumps~~ done — the nightly govulncheck leg was green in the run list and the nightly failures root cause GO-2026-6859 was cleared by the same-day 1.27.4 floor train (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:73)
     ~~(ties to 8).~~
 36. ~~`cqrs-lint doctor` from cqrs/ scope (config resolution proof post-edit —~~ done — config resolution was proven via cqrs-lint doctor in the session verified list (section h close-out of this report, line 54)
     ~~findings already prove it; one-line belt).~~

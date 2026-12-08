@@ -123,28 +123,28 @@ and the go-cqrs-lite module row). T22 for the tracking work. The plan file close
 15. ~~`examples/tracking-demo` with a read-your-signals page; boot, probe, graceful stop.~~ done — examples/tracking-demo smoke on port 8094: /health 200, tracker tag, POST /-/track 202, /signals lists the rows, SIGTERM exit 0 (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:44)
 16. ~~cqrs-htmx README section, setup README rows, CHANGELOG entries, `examples/README.md`.~~ done — Docs committed: root README section "Client tracking", setup README rows, FEATURES rows, three CHANGELOG entries, skill section (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:44)
 17. ~~Skill section for cqrs-htmx; module row for the go-cqrs-lite audit writer; snippet gates.~~ done — Skill section written and snippet gates green (skill-claims 98, skill-snippets 49 fences); go-cqrs-lite skill rows for the audit writer written in c1966db57 (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:44)
-18. Plan file section 10, section 8, a deviations record, header status.
-19. TODO rows in go-appkit and cqrs-htmx for the follow-ups.
+18. ~~Plan file section 10, section 8, a deviations record, header status.~~ done — Plan of record closed out 2026-11-29: header status line, section 8 results table, section 9.5 deviations record, section 10 execution log with the T23 row done (2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:730; 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:147)
+19. ~~TODO rows in go-appkit and cqrs-htmx for the follow-ups.~~ done at `8c1e679`
 20. Decide and record whether `anonymous` needs its own read accessor.
-21. Sweep the `[Unreleased]` sections of cqrs-htmx root, dashboardui and go-appkit cqrs.
-22. Re-run the full root suite at quiet load; `TestServeDomainEvents_HeartbeatEmission`
-    failed once under load 55 and passed 5/5 alone.
+21. ~~Sweep the `[Unreleased]` sections of cqrs-htmx root, dashboardui and go-appkit cqrs.~~ done — The three Unreleased sections were swept in release prep: cqrs-htmx root restructured and dated v4.20.0 (2026-12-02_07-42_SUPERB-native-query-log-ninth-pass-release-wave-started-status-and-next-50.md:23), go-appkit cqrs dated 0.11.0 with the known-limit sentence replaced (2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:32), and the dashboardui audit entry present (cqrs-htmx checkout, CHANGELOG.md line 15)
+22. ~~Re-run the full root suite at quiet load; `TestServeDomainEvents_HeartbeatEmission`~~ done — cqrs-htmx root suite re-run green: every package ok under -race three times, and master CI green in every job on 64ea7092 (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:44; 2026-11-28_13-58_SUPERB-native-query-log-landing-pass-status-and-next-50.md:17)
+    ~~failed once under load 55 and passed 5/5 alone.~~
 23. File the BuildFlow `.crush` finding upstream after a clean repro.
-24. Record the templ-version rewrite in the cqrs-htmx hook as a known worktree side effect.
-25. Re-run the adoption census baseline only at its six-month gate (about 2027-05).
-26. Recommendation read models: not in this plan; first app that asks.
-27. `System.TrimQueryLogBefore` / `TrimCommandLogBefore`: needs the owner ruling (question 1).
-28. `WithQueryAudit` / `UseQueryMiddleware`: same ruling.
-29. `JournalSweeper` on engines other than SQLite and Turso: first consumer that needs it.
-30. Upstream `command.AuditMiddleware`, so appkit's `commandAuditor` can go.
-31. Device key on commands: when a consumer needs pre-login command attribution.
-32. Subject-keyed layout for the query log at about 100,000 rows.
-33. The three foreign cqrs-htmx reds, each a small change in an area another session owns.
-34. `cmd/cqrs-bench/v4` test build on go-cqrs-lite master.
+24. ~~Record the templ-version rewrite in the cqrs-htmx hook as a known worktree side effect.~~ done — The side effect is on record: the hook generator is the owner system templ v0.3.1123 against the committed v0.3.1118 era (cqrs-htmx checkout, AGENTS.md line 112), and the nine-file rewrite with its restore recipe is written up as known churn (2026-12-02_07-42_SUPERB-native-query-log-ninth-pass-release-wave-started-status-and-next-50.md:52)
+25. ~~Re-run the adoption census baseline only at its six-month gate (about 2027-05).~~ routed to AGENTS "Adoption census (SUPERB v17 T19, standing): re-run" (AGENTS.md:159; judged 2026-12-08)
+26. ~~Recommendation read models: not in this plan; first app that asks.~~ **Superseded — 2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md.**
+27. ~~`System.TrimQueryLogBefore` / `TrimCommandLogBefore`: needs the owner ruling (question 1).~~ done — Ruling settled by building: System.TrimQueryLogBefore and System.TrimCommandLogBefore landed on go-cqrs-lite origin master with tests, ratchet 235 to 237 (2026-12-02_07-42_SUPERB-native-query-log-ninth-pass-release-wave-started-status-and-next-50.md:17), and shipped in system/v4 v4.20.0 (2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:16)
+28. ~~`WithQueryAudit` / `UseQueryMiddleware`: same ruling.~~ done — Ruling recorded and the option shipped in another shape: DomainConfig.QueryAudit instead of WithQueryAudit / UseQueryMiddleware, published in system/v4 v4.20.0 (2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:672; 2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:229)
+29. ~~`JournalSweeper` on engines other than SQLite and Turso: first consumer that needs it.~~ **Superseded — 2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md.**
+30. ~~Upstream `command.AuditMiddleware`, so appkit's `commandAuditor` can go.~~ **Superseded — 2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md.**
+31. ~~Device key on commands: when a consumer needs pre-login command attribution.~~ **Superseded — 2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md.**
+32. ~~Subject-keyed layout for the query log at about 100,000 rows.~~ **Superseded — 2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md.**
+33. ~~The three foreign cqrs-htmx reds, each a small change in an area another session owns.~~ done — The three foreign reds are gone: the preflight stamp is untracked and ignored, the PNG is 470 KB, and cqrs-htmx master CI is green in every job on 64ea7092 (2026-11-28_13-58_SUPERB-native-query-log-landing-pass-status-and-next-50.md:17)
+34. ~~`cmd/cqrs-bench/v4` test build on go-cqrs-lite master.~~ done — The test compile is fixed: go vet ./... is clean in cmd/cqrs-bench/v4 (go-cqrs-lite checkout, 2026-12-02_06-36_art-dupl-gate-26-new-clones-cleared-five-real-dedups-twin-directives-baseline-pins-uncommitted-self-review.md line 21)
 35. ~~`cqrs-gen` on PATH for the go-cqrs-lite pre-commit hook.~~ moot — cqrs-gen now resolves on PATH (/run/current-system/sw/bin/cqrs-gen, checked with command -v), so the go-generate step of the go-cqrs-lite pre-commit hook has its binary and nothing remains to track
 36. Fold-over-signals in a dedicated event collection: when folds are wanted.
 37. ~~Sweep the remaining stale cqrs-lint warning at `cqrs/commands.go:187` (documented noise).~~ done — the stale warning is swept: cqrs/.cqrs-lint.json disables F032 for the module scope, on origin at 92adc07, and the cqrs-lint CI job is green (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:56; 2026-11-28_04-53_SUPERB-native-query-log-fifth-session-status-and-next-50.md:50)
-38. ~~Formal deep-dive for the native query log: none required.~~ **NOT-DO — 2026-11-26_12-36_SUPERB-native-query-log-honest-status-self-review-and-50-next.md:257 formal HTML deep-dive recorded NOT-DO, none required.**
+38. ~~Formal deep-dive for the native query log: none required.~~ **NOT-DO — 2026-11-26_12-36_SUPERB-native-query-log-honest-status-self-review-and-50-next.md:259 formal HTML deep-dive recorded NOT-DO, none required.**
 39. ~~Owner question 3 below: query strings in tracked paths.~~ done — ruling recorded: tracked paths stay pathname only, no per-path opt-in for the query string (2026-11-27_11-53_SUPERB-native-query-log-third-session-status-and-next-50.md:229)
 40. Retention for the `signals` collection: the SQLite typed-WAL change makes audit rows
     sweepable, but nothing sweeps `signals` yet.

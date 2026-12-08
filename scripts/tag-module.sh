@@ -44,6 +44,7 @@
 # Usage:
 #   scripts/tag-module.sh --message "<semantic delta>" <tag> [<tag>...]
 #   scripts/tag-module.sh --message "..." --no-push <tag>       # dry tail
+#   scripts/tag-module.sh --message "..." --skip-proxy-pass <tag>  # master without the go.sum pass
 #   scripts/tag-module.sh --message "..." --tidy-integration health/vX.Y.Z
 #
 # Exit codes: 0 pushed (or --no-push green) · 1 any step failed · 2 usage.
@@ -56,7 +57,7 @@ cd "$root"
 message=""
 push=true
 tidy_integration=false
-proxy_pass=true
+skip_proxy_pass=false
 tags=()
 while (($# > 0)); do
 	case "$1" in
@@ -69,7 +70,7 @@ while (($# > 0)); do
 		shift
 		;;
 	--skip-proxy-pass)
-		proxy_pass=false
+		skip_proxy_pass=true
 		shift
 		;;
 	--tidy-integration)
@@ -196,15 +197,23 @@ if [[ "$push" == true ]]; then
 	# master unpushed: re-run the wait, never move a tag.
 	git push origin "${tags[@]}"
 	./scripts/wait-for-proxy.sh "${targets[@]}"
-	if [[ "$proxy_pass" == true ]]; then
+	if [[ "$skip_proxy_pass" != true ]]; then
 		# The proxy-resolution pass the gate deferred inside the release window
 		# (AGENTS release ritual step 6): this is the first moment the proxy can
 		# answer it. A red pass stops here, with the tags on origin and master
 		# unpushed: fix the cause and push master by hand, never move a tag.
+		echo "== integration/go.sum against proxy + sumdb (the default; --skip-proxy-pass opts out) =="
+		echo "      a red pass stops the script here: the tags are on origin and master is NOT pushed; repair integration/go.sum (AGENTS.md Gotchas, 'Stale go VCS cache after a re-tag'), commit, re-run ./scripts/check-gosum-canonical.sh integration until green, then push master. Never move a tag."
 		./scripts/check-gosum-canonical.sh integration
+	else
+		echo "SKIPPED: the proxy-resolution pass (--skip-proxy-pass given): integration/go.sum was not checked against proxy + sumdb before master leaves"
 	fi
 	git push origin master
 	echo "PUSHED: ${tags[*]}, then master after the proxy served them"
 else
-	echo "GREEN (no push): ${tags[*]} — push with: git push origin ${tags[*]} && ./scripts/wait-for-proxy.sh ${targets[*]} && ./scripts/check-gosum-canonical.sh integration && git push origin master"
+	proxy_step=" && ./scripts/check-gosum-canonical.sh integration"
+	if [[ "$skip_proxy_pass" == true ]]; then
+		proxy_step=""
+	fi
+	echo "GREEN (no push): ${tags[*]} — push with: git push origin ${tags[*]} && ./scripts/wait-for-proxy.sh ${targets[*]}${proxy_step} && git push origin master"
 fi
