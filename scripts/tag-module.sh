@@ -180,8 +180,15 @@ if [[ "$push" == true ]]; then
 	# master unpushed: re-run the wait, never move a tag.
 	git push origin "${tags[@]}"
 	./scripts/wait-for-proxy.sh "${targets[@]}"
+	if [[ "$proxy_pass" == true ]]; then
+		# The proxy-resolution pass the gate deferred inside the release window
+		# (AGENTS release ritual step 6): this is the first moment the proxy can
+		# answer it. A red pass stops here, with the tags on origin and master
+		# unpushed: fix the cause and push master by hand, never move a tag.
+		./scripts/check-gosum-canonical.sh integration
+	fi
 	git push origin master
 	echo "PUSHED: ${tags[*]}, then master after the proxy served them"
 else
-	echo "GREEN (no push): ${tags[*]} — push with: git push origin ${tags[*]} && ./scripts/wait-for-proxy.sh ${targets[*]} && git push origin master"
+	echo "GREEN (no push): ${tags[*]} — push with: git push origin ${tags[*]} && ./scripts/wait-for-proxy.sh ${targets[*]} && ./scripts/check-gosum-canonical.sh integration && git push origin master"
 fi
