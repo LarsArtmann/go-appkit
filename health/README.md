@@ -114,6 +114,41 @@ readiness surfaces (the probe's refresh loop updates `mounted.Ready`'s cache),
 and the drain hook keeps both at 503 for the whole drain window. Pinned end to
 end by `TestHealthStackThroughAppkitService` in the integration module.
 
+## Binary readiness for load balancers: WithStrictReadiness
+
+The graded readiness surface (`/readyz` by default) keeps 200 when a
+non-critical check fails: it only downgrades the roll-up to a warn. Load
+balancers and Kubernetes readiness probes usually cannot read grades; they
+must pull traffic on ANY failing check. Since health v0.4.0,
+`WithStrictReadiness(path string) MountOption` mounts a second readiness
+surface at the given path beside the graded one: it answers 503 whenever any
+check is not passing, non-critical failures included. The response body is
+the probe's own; only the status tightens.
+
+```go
+checks := map[string]appkithealth.CheckFunc{
+	"database": func(ctx context.Context) error { return db.PingContext(ctx) },
+	"crm":      func(ctx context.Context) error { return crm.Token(ctx) },
+}
+
+probe := appkithealth.NewProbe(checks, health.WithCriticalServices("database"))
+
+mounted, err := appkithealth.New(probe, appkithealth.WithStrictReadiness("GET /readyz-strict"))
+if err != nil {
+	return err
+}
+
+mounted.RegisterRoutes(svc.Mux)
+```
+
+Only `database` is critical here, so a `crm` outage keeps `/readyz` at 200
+(warn) while `GET /readyz-strict` answers 503. Pinned by
+`TestWithStrictReadiness_RegradesNonCriticalFailures` and
+`TestWithStrictReadiness_PassesWhenEveryCheckPasses`. One probe, two gradings:
+the strict route regrades the same readiness response the graded route serves,
+so the dashboard and the probe routes keep their lenient view while drain
+fails both surfaces.
+
 ## Drain ordering, in one picture
 
 ```
