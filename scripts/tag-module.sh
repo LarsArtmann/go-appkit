@@ -4,18 +4,20 @@
 # re-tag is mechanical but easy to order wrong; I moved a tag twice").
 #
 # What it does, in order:
-#   1. Refuses on a dirty tree (except when --tidy-integration staged the
-#      integration go.mod/go.sum update itself) — a dirty tree under the tag
-#      is the mid-train class the daemon makes common.
-#   2. (--tidy-integration) resolves integration against the NEW tag through
-#      the LOCAL repo: sets the url.insteadOf rewrite (AGENTS note 4 — the
-#      fleet is GOPRIVATE, tidy resolves tags via VCS, and a not-yet-pushed
-#      tag is invisible to the remote), runs `go mod tidy` hermetically,
-#      stages integration/go.mod + go.sum, removes the rewrite. YOU commit
-#      the staged integration bump before pushing (one commit, message
-#      names the pin bump).
-#   3. Creates each annotated tag with the --message (refuses if the tag
+#   1. Refuses on a dirty tree — a dirty tree under the tag is the mid-train
+#      class the daemon makes common.
+#   2. Creates each annotated tag with the --message (refuses if the tag
 #      exists — "exactly once").
+#   3. (--tidy-integration) resolves integration against the NEW tags through
+#      the LOCAL repo: an insteadOf rewrite passed as GIT_CONFIG_* environment
+#      (no git config is written; the rewrite reaches the git the module
+#      cache runs, which a --local rewrite did not — proven 2026-12-08),
+#      `go get <module>@<version>` + `go mod tidy` hermetically, the pin
+#      fixture (integration/pin_drift_test.go) re-pinned, then ONE commit of
+#      integration/go.mod, go.sum and the fixture. The tags point at the
+#      commit before it, which is right: integration is never part of a
+#      module's tag, and master must carry the pin before it leaves (the
+#      push-order guard, step 5).
 #   4. Runs scripts/pre-tag-checks.sh over every tag (all standing guards +
 #      tagged artifacts + tagged-CHANGELOG dating).
 #   5. Pushes the tags, waits until proxy.golang.org serves them
@@ -35,11 +37,9 @@
 # calls the ritual keeps manual (steps 1-3); this script is the mechanical
 # tail. Run it only after they are done.
 #
-# Known limitation (2026-12-07): --tidy-integration tidies integration
-# BEFORE the tags exist, so a multi-tag wave fails with `unknown revision`,
-# and its `git config --local` insteadOf rewrite does not reach the clone the
-# module cache runs git in. Until the flag is reordered, do the pin bump by
-# hand (AGENTS.md release ritual step 6).
+# --tidy-integration commits with the hooks that are wired (AGENTS gotcha
+# "Commit hooks live in .githooks"): `./scripts/install-hooks.sh --check`
+# tells whether any guard runs on that commit.
 #
 # Usage:
 #   scripts/tag-module.sh --message "<semantic delta>" <tag> [<tag>...]
@@ -108,12 +108,10 @@ for tag in "${tags[@]}"; do
 	fi
 done
 
-# 1) Tree hygiene. A staged integration go.mod/go.sum pair is the expected
-#    mid-dance state after step 2; everything else must be clean.
-dirty="$(git status --porcelain)"
-if [[ -n "$dirty" && "$tidy_integration" != true ]]; then
-	echo "FAIL: tree is dirty — commit (or stage via --tidy-integration) first:"
-	echo "$dirty"
+# 1) Tree hygiene.
+if [[ -n "$(git status --porcelain)" ]]; then
+	echo "FAIL: tree is dirty — commit first:"
+	git status --porcelain
 	exit 1
 fi
 
@@ -123,30 +121,15 @@ floor="$(sed -n 's/^go \([0-9][0-9.]*\)$/\1/p' go.work | head -n1)"
 source "$(cd "$(dirname "$0")" && pwd)/lib/toolchain.sh"
 toolchain="$(go_toolchain_for "$floor")"
 
-if [[ "$tidy_integration" == true ]]; then
-	echo "== tidy integration against the local tag (insteadOf rewrite) =="
-	git config --local url."$root".insteadOf "https://github.com/larsartmann/go-appkit"
-	restore_rewrite() {
-		git config --local --unset url."$root".insteadOf || true
-	}
-	trap restore_rewrite EXIT
-	(
-		cd integration
-		GOWORK=off GOTOOLCHAIN="$toolchain" GOFLAGS='' GOPRIVATE='' go mod tidy
-	)
-	trap - EXIT
-	restore_rewrite
-	git add integration/go.mod integration/go.sum
-	echo "STAGED: integration/go.mod + go.sum — commit this pin bump now, then re-run without --tidy-integration"
-	if [[ -n "$(git status --porcelain -- ':!integration/go.mod' ':!integration/go.sum')" ]]; then
-		echo "FAIL: other files are still dirty after the tidy — resolve before tagging:"
-		git status --porcelain -- ':!integration/go.mod' ':!integration/go.sum'
-		exit 1
+# module_path_and_version <tag> → "<module> <version>" for the pin bump.
+module_path_and_version() {
+	local tag="$1"
+	if [[ "$tag" == */v* ]]; then
+		echo "github.com/larsartmann/go-appkit/${tag%%/v*} v${tag##*/v}"
+	else
+		echo "github.com/larsartmann/go-appkit $tag"
 	fi
-	if [[ "$(git status --porcelain -- integration/go.mod integration/go.sum | grep -c '^[AM]')" == "0" ]]; then
-		echo "NOTE: tidy produced no integration changes (pin already current) — continuing"
-	fi
-fi
+}
 
 # The module version every tag publishes, for the proxy wait before master
 # leaves: `vX.Y.Z` is the root module, `name/vX.Y.Z` the module in `name/`.
@@ -159,12 +142,45 @@ for tag in "${tags[@]}"; do
 	fi
 done
 
-# 3) Annotated tags, exactly once each.
+# 2) Annotated tags, exactly once each.
 for tag in "${tags[@]}"; do
 	echo "== tag $tag =="
 	git tag -a "$tag" -m "$message"
 done
 
+# 3) The integration pin bump, against the tags that now exist locally.
+if [[ "$tidy_integration" == true ]]; then
+	echo "== integration pins ${tags[*]} (insteadOf rewrite through GIT_CONFIG_*) =="
+	gets=()
+	for tag in "${tags[@]}"; do
+		read -r path version <<<"$(module_path_and_version "$tag")"
+		gets+=("$path@$version")
+	done
+	(
+		cd integration
+		export GIT_CONFIG_COUNT=1
+		export GIT_CONFIG_KEY_0="url.$root.insteadOf"
+		export GIT_CONFIG_VALUE_0="https://github.com/larsartmann/go-appkit"
+		GOWORK=off GOTOOLCHAIN="$toolchain" GOFLAGS='' go get "${gets[@]}"
+		GOWORK=off GOTOOLCHAIN="$toolchain" GOFLAGS='' go mod tidy
+	)
+	for tag in "${tags[@]}"; do
+		read -r path version <<<"$(module_path_and_version "$tag")"
+		sed -i -E "s|(\"$path\"[[:space:]]*:[[:space:]]*)\"v[0-9.]+\"|\1\"$version\"|" integration/pin_drift_test.go
+		if ! grep -qE "\"$path\"[[:space:]]*:[[:space:]]*\"$version\"" integration/pin_drift_test.go; then
+			echo "FAIL: $path is not in the documentedPins fixture (integration/pin_drift_test.go) — add its row by hand, then continue by hand (AGENTS.md release ritual step 6)"
+			exit 1
+		fi
+	done
+	(cd integration && gofmt -w pin_drift_test.go)
+	if [[ -z "$(git status --porcelain -- integration)" ]]; then
+		echo "NOTE: the pins were already current — no integration commit"
+	else
+		git add integration/go.mod integration/go.sum integration/pin_drift_test.go
+		git commit -q -m "chore(deps): pin integration to ${tags[*]}" -- integration/go.mod integration/go.sum integration/pin_drift_test.go
+		echo "COMMITTED: integration pins ${tags[*]} ($(git rev-parse --short HEAD))"
+	fi
+fi
 # 4) The full pre-tag gate (guards + tagged artifacts + tagged CHANGELOGs).
 ./scripts/pre-tag-checks.sh "${tags[@]}"
 

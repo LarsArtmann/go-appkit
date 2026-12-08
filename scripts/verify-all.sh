@@ -125,9 +125,15 @@ if [[ $SKIP_TESTS == false ]]; then
 fi
 
 if [[ $SKIP_LINT == false ]]; then
-	if ! command -v golangci-lint >/dev/null 2>&1; then
-		echo "FAIL  golangci-lint not on PATH - install it or pass --skip-lint" >&2
-		exit 2
+	# The pinned linter (scripts/lib/golangci.sh), never a PATH binary; the
+	# first call builds it into the module cache, the rest reuse it.
+	# GOLANGCI_LINT=1 lints with the PATH binary instead.
+	if [[ "${GOLANGCI_LINT:-}" == 1 ]]; then
+		golangci_lint=(golangci-lint)
+	else
+		# shellcheck source-path=SCRIPTDIR/lib
+		# shellcheck source=golangci.sh
+		source "$(cd "$(dirname "$0")" && pwd)/lib/golangci.sh"
 	fi
 	for mod in "${MODULES[@]}"; do
 		log="$LOG_DIR/$(echo "$mod" | tr '/' '_')_lint.log"
@@ -137,13 +143,13 @@ if [[ $SKIP_LINT == false ]]; then
 		# into the per-module log (CI's fleet-lint died this way on httpx,
 		# 2026-11-08 — exit 1 at "--- lint httpx ---", zero findings shown).
 		if [[ "$mod" == "integration" ]]; then
-			if (cd "$mod" && GOWORK=off golangci-lint run ./...) >"$log" 2>&1; then
+			if (cd "$mod" && GOWORK=off "${golangci_lint[@]}" run ./...) >"$log" 2>&1; then
 				verdict "$mod lint" 0 "$log"
 			else
 				verdict "$mod lint" $? "$log"
 			fi
 		else
-			if (cd "$mod" && golangci-lint run ./...) >"$log" 2>&1; then
+			if (cd "$mod" && "${golangci_lint[@]}" run ./...) >"$log" 2>&1; then
 				verdict "$mod lint" 0 "$log"
 			else
 				verdict "$mod lint" $? "$log"

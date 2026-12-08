@@ -22,6 +22,14 @@
 # the allowlist leg degrades to a NOTE and every local tag counts (a push
 # needs the network, so nothing can hide).
 #
+# Two claim surfaces of the pushed commit are judged (2026-12-08): the
+# "Shipped through" lines of FEATURES.md, and the "Latest per module:"
+# sentence of AGENTS.md, whose "<name> vX.Y.Z" pairs are turned into the same
+# claim lines before the guard sees them (a name is a module of tag_pattern;
+# a pair with another shape is skipped). The same-day incident: the agent
+# notes claimed appshell v0.1.0 while the tag did not exist, and this guard
+# read only FEATURES.
+#
 # Exit codes: 0 green · 1 a claim is ahead of its tag (or the commit carries
 # no FEATURES.md) · 2 usage.
 
@@ -64,11 +72,36 @@ judge() {
 	return 1
 }
 
+# agents_claims <sha> <claims-file>: append one "Shipped through <name>
+# **vX.Y.Z**" line per "<name> vX.Y.Z" pair of the commit's AGENTS.md
+# "Latest per module:" sentence. AGENTS.md carries other version mentions
+# by design (history); only that sentence is version-truth.
+agents_claims() {
+	local pair claims=0
+	# One "<name> vX.Y.Z" pair per line; no pair is a missing sentence
+	# (FAIL), a missing AGENTS.md is older history (NOTE).
+	if ! git cat-file -e "$1:AGENTS.md" 2>/dev/null; then
+		echo "NOTE: ${1:0:12} carries no AGENTS.md: only FEATURES.md is judged" >&2
+		return 0
+	fi
+	if [[ -z "$(git show "$1:AGENTS.md" | grep -o 'Latest per module: [^)]*' | head -n1 || true)" ]]; then
+		echo "FAIL: ${1:0:12} AGENTS.md carries no 'Latest per module:' sentence (claim format drift?)" >&2
+		return 1
+	fi
+	while IFS= read -r pair; do
+		[[ "$pair" =~ ^[a-z]+\ v[0-9][0-9.]*$ ]] || continue
+		echo "Shipped through ${pair%% *} **${pair##* }**"
+		claims=$((claims + 1))
+	done < <(git show "$1:AGENTS.md" | sed -n 's/.*Latest per module: //p' | head -n1 | sed 's/, /\n/g')
+	echo "claims read: $claims from AGENTS.md 'Latest per module'" >&2
+}
+
 if [[ "$mode" == run ]]; then
 	if ! git show "$master_sha:FEATURES.md" >"$scratch/FEATURES.md" 2>"$scratch/show.err"; then
 		echo "FAIL: ${master_sha:0:12} carries no FEATURES.md (not a commit of this repository, or the file is gone): $(tr '\n' ' ' <"$scratch/show.err")"
 		exit 1
 	fi
+	agents_claims "$master_sha" >>"$scratch/FEATURES.md" 2>/dev/null
 
 	on_origin="$(origin_tags)"
 	allowlist=""
@@ -86,7 +119,7 @@ if [[ "$mode" == run ]]; then
 		echo "CLAIMS BEFORE PUSH: green for ${master_sha:0:12} (${#tags[@]} tag(s) in this push)"
 		exit 0
 	fi
-	echo "FAIL: FEATURES.md of ${master_sha:0:12} claims a module version whose tag is neither on origin nor in this push; push the tag with master (git push origin master <tag>), or push the tag first"
+	echo "FAIL: FEATURES.md or the 'Latest per module' sentence of AGENTS.md in ${master_sha:0:12} claims a module version whose tag is neither on origin nor in this push; push the tag with master (git push origin master <tag>), or push the tag first"
 	exit 1
 fi
 
@@ -101,6 +134,7 @@ self_test() {
 		return 0
 	fi
 	git show "HEAD:FEATURES.md" >"$scratch/FEATURES.md"
+	agents_claims "HEAD" >>"$scratch/FEATURES.md" 2>/dev/null
 	printf '%s\n' "$on_origin" | sort -u >"$scratch/origin.txt"
 	if judge "$scratch/FEATURES.md" "$scratch/origin.txt" >"$scratch/leg1.log" 2>&1; then
 		echo "self-test leg 1 (green, every claim backed by a tag on origin): OK"
@@ -126,7 +160,29 @@ self_test() {
 		cat "$scratch/leg2.log" >&2
 		return 1
 	fi
+
+	# The agent-notes surface on its own: FEATURES claims untouched, one
+	# version of the 'Latest per module' sentence set to a tag that exists
+	# nowhere. Without the sentence leg this judge would be green.
+	git show "HEAD:FEATURES.md" >"$scratch/leg3.md"
+	agents_claims "HEAD" >"$scratch/leg3.agents" 2>/dev/null
+	if grep -c '^Shipped through' "$scratch/leg3.agents" | grep -qx '0'; then
+		echo "self-test leg 3 (born-red) FAILED: no claim was read from the 'Latest per module' sentence" >&2
+		return 1
+	fi
+	sed -E '0,/(\*\*)v[0-9][0-9.]+(\*\*)$/s//\1v0.0.0\2/' "$scratch/leg3.agents" >>"$scratch/leg3.md"
+	if judge "$scratch/leg3.md" "$scratch/origin.txt" >"$scratch/leg3.log" 2>&1; then
+		echo "self-test leg 3 (born-red, an agent-notes version set to v0.0.0) FAILED: the claim passed without its tag" >&2
+		return 1
+	fi
+	if grep -q '^FAIL: FEATURES claims [a-z]* v0.0.0' "$scratch/leg3.log"; then
+		echo "self-test leg 3 (born-red, one agent-notes version set to v0.0.0): OK"
+	else
+		echo "self-test leg 3 (born-red) FAILED for another reason:" >&2
+		cat "$scratch/leg3.log" >&2
+		return 1
+	fi
 }
 
 self_test
-echo "CLAIMS BEFORE PUSH SELF-TEST: both legs behave"
+echo "CLAIMS BEFORE PUSH SELF-TEST: all legs behave"

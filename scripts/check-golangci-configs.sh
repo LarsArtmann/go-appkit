@@ -12,17 +12,28 @@
 #   ./scripts/check-golangci-configs.sh
 #
 # CI: the golangci-config-verify job installs the pinned golangci-lint
-# (public release, no SSH key needed) and runs this script.
+# (public release, no SSH key needed) and runs this script. The script runs
+# that same pin itself (scripts/lib/golangci.sh), never a PATH binary.
+#
+# Env: GOLANGCI_LINT=1 runs the PATH binary instead (a local comparison).
 
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
+if [[ "${GOLANGCI_LINT:-}" == 1 ]]; then
+	golangci_lint=(golangci-lint)
+else
+	# shellcheck source-path=SCRIPTDIR/lib
+	# shellcheck source=golangci.sh
+	source "$(cd "$(dirname "$0")" && pwd)/lib/golangci.sh"
+fi
+
 status=0
 while IFS= read -r gomod; do
 	dir="$(dirname "${gomod#./}")"
-	if out="$(cd "$dir" && golangci-lint config verify 2>&1)"; then
+	if out="$(cd "$dir" && "${golangci_lint[@]}" config verify 2>&1)"; then
 		echo "OK:   ${dir} .golangci.yml verifies"
 	else
 		echo "FAIL: ${dir} .golangci.yml rejected:"
