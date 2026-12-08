@@ -65,8 +65,15 @@ var documentedPins = map[string]string{
 	// samber/do v2.1.0 = frh's pin) — deliberately NOT asserted against the
 	// proxy LATEST by scripts/check-pin-drift.sh; re-align by hand when the
 	// owning family module bumps them.
-	"github.com/larsartmann/go-flightrecorder": "v0.2.1",
-	"github.com/larsartmann/go-health":         "v0.10.0",
+	//
+	// 2026-12-08: the dependency sweep of that day raised integration's own
+	// requires to the newest published tags of both surfaces, go-health v0.11.0
+	// and go-flightrecorder v0.2.2. The published family modules still carry
+	// v0.10.0 and v0.2.1 on their tags, so MVS takes integration's pair; every
+	// other test of this module passes on it (hermetic suite, 2026-12-08).
+	// Re-align again when a family tag carries newer ones.
+	"github.com/larsartmann/go-flightrecorder": "v0.2.2",
+	"github.com/larsartmann/go-health":         "v0.11.0",
 	"github.com/samber/do/v2":                  "v2.1.0",
 }
 
