@@ -27,7 +27,7 @@ import (
 )
 
 // listingClient times out: a wedged listing must fail the test, not hang it.
-var listingClient = &http.Client{Timeout: 10 * time.Second} //nolint:gochecknoglobals // test fixture
+var listingClient = &http.Client{Timeout: 10 * time.Second}
 
 const (
 	endpointsUser = "ops"
@@ -74,7 +74,7 @@ func newEndpointsService(t *testing.T) *testkit.TestServer {
 func getListing(t *testing.T, server *testkit.TestServer, decorate func(*http.Request)) (int, http.Header, string) {
 	t.Helper()
 
-	req, err := http.NewRequest(http.MethodGet, server.FullChainURL+"/endpoints", nil)
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.FullChainURL+"/endpoints", nil)
 	if err != nil {
 		t.Fatalf("new request: %v", err)
 	}
