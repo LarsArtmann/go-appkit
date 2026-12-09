@@ -13,7 +13,7 @@ const (
 	envRealtime   = "APPKIT_REALTIME"
 	envErrorPages = "APPKIT_ERRORPAGES"
 	envSecurity   = "APPKIT_SECURITY"
-	enUI          = "APPKIT_UI"
+	envUI         = "APPKIT_UI"
 )
 
 // triBool parses an on|off env var. Absent (or empty) keeps absentVal;
