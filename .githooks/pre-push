@@ -84,7 +84,7 @@ if [[ -n "$master_sha" ]]; then
 		status=1
 	fi
 	if ! ./scripts/check-claims-before-push.sh "$master_sha" ${tags[@]+"${tags[@]}"}; then
-		echo "pre-push: check-claims-before-push.sh FAILED: a FEATURES claim of the pushed master has no tag on origin and none in this push"
+		echo "pre-push: check-claims-before-push.sh FAILED: a FEATURES claim or an agent-notes 'Latest per module' version of the pushed master has no tag on origin and none in this push"
 		echo "pre-push: push the tag with master (git push origin master <tag>), or push the tag first; bypass only with --no-verify and the reason written down"
 		status=1
 	fi
