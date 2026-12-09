@@ -4,6 +4,7 @@ go 1.27.4
 
 require (
 	github.com/larsartmann/go-appkit v0.14.0
+	github.com/larsartmann/go-appkit/appshell v0.1.1
 	github.com/larsartmann/go-appkit/errorpages v0.1.4
 	github.com/larsartmann/go-appkit/health v0.4.0
 	github.com/larsartmann/go-appkit/otel v0.4.1

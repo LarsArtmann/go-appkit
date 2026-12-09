@@ -61,6 +61,8 @@ github.com/justinas/nosurf v1.2.0 h1:yMs1bSRrNiwXk4AS6n8vL2Ssgpb9CB25T/4xrixaK0s
 github.com/justinas/nosurf v1.2.0/go.mod h1:ALpWdSbuNGy2lZWtyXdjkYv4edL23oSEgfBT1gPJ5BQ=
 github.com/larsartmann/go-appkit v0.14.0 h1:jYKtnO+3KgvqWHDJvs1dIEfoEckQ2lPOuTCb/2gsBqw=
 github.com/larsartmann/go-appkit v0.14.0/go.mod h1:7sam6hOwC8K4Yq2uE93SrJU2l2UC6tzYyDPq8r6+SzE=
+github.com/larsartmann/go-appkit/appshell v0.1.1 h1:UXzCsyp+Gpx+BrA5flU9gnC/rXYIzcaR8BXb2keIU/M=
+github.com/larsartmann/go-appkit/appshell v0.1.1/go.mod h1:+uJsKMFQJC2LQhoLhYwNuDy21tqIP5rkuZW+numFAz8=
 github.com/larsartmann/go-appkit/errorpages v0.1.4 h1:XQnEO7hmTffUdovKkyS81Plib0SIUt+uCwTf+qI2tio=
 github.com/larsartmann/go-appkit/errorpages v0.1.4/go.mod h1:Ah8g8i6rskcfUcCF0zhVbeu3xp9ShtlnV8m7KGio+Ek=
 github.com/larsartmann/go-appkit/health v0.4.0 h1:iFavyhD7YXppzwWUGxEfOY56S/5MciNRaEazDDV+0Lo=
