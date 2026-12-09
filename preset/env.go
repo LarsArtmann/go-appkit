@@ -69,16 +69,16 @@ type resolvedLegs struct {
 // uiLeg resolves the UI leg like every on/off leg: the switch decides and an
 // invalid value rejects, then explicit code wins over it.
 func uiLeg(cfg Config) (bool, error) {
-	on, err := triBool(envUI, false)
+	enabled, err := triBool(envUI, false)
 	if err != nil {
 		return false, err
 	}
 
 	if cfg.UI != nil {
-		on = cfg.UI.Enabled
+		enabled = cfg.UI.Enabled
 	}
 
-	return on, nil
+	return enabled, nil
 }
 
 // resolveLegs applies the grammar: nil leg field -> the env switch decides;
