@@ -7,6 +7,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -34,17 +35,25 @@ func main() {
 	client := &http.Client{Timeout: probeTimeout}
 
 	//nolint:gosec // one-shot CLI probe: operator-supplied URL
-	req, err := http.NewRequest(http.MethodGet, url, nil)
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "probe %s: %v\n", url, err)
 
 		os.Exit(1)
 	}
+
 	if len(os.Args) == maxArgs {
-		req.SetBasicAuth(os.Args[3][:strings.Index(os.Args[3], ":")], os.Args[3][strings.Index(os.Args[3], ":")+1:])
+		user, pass, ok := strings.Cut(os.Args[3], ":")
+		if !ok {
+			fmt.Fprintln(os.Stderr, "usage: probe <url> <want-status-code> [user:pass]")
+
+			os.Exit(2)
+		}
+
+		req.SetBasicAuth(user, pass)
 	}
 
-	res, err := client.Do(req) //nolint:noctx // one-shot CLI probe, no cancellation needed
+	res, err := client.Do(req)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "probe %s: %v\n", url, err)
 
