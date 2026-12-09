@@ -327,10 +327,13 @@ in its section Evidence or Root cause.
 ### The gate
 
 `tc css check` belongs in your verify gate, beside build and tests. It is read-only and exits 1 on a
-finding. It passes two layouts and nothing else: an entry that scans the library's vendor tree and
-imports its stylesheet, or an entry that scans the synced class corpus and imports the synced
-stylesheet. `GOFLAGS=-mod=mod` belongs to the command: `cmd/tc` is never vendored. The last two
-lines are the compile and the proof:
+finding. It passes the two layouts it is for: the vendored layout, whose entry scans the library's
+vendor tree and imports its stylesheet, and the synced layout, whose entry scans the synced class
+corpus and imports the synced stylesheet. It also passes an entry that scans a checkout of the
+library (a directory whose `go.mod` names the library, a module-cache path for example) and gives it
+no version check, so a passing check does not prove the entry uses one of the two layouts. The
+[Never](#never) section forbids pointing an `@source` into that path. `GOFLAGS=-mod=mod` belongs to
+the command: `cmd/tc` is never vendored. The last two lines are the compile and the proof:
 
 ```bash
 GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check

@@ -11,7 +11,20 @@ exported API, and a test freezes them.
 
 ### Added
 
-- No entries yet.
+- README: three new chapters between "Errors on the wire" and "Testing your shell". "Stylesheets" gives the
+  complete stylesheet path in both layouts, the vendored default and the synced fallback, each with its three
+  lines, the never list and the `tc css check` gate; "Runtime and assets" gives the runtime and asset rules,
+  what each `Runtimes` mode loads and what you serve for it; "Nonce, CSP and CSRF" gives the nonce, CSP and
+  CSRF wiring for an app hosted on go-appkit core. STACK.md: the wiring order gains step 6, which styles the
+  shell with the chapter's lines and puts `tc css check` in the verify gate.
+- `appshell-classes.txt`: the module's class inventory, a generated file in the package directory that lists
+  every class the shell's templates use, so Tailwind sees every class appshell renders under the synced
+  stylesheet layout. Read by `tc css sync` and `tc css check` of templ-components from the release of that
+  library that carries the companion inventories; until then the sync does not copy the file and the check
+  passes without it. `TestClassInventoryFreshness` guards it: it rebuilds the inventory from every `.templ`
+  and `.go` source of the package directory (`*_test.go` and `*_templ.go` excluded), byte-compares it with
+  the committed file and fails naming the command that regenerates it,
+  `cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go test -run TestClassInventoryFreshness -count=1 -update .`
 
 ### Changed
 
