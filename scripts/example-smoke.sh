@@ -106,7 +106,7 @@ smoke() {
 		else
 			creds=""
 		fi
-		if probe "$port" "$path" "$want" $creds; then
+		if probe "$port" "$path" "$want" "${creds+"$creds"}"; then
 			echo "OK:   $name $pair"
 		else
 			fail "$name $path did not answer $want (log: $log)"
