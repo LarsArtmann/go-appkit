@@ -36,10 +36,10 @@ a finding (ADR-0050, `docs/adr/0050-css-delivery-sync-and-verification.md` lines
   requiring `templ-components v1.28.0` and `go-appkit/appshell v0.1.0`, Tailwind 4.3.3, canary `.min-h-48` from
   appshell's templates. `tc css check` passed; the compiles lost that class and none failed:
 
-| Layout | Without appshell's `@source` line | With the line |
-| --- | --- | --- |
-| Synced, `tc css sync` (log lines 37-52) | 125894 B, canary absent | 126630 B, canary present |
-| Vendored, `go mod vendor` (log lines 70-82) | 104524 B, canary absent | 105226 B, canary present |
+| Layout                                      | Without appshell's `@source` line | With the line            |
+| ------------------------------------------- | --------------------------------- | ------------------------ |
+| Synced, `tc css sync` (log lines 37-52)     | 125894 B, canary absent           | 126630 B, canary present |
+| Vendored, `go mod vendor` (log lines 70-82) | 104524 B, canary absent           | 105226 B, canary present |
 
 The same log shows the limit of the check: it verifies templ-components' own delivery and passed on the synced
 entry that lacked appshell's line (log line 36), so the steps proposed below do not cover a second library.
