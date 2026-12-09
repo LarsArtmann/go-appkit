@@ -187,26 +187,26 @@ Nothing foreign was modified, nothing was force-moved, nothing was pushed by me,
     ~~record the result in the plan.~~
 15. Decide e2 (`EngineBackend` helper or doc line) and e5 (boot line level); implement.
 16. Add the Node parity test for the device key (e8) and the e2e README paragraph (e9).
-17. Rebase `feat/client-tracking` onto master `abb70d54`; re-run the root and setup suites;
-    fast-forward master; push; read the CI run of the pushed tip.
-18. Commit the docs (T21) in the same branch before step 17, or as a follow-up commit after it.
-19. go-appkit: read the CI run for tip `f0e0437` (`art-dupl-gate`, `cqrs-lint`, `pin-drift`,
-    `module-doc-claims`).
-20. go-appkit: commit this report, the 05:25 addendum and the index rows.
-21. T13: in `/home/lars/.cache/gcl-audit/wt`, `git rebase master` onto `4f5545fab`.
-22. T13: run the heavy gates: `nix run .#verify-fast`, `#verify` (exclusive), `#check-coverage`,
-    `#erraudit`, `#check-gosec`, `#check-cycles`, `#check-arch`, `#check-test-runtime`.
-23. T13: fast-forward the main checkout (clean now) and push (owner question 2); delete the
-    backup branch `backup/query-audit-trail-a76ded1c7`.
-24. After owner question 1: cut or wait for the tag train (root, then setup), bump the example
-    pins, and re-run the isolation legs.
-25. T23: plan section 10 rows for T01 to T23, section 8 verification table, section 9 deviations
-    (T10 field, T11 no wire change, T12 deferred, T17 value-typed adapter core and
-    `NewSignalsJournal` returning an error, the shell mounts no tracking, the T15 rulings above,
-    the commit split of T14 to T16), header status line.
+17. ~~Rebase `feat/client-tracking` onto master `abb70d54`; re-run the root and setup suites;~~ done — the tracking branch was rebased and landed in two stages: stage 1 on cqrs-htmx master with CI run 46126292470 green, stage 2 pushed to origin as feat/client-tracking-setup = ebd71bbe (2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:729; 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:45)
+    ~~fast-forward master; push; read the CI run of the pushed tip.~~
+18. ~~Commit the docs (T21) in the same branch before step 17, or as a follow-up commit after it.~~ done — the T21 docs were committed on the branch as 16f1d5fe: root README section, setup README, FEATURES rows, three CHANGELOG entries, skill section, AGENTS bullets, gotchas 71 and 72 (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:44)
+19. ~~go-appkit: read the CI run for tip `f0e0437` (`art-dupl-gate`, `cqrs-lint`, `pin-drift`,~~ done — the four CI gates were read green on the master tips pushed after f0e0437: cqrs-lint green on 92adc07 in run 46072625554; pin-drift and module-doc-claims success in run 47856449248, where only ci-preflight is red, so art-dupl-gate, an unconditional .github/workflows/ci.yml job, is among the 47 successes (2026-11-28_04-53_SUPERB-native-query-log-fifth-session-status-and-next-50.md:50; 2026-12-07_07-02_appshell-train-published-ahead-of-its-tag-three-ci-guards-red-templ-stale-status-and-next-50.md:123; .github/workflows/ci.yml:431)
+    ~~`module-doc-claims`).~~
+20. ~~go-appkit: commit this report, the 05:25 addendum and the index rows.~~ done — the report, the 05:25 addendum and the index rows are committed: both report files are tracked, the addendum heading is in the second report and HEAD carries the index row of this report (2026-11-27_05-23_SUPERB-native-query-log-second-execution-status-and-next-50.md:164; docs/status/README.md:80)
+21. ~~T13: in `/home/lars/.cache/gcl-audit/wt`, `git rebase master` onto `4f5545fab`.~~ done — go-cqrs-lite feat/query-audit-trail was rebased onto master 4f5545fab without conflicts, tip 41fd3a0d1 (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:31)
+22. ~~T13: run the heavy gates: `nix run .#verify-fast`, `#verify` (exclusive), `#check-coverage`,~~ done — six of the eight heavy gates ran before the landing: verify-fast, check-coverage and erraudit on eebdda4ba; cycles and arch on 41fd3a0d1; check-gosec 0 findings and erraudit identical to master on the final tip; CI run 46162638784 shows every branch package ok in its verify-fast log with Minimum Coverage and gosec success (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:51; 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:54; 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:78; 2026-11-28_13-58_SUPERB-native-query-log-landing-pass-status-and-next-50.md:45; 2026-11-28_04-53_SUPERB-native-query-log-fifth-session-status-and-next-50.md:49)
+    ~~`#erraudit`, `#check-gosec`, `#check-cycles`, `#check-arch`, `#check-test-runtime`.~~
+23. ~~T13: fast-forward the main checkout (clean now) and push (owner question 2); delete the~~ done — go-cqrs-lite landed on origin master as a pure fast-forward (git push origin feat/query-audit-trail:master, 9e1c62d7f..9d5d3014c) and the backup branches, a76ded1c7 among them, were deleted (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:53; 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:55; 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:65)
+    ~~backup branch `backup/query-audit-trail-a76ded1c7`.~~
+24. ~~After owner question 1: cut or wait for the tag train (root, then setup), bump the example~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 211; judged 2026-12-09)
+    ~~pins, and re-run the isolation legs.~~
+25. ~~T23: plan section 10 rows for T01 to T23, section 8 verification table, section 9 deviations~~ done — the plan of record is closed out: header, sections 8, 9 and 10 written, T23 done 2026-11-29, with the T10, T11, T12, T15 and T17 deviations in section 9.5 (2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:730; 2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:676)
+    ~~(T10 field, T11 no wire change, T12 deferred, T17 value-typed adapter core and~~
+    ~~`NewSignalsJournal` returning an error, the shell mounts no tracking, the T15 rulings above,~~
+    ~~the commit split of T14 to T16), header status line.~~
 26. TODO rows: go-appkit (preset pointer to tracking; the `occurred_at` sweep if deferred) and
     cqrs-htmx (tag train for the isolation legs; the root-package extraction candidate).
-27. Final report ending with `### Modern Web Guidance`.
+27. ~~Final report ending with `### Modern Web Guidance`.~~ done — the close-out report of the wave was written and ends with the Modern Web Guidance section (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:241)
 28. After owner question 3: keep the shell as is, or add tracking to it behind an identity seam.
 29. Open an issue or add a gotcha for the typed-nil trap of `*errorfamily.Error` (e3).
 30. Consider a `docs/guides/client-tracking.md` once the feature is tagged (ROADMAP row now).
