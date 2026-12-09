@@ -153,7 +153,7 @@ func TestSkill_InPageLinksHaveHeadings(t *testing.T) {
 	}
 
 	for _, fragment := range fragments {
-		t.Run("#" + fragment, func(t *testing.T) {
+		t.Run("#"+fragment, func(t *testing.T) {
 			t.Parallel()
 
 			if !anchors[fragment] {
@@ -275,16 +275,12 @@ func readSkillFile(t *testing.T, file string) string {
 func skillMarkdownFiles(t *testing.T) []string {
 	t.Helper()
 
-	files := []string{skillPath}
-
 	matches, err := filepath.Glob(filepath.Join(filepath.Dir(skillPath), skillReferencesDir, "*.md"))
 	if err != nil {
 		t.Fatalf("glob reference files of the skill: %v", err)
 	}
 
-	files = append(files, matches...)
-
-	return files
+	return append([]string{skillPath}, matches...)
 }
 
 // skillRelativeLinks collects the relative links of every skill markdown
@@ -292,9 +288,11 @@ func skillMarkdownFiles(t *testing.T) []string {
 func skillRelativeLinks(t *testing.T) []markdownLink {
 	t.Helper()
 
-	links := []markdownLink{}
+	files := skillMarkdownFiles(t)
 
-	for _, file := range skillMarkdownFiles(t) {
+	links := make([]markdownLink, 0, len(files))
+
+	for _, file := range files {
 		links = append(links, relativeLinks(t, file, readSkillFile(t, file))...)
 	}
 
