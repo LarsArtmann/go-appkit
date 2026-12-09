@@ -13,6 +13,7 @@ const (
 	envRealtime   = "APPKIT_REALTIME"
 	envErrorPages = "APPKIT_ERRORPAGES"
 	envSecurity   = "APPKIT_SECURITY"
+	enUI          = "APPKIT_UI"
 )
 
 // triBool parses an on|off env var. Absent (or empty) keeps absentVal;
@@ -59,6 +60,7 @@ func parseSecurityProfile() (SecurityProfile, error) {
 type resolvedLegs struct {
 	otel        bool
 	realtime    bool
+	ui          bool
 	errorPages  bool
 	security    SecurityProfile
 	hasSecurity bool
@@ -85,6 +87,14 @@ func resolveLegs(cfg Config) (resolvedLegs, error) {
 
 	if cfg.Realtime != nil {
 		legs.realtime = cfg.Realtime.Enabled
+	}
+
+	if legs.ui, err = triBool(envUI, false); err != nil {
+		return legs, err
+	}
+
+	if cfg.UI != nil {
+		legs.ui = cfg.UI.Enabled
 	}
 
 	if legs.errorPages, err = triBool(envErrorPages, true); err != nil {
