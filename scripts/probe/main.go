@@ -34,8 +34,7 @@ func main() {
 
 	client := &http.Client{Timeout: probeTimeout}
 
-	//nolint:gosec // one-shot CLI probe: operator-supplied URL (the taint sink is the request and the call)
-	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil) //nolint:gosec // operator-supplied URL
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil) //nolint:gosec // CLI URL
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "probe %s: %v\n", url, err)
 
