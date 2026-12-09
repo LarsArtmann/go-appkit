@@ -9,6 +9,7 @@ import (
 )
 
 const (
+	classInventoryDir        = "."
 	classInventoryFile       = "appshell-classes.txt"
 	classInventoryFileMode   = 0o644
 	classInventoryRegenerate = "cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go test -run TestClassInventoryFreshness -count=1 -update ."
@@ -37,9 +38,9 @@ const (
 func TestClassInventoryFreshness(t *testing.T) {
 	t.Parallel()
 
-	entries, err := os.ReadDir(".")
+	entries, err := os.ReadDir(classInventoryDir)
 	if err != nil {
-		t.Fatalf("read package directory: %v", err)
+		t.Fatalf("read %s: %v", classInventoryDir, err)
 	}
 
 	names := make([]string, 0, len(entries))
@@ -53,7 +54,11 @@ func TestClassInventoryFreshness(t *testing.T) {
 
 	slices.Sort(names)
 	if !slices.ContainsFunc(names, classInventoryTemplate) {
-		t.Fatalf("%s would be empty: the package directory yields no %s file", classInventoryFile, classInventoryTemplSuffix)
+		t.Fatalf(
+			"%s would be empty: the package directory yields no %s file",
+			classInventoryFile,
+			classInventoryTemplSuffix,
+		)
 	}
 
 	got := classInventoryBuild(t, names)
@@ -69,13 +74,18 @@ func TestClassInventoryFreshness(t *testing.T) {
 
 	want, err := os.ReadFile(classInventoryFile)
 	if err != nil {
-		t.Fatalf("read %s: %v (from the repository root, run `%s`, then commit the file)", classInventoryFile, err, classInventoryRegenerate)
+		t.Fatalf(
+			"read %s: %v (from the repository root, run `%s`, then commit the file)",
+			classInventoryFile,
+			err,
+			classInventoryRegenerate,
+		)
 	}
 
 	if !bytes.Equal(got, want) {
 		t.Errorf(
 			"%s is stale: the committed file and the package sources first differ at line %d. "+
-				"From the repository root, run `%s` and commit the regenerated file with the change that caused the drift",
+				"From the repository root, run `%s` and commit the file with the change that caused the drift",
 			classInventoryFile,
 			classInventoryDiffLine(got, want),
 			classInventoryRegenerate,
