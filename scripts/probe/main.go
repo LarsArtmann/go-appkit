@@ -1,5 +1,7 @@
 // Command probe is the example-smoke harness's HTTP prober: fetch a URL,
-// exit 0 when the status code matches the expectation, 1 otherwise. Kept
+// exit 0 when the status code matches the expectation, 1 otherwise; an
+// optional third argument "user:pass" sends it as HTTP Basic Auth (the
+// probe of an authenticated surface). Kept
 // dependency-free and output-free so scripts/example-smoke.sh can use it
 // from any module context.
 package main
@@ -10,17 +12,19 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
 const (
-	wantArgs     = 3
+	minArgs      = 3
+	maxArgs      = 4
 	probeTimeout = 5 * time.Second
 )
 
 func main() {
-	if len(os.Args) != wantArgs {
-		fmt.Fprintln(os.Stderr, "usage: probe <url> <want-status-code>")
+	if len(os.Args) < minArgs || len(os.Args) > maxArgs {
+		fmt.Fprintln(os.Stderr, "usage: probe <url> <want-status-code> [user:pass]")
 
 		os.Exit(2)
 	}
@@ -30,7 +34,17 @@ func main() {
 	client := &http.Client{Timeout: probeTimeout}
 
 	//nolint:gosec // one-shot CLI probe: operator-supplied URL
-	res, err := client.Get(url) //nolint:noctx // one-shot CLI probe, no cancellation needed
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "probe %s: %v\n", url, err)
+
+		os.Exit(1)
+	}
+	if len(os.Args) == maxArgs {
+		req.SetBasicAuth(os.Args[3][:strings.Index(os.Args[3], ":")], os.Args[3][strings.Index(os.Args[3], ":")+1:])
+	}
+
+	res, err := client.Do(req) //nolint:noctx // one-shot CLI probe, no cancellation needed
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "probe %s: %v\n", url, err)
 
