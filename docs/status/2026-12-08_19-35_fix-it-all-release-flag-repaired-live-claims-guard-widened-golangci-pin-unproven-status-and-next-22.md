@@ -5,13 +5,13 @@
 - **Scope:** what was broken in this repository at session start, read as: the open, unowned items of the newest status report (`2026-12-08_11-48`, section f) that need no owner decision, no push and no tag
 - **Tree at report time:** `master` even with origin at `e0166c836`; five changed or new files, none committed by this session (the daemon commits):
 
-| File | Change | Verified |
-| --- | --- | --- |
-| `scripts/tag-module.sh` | `--tidy-integration` repaired (reordered, rewired, commits) | live, in a private clone |
-| `scripts/check-claims-before-push.sh` | judges the agent notes' "Latest per module" sentence too; self-test leg 3 | self-test 3/3, live run green |
-| `scripts/lib/golangci.sh` | new: the pinned golangci-lint for every script | NOT proven (timed out, section d 1) |
-| `scripts/check-golangci-configs.sh` | runs the pin through that lib | PATH mode green, pin mode NOT proven |
-| `scripts/verify-all.sh` | same, lint loop | lint of the script only |
+| File                                  | Change                                                                    | Verified                             |
+| ------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------ |
+| `scripts/tag-module.sh`               | `--tidy-integration` repaired (reordered, rewired, commits)               | live, in a private clone             |
+| `scripts/check-claims-before-push.sh` | judges the agent notes' "Latest per module" sentence too; self-test leg 3 | self-test 3/3, live run green        |
+| `scripts/lib/golangci.sh`             | new: the pinned golangci-lint for every script                            | NOT proven (timed out, section d 1)  |
+| `scripts/check-golangci-configs.sh`   | runs the pin through that lib                                             | PATH mode green, pin mode NOT proven |
+| `scripts/verify-all.sh`               | same, lint loop                                                           | lint of the script only              |
 
 ## Self-review in three answers
 
@@ -93,20 +93,20 @@ Ranked. 1 to 3 close what this session opened; nothing here needs a push, a tag 
 ~~7. Extend `scripts/example-smoke.sh` to probe `GET /endpoints` once the example sets `Endpoints` (item f 24): either a second example binary or an env switch in `example/main.go`. Medium, S, Feature.~~ done 2026-12-09 — example/main.go sets Endpoints with Basic Auth, scripts/example-smoke.sh probes 401 without and 200 with credentials, the full eight-example run is green.
 ~~8. Hot-token list for TODO drafts (item f 17): one `docs-gates freshness . --margins` run, written into the agent notes' docs-gates gotcha. Low, S, Documentation.~~ done 2026-12-09 — the culprit token list is in the AGENTS.md docs-gates gotcha.
 ~~9. Templ three-place rule in the agent notes (item f 19): a templ version bump moves the module `go.mod`, the CI job's named version and a regeneration together. Low, S, Documentation.~~ done 2026-12-09 — the three-place rule is in the AGENTS.md appshell bullet.
-10. Harvest this report's section f into `TODO_LIST.md` rows with `--pre-flight` first (the agent notes' docs-gates gotcha); at least items 1 to 3 and 6 to 7. Medium, S, Documentation.
-11. Run `docs-gates freshness . --audit-all` and compare with the BuildFlow result you pasted (three red gates); decide which red is this report's and which is the 21:18 report's ten open items. Medium, M, Documentation.
-12. Re-run `./scripts/check-claims-before-push.sh --self-test` after any change to `AGENTS.md`'s "Latest per module" sentence; it is now a claim surface. Low, S, Habit.
-13. Pin CI's `go-structure-linter` install (ci.yml line 475 is `@latest`) so that `check-structure-linter.sh` has a version to be held to, then give the script the same lib treatment. Low, S, Quality.
+10. ~~Harvest this report's section f into `TODO_LIST.md` rows with `--pre-flight` first (the agent notes' docs-gates gotcha); at least items 1 to 3 and 6 to 7. Medium, S, Documentation.~~ done — the harvest ran with a pre-flight: the remaining asks of this report's section f are one open TODO row (2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:40)
+11. ~~Run `docs-gates freshness . --audit-all` and compare with the BuildFlow result you pasted (three red gates); decide which red is this report's and which is the 21:18 report's ten open items. Medium, M, Documentation.~~ done — the audit-all run was made and the red decided: the plain freshness gate is red on one report only, the other session's 18:55 one (2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:41)
+12. ~~Re-run `./scripts/check-claims-before-push.sh --self-test` after any change to `AGENTS.md`'s "Latest per module" sentence; it is now a claim surface. Low, S, Habit.~~ routed to AGENTS "Commit hooks live in .githooks/ and run only when wired" (AGENTS.md:101; judged 2026-12-09)
+13. ~~Pin CI's `go-structure-linter` install (ci.yml line 475 is `@latest`) so that `check-structure-linter.sh` has a version to be held to, then give the script the same lib treatment. Low, S, Quality.~~ routed to TODO_LIST "Guard tooling, remaining asks (routed 2026-12-09 from" (TODO_LIST.md:166; judged 2026-12-09)
 14. Give a verdict per BuildFlow tool for this repository, written once in `.buildflow.yml` or the agent notes: `erraudit` (public `error` returns are the modules' contract), `go-auto-upgrade` (the `lo` boundary is hand-curated), `branching-flow` (released config structs), `library-policy` (charm v2 and json v2 are decisions, not omissions). Without it every full run prints the same 284 findings and hides a new one. Medium, S, Process.
 15. The pre-tag gate's `check-golangci-configs.sh` leg under `go run`: confirm the CI job `golangci-config-verify` still passes after item 1 lands (its install step becomes redundant for the script but feeds the build cache). Low, S, Quality.
 ~~16. Trash the private clone `~/.cache/go-appkit/fix-ci-2026-12-08/clone` once items 1 and 2 no longer need it; keep the logs. Low, S, Cleanup.~~ done 2026-12-09 — the private clone is trashed, the logs stay.
-17. Next tag of any module: run it through `scripts/tag-module.sh --tidy-integration` and record the log (the previous report's item f 2, now with a repaired flag). High, S, Release; the tag is the owner's act.
-18. Decide whether `--tidy-integration` should refuse when `./scripts/install-hooks.sh --check` exits 1 (its commit would run no pre-commit guard). Low, S, Decision.
-19. Add the self-test for `tag-module.sh`'s tag-to-module mapping (`module_path_and_version`: core, satellite, a malformed tag) as `--self-test`, so the mapping is proven without a clone. Medium, S, Quality.
-20. Owner decisions carried over unchanged: GitHub Releases policy, preset leg timing, `ci-preflight`, dependabot `#120`/`#126`/`#122`. Decision.
-~~21. The other session's 10 open section f items of the 21:18 report (carried over). Medium, M, Documentation.~~ duplicate, verified against `docs-gates freshness . --audit-all` on 2026-12-09 — they are the 21:18 report's own items, nine of them still open there.
-22. Push master once the daemon has committed this session's five files and read CI back: expect every job green but `ci-preflight`. The push is the owner's act. High, S, Release.
+17. ~~Next tag of any module: run it through `scripts/tag-module.sh --tidy-integration` and record the log (the previous report's item f 2, now with a repaired flag). High, S, Release; the tag is the owner's act.~~ routed to AGENTS "Release ordering when integration already pins" (AGENTS.md:152; judged 2026-12-09)
+18. ~~Decide whether `--tidy-integration` should refuse when `./scripts/install-hooks.sh --check` exits 1 (its commit would run no pre-commit guard). Low, S, Decision.~~ routed to TODO_LIST "Guard tooling, remaining asks (routed 2026-12-09 from" (TODO_LIST.md:166; judged 2026-12-09)
+19. ~~Add the self-test for `tag-module.sh`'s tag-to-module mapping (`module_path_and_version`: core, satellite, a malformed tag) as `--self-test`, so the mapping is proven without a clone. Medium, S, Quality.~~ routed to TODO_LIST "Guard tooling, remaining asks (routed 2026-12-09 from" (TODO_LIST.md:166; judged 2026-12-09)
+20. ~~Owner decisions carried over unchanged: GitHub Releases policy, preset leg timing, `ci-preflight`, dependabot `#120`/`#126`/`#122`. Decision.~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-09)
 
+```21. The other session's 10 open section f items of the 21:18 report (carried over). Medium, M, Documentation.~~ duplicate, verified against `docs-gates freshness . --audit-all` on 2026-12-09 — they are the 21:18 report's own items, nine of them still open there.~~
+22. Push master once the daemon has committed this session's five files and read CI back: expect every job green but `ci-preflight`. The push is the owner's act. High, S, Release.
 
 ## Follow-up 2026-12-09 (the same session, continued by instruction)
 
@@ -126,3 +126,6 @@ Verified against the tree and the logs under `~/.cache/go-appkit/fix-ci-2026-12-
 ## How this report was produced
 
 Written by the session it reports on, from its own commands and their logs under `~/.cache/go-appkit/fix-ci-2026-12-08/`. Every claim marked "live", "green" or "proven" names the command or log it rests on in section a. Items marked NOT proven are exactly that. No docs-gates command was run for this report; its section f items are unharvested.
+
+```
+```
