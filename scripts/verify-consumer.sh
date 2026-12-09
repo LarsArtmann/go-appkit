@@ -10,28 +10,85 @@
 # cache) — the consumer's API surface is proven, not just the import.
 #
 # Usage:
-#   scripts/verify-consumer.sh <module>@<version> <snippet.go>
-#   scripts/verify-consumer.sh <module>@<version>   # blank-import build only
+#   scripts/verify-consumer.sh [--allow <import path>]... <module>@<version> <snippet.go>
+#   scripts/verify-consumer.sh [--allow <import path>]... <module>@<version>   # blank-import build only
+#
+# --allow is repeatable and may sit anywhere among the arguments: each named
+# module is injected into the import block under an alias equal to its last
+# path element (github.com/a-h/templ -> `templ`), unless the argument is
+# written <alias>=<import path>; the same import path is injected once, and
+# in blank-import builds the allowed modules join as blank imports (_).
+# (2026-12-09: the option exists because the appshell recipe returns a
+# templ.Component, so the snippet needs github.com/a-h/templ injected.)
 #
 # Snippet rules: a valid Go main-package file body WITHOUT the package or
 # import clauses — the wrapper injects package main, an import block with
 # the target module aliased as `consumer`, and compiles. Anything the
-# snippet references beyond the target module must be stdlib.
+# snippet references beyond the target module must be stdlib or one of the
+# modules named by --allow.
 #
 # Exit codes: 0 the snippet compiles against the published tag · 1 it does
 # not (proxy, resolution, or API drift) · 2 usage.
 
 set -euo pipefail
 
-if [[ $# -lt 1 || $# -gt 2 ]]; then
-	echo "usage: $0 <module>@<version> [<snippet.go>]"
+usage() {
+	echo "usage: $0 [--allow <import path>]... <module>@<version> [<snippet.go>]"
+}
+
+allow_args=()
+positional=()
+while [[ $# -gt 0 ]]; do
+	case "$1" in
+	--allow)
+		if [[ $# -lt 2 ]]; then
+			usage
+			exit 2
+		fi
+		allow_args+=("$2")
+		shift 2
+		;;
+	*)
+		positional+=("$1")
+		shift
+		;;
+	esac
+done
+if [[ ${#positional[@]} -lt 1 || ${#positional[@]} -gt 2 ]]; then
+	usage
 	exit 2
 fi
 
-target="$1"
-snippet="${2:-}"
+target="${positional[0]}"
+snippet="${positional[1]:-}"
 module="${target%@*}"
 version="${target#*@}"
+
+allow_paths=()
+allow_aliases=()
+declare -A allow_seen=()
+for value in "${allow_args[@]}"; do
+	if [[ "$value" == *=* ]]; then
+		alias_name="${value%%=*}"
+		import_path="${value#*=}"
+	else
+		alias_name=""
+		import_path="$value"
+	fi
+	if [[ -z "$alias_name" ]]; then
+		alias_name="${import_path##*/}"
+	fi
+	if [[ -z "$import_path" || -z "$alias_name" ]]; then
+		usage
+		exit 2
+	fi
+	if [[ -n "${allow_seen[$import_path]:-}" ]]; then
+		continue
+	fi
+	allow_seen["$import_path"]=1
+	allow_paths+=("$import_path")
+	allow_aliases+=("$alias_name")
+done
 
 if [[ -z "$module" || -z "$version" || "$module" == "$target" ]]; then
 	echo "usage: $0 <module>@<version> [<snippet.go>]   (target must be module@version)"
@@ -61,7 +118,17 @@ if [[ -n "$snippet" ]]; then
 	{
 		echo "package main"
 		echo
-		echo "import consumer \"$module\""
+		if [[ ${#allow_paths[@]} -eq 0 ]]; then
+			echo "import consumer \"$module\""
+		else
+			echo "import ("
+			printf '\tconsumer "%s"\n' "$module"
+			echo
+			for i in "${!allow_paths[@]}"; do
+				printf '\t%s "%s"\n' "${allow_aliases[$i]}" "${allow_paths[$i]}"
+			done
+			echo ")"
+		fi
 		echo
 		cat "$snippet"
 	} >"$scratch/main.go"
@@ -69,7 +136,17 @@ else
 	{
 		echo "package main"
 		echo
-		echo "import _ \"$module\""
+		if [[ ${#allow_paths[@]} -eq 0 ]]; then
+			echo "import _ \"$module\""
+		else
+			echo "import ("
+			printf '\t_ "%s"\n' "$module"
+			echo
+			for i in "${!allow_paths[@]}"; do
+				printf '\t_ "%s"\n' "${allow_paths[$i]}"
+			done
+			echo ")"
+		fi
 		echo
 		echo "func main() {}"
 	} >"$scratch/main.go"
