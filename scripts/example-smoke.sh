@@ -9,8 +9,12 @@
 #   ./scripts/example-smoke.sh            # all examples
 #   ./scripts/example-smoke.sh otel core  # just these
 #
-# Probes are path:status pairs; readiness is the FIRST probe retried for
-# up to 10s. A service that fails to start, answers wrong, or does not
+# Logs and binaries land under /tmp/example-smoke-<name>*; read a failure
+# log before anything can sweep /tmp.
+#
+# Probes are path:status pairs, or path:status:user:pass for a Basic Auth
+# surface (the listing of the core example); readiness is the FIRST probe
+# retried for up to 10s. A service that fails to start, answers wrong, or does not
 # shut down gracefully fails its leg.
 
 set -uo pipefail
@@ -26,8 +30,18 @@ fail() {
 	status=1
 }
 
+# probe <port> <path:status[:user:pass]>
 probe() {
-	"${go_env[@]}" go run ./scripts/probe "http://127.0.0.1:$1$2" "$3" 2>/dev/null
+	local port="$1" path status creds
+	path="${2%%:*}"
+	status="${2#*:}"
+	if [[ "$status" == *:* ]]; then
+		creds="${status#*:}"
+		status="${status%%:*}"
+		"${go_env[@]}" go run ./scripts/probe "http://127.0.0.1:$port$path" "$status" "$creds" 2>/dev/null
+	else
+		"${go_env[@]}" go run ./scripts/probe "http://127.0.0.1:$port$path" "$status" 2>/dev/null
+	fi
 }
 
 smoke() {
@@ -108,7 +122,7 @@ smoke() {
 }
 
 targets_all=(
-	"core|.|API_KEY=|/health/ready:200 /:200"
+	"core|.|API_KEY= ENDPOINTS_PASS=smoke-pass|/health/ready:200 /:200 /endpoints:401 /endpoints:200:ops:smoke-pass"
 	"security|security|API_KEY=smoke-key|/health/live:200 /api/data:401"
 	"health|health|API_KEY=|/health/ready:200 /hello:200"
 	"otel|otel|API_KEY=|/health:200 /users/42:200"
