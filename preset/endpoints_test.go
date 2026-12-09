@@ -21,9 +21,12 @@ const (
 
 // TestEndpoints_NotMountedByDefault: no Endpoints config, no listing. The
 // route table is opt-in, like every other surface that documents the service.
+//
+// The tests of this file do not call t.Parallel: testkit's goroutine check
+// compares a process-wide count, and four more servers starting in parallel
+// made it report their goroutines against whichever test stopped first (CI
+// run 48421366378).
 func TestEndpoints_NotMountedByDefault(t *testing.T) {
-	t.Parallel()
-
 	svc, err := preset.New(testConfig())
 	if err != nil {
 		t.Fatalf("New: %v", err)
@@ -44,8 +47,6 @@ func TestEndpoints_NotMountedByDefault(t *testing.T) {
 // catch-all register on the mux through their own modules, so they are
 // served but absent from the listing (see Config.Endpoints).
 func TestEndpoints_ListingCarriesCoreRealtimeAndConsumerRoutes(t *testing.T) {
-	t.Parallel()
-
 	cfg := testConfig()
 	cfg.Endpoints = &appkit.EndpointsConfig{AllowUnauthenticated: true}
 	cfg.Realtime = &preset.RealtimeConfig{Enabled: true}
@@ -98,8 +99,6 @@ func TestEndpoints_ListingCarriesCoreRealtimeAndConsumerRoutes(t *testing.T) {
 // TestEndpoints_BasicAuthPassesThrough: the preset never invents
 // credentials, and the ones the consumer set guard the listing.
 func TestEndpoints_BasicAuthPassesThrough(t *testing.T) {
-	t.Parallel()
-
 	cfg := testConfig()
 	cfg.Endpoints = &appkit.EndpointsConfig{
 		BasicAuthUser: endpointsBasicAuthUser,
@@ -142,8 +141,6 @@ func TestEndpoints_BasicAuthPassesThrough(t *testing.T) {
 // TestEndpoints_RejectsUnauthenticatedConfig: an Endpoints config without
 // protection fails the boot before any listener binds, with core's code.
 func TestEndpoints_RejectsUnauthenticatedConfig(t *testing.T) {
-	t.Parallel()
-
 	cfg := testConfig()
 	cfg.Endpoints = &appkit.EndpointsConfig{}
 
