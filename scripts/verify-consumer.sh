@@ -16,8 +16,11 @@
 # --allow is repeatable and may sit anywhere among the arguments: each named
 # module is injected into the import block under an alias equal to its last
 # path element (github.com/a-h/templ -> `templ`), unless the argument is
-# written <alias>=<import path>; the same import path is injected once, and
-# in blank-import builds the allowed modules join as blank imports (_).
+# written <alias>=<import path>; an alias that is not a Go identifier
+# (letters, digits, underscores only, no leading digit, no Go keyword)
+# exits 2 with the alias=<import path> fix; the same import path is
+# injected once, and in blank-import builds the allowed modules join as
+# blank imports (_).
 # (2026-12-09: the option exists because the appshell recipe returns a
 # templ.Component, so the snippet needs github.com/a-h/templ injected.)
 #
@@ -34,6 +37,15 @@ set -euo pipefail
 
 usage() {
 	echo "usage: $0 [--allow <import path>]... <module>@<version> [<snippet.go>]"
+}
+
+alias_is_go_identifier() {
+	[[ "$1" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || return 1
+	case "$1" in
+	break|case|chan|const|continue|default|defer|else|fallthrough|for|func|go|goto|if|import|interface|map|package|range|return|select|struct|switch|type|var)
+		return 1
+		;;
+	esac
 }
 
 allow_args=()
@@ -78,8 +90,12 @@ for value in "${allow_args[@]}"; do
 	if [[ -z "$alias_name" ]]; then
 		alias_name="${import_path##*/}"
 	fi
-	if [[ -z "$import_path" || -z "$alias_name" ]]; then
+	if [[ -z "$import_path" ]]; then
 		usage
+		exit 2
+	fi
+	if ! alias_is_go_identifier "$alias_name"; then
+		echo "--allow $import_path: the alias \"$alias_name\" is not a Go identifier; pass it as \"alias=$import_path\", for example appkit=$import_path"
 		exit 2
 	fi
 	if [[ -n "${allow_seen[$import_path]:-}" ]]; then
