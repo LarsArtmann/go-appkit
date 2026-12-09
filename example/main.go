@@ -1,15 +1,17 @@
 // Command example is the short tour of go-appkit's core: the default
-// middleware stack, the v0.4.0 lifecycle hooks (OuterMiddlewares, DrainHooks,
+// middleware stack, the route listing, the v0.4.0 lifecycle hooks (OuterMiddlewares, DrainHooks,
 // ShutdownHooks), and graceful drain — all in one runnable file.
 //
 // Run it, then:
 //
 //	curl localhost:8080/
 //	curl -i localhost:8080/health/ready   # during shutdown: 503 while draining
+//	curl -u "ops:$ENDPOINTS_PASS" localhost:8080/endpoints   # the live route table
 //	Ctrl+C                                 # watch the shutdown phase logs
 //
 // PORT overrides the listen port (dev machines often have 8080 occupied —
-// same convention as the otel example).
+// same convention as the otel example). ENDPOINTS_PASS sets the password of
+// the route listing; unset, the listing needs the empty password.
 package main
 
 import (
@@ -39,6 +41,14 @@ func main() {
 
 	cfg.DrainDelay = demoDrainDelay
 	cfg = withLifecycle(cfg)
+
+	// The route listing is opt-in and authenticated by default: every route
+	// registered through svc.HandleFunc, plus the framework's own, is listed
+	// as JSON or as an HTML table for browsers.
+	cfg.Endpoints = &appkit.EndpointsConfig{
+		BasicAuthUser: "ops",
+		BasicAuthPass: os.Getenv("ENDPOINTS_PASS"),
+	}
 
 	err := run(cfg)
 	if err != nil {
