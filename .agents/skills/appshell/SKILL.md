@@ -59,8 +59,9 @@ Each trap below looks finished until its gate runs. Each line names that gate.
 
 - **An unstyled shell** (the page renders bare): the stylesheet gate (`tc css check`) plus the
   appshell class grep of section 4.
-- **A second middleware chain without the nonce:** the refused-POST test, and a CSP error in the
-  browser console.
+- **A second middleware chain without the nonce:** the nonce test of
+  [guards.md](references/guards.md) (the document's inline scripts carry the nonce its CSP header names), and a
+  CSP error in the browser console.
 - **A mutating route registered outside the CSRF wrapper:** the refused-POST test.
 - **Stale generated files after a templ bump:** the templ drift leg.
 - **A gitignored vendor tree:** the stylesheet gate in CI.
