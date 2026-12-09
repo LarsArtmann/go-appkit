@@ -2,7 +2,7 @@
 
 **Status:** DRAFT, not filed. Hand to the owner, who files it. 2026-12-09.
 
-Target: LarsArtmann/BuildFlow, `master` at `f00affb7a`. Plan of record:
+Target: LarsArtmann/BuildFlow, `master` read at `f00affb7a` and re-checked at `03ea3676c`. Plan of record:
 `docs/planning/2026-12-09_00-33_SUPERB-ui-ux-onramp.md`, task T16. The ledger answers owner question Q2:
 the two asks are written and handed over, never filed
 (`~/.cache/go-appkit/ui-onramp-2026-12-09/exec/execution-log.md`, lines 10-12).
@@ -105,9 +105,9 @@ The steps:
 
 ## Verification against the gates
 
-Run on 2026-12-09, read-only. Paths without a repository name are under `/home/lars/projects/BuildFlow` at
-`f00affb7a`. The five gates of `verify-before-filing` were applied claim by claim; each paragraph records what
-was read.
+Run on 2026-12-09, read-only. Paths without a repository name are under `/home/lars/projects/BuildFlow`,
+read at `f00affb7a` and re-checked at `03ea3676c`. The five gates of `verify-before-filing` were applied
+claim by claim; each paragraph records what was read.
 
 **Gate 1, does `tailwind-build` leave the hand-off undone today.** Yes. In
 `tools/providers/tailwind_tools.go` the only spawn in the file is line 127
@@ -165,8 +165,11 @@ Titles are in the notes below.
 
 Verified 2026-12-09, read-only. No build, test or `go run` was executed for this file.
 
-- **Freshness.** BuildFlow `master` at `f00affb7a` (2026-12-09); the cited files are clean in `git status`;
-  `tailwind_tools.go` last changed in `f3020ecd9` (2026-11-14), `registration_2.go` in `f43c25f68` (2026-11-25).
+- **Freshness.** BuildFlow `master` was read at `f00affb7a` (2026-12-09) and re-printed at `03ea3676c`
+  after four daemon commits: `git diff --name-only f00affb7a..03ea3676c` lists four files, none cited here,
+  the quoted lines print the same, and the gate 2 searches still return no hit. The cited files are clean in
+  `git status`; `tailwind_tools.go` last changed in `f3020ecd9` (2026-11-14), `registration_2.go` in
+  `f43c25f68` (2026-11-25).
 - **templ-components.** The checkout is at `df7d5b71` on branch `integrate/open-work`. `cmd/tc/css.go` is
   identical to the v1.28.0 copy under `/mnt/buildcache/go-mod` (`diff` empty). `cmd/tc/doctor.go` differs in one
   line: `templGeneratedWith` is `v0.3.1100` at v1.28.0 and `v0.3.1118` in the checkout (line 363). ADR-0050,
