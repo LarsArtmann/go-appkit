@@ -3,9 +3,9 @@
 **Created:** 2026-12-09 · **Status:** v1, WRITTEN BEFORE ITS PROOF (section 9, question Q1) · **Plan:**
 `docs/planning/2026-12-09_00-33_SUPERB-ui-ux-onramp.md`, tasks T17 to T21 (`:265-269`) · **Parent:**
 `docs/planning/2026-11-06_appkit-preset-design-note.md`, whose frozen grammar (its section 2) lets a
-new leg in only through a minor-version design note · **Provenance:** every line number was read on
-2026-12-09 at 21:15 CET in the tree of `fffd2f414`; a source outside the repository names its module
-and version. Nothing was run for this note: every claim is read from source.
+new leg in only through a minor-version design note · **Provenance:** every line number was re-read
+at 22:35 CET on 2026-12-09 in the tree of `17dfd4e63`; a source outside the repository names its
+module and version. No test, build or service was run: every claim is read from source.
 
 One call gives a preset service a framed UI. With `APPKIT_UI=on`, `preset.New` builds the appshell
 shell with appkit's own pages, runs the consumer's contributors, mounts every page through
@@ -14,8 +14,8 @@ shell with appkit's own pages, runs the consumer's contributors, mounts every pa
 
 ## 1. Problem and evidence
 
-A preset service gets a UI today only by leaving the preset. The appshell recipe is complete
-(`appshell/README.md:15-605`), and the preset offers no place to run its steps.
+A preset service gets a UI today only by leaving the preset. The appshell recipe is written out
+chapter by chapter (`appshell/README.md:15-605`), and the preset offers no place to run its steps.
 
 | #   | Fact                                                                                                                                                                                                  | Where read                                                                       |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -178,12 +178,13 @@ spine's patterns are taken first: `/health`, `/health/sse`, `/favicon.svg` and `
 the dashboard (go-health-dashboard v0.15.0 `routes.go:31-47`, `handlers.go:290-294`);
 `/healthz`, `/readyz`, `/startupz`; `/health`, `/health/live`, `/health/ready` only with `NoDashboard`
 (`routes.go:69-90`, `preset/preset.go:90-94`); `/events`, `/version`, `/metrics`, `/endpoints` when
-their leg is on; and `/`, the error-pages catch-all (`errorpages/errorpages.go:57-58`). A consumer
-favicon therefore goes to another path, named in `Shell.PageProps`.
+their leg is on (`preset/preset.go:203-231`, `routes.go:92-146`); and `/`, the error-pages catch-all
+(`errorpages/errorpages.go:57-58`). A consumer favicon therefore goes to another path, named in
+`Shell.PageProps`.
 
-The leg delivers no stylesheet and registers no asset route (`appshell/README.md:359`). The frame
-links `/app.css` and `/favicon.svg` (`appshell/README.md:426-431`). The stylesheet is the consumer's
-own Tailwind build: its entry scans appshell's sources under the vendored layout
+The leg delivers no stylesheet and registers no asset route (`appshell/README.md:241-245`, `:359`). The
+frame links `/app.css` and `/favicon.svg` (`appshell/README.md:426-431`). The stylesheet is the
+consumer's own Tailwind build: its entry scans appshell's sources under the vendored layout
 (`appshell/README.md:271`) or the class inventory `appshell-classes.txt` under the synced layout
 (`:300`). The inventory arrives with appshell v0.1.1 and appshell's test suite regenerates it
 (`:303-304`); it is named, never delivered, because ADR-0045 rejects a prebuilt stylesheet
@@ -215,15 +216,14 @@ Non-goals, one reason each:
 
 | File | Tests | Observable |
 | --- | --- | --- |
-| `preset/env_test.go` | the four existing functions gain the `ui` case: absent is off, code wins both ways, env decides on nil, invalid rejects | `legs.ui`; the invalid-values table (`:107-117`) gains `APPKIT_UI` |
+| `preset/env_test.go` | the resolver tests gain the `ui` case: absent is off, code wins both ways, env decides on nil, invalid rejects | `legs.ui`; the invalid-values table (`:107-117`) gains `APPKIT_UI` |
 | `preset/conflict_test.go` | `TestConflictMatrix_UI`, the six house rows (`:13-17`) | on: the consumer's page answers 200 in the frame; off: the path answers the pretty 404 (`pretty404`, `:67-80`), with the dashboard on and with `NoDashboard` |
 | `preset/ui_test.go` (new) | `TestUI_NoContributorsRejects`, `TestUI_BuildRejectionFailsNew`, `TestUI_ReservedPatternRejects`, `TestUI_GuardChainOrder`, `TestUI_PolicyFollowsSecurity`, `TestUI_NoCSRF`, `TestUI_OtelSpanKeepsPattern` | the Rejection codes; a planted duplicate page ID is reported under its contributor's name; a POST without a token is 403 and passes with `httputil.CSRFTestToken` (`appshell/README.md:537-567`); a refused origin gets neither a policy header nor a CSRF cookie; a page span keeps its pattern |
 | `preset/uicontributors_test.go` (new) | each contributor alone and all together, with `NoDashboard`, without `Version`, with `Endpoints`; `appshelltest.TestPartialsScriptFree` over every page (`appshell/README.md:580-582`) | a failing planted check turns the pill to fail; the version pill is absent without `Version`; the routes page or link appears only with `Endpoints` |
 | `integration/preset_ui_e2e_test.go` (new, held) | a preset service with the leg on, through published tags | the document (frame, stylesheet link, nonce), an htmx partial (the region, script-free), the status page listed, the routes page when on; the leg off is a 404; an invalid value is a Rejection (plan `:505-506`) |
 
-The integration file is written at T20 and runs after T21's re-pin: the integration module resolves
-published tags only (`integration/go.mod:9`, `:18`). The hermetic command for the module is the
-plan's (`:560`).
+The integration file is written at T20 and runs after T21's re-pin: the integration module pins the
+versions it resolves (`integration/go.mod:9`, `:18`). The hermetic command is the plan's (`:560`).
 
 ## 6. Release shape
 
@@ -246,7 +246,7 @@ go from four switches to five; the claims follow the tag (plan `:514-521`).
 | --- | --- | --- |
 | The preset route-registry adoption (`TODO_LIST.md:49`) | `Config.Endpoints` (`preset/config.go:45-53`) and the mount through `svc.Handle` (`preset/preset.go:203-231`) are the shape the leg copies | in the tree, landing the same day; T18 stops if they are gone (plan `:479`) |
 | Core v0.14.0 (`preset/go.mod:6`) | `Service.Handle` makes `*appkit.Service` an `appshell.Router` (`routes.go:19-26`; `appshell/README.md:59-61`) | pinned |
-| appshell v0.1.1, a new direct require | the class inventory (`appshell/README.md:303-304`) | CHANGELOG section dated (`appshell/CHANGELOG.md:10-27`); the tag did not exist |
+| appshell v0.1.1, a new direct require | the class inventory (`appshell/README.md:303-304`) | CHANGELOG section dated (`appshell/CHANGELOG.md:10-27`); tag `appshell/v0.1.1` on the local list |
 | templ | appshell pins v0.3.1100 (`appshell/go.mod:6`); the preset graph holds v0.3.1118 (`preset/go.mod:24`), on which the integration module already builds appshell (`integration/go.mod:6`, `:9`) | no action |
 
 ## 9. The owner gate: question Q1
@@ -277,4 +277,4 @@ default, and the two reserved patterns. Each is a guess the dogfood can correct.
 - A mount riding another module's default routes panicked at boot (`preset/CHANGELOG.md:42-50`): the
   leg registers only through `shell.Mount(svc)`, whose refusals are Rejections
   (`appshell/mount.go:56-68`), and the on-row of the matrix runs with and without the dashboard.
-- A lifecycle action in the wrong hook bucket (`preset/CHANGELOG.md:69-93`): the leg adds no hook.
+- A lifecycle action in the wrong hook bucket (`preset/CHANGELOG.md:69-92`): the leg adds no hook.
