@@ -50,7 +50,7 @@ The parent's rules (preset note `:51-61`) apply to it unchanged:
 
 ```go
 // UIConfig controls the UI leg: Enabled plus the zero value composes appshell's
-// defaults, and each pointer field, nil, means the leg's default.
+// defaults; each pointer field is an override, and nil means the leg's default.
 type UIConfig struct {
 	Enabled      bool
 	Contributors []appshell.Contributor // run through builder.Contribute in slice order
@@ -134,7 +134,7 @@ Core builds one chain, outer to inner (`service.go:93-101`, `middleware.go:54-61
 middleware when that leg is on (`preset/preset.go:96-98`); ServerTiming, Recovery, RequestID, Logging,
 Timeout and the basic security headers (`middleware.go:29-47`); the profile's `SecurityHeaders`,
 `BodyLimit` and, under strict, `OriginCheck` (`preset/security.go:39-50`); then the UI leg's chain;
-then the mux and the page.
+then the mux and the page (the metrics collector sits last, `service.go:94-99`).
 
 The leg's chain is two middlewares, in this order. (1) Nonce and policy, the recipe's `nonceAndCSP`
 (`appshell/README.md:452-468`): `security.GenerateNonce` (`security/csp_nonce.go:18-27`), the policy
@@ -156,8 +156,8 @@ advertises a token no guard checks is a false promise. With `NoCSRF` the guard i
 emits no `hx-headers` attribute (`appshell/config.go:24`).
 
 The position has three consequences. A request the profile refuses (a 413, a foreign origin) never
-reaches the leg: no nonce is minted and no CSRF cookie is set. No CSP conflict is possible: neither
-the default stack (httputil v1.9.1 `security.go:65-76`) nor the profile, which receives only
+reaches the leg: no nonce is minted and no CSRF cookie is set. The chain carries one policy at most:
+neither the default stack (httputil v1.9.1 `security.go:65-76`) nor the profile, which receives only
 `Environment` (`preset/security.go:40-44`; `security/headers.go:27-29`), writes a
 `Content-Security-Policy` header. The header's nonce and the document's come from one middleware
 (`appshell/README.md:524-526`).
