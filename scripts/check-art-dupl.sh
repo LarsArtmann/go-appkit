@@ -38,6 +38,13 @@
 # commit message. A baseline bump without a justification will be flagged in
 # review. (scripts/ is deliberate: .gitignore's any-depth `reports/` pattern
 # eats docs/reports/ — see the scope note above.)
+#
+# Snippet note (2026-12-09): scripts/_consumer-snippets/ holds package-less
+# recipe bodies (no package clause on purpose: scripts/verify-consumer.sh
+# splices them into a scratch main package). The pinned binary panics on
+# such a file (nil pointer in syntax/golang.loadModuleTypeAware,
+# typeinfo.go:213) instead of skipping it, so the directory is excluded
+# here; the tool warns when the pattern matches nothing.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -54,7 +61,7 @@ fi
 out="$(mktemp)"
 trap 'rm -f "$out"' EXIT
 
-if ! GOFLAGS='' go run "$pin" check . --type-aware -t 1 --baseline-path "$baseline" >"$out" 2>&1; then
+if ! GOFLAGS='' go run "$pin" check . --type-aware -t 1 --exclude-pattern '**/_consumer-snippets/*.go' --baseline-path "$baseline" >"$out" 2>&1; then
 	echo "FAIL: new clone groups detected against the committed baseline:"
 	sed -n '1,40p' "$out"
 	echo ""

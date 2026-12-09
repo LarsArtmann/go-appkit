@@ -14,7 +14,7 @@
 #
 # Probes are path:status pairs, or path:status:user:pass for a Basic Auth
 # surface (the listing of the core example); readiness is the FIRST probe
-# retried for up to 10s. A service that fails to start, answers wrong, or does not
+# retried for up to 10s. user:pass holds no whitespace. A service that fails to start, answers wrong, or does not
 # shut down gracefully fails its leg.
 
 set -uo pipefail
@@ -40,17 +40,13 @@ PROBE_BIN="/tmp/example-smoke-probe-$$"
 }
 trap 'rm -f "$PROBE_BIN"' EXIT
 
-# probe <port> <path:status[:user:pass]>
+# probe <port> <path> <status> [user:pass]
 probe() {
-	local port="$1" path status creds
-	path="${2%%:*}"
-	status="${2#*:}"
-	if [[ "$status" == *:* ]]; then
-		creds="${status#*:}"
-		status="${status%%:*}"
-		"$PROBE_BIN" "http://127.0.0.1:$port$path" "$status" "$creds" 2>/dev/null
+	local url="http://127.0.0.1:$1$2"
+	if [[ -n "${4:-}" ]]; then
+		"$PROBE_BIN" "$url" "$3" "$4" 2>/dev/null
 	else
-		"$PROBE_BIN" "http://127.0.0.1:$port$path" "$status" 2>/dev/null
+		"$PROBE_BIN" "$url" "$3" 2>/dev/null
 	fi
 }
 
@@ -100,12 +96,18 @@ smoke() {
 
 	kill -0 "$pid" 2>/dev/null || return
 
-	local pair path want
+	local pair path want creds
 	for pair in "$@"; do
 		path="${pair%%:*}"
 		want="${pair#*:}"
-		if probe "$port" "$path" "$want"; then
-			echo "OK:   $name $path -> $want"
+		if [[ "$want" == *:* ]]; then
+			creds="${want#*:}"
+			want="${want%%:*}"
+		else
+			creds=""
+		fi
+		if probe "$port" "$path" "$want" $creds; then
+			echo "OK:   $name $pair"
 		else
 			fail "$name $path did not answer $want (log: $log)"
 		fi
