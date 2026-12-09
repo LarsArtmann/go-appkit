@@ -25,9 +25,9 @@
 # Two claim surfaces of the pushed commit are judged (2026-12-08): the
 # "Shipped through" lines of FEATURES.md, and the "Latest per module:"
 # sentence of AGENTS.md, whose "<name> vX.Y.Z" pairs are turned into the same
-# claim lines before the guard sees them (a name is a module of tag_pattern;
-# a pair with another shape is skipped). The same-day incident: the agent
-# notes claimed appshell v0.1.0 while the tag did not exist, and this guard
+# claim lines before the guard sees them; a pair of another shape, or a
+# sentence without a version, is a FAIL, never a skip). The same-day incident:
+# the agent notes claimed appshell v0.1.0 while the tag did not exist, and this guard
 # read only FEATURES.
 #
 # Exit codes: 0 green · 1 a claim is ahead of its tag (or the commit carries
@@ -76,24 +76,43 @@ judge() {
 # **vX.Y.Z**" line per "<name> vX.Y.Z" pair of the commit's AGENTS.md
 # "Latest per module:" sentence. AGENTS.md carries other version mentions
 # by design (history); only that sentence is version-truth.
+# agents_claims_lines <label>: read the 'Latest per module' sentence on
+# stdin, write one "Shipped through <name> **vX.Y.Z**" line per pair.
+# agents_claims feeds it the commit's AGENTS.md; the self-test feeds it
+# sentences of its own.
+agents_claims_lines() {
+	local pair line claims=0 sentence lines=()
+	sentence="$(sed -n 's/.*Latest per module: //p' | head -n1)"
+	[[ -n "$sentence" ]] || return 0
+	sentence="${sentence%%)*}"
+	while IFS= read -r pair; do
+		# A pair of another shape is a format drift, not a claim to skip: a
+		# skipped pair would be a claim nobody judges.
+		if [[ ! "$pair" =~ ^[a-z]+\ v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+			echo "FAIL: $1 AGENTS.md 'Latest per module' carries a pair that is not '<name> vX.Y.Z': '$pair' (claim format drift?)" >&2
+			return 1
+		fi
+		lines+=("Shipped through ${pair%% *} **${pair##* }**")
+		claims=$((claims + 1))
+	done < <(printf '%s\n' "${sentence%.}" | sed 's/, /\n/g')
+	if ((claims == 0)); then
+		echo "FAIL: $1 AGENTS.md 'Latest per module' sentence names no module version" >&2
+		return 1
+	fi
+	for line in "${lines[@]}"; do
+		echo "$line"
+	done
+	echo "claims read: $claims from AGENTS.md 'Latest per module'" >&2
+}
+
 agents_claims() {
-	local pair claims=0
-	# One "<name> vX.Y.Z" pair per line; no pair is a missing sentence
-	# (FAIL), a missing AGENTS.md is older history (NOTE).
+	# No AGENTS.md is older history (NOTE); a sentence that is there and
+	# unusable is a FAIL.
 	if ! git cat-file -e "$1:AGENTS.md" 2>/dev/null; then
 		echo "NOTE: ${1:0:12} carries no AGENTS.md: only FEATURES.md is judged" >&2
 		return 0
 	fi
-	if [[ -z "$(git show "$1:AGENTS.md" | grep -o 'Latest per module: [^)]*' | head -n1 || true)" ]]; then
-		echo "FAIL: ${1:0:12} AGENTS.md carries no 'Latest per module:' sentence (claim format drift?)" >&2
-		return 1
-	fi
-	while IFS= read -r pair; do
-		[[ "$pair" =~ ^[a-z]+\ v[0-9][0-9.]*$ ]] || continue
-		echo "Shipped through ${pair%% *} **${pair##* }**"
-		claims=$((claims + 1))
-	done < <(git show "$1:AGENTS.md" | sed -n 's/.*Latest per module: //p' | head -n1 | sed 's/, /\n/g')
-	echo "claims read: $claims from AGENTS.md 'Latest per module'" >&2
+	git show "$1:AGENTS.md" | agents_claims_lines "${1:0:12}"
 }
 
 if [[ "$mode" == run ]]; then
@@ -182,6 +201,26 @@ self_test() {
 		cat "$scratch/leg3.log" >&2
 		return 1
 	fi
+
+	# The parser on its own: a sentence with a malformed pair, one with a
+	# pre-release version, and one without any version are refused instead
+	# of read as fewer claims.
+	parser_leg() {
+		local label="$1" sentence="$2"
+		if printf '%s\n' "$sentence" | agents_claims_lines probe >"$scratch/leg4.out" 2>"$scratch/leg4.err"; then
+			echo "self-test leg 4 (born-red, $label) FAILED: the sentence passed" >&2
+			return 1
+		fi
+		if grep -q '^FAIL: probe' "$scratch/leg4.err" && [[ ! -s "$scratch/leg4.out" ]]; then
+			echo "self-test leg 4 (born-red, $label): OK"
+		else
+			cat "$scratch/leg4.err" "$scratch/leg4.out" >&2
+			return 1
+		fi
+	}
+	parser_leg "a pair that is not <name> vX.Y.Z" "Latest per module: core v0.14.0, cqrs soon" &&
+		parser_leg "a pre-release version" "Latest per module: core v0.14.0, cqrs v0.11.0-rc.1" &&
+		parser_leg "a sentence without a version" "Latest per module: see the module table" || return 1
 }
 
 self_test
