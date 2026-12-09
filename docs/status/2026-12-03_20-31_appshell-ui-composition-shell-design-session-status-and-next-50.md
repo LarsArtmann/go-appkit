@@ -126,9 +126,9 @@ Impact: Critical / High / Medium / Low. Effort: S (under 30 minutes) / M (30 min
 
 **Owner decisions (everything after item 3 waits on these)**
 
-1. Rule on the module home and name: `github.com/larsartmann/go-appkit/appshell`, or another home or name. Critical, S, Decision.
-2. Rule on the runtime source of truth for htmx and Datastar (question 2). High, S, Decision.
-3. Rule on the `adminui` scope for v1: a frame seam in cqrs-htmx now, or v1 without the admin panel (question 3). High, S, Decision.
+1. ~~Rule on the module home and name: `github.com/larsartmann/go-appkit/appshell`, or another home or name. Critical, S, Decision.~~ done — owner decided 2026-12-04: satellite module github.com/larsartmann/go-appkit/appshell, directory /appshell, package and module name appshell (docs/planning/2026-12-03_ui-composition-shell-design-note.md:603)
+2. ~~Rule on the runtime source of truth for htmx and Datastar (question 2). High, S, Decision.~~ done — decided 2026-12-04 by the manager under the owner delegation; the library embedded copy is the fleet source of truth (docs/planning/2026-12-03_ui-composition-shell-design-note.md:677)
+3. ~~Rule on the `adminui` scope for v1: a frame seam in cqrs-htmx now, or v1 without the admin panel (question 3). High, S, Decision.~~ done — decided 2026-12-04 (owner): v1 ships WITHOUT the admin panel; the panel stays self-framed and is listed through a Link (docs/planning/2026-12-03_ui-composition-shell-design-note.md:683)
 
 **Design closure (note v3, before any code)**
 
@@ -153,15 +153,15 @@ Impact: Critical / High / Medium / Low. Effort: S (under 30 minutes) / M (30 min
 
 **Module v0.1 (after the decisions and the spike)**
 
-19. Module bay for `/appshell`: go.mod requiring templ-components v1.28.0 and go-error-family, LICENSE, standalone `.golangci.yml`, doc.go, README with a Build and verify block, CHANGELOG. Critical, M, Feature.
-20. go.work entry, dependabot entry, `docs/MODULE_INVENTORY.md`, a `docs/agents/module-details.md` section (the charter and parity guards compute the first two). High, S, Documentation.
-21. `STACK.md` for the module and `stack-drift-check.sh` (owed at inception by the stack-selection skill). Medium, S, Documentation.
-22. The descriptor types with constructors that reject invalid values: `Page`, `NavEntry`, `Section`, `Access`, `Gate`, `PageID`, `GateName`, `SectionID`. Critical, M, Feature.
-23. `Builder` with `Section`, `Gate`, `Page`, `Slot`, `Contribute` and a `Build()` that returns one Rejection listing every problem. Critical, M, Feature.
-24. The frozen `Shell`: `Mount(Router)`, the handler (gate, detect, render), `Frame`, the `Nav` projection. Critical, L, Feature.
-25. The four shell slots and asset declaration, deduplication and linking. High, M, Feature.
-26. The policies: `Runtimes`, `NavWiring`, `PartialDetector` on `wire.IsHTMX` and `wire.IsDatastar`, `ThemePolicy`, `CSPPosture`, `MobileNav`. Critical, L, Feature.
-27. The request hooks: `Nonce`, `CSRFHeaders` through `PageProps.BodyDataAttrs`, `HeadExtra`, `BodyClass`. High, S, Feature.
+19. ~~Module bay for `/appshell`: go.mod requiring templ-components v1.28.0 and go-error-family, LICENSE, standalone `.golangci.yml`, doc.go, README with a Build and verify block, CHANGELOG. Critical, M, Feature.~~ done — the /appshell module bay exists and shipped as appshell/v0.1.0 on 2026-12-07 (appshell/CHANGELOG.md:38)
+20. ~~go.work entry, dependabot entry, `docs/MODULE_INVENTORY.md`, a `docs/agents/module-details.md` section (the charter and parity guards compute the first two). High, S, Documentation.~~ done — go.work entry, dependabot entry, MODULE_INVENTORY row and module-details section all landed, row closed 2026-12-06 (TODO_LIST.md:72)
+21. ~~`STACK.md` for the module and `stack-drift-check.sh` (owed at inception by the stack-selection skill). Medium, S, Documentation.~~ done — the module's stack record landed with its stack-drift-check enforcement line (appshell/STACK.md:9), and the drift check passed when the row closed (TODO_LIST.md:72)
+22. ~~The descriptor types with constructors that reject invalid values: `Page`, `NavEntry`, `Section`, `Access`, `Gate`, `PageID`, `GateName`, `SectionID`. Critical, M, Feature.~~ done — all eight descriptor types shipped in appshell v0.1.0 (appshell/appshell.go:47)
+23. ~~`Builder` with `Section`, `Gate`, `Page`, `Slot`, `Contribute` and a `Build()` that returns one Rejection listing every problem. Critical, M, Feature.~~ done — Builder with Section, Gate, Page, Slot, Contribute and a single Build() gate shipped (appshell/builder.go:122)
+24. ~~The frozen `Shell`: `Mount(Router)`, the handler (gate, detect, render), `Frame`, the `Nav` projection. Critical, L, Feature.~~ done — frozen Shell with Mount(Router), the gate-detect-render handler, Frame and the Nav projection shipped (appshell/mount.go:59)
+25. ~~The four shell slots and asset declaration, deduplication and linking. High, M, Feature.~~ done — the four shell slots shipped exactly as header-status, header-action, sidebar-footer and tail (appshell/appshell.go:82)
+26. ~~The policies: `Runtimes`, `NavWiring`, `PartialDetector` on `wire.IsHTMX` and `wire.IsDatastar`, `ThemePolicy`, `CSPPosture`, `MobileNav`. Critical, L, Feature.~~ done — the policy set shipped as Runtimes, NavWiring, ThemePolicy, CSPPosture, MobileNav and PartialDetector (appshell/config.go:82)
+27. ~~The request hooks: `Nonce`, `CSRFHeaders` through `PageProps.BodyDataAttrs`, `HeadExtra`, `BodyClass`. High, S, Feature.~~ done — the four request hooks shipped as Config fields Nonce, CSRFHeaders, HeadExtra and BodyClass (appshell/config.go:23)
 28. The projections: sidebar, mobile nav, command palette, document title. High, M, Feature.
 29. ~~A freeze test pinning the exported symbol set of the package. High, S, Quality.~~ done at `1d5622de1`
 
