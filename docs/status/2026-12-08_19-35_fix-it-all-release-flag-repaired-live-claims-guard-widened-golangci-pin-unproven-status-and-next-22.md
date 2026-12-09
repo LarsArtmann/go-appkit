@@ -104,7 +104,7 @@ Ranked. 1 to 3 close what this session opened; nothing here needs a push, a tag 
 18. Decide whether `--tidy-integration` should refuse when `./scripts/install-hooks.sh --check` exits 1 (its commit would run no pre-commit guard). Low, S, Decision.
 19. Add the self-test for `tag-module.sh`'s tag-to-module mapping (`module_path_and_version`: core, satellite, a malformed tag) as `--self-test`, so the mapping is proven without a clone. Medium, S, Quality.
 20. Owner decisions carried over unchanged: GitHub Releases policy, preset leg timing, `ci-preflight`, dependabot `#120`/`#126`/`#122`. Decision.
-21. The other session's 10 open section f items of the 21:18 report (carried over). Medium, M, Documentation.
+~~21. The other session's 10 open section f items of the 21:18 report (carried over). Medium, M, Documentation.~~ duplicate, verified against `docs-gates freshness . --audit-all` on 2026-12-09 — they are the 21:18 report's own items, nine of them still open there.
 22. Push master once the daemon has committed this session's five files and read CI back: expect every job green but `ci-preflight`. The push is the owner's act. High, S, Release.
 
 

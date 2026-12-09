@@ -312,8 +312,8 @@ Ranked by impact. Items 1 and 2 close this train; 3 and 4 are decisions only the
     local record of this train covers appshell only). Low, M, Quality.
 22. ~~The browser-history migration on appshell (leg 3 of the module row), after decision 4.~~ routed to ROADMAP "appshell migration train (design note section 8)" (ROADMAP.md:194; judged 2026-12-08)
     ~~High, L, Feature.~~
-23. A `GET /endpoints` E2E in integration (the other session's open item). Low, S, Feature.
-24. `example-smoke` against the new `Endpoints` config (the other session's open item). Low, S,
+~~23. A `GET /endpoints` E2E in integration (the other session's open item). Low, S, Feature.~~ done 2026-12-09 — `integration/endpoints_e2e_test.go`, five tests, hermetic race run green.
+~~24. `example-smoke` against the new `Endpoints` config (the other session's open item). Low, S,~~ done 2026-12-09 — the core example sets the listing with Basic Auth; `scripts/example-smoke.sh` probes 401 and 200; the eight-example run is green.
     Feature.
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
