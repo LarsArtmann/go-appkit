@@ -4,10 +4,12 @@ import (
 	"time"
 
 	"github.com/larsartmann/go-appkit"
+	"github.com/larsartmann/go-appkit/appshell"
 	"github.com/larsartmann/go-appkit/errorpages"
 	"github.com/larsartmann/go-appkit/health"
 	appkitotel "github.com/larsartmann/go-appkit/otel"
 	"github.com/larsartmann/go-appkit/realtime"
+	"github.com/larsartmann/httputil"
 )
 
 // TimeoutsConfig passes the core timeout knobs through to the ServiceConfig
@@ -76,9 +78,15 @@ type Config struct {
 	ShutdownHooks []appkit.Hook
 
 	// Legs — nil means the env switch decides.
-	OTEL       *OTELConfig
-	Security   *SecurityConfig
-	Realtime   *RealtimeConfig
+	OTEL     *OTELConfig
+	Security *SecurityConfig
+	Realtime *RealtimeConfig
+
+	// UI opts in to the framed UI leg (the minor-version design note at
+	// docs/planning/2026-12-09_19-55_appkit-preset-ui-leg-design-note.md).
+	// Nil means APPKIT_UI decides (absent is off); non-nil means
+	// UIConfig.Enabled decides and the environment variable is ignored.
+	UI         *UIConfig
 	ErrorPages *ErrorPagesConfig
 }
 
@@ -161,4 +169,35 @@ type ErrorPagesConfig struct {
 	Enabled bool
 
 	Config errorpages.Config
+}
+
+// UIConfig controls the UI leg: Enabled plus the zero value composes
+// appshell's defaults; each pointer field is an override, and nil means the
+// leg's default.
+type UIConfig struct {
+	// Enabled decides when Config.UI is non-nil, and APPKIT_UI is then
+	// ignored.
+	Enabled bool
+
+	// Contributors run through builder.Contribute in slice order, so a
+	// Build problem is reported under the contributor's name.
+	Contributors []appshell.Contributor
+
+	// Title is the document-title suffix; empty leaves appshell's behavior.
+	Title string
+
+	// Brand is the text at the top of the sidebar; empty leaves none.
+	Brand string
+
+	// Shell is the axes and hooks to start from; nil is appshell's
+	// zero-value Config, and the leg writes the Nonce and CSRFHeaders hooks
+	// last whatever it holds.
+	Shell *appshell.Config
+
+	// NoCSRF removes the CSRF guard from the chain.
+	NoCSRF bool
+
+	// CSRF is the guard's config; nil means
+	// httputil.CSRFConfig{Secure: true}.
+	CSRF *httputil.CSRFConfig
 }
