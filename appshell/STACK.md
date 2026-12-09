@@ -51,6 +51,7 @@
 3. **root**: serve it: `shell.Mount(appshell.MuxRouter(mux))`, or frame your own handlers with `shell.Frame`, `shell.Region` and `shell.IsPartial`.
 4. **root**: load the `templ-components` skill for component props, icons and the wire attributes.
 5. **root**: pin the partial rule in the app's tests: `appshelltest.TestPartialsScriptFree(t, shell)`.
+6. **root**: style the shell with the three lines of the [Stylesheets](README.md#stylesheets) chapter: the two templ-components lines plus appshell's own `@source "../vendor/github.com/larsartmann/go-appkit/appshell"` (the vendored layout), or appshell's inventory line `@source "./appshell-classes.txt"` (the synced layout; the inventory file ships with appshell v0.1.1); then serve the compiled file at `/app.css` and put `tc css check` in the verify gate.
 
 ## Decision log
 
