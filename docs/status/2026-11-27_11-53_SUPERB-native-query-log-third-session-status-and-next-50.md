@@ -158,33 +158,33 @@ Nothing foreign was modified, nothing was force-moved, nothing was pushed by me,
 
 ## f) Next, in order
 
-1. Change the example's default port from 8097 to a free one (`main.go` const, package doc,
-   README, both example tables).
-2. Amend `ab7c7b01`'s message (19 tests, not 20). It is the unpushed branch tip.
-3. Re-run the setup suite and setup lint after the last edits; fix anything they find.
-4. Commit T17 in the worktree: `setup/*`, `scripts/checks/check-dep-budgets.sh`; restore the
-   templ files (`/tmp/ch-restore-templ.sh`).
-5. Commit T18: `e2e/server/tracking.go`, `e2e/server/main.go`, `e2e/tests/tracker.spec.ts`,
-   `e2e/README.md`.
-6. Commit T19: `examples/tracking-demo/*`, `go.work`, `examples/README.md`, `README.md`,
-   `AGENTS.md`.
-7. Verify e1 (the `occurred_at` sweep) against `typed_wal.go`; fix or document.
-8. Write the docs of T21: root README section on tracking; `setup/README.md` config rows,
-   routes, troubleshooting; CHANGELOG entries for root and setup; `AGENTS.md` bullets for root
-   and setup.
-9. Skill section: load `how-to-write-skills`, append a client-tracking section to
-   `.agents/skills/cqrs-htmx/SKILL.md` (never retitle), add the go-cqrs-lite module row for the
-   audit writer.
-10. Compile every new README and skill snippet in a scratch module (T21.3).
-11. Run the T20 gate battery one script at a time and record each result: `check-route-postures`,
-    `check-module-layers`, `check-reexport-policy -- --strict`, `check-readme-splitbrain`,
-    `check-skill-claims`, `check-skill-snippets`, `check-coverage-threshold`,
-    `check-shellcheck`, `nix run .#check-modules`.
-12. Run `check-module-isolation.sh` and `--examples` once to measure the predicted reds.
-13. Run the full Playwright battery once (chromium) to prove the new e2e routes break no other
-    spec.
-14. Run the Firefox advisory: `nix run .#e2e-firefox -- --project=firefox tracker.spec.ts`;
-    record the result in the plan.
+1. ~~Change the example's default port from 8097 to a free one (`main.go` const, package doc,~~ done — the example default port moved from 8097 to 8094 inside the committed T19 example (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:43)
+   ~~README, both example tables).~~
+2. ~~Amend `ab7c7b01`'s message (19 tests, not 20). It is the unpushed branch tip.~~ done — the client-tracking root commit was re-authored in cqrs-htmx as `ca2b49c5` (2026-11-27): its message says 19 tests and the baseline conflict with master is resolved; the done row is the fourth session's table (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:39)
+3. ~~Re-run the setup suite and setup lint after the last edits; fix anything they find.~~ done — the setup suite re-ran ok under -race and setup lint reported 0 issues (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:47)
+4. ~~Commit T17 in the worktree: `setup/*`, `scripts/checks/check-dep-budgets.sh`; restore the~~ done — the setup wiring landed in cqrs-htmx as `e7712ed1` (2026-11-27): journal, four Config fields, session attribution, `validateTracking`, 18 tests; the done row is the fourth session's table (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:40)
+   ~~templ files (`/tmp/ch-restore-templ.sh`).~~
+5. ~~Commit T18: `e2e/server/tracking.go`, `e2e/server/main.go`, `e2e/tests/tracker.spec.ts`,~~ done — the e2e proof landed in cqrs-htmx as `0fc722fd` (2026-11-27): server surfaces, the tracker spec, README rows; the done row is the fourth session's table (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:42)
+   ~~`e2e/README.md`.~~
+6. ~~Commit T19: `examples/tracking-demo/*`, `go.work`, `examples/README.md`, `README.md`,~~ done — the tracking example landed in cqrs-htmx as `e72a67df` (2026-11-27) on port 8094, with the go.work entry, the examples index and the README row; the done row is the fourth session's table (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:43)
+   ~~`AGENTS.md`.~~
+7. ~~Verify e1 (the `occurred_at` sweep) against `typed_wal.go`; fix or document.~~ done — the retention gap was verified and fixed: signalEnvelope now carries received_at, the stamp a journal sweep ages rows by, with a pinning test (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:41)
+8. ~~Write the docs of T21: root README section on tracking; `setup/README.md` config rows,~~ done — the docs landed in cqrs-htmx as `16f1d5fe` (2026-11-27); every doc target of the item is named in the done row of the fourth session's table (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:44)
+   ~~routes, troubleshooting; CHANGELOG entries for root and setup; `AGENTS.md` bullets for root~~
+   ~~and setup.~~
+9. ~~Skill section: load `how-to-write-skills`, append a client-tracking section to~~ done — the client-tracking skill section "Who did what" was committed with 16f1d5fe (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:44)
+   ~~`.agents/skills/cqrs-htmx/SKILL.md` (never retitle), add the go-cqrs-lite module row for the~~
+   ~~audit writer.~~
+10. ~~Compile every new README and skill snippet in a scratch module (T21.3).~~ done — every README and skill snippet was compiled and vetted in a scratch module with the reader identifiers declared; build and vet exit 0 (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:45)
+11. ~~Run the T20 gate battery one script at a time and record each result: `check-route-postures`,~~ done — the T20 gate battery ran script by script with each result recorded (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:173)
+    ~~`check-module-layers`, `check-reexport-policy -- --strict`, `check-readme-splitbrain`,~~
+    ~~`check-skill-claims`, `check-skill-snippets`, `check-coverage-threshold`,~~
+    ~~`check-shellcheck`, `nix run .#check-modules`.~~
+12. ~~Run `check-module-isolation.sh` and `--examples` once to measure the predicted reds.~~ done — check-module-isolation and --examples ran once and the predicted reds were measured and recorded (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:176)
+13. ~~Run the full Playwright battery once (chromium) to prove the new e2e routes break no other~~ done — the full Playwright Chromium battery ran over 25 spec files: 122 passed (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:178)
+    ~~spec.~~
+14. ~~Run the Firefox advisory: `nix run .#e2e-firefox -- --project=firefox tracker.spec.ts`;~~ done — the Firefox tracker advisory ran 3 passed and the result is recorded in the plan verification table (2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:554)
+    ~~record the result in the plan.~~
 15. Decide e2 (`EngineBackend` helper or doc line) and e5 (boot line level); implement.
 16. Add the Node parity test for the device key (e8) and the e2e README paragraph (e9).
 17. Rebase `feat/client-tracking` onto master `abb70d54`; re-run the root and setup suites;
