@@ -7,7 +7,7 @@ semantic versioning. The contract is the design note
 the contract is unchanged since v4.2); its section 4 code blocks are the
 exported API, and a test freezes them.
 
-## [Unreleased]
+## [0.1.1] - 2026-12-09
 
 ### Added
 
