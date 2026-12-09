@@ -44,7 +44,9 @@ Synced layout, after the sync of step 2 below (these three lines replace the thr
 `appshell-classes.txt` ships with appshell v0.1.1. Its line works only after the first templ-components
 release past v1.28.0, which teaches `tc css sync` to copy it beside the entry, stamped, and
 `tc css check` to verify it. Until then the sync does not copy it and the check passes without
-it, so a synced build leaves the shell partly unstyled and the check does not say so.
+it, so a synced build leaves the shell partly unstyled and the check does not say so. From that
+release on, the check compares the copy's stamp, never its body, and a consumer pinned below
+appshell v0.1.1 fails the synced-layout check with the `go get` that lifts the pin.
 
 ## The bump procedure
 

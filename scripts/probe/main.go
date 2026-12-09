@@ -36,9 +36,7 @@ func main() {
 
 	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil) //nolint:gosec // CLI URL
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "probe %s: %v\n", url, err)
-
-		os.Exit(1)
+		fatal(url, err)
 	}
 
 	if len(os.Args) == maxArgs {
@@ -54,9 +52,7 @@ func main() {
 
 	res, err := client.Do(req) //nolint:gosec // one-shot CLI probe: operator-supplied URL
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "probe %s: %v\n", url, err)
-
-		os.Exit(1)
+		fatal(url, err)
 	}
 
 	_, _ = io.Copy(io.Discard, res.Body)
@@ -67,4 +63,10 @@ func main() {
 
 		os.Exit(1)
 	}
+}
+
+func fatal(url string, err error) {
+	fmt.Fprintf(os.Stderr, "probe %s: %v\n", url, err)
+
+	os.Exit(1)
 }

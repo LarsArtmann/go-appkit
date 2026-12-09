@@ -6,7 +6,29 @@ All notable changes to this module are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Endpoint listing passthrough: `Config.Endpoints` passes through verbatim
+  to core's opt-in route listing, `GET /endpoints`
+  (`appkit.ServiceConfig.Endpoints`). It is enabled in code only: nil mounts
+  no listing, and no env switch turns it on (the grammar is frozen). The
+  listing demands auth unless the config says otherwise (Basic Auth by
+  default, a `Guard` replaces it, `AllowUnauthenticated` is the explicit
+  opt-out). Known gap inherited from the mux: the health surface and the
+  error-pages catch-all register through their own modules, so they are
+  served but absent from the listing; core routes, the realtime stream, and
+  every consumer route registered through the Service are listed. Pinned by
+  `TestEndpoints_ListingCarriesCoreRealtimeAndConsumerRoutes`.
+
 ### Changed
+
+- The realtime stream now mounts through the service's route registry
+  (`svc.Handle` with the listing summary, previously
+  `realtime.Mount(svc.Mux, ...)`): same pattern, same handler, so the
+  listing carries it like every other route. This is the consumer-visible
+  behavior change: `mountRealtime`'s refusal now fails `preset.New` with a
+  Rejection (`preset.realtime_mount_failed`) instead of being impossible to
+  report (previously a ServeMux panic at registration).
 
 - Dependency sweep onto the 2026-12-07 family tags: core `v0.13.1` → `v0.14.0`,
   errorpages `v0.1.3` → `v0.1.4`, health `v0.3.2` → `v0.4.0`, otel `v0.4.0` →
