@@ -1,0 +1,3199 @@
+# appshell class inventory: GENERATED, do not edit.
+# Regenerate: cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go test -run TestClassInventoryFreshness -count=1 -update .
+# Without -update, the same command fails on drift: regenerate and commit the file with the change that caused it.
+# Purpose (templ-components ADR-0045 and ADR-0050): a tracked, environment-independent scan corpus of this package's sources for the synced stylesheet layout, so Tailwind sees every class appshell renders.
+# Copy next to your app.css and add: @source "./appshell-classes.txt";
+
+# ---- appshell.go ----
+package appshell
+
+import (
+	"net/http"
+
+	"github.com/a-h/templ"
+	"github.com/larsartmann/templ-components/icons"
+)
+
+type PageID string // branded: shared by Page and Link
+
+type GateName string // branded: a gate the app declared at boot
+
+type SectionID string
+
+// Access is the tri-state verdict of a gate.
+type Access int8
+
+const (
+	AccessHide Access = iota // omitted from navigation; the handler answers 404
+	AccessLock               // Render does not run; LockView renders in the content region
+	AccessAllow
+)
+
+type Gate func(*http.Request) Access
+
+// Runtimes is which client runtimes the document loads.
+type Runtimes int8
+
+const (
+	RuntimesNone     Runtimes = iota // no runtime script
+	RuntimesHTMX                     // htmx only
+	RuntimesDatastar                 // Datastar only
+	RuntimesBoth                     // htmx and Datastar (bank-sync)
+)
+
+// NavEntry is one row of the navigation surfaces. A Page without one is a detail page.
+type NavEntry struct {
+	Label      string                              // defaults to Page.Title
+	Section    SectionID                           // "" = ungrouped
+	Order      int                                 // ties keep registration order
+	AlsoActive []string                            // path prefixes (segment boundary) that keep this row lit
+	Badge      func(*http.Request) templ.Component // nil = no badge; forces the shell's own list (see below)
+}
+
+// Page is one destination the shell serves. Shape taken from the three in-fleet registries.
+type Page struct {
+	ID          PageID
+	Pattern     string // stdlib pattern, "GET /history"
+	Title       string // header and document-title stem
+	Description string
+	Icon        icons.Name
+	Nav         *NavEntry                                                         // nil = not listed (detail page)
+	Requires    GateName                                                          // "" = public; a gate also refuses the route: Hide answers 404, Lock skips Render
+	CarryParams []string                                                          // query params nav hrefs carry across page switches; every value of a repeated parameter is kept (§4.10)
+	Href        func() string                                                     // only for a parametrized pattern that is listed; always wins
+	Render      func(http.ResponseWriter, *http.Request) (templ.Component, error) // (nil, nil) = the page answered itself; the shell writes nothing more
+}
+
+// Link lists a destination the shell does not serve (login page, admin panel, dashboard panel).
+// It is merged into the same navigation projection and is never registered on the Router.
+type Link struct {
+	ID          PageID
+	Href        string // non-empty, rendered verbatim
+	Title       string
+	Description string
+	Icon        icons.Name
+	Nav         *NavEntry // nil = not listed
+	Requires    GateName  // "" = public; Lock counts as Allow (a link has nothing to lock)
+}
+
+type Section struct {
+	ID    SectionID
+	Label string
+	Order int
+}
+
+// Slot names the shell-scoped contribution points of v1.
+type Slot string
+
+const (
+	SlotHeaderStatus Slot = "header-status"  // pills before the theme toggle
+	SlotHeaderAction Slot = "header-action"  // after the theme toggle
+	SlotFooter       Slot = "sidebar-footer" // rendered through navigation.SidebarNavProps.Footer
+	SlotTail         Slot = "tail"           // after content, once per document
+)
+
+type AssetKind int8
+
+const (
+	AssetScript AssetKind = iota
+	AssetStylesheet
+)
+
+// Asset is something a slot needs the document to link. The shell dedups by URL.
+type Asset struct {
+	URL    string
+	Kind   AssetKind
+	Defer  bool
+	Nonced bool
+}
+
+// SlotContribution is what a contributor puts into a Slot. Render is per request and
+// is never called for a partial request (slots live in the frame only).
+type SlotContribution struct {
+	Order  int
+	Assets []Asset
+	Render func(*http.Request) (templ.Component, error)
+}
+
+// PageMeta is what the frame, LockView and ErrorView are told about the page being served.
+type PageMeta struct {
+	ID           PageID
+	Title        string
+	Description  string
+	Icon         icons.Name
+	Href         string
+	Section      SectionID
+	SectionLabel string
+	Order        int
+	Active       bool
+	Locked       bool
+}
+
+type Contributor interface {
+	Name() string
+	Mount(b *Builder) // records only; problems surface in Build, attributed to Name
+}
+
+// Router is how the shell registers a page. Core's unreleased *appkit.Service has this
+// exact method (routes.go:19); MuxRouter adapts a plain *http.ServeMux.
+type Router interface {
+	Handle(pattern string, handler http.Handler, summary string) error
+}
+
+# ---- builder.go ----
+package appshell
+
+const (
+	attributionOwnerApp     = "app"
+	attributionOwnerUnnamed = "unnamed contributor"
+)
+
+// sectionDecl is a Section declaration with the name of the contributor that recorded it.
+type sectionDecl struct {
+	section Section
+	owner   string
+}
+
+// gateDecl is a Gate declaration with the name of the contributor that recorded it.
+type gateDecl struct {
+	name  GateName
+	gate  Gate
+	owner string
+}
+
+// pageDecl is a Page declaration with the name of the contributor that recorded it.
+type pageDecl struct {
+	page  Page
+	owner string
+}
+
+// linkDecl is a Link declaration with the name of the contributor that recorded it.
+type linkDecl struct {
+	link  Link
+	owner string
+}
+
+// slotDecl is a Slot contribution with the name of the contributor that recorded it.
+type slotDecl struct {
+	slot         Slot
+	contribution SlotContribution
+	owner        string
+}
+
+// Builder is the mutable boot stage: the app records sections, gates, pages, links
+// and slot contributions on it, directly or through a Contributor, until Build
+// freezes the records into a Shell. Record methods never validate and never return
+// an error. A Builder is not safe for concurrent use.
+type Builder struct {
+	cfg      Config
+	owner    string
+	sections []sectionDecl
+	gates    []gateDecl
+	pages    []pageDecl
+	links    []linkDecl
+	slots    []slotDecl
+}
+
+// New returns a Builder for the given Config. Records made outside any Contribute
+// call are attributed to the app.
+func New(cfg Config) *Builder {
+	return &Builder{
+		cfg:      cfg,
+		owner:    attributionOwnerApp,
+		sections: nil,
+		gates:    nil,
+		pages:    nil,
+		links:    nil,
+		slots:    nil,
+	}
+}
+
+// Section records the section under the current contributor. It never validates
+// and never returns an error.
+func (b *Builder) Section(s Section) {
+	b.sections = append(b.sections, sectionDecl{section: s, owner: b.owner})
+}
+
+// Gate records the gate under the given name and the current contributor. A nil
+// gate is recorded as is. It never validates and never returns an error.
+func (b *Builder) Gate(name GateName, gate Gate) {
+	b.gates = append(b.gates, gateDecl{name: name, gate: gate, owner: b.owner})
+}
+
+// Page records the page under the current contributor. It never validates and
+// never returns an error.
+func (b *Builder) Page(p Page) {
+	b.pages = append(b.pages, pageDecl{page: p, owner: b.owner})
+}
+
+// Link records the link under the current contributor. It never validates and
+// never returns an error.
+func (b *Builder) Link(l Link) {
+	b.links = append(b.links, linkDecl{link: l, owner: b.owner})
+}
+
+// Slot records the contribution to the slot under the current contributor. It
+// never validates and never returns an error.
+func (b *Builder) Slot(id Slot, c SlotContribution) {
+	b.slots = append(b.slots, slotDecl{slot: id, contribution: c, owner: b.owner})
+}
+
+// Contribute runs the contributor's Mount with the contributor's Name as the
+// attribution owner of every record Mount makes. The previous owner is restored
+// afterwards, also when Mount panics. A nil contributor does nothing, and a
+// contributor with an empty name is recorded as unnamed.
+func (b *Builder) Contribute(contributor Contributor) {
+	if contributor == nil {
+		return
+	}
+
+	previous := b.owner
+
+	b.owner = contributor.Name()
+	if b.owner == "" {
+		b.owner = attributionOwnerUnnamed
+	}
+	defer func() { b.owner = previous }()
+
+	contributor.Mount(b)
+}
+
+// Build is the one error gate. It validates every record, including the ones made
+// inside a contributor, and returns a Rejection that names every problem at once.
+// Nothing is validated before it runs, and it mutates nothing: it is idempotent,
+// so the same records give the same error or an equivalent Shell on every call.
+func (b *Builder) Build() (*Shell, error) {
+	problems := b.problems()
+	if len(problems) > 0 {
+		return nil, invalidRejection(problems)
+	}
+
+	return newShell(b.cfg, b.freeze()), nil
+}
+
+# ---- config.go ----
+package appshell
+
+import (
+	"net/http"
+
+	"github.com/a-h/templ"
+	"github.com/larsartmann/templ-components/layout"
+)
+
+type Config struct {
+	Title         string // document-title suffix
+	ContentRegion string // id of the content region element; "" = "appshell-content"
+	Runtimes      Runtimes
+	NavWiring     NavWiring
+	Partial       PartialDetector // nil = ByRuntimeHeader
+	Theme         ThemePolicy
+	CSP           CSPPosture
+	MobileNav     MobileNav
+	Brand         templ.Component // top of the sidebar, passed as the library SidebarNavProps.Brand; nil = none, the library default
+	NavSurfaces   NavSurfaces     // the navigation surface knobs; the zero value is the default of each knob
+
+	// Request hooks (all optional).
+	Nonce       func(*http.Request) string          // "" = no nonce attribute is emitted
+	CSRFHeaders func(*http.Request) string          // JSON for body hx-headers; "" omits the attribute
+	HeadExtra   func(*http.Request) templ.Component // e.g. webphone's htmx-config meta; renders AFTER the runtime and Asset scripts
+	BodyClass   func(*http.Request) string          // e.g. bank-sync kiosk
+	// HeaderBar replaces the page header bar (not the document head, which HeadExtra serves): nil = the built-in header bar with its slots; a custom header prints the page title once, or not.
+	HeaderBar func(PageMeta, *http.Request) templ.Component
+	// NavigationPolicy: nil = every gate-passing row and every surface; runs per request after the gate filter.
+	NavigationPolicy func(NavProjection) NavSelection
+	// PageProps is applied LAST on the layout.Base props only.
+	PageProps   func(*http.Request, layout.PageProps) layout.PageProps
+	HTMXSrc     string // "" = layout.HTMXSelfHost, the library's embedded htmx; an app's own URL is a migration step
+	DatastarSrc string // Datastar URL under RuntimesDatastar or RuntimesBoth; "" there is a Build Rejection
+
+	// Contract hooks.
+	Wrap       func(PageMeta, http.Handler) http.Handler       // nil = identity
+	ErrorView  func(http.ResponseWriter, *http.Request, error) // nil = built-in text view
+	LockView   func(PageMeta, *http.Request) templ.Component   // nil = built-in locked card
+	LockBanner func(*http.Request) templ.Component             // nil = none; CV's AuthBanner
+}
+
+// NavSurfaces holds the navigation surface knobs. Every zero value is the default: the
+// library's where the library renders the surface, the shell's built-in otherwise.
+type NavSurfaces struct {
+	SidebarAriaLabel string                 // "" = the shell's built-in label
+	SidebarClass     string                 // "" = the library sidebar wrapper's classes only
+	MobileBrand      templ.Component        // rendered by the shell above the mobile navigation's list; nil = none
+	MobileTitle      string                 // the drawer title (display.DrawerProps.Title); "" = the built-in title
+	MobileFooter     templ.Component        // rendered by the shell below the mobile navigation's list; nil = none
+	DrawerTrigger    DrawerTriggerPlacement // DrawerTriggerAboveHeader = the shell's built-in place
+}
+
+type DrawerTriggerPlacement int8
+
+const (
+	DrawerTriggerAboveHeader DrawerTriggerPlacement = iota // the shell's built-in place
+	DrawerTriggerInHeader                                  // inside the header bar (CV, browser-history)
+)
+
+// NavProjection is what the per-request navigation policy is told: the request, the
+// gate-filtered rows in projection order, and the surfaces Config would render.
+type NavProjection struct {
+	Request *http.Request
+	Rows    []PageMeta // read-only: the rows that passed their gate, ordered as the projection orders them
+	Sidebar bool       // Config renders a sidebar
+	Mobile  bool       // Config renders a mobile navigation
+	Palette bool       // Config renders a command palette
+}
+
+// NavSelection is the policy's answer: which of the given rows render, and which surfaces.
+// It cannot add a row: an ID outside NavProjection.Rows is ignored. Adding is Link or
+// Contribute at build time.
+type NavSelection struct {
+	Rows    []PageID // a subset of NavProjection.Rows; nil = all of them
+	Sidebar bool
+	Mobile  bool
+	Palette bool
+}
+
+// NavWiring is how a navigation click travels.
+type NavWiring int8
+
+const (
+	NavPlain       NavWiring = iota // MPA links
+	NavBoost                        // hx-boost on the sidebar wrapper
+	NavPartialSwap                  // explicit hx-get + hx-push-url
+)
+
+// ThemePolicy is where the theme decision is read.
+type ThemePolicy int8
+
+const (
+	ThemeScript  ThemePolicy = iota // library ThemeScript and ThemeToggle
+	ThemeCookie                     // shell-built: cookie read per request, body class
+	ThemePreload                    // app-supplied external script through HeadExtra
+)
+
+// CSPPosture is how inline script is allowed.
+type CSPPosture int8
+
+const (
+	CSPNonce    CSPPosture = iota // per-request nonce
+	CSPNoInline                   // no inline script at all
+)
+
+// MobileNav is the mobile navigation surface.
+type MobileNav int8
+
+const (
+	MobileDrawer MobileNav = iota // display.Drawer
+	MobileRail                    // fixed rail
+	MobileStrip                   // horizontal strip (bank-sync)
+)
+
+// defaultContentRegion is the id of the content region element when Config.ContentRegion is empty.
+const defaultContentRegion = "appshell-content"
+
+// detector returns the configured partial detector, falling back to ByRuntimeHeader when Config.Partial is nil.
+func (c Config) detector() PartialDetector {
+	if c.Partial == nil {
+		return ByRuntimeHeader
+	}
+
+	return c.Partial
+}
+
+// contentID returns the configured content region id, falling back to defaultContentRegion when Config.ContentRegion is empty.
+func (c Config) contentID() string {
+	if c.ContentRegion == "" {
+		return defaultContentRegion
+	}
+
+	return c.ContentRegion
+}
+
+# ---- detect.go ----
+package appshell
+
+import (
+	"net/http"
+	"strings"
+
+	"github.com/larsartmann/templ-components/utils/wire"
+)
+
+// PartialDetector reports whether a request wants a partial answer, the content region alone, instead of a full document.
+type PartialDetector func(*http.Request) bool
+
+// HeaderHistoryRestore is the htmx header that marks a history-restore request (the wire package declares no constant for it). The value is spelled in canonical header form, as the library spells Hx-Request, and header names are case-insensitive on the wire.
+const HeaderHistoryRestore = "Hx-History-Restore-Request"
+
+// ByRuntimeHeader reports whether the htmx or Datastar runtime issued the request; it is the default detector.
+func ByRuntimeHeader(r *http.Request) bool {
+	return wire.IsHTMX(r) || wire.IsDatastar(r)
+}
+
+// ByQueryParam reports whether the named query parameter is present with a non-empty value.
+func ByQueryParam(name string) PartialDetector {
+	return func(r *http.Request) bool {
+		return r.URL.Query().Get(name) != ""
+	}
+}
+
+// ByURLPrefix reports whether the request path has the given prefix.
+func ByURLPrefix(prefix string) PartialDetector {
+	return func(r *http.Request) bool {
+		return strings.HasPrefix(r.URL.Path, prefix)
+	}
+}
+
+// NotSecFetchNavigate reports whether the request is not a browser navigation: it is true unless the Sec-Fetch-Mode header equals navigate, so a request without that header (curl, a server-side fetch) counts as a partial.
+func NotSecFetchNavigate(r *http.Request) bool {
+	return r.Header.Get("Sec-Fetch-Mode") != "navigate"
+}
+
+// Any reports whether any given detector returns true; it is false when none is given or all are nil, and it skips nil entries defensively.
+func Any(detectors ...PartialDetector) PartialDetector {
+	return func(r *http.Request) bool {
+		for _, detector := range detectors {
+			if detector != nil && detector(r) {
+				return true
+			}
+		}
+
+		return false
+	}
+}
+
+func isHistoryRestore(r *http.Request) bool {
+	return r.Header.Get(HeaderHistoryRestore) != ""
+}
+
+# ---- doc.go ----
+// Package appshell is the composition layer over the templ-components view
+// primitives: one place where an app declares its pages, links, sections, gates
+// and slot contributions, and from which every navigation surface (sidebar,
+// mobile navigation, document title) is projected.
+//
+// It exists because every app re-assembles the same shell by hand. Each service
+// builds its own sidebar from its own page list, decides on its own whether a
+// request wants a full document or only the content region, and wires the
+// client runtime script its own way. The differences between those apps live
+// in the pages they declare, not in the frame around them, so the frame is
+// stated once here and reused.
+//
+// A shell goes through two stages, which are two types. A Builder is the
+// mutable boot stage: the app records its declarations on it. Build freezes
+// them into a Shell, which has no mutators and is safe for concurrent
+// requests. Because the frozen type cannot change, nothing can mutate after
+// the routes are mounted.
+//
+// # Two ways to use a shell
+//
+// With served pages, the app declares Page values on a Builder, calls Build,
+// mounts the Shell with Shell.Mount on a Router, and lets each Page.Render
+// return the content component. The shell then owns the routes and the gates
+// and wraps every page answer in the frame or the content region.
+//
+// With framed handlers, the app keeps its own handlers and calls Shell.Frame
+// for a document and Shell.Region for a partial answer, deciding between the
+// two with Shell.IsPartial. The gates are then the app's to apply.
+//
+// # What one request gets
+//
+// A partial detector chosen through Config.Partial decides between a full
+// document and the content region alone. The default detector is
+// ByRuntimeHeader. A history-restore request is always answered with a
+// document. A partial answer carries no script, and slot contributions are
+// rendered only for a document because slots live in the frame.
+//
+// # The one error gate
+//
+// The declaration methods of Builder only record and never return an error.
+// Build is the single gate: it returns one Rejection from the go-error-family
+// library with the code appshell.invalid, and that one error names every
+// problem, each attributed to the contributor that recorded it. Match the
+// error through that code with the helpers of go-error-family. A bad route
+// pattern is reported the same way instead of panicking.
+//
+// # Client runtimes
+//
+// The shell never emits a CDN script. An empty Config.HTMXSrc means the
+// embedded htmx of templ-components. Config.DatastarSrc is required when the
+// runtimes include RuntimesDatastar or RuntimesBoth; Build rejects a shell
+// that names Datastar without it. With RuntimesNone the document loads no
+// runtime script.
+//
+// The package depends on no other module of go-appkit. The Router interface is
+// structural, so any service with the matching Handle method satisfies it,
+// and MuxRouter adapts a plain http.ServeMux. The full contract, the design
+// reasoning and the migration notes live in the design note
+// docs/planning/2026-12-03_ui-composition-shell-design-note.md of the
+// go-appkit repository.
+package appshell
+
+# ---- errors.go ----
+package appshell
+
+import (
+	"fmt"
+	"strings"
+
+	errorfamily "github.com/larsartmann/go-error-family"
+)
+
+// Error codes of the shell. Build answers with codeInvalid, Shell.Mount and
+// MuxRouter answer with codeRouteRejected, and a partial answer that carries a
+// script element is reported with codePartialScript.
+const (
+	codeInvalid       = "appshell.invalid"
+	codeRouteRejected = "appshell.route_rejected"
+	codePartialScript = "appshell.partial_script"
+)
+
+const (
+	invalidMessage      = "invalid shell configuration"
+	detailPrefix        = "- "
+	newline             = "\n"
+	patternContextKey   = "pattern"
+	pageContextKey      = "page"
+	problemSeparator    = ": "
+	routeRejectedFormat = "route %q was rejected by the router"
+	partialScriptFormat = "page %s: a partial answer contains a script element"
+)
+
+// problemLine renders one problem of a Rejection as kind, subject and message.
+// An empty subject leaves the middle part out.
+func problemLine(kind, subject, message string) string {
+	if subject == "" {
+		return kind + problemSeparator + message
+	}
+
+	return kind + problemSeparator + subject + problemSeparator + message
+}
+
+// invalidRejection builds the Rejection Build returns. Every detail becomes
+// its own line under the headline, so the caller sees all problems at once.
+func invalidRejection(details []string) error {
+	if len(details) == 0 {
+		return errorfamily.NewRejection(codeInvalid, invalidMessage)
+	}
+
+	lines := make([]string, 0, len(details)+1)
+
+	lines = append(lines, invalidMessage+":")
+	for _, detail := range details {
+		lines = append(lines, detailPrefix+detail)
+	}
+
+	return errorfamily.NewRejection(codeInvalid, strings.Join(lines, newline))
+}
+
+// routeRejection builds the Rejection Shell.Mount and MuxRouter return when the
+// router refuses a pattern. The pattern is kept in the context under the key
+// pattern, and a cause stays in the chain for errors.Is.
+func routeRejection(pattern string, cause error) error {
+	if cause == nil {
+		return errorfamily.NewRejection(codeRouteRejected, fmt.Sprintf(routeRejectedFormat, pattern)).
+			WithContext(patternContextKey, pattern)
+	}
+
+	return errorfamily.WrapRejectionf(cause, codeRouteRejected, routeRejectedFormat, pattern).
+		WithContext(patternContextKey, pattern)
+}
+
+// partialScriptError builds the Orchestration error for a page whose partial
+// answer contains a script element. The page is kept in the context.
+func partialScriptError(pageID PageID) error {
+	return errorfamily.Newf(errorfamily.Orchestration, codePartialScript, partialScriptFormat, pageID).
+		WithContext(pageContextKey, string(pageID))
+}
+
+# ---- frame.templ ----
+package appshell
+
+import "github.com/larsartmann/templ-components/layout"
+
+// assetView pairs one frozen asset with the request nonce for the document head.
+type assetView struct {
+	asset Asset
+	nonce string
+}
+
+// headAssetsProps carries what the document head loads: the Datastar script, the frozen assets and extra content.
+type headAssetsProps struct {
+	Datastar templ.Component
+	Assets   []assetView
+	Extra    templ.Component
+	Nonce    string
+}
+
+// headAssets renders the Datastar script when set, then every asset in order, then the extra head component when set.
+templ headAssets(p headAssetsProps) {
+	@optional(p.Datastar)
+	for _, asset := range p.Assets {
+		if asset.asset.Kind == AssetScript {
+			<script src={ templ.SafeURL(asset.asset.URL) } if asset.asset.Defer {
+	defer
+} if asset.asset.Nonced && asset.nonce != "" {
+	nonce={ asset.nonce }
+}></script>
+		}
+		if asset.asset.Kind == AssetStylesheet {
+			<link
+				rel="stylesheet"
+				href={ templ.SafeURL(asset.asset.URL) }
+				if asset.asset.Nonced && asset.nonce != "" {
+					nonce={ asset.nonce }
+				}
+			/>
+		}
+	}
+	@optional(p.Extra)
+}
+
+// frameProps carries everything one full document render needs: page props, shell props, banner and tail components.
+type frameProps struct {
+	Base   layout.PageProps
+	Shell  layout.AppShellProps
+	Banner templ.Component
+	Tail   []templ.Component
+}
+
+// frame renders the full document: the banner, the app shell and the tail components inside the base layout.
+templ frame(p frameProps) {
+	@layout.Base(p.Base) {
+		if p.Banner != nil {
+			@p.Banner
+		}
+		@layout.AppShell(p.Shell)
+		for _, tail := range p.Tail {
+			@tail
+		}
+	}
+}
+
+# ---- freeze.go ----
+package appshell
+
+import (
+	"cmp"
+	"slices"
+)
+
+// ungroupedSectionOrder is the section order an ungrouped navigation entry sorts by.
+const ungroupedSectionOrder = 0
+
+// freeze turns the recorded declarations into the shellTables a Shell reads. It
+// validates nothing: every record is taken as Build already accepted it. Every
+// map and slice is freshly allocated and no slice aliases a recorded Page,
+// NavEntry or SlotContribution, so a caller mutating its own slices afterwards
+// cannot change the shell.
+func (b *Builder) freeze() shellTables {
+	sections := freezeSections(b.sections)
+	//nolint:exhaustruct_v5 // entries, slots and assets are filled in by the loops below.
+	tables := shellTables{
+		pages:    make(map[PageID]*frozenPage, len(b.pages)),
+		order:    make([]*frozenPage, 0, len(b.pages)),
+		metas:    make(map[PageID]PageMeta, len(b.pages)+len(b.links)),
+		sections: sections,
+		gates:    freezeGates(b.gates),
+	}
+
+	for _, decl := range b.pages {
+		frozen := freezePage(decl.page, sections)
+		tables.pages[frozen.meta.ID] = frozen
+		tables.order = append(tables.order, frozen)
+		tables.metas[frozen.meta.ID] = frozen.meta
+	}
+
+	for _, decl := range b.links {
+		meta := linkMeta(decl.link, sections)
+		tables.metas[meta.ID] = meta
+	}
+
+	tables.entries = freezeEntries(b.pages, b.links, sections)
+	tables.slots = freezeSlots(b.slots)
+	tables.assets = freezeAssets(tables.slots, slotOrder(b.slots))
+
+	return tables
+}
+
+// freezeSections maps the declared sections by ID; a later duplicate overwrites an earlier one.
+func freezeSections(decls []sectionDecl) map[SectionID]Section {
+	sections := make(map[SectionID]Section, len(decls))
+	for _, decl := range decls {
+		sections[decl.section.ID] = decl.section
+	}
+
+	return sections
+}
+
+// freezeGates maps the declared gates by name; a later duplicate overwrites an earlier one.
+func freezeGates(decls []gateDecl) map[GateName]Gate {
+	gates := make(map[GateName]Gate, len(decls))
+	for _, decl := range decls {
+		gates[decl.name] = decl.gate
+	}
+
+	return gates
+}
+
+// freezePage freezes one served page with the metadata derived from it; its carried parameters are cloned.
+func freezePage(page Page, sections map[SectionID]Section) *frozenPage {
+	page.CarryParams = slices.Clone(page.CarryParams)
+
+	return &frozenPage{page: page, meta: pageMeta(page, sections)}
+}
+
+// pageMeta is the frozen metadata of a page: Href is the Href function's value when it is set, otherwise the href derived from a literal pattern (empty when not derivable); Section and Order come from the nav entry.
+func pageMeta(page Page, sections map[SectionID]Section) PageMeta {
+	//nolint:exhaustruct_v5 // Active and Locked are per-request state that stays zero here.
+	meta := PageMeta{
+		ID:          page.ID,
+		Title:       page.Title,
+		Description: page.Description,
+		Icon:        page.Icon,
+		Href:        pageHref(page),
+	}
+
+	return applyNavEntry(meta, page.Nav, sections)
+}
+
+// pageHref is the page's navigation href: the Href function always wins over the derived literal href.
+func pageHref(page Page) string {
+	if page.Href != nil {
+		return page.Href()
+	}
+
+	href, _ := literalHref(page.Pattern)
+
+	return href
+}
+
+// linkMeta is the frozen metadata of a link; Section and Order come from the nav entry.
+func linkMeta(link Link, sections map[SectionID]Section) PageMeta {
+	//nolint:exhaustruct_v5 // Active and Locked are per-request state that stays zero here.
+	meta := PageMeta{ID: link.ID, Title: link.Title, Description: link.Description, Icon: link.Icon, Href: link.Href}
+
+	return applyNavEntry(meta, link.Nav, sections)
+}
+
+// applyNavEntry completes the metadata with the nav entry's section and order and with the label of that section.
+func applyNavEntry(meta PageMeta, nav *NavEntry, sections map[SectionID]Section) PageMeta {
+	if nav != nil {
+		meta.Section = nav.Section
+		meta.Order = nav.Order
+	}
+
+	meta.SectionLabel = sectionLabel(sections, meta.Section)
+
+	return meta
+}
+
+// sectionLabel is the label of the declared section with the given ID, empty when there is none.
+func sectionLabel(sections map[SectionID]Section, id SectionID) string {
+	return sections[id].Label
+}
+
+// freezeEntries freezes every listed page in record order followed by every listed link in record order, then sorts the entries stably by section order, then by the nav entry's Order inside a section: an ungrouped entry sorts as a section with order 0, a grouped one by its section's declared Order, and ties keep the current order.
+func freezeEntries(pages []pageDecl, links []linkDecl, sections map[SectionID]Section) []navEntry {
+	entries := make([]navEntry, 0, len(pages)+len(links))
+	for _, decl := range pages {
+		if decl.page.Nav == nil {
+			continue
+		}
+
+		entries = append(entries, navEntry{
+			meta:     pageMeta(decl.page, sections),
+			nav:      frozenNav(*decl.page.Nav, decl.page.Title),
+			requires: decl.page.Requires,
+			carry:    slices.Clone(decl.page.CarryParams),
+		})
+	}
+
+	for _, decl := range links {
+		if decl.link.Nav == nil {
+			continue
+		}
+
+		entries = append(
+			entries,
+			//nolint:exhaustruct_v5 // carry stays nil: a link carries no parameters.
+			navEntry{
+				meta:     linkMeta(decl.link, sections),
+				nav:      frozenNav(*decl.link.Nav, decl.link.Title),
+				requires: decl.link.Requires,
+			},
+		)
+	}
+
+	slices.SortStableFunc(entries, compareEntries(sections))
+
+	return entries
+}
+
+// compareEntries orders navigation entries by the declared Order of their section (an ungrouped entry sorts as 0), then by the nav entry's Order inside that section; equal orders compare equal so the stable sort keeps the record order.
+func compareEntries(sections map[SectionID]Section) func(a, b navEntry) int {
+	return func(a, b navEntry) int {
+		if bySection := entrySectionOrder(
+			a.meta.Section,
+			sections,
+		) - entrySectionOrder(
+			b.meta.Section,
+			sections,
+		); bySection != 0 {
+			return bySection
+		}
+
+		return a.nav.Order - b.nav.Order
+	}
+}
+
+// frozenNav is the nav entry with its label defaulted to the given title when empty and its AlsoActive slice cloned.
+func frozenNav(nav NavEntry, title string) NavEntry {
+	if nav.Label == "" {
+		nav.Label = title
+	}
+
+	nav.AlsoActive = slices.Clone(nav.AlsoActive)
+
+	return nav
+}
+
+// entrySectionOrder is the sort key of a navigation entry: the declared Order of its section, 0 when ungrouped or undeclared.
+func entrySectionOrder(section SectionID, sections map[SectionID]Section) int {
+	if section == "" {
+		return ungroupedSectionOrder
+	}
+
+	return sections[section].Order
+}
+
+// freezeSlots maps every slot to its contributions sorted stably by Order (ties keep record order), with the asset slices cloned.
+func freezeSlots(decls []slotDecl) map[Slot][]SlotContribution {
+	slots := make(map[Slot][]SlotContribution, len(decls))
+	for _, decl := range decls {
+		contribution := decl.contribution
+		contribution.Assets = slices.Clone(contribution.Assets)
+		slots[decl.slot] = append(slots[decl.slot], contribution)
+	}
+
+	for _, contributions := range slots {
+		slices.SortStableFunc(contributions, func(a, b SlotContribution) int { return cmp.Compare(a.Order, b.Order) })
+	}
+
+	return slots
+}
+
+// slotOrder lists the slots in the order they were first recorded.
+func slotOrder(decls []slotDecl) []Slot {
+	var order []Slot
+	for _, decl := range decls {
+		if !slices.Contains(order, decl.slot) {
+			order = append(order, decl.slot)
+		}
+	}
+
+	return order
+}
+
+// freezeAssets collects the assets of every contribution in slot order then contribution order, keeping the first declaration of every URL.
+func freezeAssets(slots map[Slot][]SlotContribution, order []Slot) []Asset {
+	assets := make([]Asset, 0)
+	seen := make(map[string]bool)
+
+	for _, id := range order {
+		for _, contribution := range slots[id] {
+			for _, asset := range contribution.Assets {
+				if seen[asset.URL] {
+					continue
+				}
+
+				seen[asset.URL] = true
+				assets = append(assets, asset)
+			}
+		}
+	}
+
+	return assets
+}
+
+# ---- href.go ----
+package appshell
+
+import (
+	"fmt"
+	"net/http"
+	"net/url"
+	"strings"
+)
+
+const (
+	getMethod     = "GET"
+	pathAnchor    = "/{$}"
+	pathSeparator = "/"
+
+	queryMark     = "?"
+	fragmentMark  = "#"
+	pairSeparator = "&"
+	pairGlue      = "="
+
+	emptyPatternProblem   = "is empty"
+	unlinkablePathProblem = "path contains whitespace, a query or a fragment"
+)
+
+// literalHref derives a navigation href from a literal GET pattern, dropping a trailing {$} anchor.
+func literalHref(pattern string) (string, bool) {
+	method, path, found := strings.Cut(pattern, " ")
+	if !found || method != getMethod || !strings.HasPrefix(path, pathSeparator) {
+		return "", false
+	}
+
+	if before, ok := strings.CutSuffix(path, pathAnchor); ok {
+		path = before + pathSeparator
+	}
+
+	if containsUnlinkable(path) || strings.ContainsAny(path, "{}") {
+		return "", false
+	}
+
+	return path, true
+}
+
+// patternProblems lists why a pattern cannot be a page pattern, relying on the standard mux for the grammar.
+func patternProblems(pattern string) []string {
+	if pattern == "" {
+		return []string{emptyPatternProblem}
+	}
+
+	_, path, _ := strings.Cut(pattern, " ")
+
+	var problems []string
+	if containsUnlinkable(path) {
+		problems = append(problems, unlinkablePathProblem)
+	}
+
+	if reason, rejected := muxRejection(pattern); rejected {
+		problems = append(problems, reason)
+	}
+
+	return problems
+}
+
+func muxRejection(pattern string) (string, bool) {
+	var (
+		reason   string
+		rejected bool
+	)
+
+	func() {
+		defer func() {
+			if value := recover(); value != nil {
+				reason, rejected = withoutPattern(fmt.Sprint(value), pattern), true
+			}
+		}()
+
+		http.NewServeMux().HandleFunc(pattern, func(http.ResponseWriter, *http.Request) {})
+	}()
+
+	return reason, rejected
+}
+
+func withoutPattern(reason, pattern string) string {
+	quoted := fmt.Sprintf("%q", pattern)
+	reason = strings.ReplaceAll(reason, quoted+": ", "")
+	reason = strings.ReplaceAll(reason, quoted, "")
+	reason = strings.TrimPrefix(reason, "parsing ")
+
+	return strings.TrimSpace(reason)
+}
+
+func containsUnlinkable(path string) bool {
+	for _, char := range path {
+		if char <= ' ' || char == '?' || char == '#' {
+			return true
+		}
+	}
+
+	return false
+}
+
+// carryHref appends the carried parameters to the query of href, keeping every repeated value.
+func carryHref(href string, values url.Values, params []string) string {
+	var pairs []string
+
+	for _, name := range params {
+		for _, value := range values[name] {
+			pairs = append(pairs, name+pairGlue+url.QueryEscape(value))
+		}
+	}
+
+	if len(pairs) == 0 {
+		return href
+	}
+
+	base, fragment, hasFragment := strings.Cut(href, fragmentMark)
+
+	return base + querySeparatorFor(base) + strings.Join(pairs, pairSeparator) + fragmentSuffix(hasFragment, fragment)
+}
+
+func querySeparatorFor(base string) string {
+	if strings.HasSuffix(base, queryMark) || strings.HasSuffix(base, pairSeparator) {
+		return ""
+	}
+
+	if strings.Contains(base, queryMark) {
+		return pairSeparator
+	}
+
+	return queryMark
+}
+
+func fragmentSuffix(hasFragment bool, fragment string) string {
+	if !hasFragment {
+		return ""
+	}
+
+	return fragmentMark + fragment
+}
+
+// activeAt reports whether the request path lights the row of href, ignoring the href's own query.
+func activeAt(href string, alsoActive []string, path string) bool {
+	if path == "" {
+		return false
+	}
+
+	path = normalizeTrailingSlash(path)
+
+	for _, prefix := range alsoActive {
+		if prefix == "" {
+			continue
+		}
+
+		prefix = normalizeTrailingSlash(prefix)
+		if path == prefix || strings.HasPrefix(path, prefix+pathSeparator) {
+			return true
+		}
+	}
+
+	hrefPath, _, _ := strings.Cut(href, queryMark)
+
+	hrefPath, _, _ = strings.Cut(hrefPath, fragmentMark)
+	if hrefPath == "" {
+		return false
+	}
+
+	return normalizeTrailingSlash(hrefPath) == path
+}
+
+func normalizeTrailingSlash(path string) string {
+	if len(path) > len(pathSeparator) {
+		return strings.TrimSuffix(path, pathSeparator)
+	}
+
+	return path
+}
+
+# ---- mobilenav.templ ----
+package appshell
+
+import (
+	"github.com/larsartmann/templ-components/display"
+	"github.com/larsartmann/templ-components/utils"
+)
+
+// mobileRailClass holds the classes of the fixed mobile navigation rail.
+const mobileRailClass = "lg:hidden print:hidden fixed inset-y-0 start-0 z-40 flex w-14 flex-col items-center gap-1 " +
+	"overflow-y-auto border-e border-[var(--tc-sidebar-border)] bg-[var(--tc-sidebar-bg)] py-2"
+
+// mobileStripClass holds the classes of the horizontal mobile navigation strip.
+const mobileStripClass = "lg:hidden print:hidden flex items-center gap-1 overflow-x-auto border-b " +
+	"border-[var(--tc-header-border)] bg-[var(--tc-header-bg)] px-3 py-2"
+
+// mobileDrawerProps carries what the mobile drawer needs: the dialog id, title, nonce and slots.
+type mobileDrawerProps struct {
+	ID      string
+	Title   string
+	Nonce   string
+	Trigger templ.Component
+	Brand   templ.Component
+	List    templ.Component
+	Footer  templ.Component
+}
+
+// mobileDrawer renders the trigger when set, then the left drawer in size SM hosting brand, list and footer.
+templ mobileDrawer(p mobileDrawerProps) {
+	if p.Trigger != nil {
+		@p.Trigger
+	}
+	@display.Drawer(display.DrawerProps{
+		Title: p.Title,
+		Side:  display.DrawerLeft,
+		Size:  display.DrawerSizeSM,
+		BaseProps: utils.BaseProps{
+			ID:    p.ID,
+			Nonce: p.Nonce,
+		},
+	}) {
+		if p.Brand != nil {
+			@p.Brand
+		}
+		@p.List
+		@optional(p.Footer)
+	}
+}
+
+// mobileNavProps carries the accessible label, the element class and the slots of one mobile navigation surface.
+type mobileNavProps struct {
+	Label  string
+	Class  string
+	Brand  templ.Component
+	List   templ.Component
+	Footer templ.Component
+}
+
+// mobileNav renders one mobile navigation surface, a rail or a strip, as a labeled navigation element hosting the brand, the list and the footer.
+templ mobileNav(p mobileNavProps) {
+	<nav aria-label={ p.Label } class={ p.Class }>
+		@optional(p.Brand)
+		@p.List
+		@optional(p.Footer)
+	</nav>
+}
+
+# ---- mount.go ----
+package appshell
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"net/http"
+
+	"github.com/a-h/templ"
+	errorfamily "github.com/larsartmann/go-error-family"
+	"github.com/larsartmann/templ-components/utils/wire"
+)
+
+const (
+	htmlContentType   = "text/html; charset=utf-8"
+	selectorPrefix    = "#"
+	datastarModeOuter = "outer"
+	scriptOpening     = "<script"
+
+	statusOK          = http.StatusOK
+	statusServerError = http.StatusInternalServerError
+)
+
+// MuxRouter adapts a standard ServeMux to the shell's Router. A pattern the mux
+// refuses comes back as a Rejection naming the pattern instead of a panic. A
+// ServeMux has nowhere to record the route summary, so the summary is dropped.
+func MuxRouter(mux *http.ServeMux) Router {
+	return muxRouter{mux: mux}
+}
+
+// muxRouter is the Router MuxRouter returns.
+type muxRouter struct {
+	mux *http.ServeMux
+}
+
+// Handle registers the pattern on the mux inside a recover.
+func (m muxRouter) Handle(pattern string, handler http.Handler, _ string) (err error) {
+	defer func() {
+		value := recover()
+		if value == nil {
+			return
+		}
+
+		err = routeRejection(
+			pattern,
+			//nolint:err113 // a recovered panic value is converted into an error here
+			fmt.Errorf("%v", value),
+		)
+	}()
+
+	m.mux.Handle(pattern, handler)
+
+	return nil
+}
+
+// Mount registers every served page of the shell on the Router, in registration
+// order, and never registers a Link. The first pattern the Router refuses ends
+// the loop with a Rejection naming it; routes registered before it stay.
+func (s *Shell) Mount(r Router) error {
+	for _, page := range s.tables.order {
+		err := r.Handle(page.page.Pattern, s.serve(page), page.meta.Title)
+		if err != nil {
+			return routeRejection(page.page.Pattern, err)
+		}
+	}
+
+	return nil
+}
+
+// serve returns the handler of one page. The gate decides first: a hidden page
+// answers 404 without Wrap and Render, a locked page renders the lock view, and
+// an allowed page runs Render. No status is written before the content is known.
+func (s *Shell) serve(page *frozenPage) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		verdict := s.access(page.page.Requires, r)
+		if verdict == AccessHide {
+			http.NotFound(w, r)
+
+			return
+		}
+
+		s.wrapped(page, verdict).ServeHTTP(w, r)
+	})
+}
+
+// wrapped applies Config.Wrap, or the identity, around the handler that produces
+// the content of the page for the given gate verdict. The pageWriter is made
+// from the writer the Wrap chain hands down, so a middleware that wraps the
+// response writer sees the status and the body of the page.
+func (s *Shell) wrapped(page *frozenPage, verdict Access) http.Handler {
+	produce := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		s.produce(page, verdict, newPageWriter(w), r)
+	})
+	if s.cfg.Wrap == nil {
+		return produce
+	}
+
+	return s.cfg.Wrap(page.meta, produce)
+}
+
+// produce runs the allowed or the locked path of a page on its pageWriter.
+func (s *Shell) produce(page *frozenPage, verdict Access, w *pageWriter, r *http.Request) {
+	meta := page.meta
+
+	switch verdict {
+	case AccessHide:
+		return
+	case AccessLock:
+		meta.Locked = true
+		s.answer(w, r, meta, s.lockView(meta, r))
+	case AccessAllow:
+		content, err := page.page.Render(w, r)
+		if err != nil {
+			s.writeError(w, r, meta, err)
+
+			return
+		}
+
+		if content == nil || w.wrote {
+			return
+		}
+
+		s.answer(w, r, meta, content)
+	}
+}
+
+// pageWriter wraps the response writer a page renders on. It records the first
+// status and whether a body was written, so the shell can tell a page that
+// answered itself from one that returned a component.
+type pageWriter struct {
+	http.ResponseWriter
+
+	status int
+	wrote  bool
+}
+
+// newPageWriter wraps the given response writer.
+func newPageWriter(w http.ResponseWriter) *pageWriter {
+	return &pageWriter{ResponseWriter: w, status: 0, wrote: false}
+}
+
+// WriteHeader forwards the first status and ignores every later one.
+func (w *pageWriter) WriteHeader(status int) {
+	if w.status != 0 {
+		return
+	}
+
+	w.status = status
+	w.ResponseWriter.WriteHeader(status)
+}
+
+// Write records that a body was written and forwards it.
+func (w *pageWriter) Write(body []byte) (int, error) {
+	w.wrote = true
+
+	//nolint:wrapcheck // a response writer's write error is forwarded unchanged
+	return w.ResponseWriter.Write(body)
+}
+
+// Unwrap returns the real writer, so http.ResponseController reaches it.
+func (w *pageWriter) Unwrap() http.ResponseWriter {
+	return w.ResponseWriter
+}
+
+// answer renders the content in the region for a partial request and in the
+// frame for a document into a buffer, then writes the buffer. A partial answer
+// that carries a script element takes the error path instead.
+func (s *Shell) answer(w *pageWriter, r *http.Request, page PageMeta, content templ.Component) {
+	partial := s.IsPartial(r)
+
+	var view templ.Component
+	if partial {
+		//nolint:contextcheck // the request carries its context
+		view = s.Region(page, content, r)
+	} else {
+		//nolint:contextcheck // the request carries its context
+		view = s.Frame(page, content, r)
+	}
+
+	var buf bytes.Buffer
+
+	err := view.Render(r.Context(), &buf)
+	if err != nil {
+		s.writeError(w, r, page, err)
+
+		return
+	}
+
+	if partial && bytes.Contains(bytes.ToLower(buf.Bytes()), []byte(scriptOpening)) {
+		s.writeError(w, r, page, partialScriptError(page.ID))
+
+		return
+	}
+
+	if wire.IsDatastar(r) {
+		w.Header().Set(wire.HeaderDatastarSelector, selectorPrefix+s.contentID)
+		w.Header().Set(wire.HeaderDatastarMode, datastarModeOuter)
+	}
+
+	w.Header().Set("Content-Type", htmlContentType)
+
+	if w.status == 0 {
+		w.WriteHeader(statusOK)
+	}
+
+	_, _ = w.Write(buf.Bytes())
+}
+
+// writeError answers a request with an error. Config.ErrorView owns the response
+// when it is set; otherwise the built-in error view answers with the status and
+// the message wireError derives, in the region for a partial and in the frame
+// for a document.
+func (s *Shell) writeError(w *pageWriter, r *http.Request, page PageMeta, err error) {
+	if s.cfg.ErrorView != nil {
+		s.cfg.ErrorView(w, r, err)
+
+		return
+	}
+
+	status, message := wireError(err)
+	partial := s.IsPartial(r)
+
+	var view templ.Component
+	if partial {
+		//nolint:contextcheck // the request carries its context
+		view = s.Region(page, s.errorView(status, message), r)
+	} else {
+		//nolint:contextcheck // the request carries its context
+		view = s.Frame(page, s.errorView(status, message), r)
+	}
+
+	var buf bytes.Buffer
+
+	renderErr := view.Render(r.Context(), &buf)
+	if renderErr != nil {
+		http.Error(w, errorfamily.Orchestration.DefaultMessage(), statusServerError)
+
+		return
+	}
+
+	w.Header().Set("Content-Type", htmlContentType)
+	w.WriteHeader(status)
+	_, _ = w.Write(buf.Bytes())
+}
+
+// wireError returns the status and the message an error puts on the wire. A
+// client family keeps its status and its own message; every other family answers
+// 500 with the default message of its family, so no cause chain reaches the wire.
+func wireError(err error) (int, string) {
+	family := errorfamily.Classify(err)
+	if family != errorfamily.Rejection && family != errorfamily.Conflict {
+		return statusServerError, family.DefaultMessage()
+	}
+
+	own, ok := errors.AsType[*errorfamily.Error](err)
+	if !ok {
+		return errorfamily.HTTPStatus(err), err.Error()
+	}
+
+	return errorfamily.HTTPStatus(err), own.Message()
+}
+
+# ---- nav.go ----
+package appshell
+
+import (
+	"net/http"
+	"slices"
+
+	"github.com/larsartmann/templ-components/navigation"
+)
+
+// navRow is one navigation row projected for a request.
+type navRow struct {
+	meta  PageMeta
+	href  string
+	label string
+}
+
+// navPlan is the navigation of one request: the rows that render and the surfaces that show them.
+type navPlan struct {
+	rows    []navRow
+	sidebar bool
+	mobile  bool
+}
+
+// rows projects the frozen tables for the request: every listed entry in order, gate-filtered,
+// with the active row and the carried query parameters decided.
+func (s *Shell) rows(r *http.Request) []navRow {
+	projected := make([]navRow, 0, len(s.tables.entries))
+	for _, entry := range s.tables.entries {
+		verdict := s.access(entry.requires, r)
+		if verdict == AccessHide {
+			continue
+		}
+
+		meta := entry.meta
+		_, isPage := s.tables.pages[entry.meta.ID]
+		meta.Locked = isPage && verdict == AccessLock
+		meta.Active = activeAt(meta.Href, entry.nav.AlsoActive, r.URL.Path)
+		projected = append(projected, navRow{
+			meta:  meta,
+			href:  carryHref(meta.Href, r.URL.Query(), entry.carry),
+			label: entry.nav.Label,
+		})
+	}
+
+	return projected
+}
+
+// plan decides the navigation of the request through the app's NavigationPolicy.
+func (s *Shell) plan(r *http.Request) navPlan {
+	projected := s.rows(r)
+
+	metas := make([]PageMeta, 0, len(projected))
+	for _, row := range projected {
+		metas = append(metas, row.meta)
+	}
+
+	projection := NavProjection{Request: r, Rows: metas, Sidebar: true, Mobile: true, Palette: false}
+
+	if s.cfg.NavigationPolicy == nil {
+		return navPlan{rows: projected, sidebar: true, mobile: true}
+	}
+
+	selection := s.cfg.NavigationPolicy(projection)
+
+	return navPlan{rows: selectedRows(projected, selection.Rows), sidebar: selection.Sidebar, mobile: selection.Mobile}
+}
+
+// selectedRows keeps the rows whose ID the selection lists; a nil selection keeps every row.
+func selectedRows(projected []navRow, ids []PageID) []navRow {
+	if ids == nil {
+		return projected
+	}
+
+	kept := make([]navRow, 0, len(projected))
+	for _, row := range projected {
+		if slices.Contains(ids, row.meta.ID) {
+			kept = append(kept, row)
+		}
+	}
+
+	return kept
+}
+
+// Nav returns the sidebar items of the request's navigation plan, in projection order.
+func (s *Shell) Nav(r *http.Request) []navigation.SidebarNavItem {
+	plan := s.plan(r)
+
+	items := make([]navigation.SidebarNavItem, 0, len(plan.rows))
+	for _, row := range plan.rows {
+		items = append(items, navigation.SidebarNavItem{
+			Label:   row.label,
+			Href:    row.href,
+			Icon:    row.meta.Icon,
+			Active:  row.meta.Active,
+			Section: row.meta.SectionLabel,
+		})
+	}
+
+	return items
+}
+
+# ---- navlist.templ ----
+package appshell
+
+import (
+	"strings"
+	"unicode/utf8"
+
+	"github.com/larsartmann/templ-components/icons"
+	"github.com/larsartmann/templ-components/utils"
+)
+
+// ownListOrientation names the layout the own list renders in.
+type ownListOrientation int8
+
+// ownListVertical is the sidebar layout: an aside with brand, grouped rows and footer.
+const ownListVertical ownListOrientation = iota
+
+// ownListHorizontal is the one-line strip layout without groups.
+const ownListHorizontal ownListOrientation = 1
+
+// ownListRail is the icon-only column layout.
+const ownListRail ownListOrientation = 2
+
+// ownRow is one row of the own list with its entry and its resolved badge component.
+type ownRow struct {
+	row   navRow
+	nav   NavEntry
+	badge templ.Component
+}
+
+// ownListProps are the props of the shell's own navigation list.
+type ownListProps struct {
+	ID          string
+	Label       string
+	Class       string
+	Attrs       templ.Attributes
+	Orientation ownListOrientation
+	ContentID   string
+	NavWiring   NavWiring
+	Brand       templ.Component
+	Footer      templ.Component
+	Rows        []ownRow
+}
+
+// ownGroup is one run of consecutive rows with the same section label.
+type ownGroup struct {
+	label string
+	rows  []ownRow
+}
+
+// triggerButtonClass carries the focus and hover classes of the library's hamburger button.
+const triggerButtonClass = "inline-flex items-center justify-center rounded-md p-2 text-gray-400 dark:text-gray-500 " +
+	"hover:bg-gray-100 hover:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-blue-500 " +
+	"dark:focus:ring-blue-400 dark:hover:bg-gray-800 dark:hover:text-gray-300 " + utils.TransitionColors
+
+// triggerOpenLabel is the drawer trigger's accessible label.
+const triggerOpenLabel = "Open navigation"
+
+// ownListAsideClass is the sidebar aside's fixed classes.
+const ownListAsideClass = "flex h-full w-64 flex-col border-e border-[var(--tc-sidebar-border)] " +
+	"bg-[var(--tc-sidebar-bg)]"
+
+// ownListNavClass lays out the sidebar's navigation.
+const ownListNavClass = "flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-2"
+
+// ownListSummaryClass styles a section's summary.
+const ownListSummaryClass = "flex cursor-pointer list-none items-center justify-between rounded-lg px-3 pt-3 pb-1 " +
+	"text-xs font-semibold uppercase tracking-wider text-[var(--tc-sidebar-muted)] " +
+	"hover:text-[var(--tc-sidebar-muted-hover)] [&::-webkit-details-marker]:hidden"
+
+// ownListChevronClass styles the chevron a section's summary shows.
+const ownListChevronClass = "h-3 w-3 shrink-0 text-gray-600 transition-transform duration-200 " +
+	"motion-reduce:transition-none group-open:rotate-180 dark:text-gray-500"
+
+// ownItemClass is a labeled item's fixed classes.
+const ownItemClass = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium " + utils.TransitionColors
+
+// ownItemActiveClass marks the active item.
+const ownItemActiveClass = "bg-blue-600 text-white dark:bg-blue-500"
+
+// ownItemIdleClass styles an inactive item and its hover state.
+const ownItemIdleClass = "text-[var(--tc-sidebar-fg)] hover:bg-[var(--tc-sidebar-item-hover-bg)] " +
+	"hover:text-[var(--tc-sidebar-fg-hover)]"
+
+// ownItemLockMarginClass pushes a locked item's lock icon and badge to the end of the sidebar row.
+const ownItemLockMarginClass = "ms-auto h-3.5 w-3.5 shrink-0 text-[var(--tc-sidebar-muted)]"
+
+// ownItemLockClass sizes a locked item's lock icon without a margin.
+const ownItemLockClass = "h-3.5 w-3.5 shrink-0 text-[var(--tc-sidebar-muted)]"
+
+// ownListStripSlotClass keeps the strip's brand and footer from shrinking.
+const ownListStripSlotClass = "shrink-0"
+
+// ownListRailItemClass is a rail item's fixed classes.
+const ownListRailItemClass = "flex items-center justify-center rounded-lg p-2 text-sm font-medium " +
+	utils.TransitionColors
+
+	// triggerButton renders the button that opens the mobile navigation drawer with the given id.
+
+templ triggerButton(id string) {
+	<button
+		type="button"
+		class={ triggerButtonClass }
+		data-tc-overlay-trigger={ id }
+		aria-controls={ id }
+		aria-expanded="false"
+	>
+		<span class="sr-only">{ triggerOpenLabel }</span>
+		@icons.Icon(icons.Menu, "h-6 w-6")
+	</button>
+}
+
+// ownList renders the shell's own navigation list in the orientation its props name.
+templ ownList(p ownListProps) {
+	if p.Orientation == ownListVertical {
+		<aside
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			class={ utils.Class(ownListAsideClass, p.Class) }
+			aria-label={ ownListSurfaceLabel(p) }
+			{ p.Attrs... }
+		>
+			if p.Brand != nil {
+				<div class="flex items-center gap-2.5 px-4 py-5">@p.Brand</div>
+			}
+			<nav class={ ownListNavClass } aria-label="Sidebar navigation">
+				for _, group := range ownGroups(p.Rows) {
+					if group.label == "" {
+						for _, row := range group.rows {
+							@ownItem(row, p, ownItemLockMarginClass)
+						}
+					} else {
+						<details
+							class="group"
+							if ownGroupHasActive(group) {
+								open
+							}
+						>
+							<summary class={ ownListSummaryClass }>
+								<span>{ group.label }</span>
+								@icons.Icon(icons.ChevronDown, ownListChevronClass)
+							</summary>
+							<div class="flex flex-col gap-0.5">
+								for _, row := range group.rows {
+									@ownItem(row, p, ownItemLockMarginClass)
+								}
+							</div>
+						</details>
+					}
+				}
+			</nav>
+			if p.Footer != nil {
+				<div class="px-4 py-3 text-xs text-gray-500 dark:text-gray-400">@p.Footer</div>
+			}
+		</aside>
+	} else {
+		<nav
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			class={ utils.Class(ownListMobileNavClass(p), p.Class) }
+			aria-label={ ownListSurfaceLabel(p) }
+			{ p.Attrs... }
+		>
+			if p.Brand != nil {
+				<div class={ ownListStripSlotClass }>@p.Brand</div>
+			}
+			if p.Orientation == ownListHorizontal {
+				for _, row := range p.Rows {
+					@ownItem(row, p, ownItemLockClass)
+				}
+			} else {
+				for _, row := range p.Rows {
+					<a
+						href={ templ.SafeURL(row.row.href) }
+						class={ ownListRailItemClass,
+							templ.KV(ownItemActiveClass, row.row.meta.Active),
+							templ.KV(ownItemIdleClass, !row.row.meta.Active) }
+						aria-label={ row.row.label }
+						if row.row.meta.Active {
+							aria-current="page"
+						}
+						{ ownItemHxAttrs(p, row.row.href)... }
+					>
+						if row.row.meta.Icon != "" {
+							@icons.Icon(row.row.meta.Icon, "h-5 w-5 flex-shrink-0")
+						} else {
+							<span class="text-sm font-semibold leading-5">{ railGlyph(row) }</span>
+						}
+					</a>
+				}
+			}
+			if p.Footer != nil {
+				<div class={ ownListStripSlotClass }>@p.Footer</div>
+			}
+		</nav>
+	}
+}
+
+// ownItem renders one labeled row as a link; lockClass is the class of its lock icon.
+templ ownItem(row ownRow, p ownListProps, lockClass string) {
+	<a
+		href={ templ.SafeURL(row.row.href) }
+		class={ ownItemClass,
+			templ.KV(ownItemActiveClass, row.row.meta.Active),
+			templ.KV(ownItemIdleClass, !row.row.meta.Active) }
+		if row.row.meta.Active {
+			aria-current="page"
+		}
+		{ ownItemHxAttrs(p, row.row.href)... }
+	>
+		if row.row.meta.Icon != "" {
+			@icons.Icon(row.row.meta.Icon, "h-5 w-5 flex-shrink-0")
+		}
+		{ row.row.label }
+		if row.row.meta.Locked {
+			@icons.Icon(icons.Lock, lockClass)
+		}
+		@optional(row.badge)
+	</a>
+}
+
+// ownListSurfaceLabel returns the props' label, or the fallback of the props' orientation.
+func ownListSurfaceLabel(p ownListProps) string {
+	if p.Label != "" {
+		return p.Label
+	}
+
+	if p.Orientation == ownListVertical {
+		return "Primary"
+	}
+
+	return "Mobile navigation"
+}
+
+// ownGroups splits the rows into runs of consecutive equal section labels, in row order.
+func ownGroups(rows []ownRow) []ownGroup {
+	groups := make([]ownGroup, 0, len(rows))
+	for _, row := range rows {
+		if count := len(groups); count > 0 && groups[count-1].label == row.row.meta.SectionLabel {
+			groups[count-1].rows = append(groups[count-1].rows, row)
+
+			continue
+		}
+
+		groups = append(groups, ownGroup{label: row.row.meta.SectionLabel, rows: []ownRow{row}})
+	}
+
+	return groups
+}
+
+// ownGroupHasActive reports whether the group holds the active row.
+func ownGroupHasActive(group ownGroup) bool {
+	for _, row := range group.rows {
+		if row.row.meta.Active {
+			return true
+		}
+	}
+
+	return false
+}
+
+// ownListMobileNavClass returns the fixed classes of the strip or the rail navigation.
+func ownListMobileNavClass(p ownListProps) string {
+	if p.Orientation == ownListHorizontal {
+		return "flex items-center gap-1 overflow-x-auto whitespace-nowrap"
+	}
+
+	return "flex flex-col items-center gap-1 overflow-y-auto"
+}
+
+// ownItemHxAttrs returns the htmx attributes a local link carries under NavPartialSwap, else nil.
+func ownItemHxAttrs(p ownListProps, href string) templ.Attributes {
+	if p.NavWiring != NavPartialSwap || !localHref(href) {
+		return nil
+	}
+
+	return templ.Attributes{
+		"hx-get":      href,
+		"hx-push-url": href,
+		"hx-target":   "#" + p.ContentID,
+		"hx-swap":     "outerHTML",
+	}
+}
+
+// localHref reports whether the href is a local path, one that starts with a slash but not with two,
+// because the runtime refuses a cross-origin request and cancels the click of a wired link.
+func localHref(href string) bool {
+	return strings.HasPrefix(href, "/") && !strings.HasPrefix(href, "//")
+}
+
+// railGlyph returns the first character of the row label in upper case, or an empty string.
+func railGlyph(row ownRow) string {
+	if row.row.label == "" {
+		return ""
+	}
+
+	first, _ := utf8.DecodeRuneInString(row.row.label)
+
+	return strings.ToUpper(string(first))
+}
+
+# ---- navview.go ----
+package appshell
+
+import (
+	"net/http"
+
+	"github.com/a-h/templ"
+	"github.com/larsartmann/templ-components/navigation"
+)
+
+const (
+	sidebarIDSuffix     = "-sidebar"
+	mobileIDSuffix      = "-mobile-nav"
+	sidebarLabelDefault = "Primary"
+	mobileLabelDefault  = "Mobile navigation"
+	mobileTitleDefault  = "Navigation"
+)
+
+// Attribute names of the htmx wiring the navigation surfaces carry.
+const (
+	attrBoost     = "hx-boost"
+	attrTarget    = "hx-target"
+	attrSwap      = "hx-swap"
+	attrSwapOOB   = "hx-swap-oob"
+	boostSwapMode = "outerHTML"
+)
+
+// navigationView is what the frame and the header bar render of the navigation: the
+// sidebar, the mobile navigation and the drawer trigger. A nil component renders nothing.
+type navigationView struct {
+	sidebar templ.Component
+	mobile  templ.Component
+	trigger templ.Component
+	// triggerInHeader reports that the drawer trigger sits inside the header bar.
+	triggerInHeader bool
+}
+
+// listOptions are the id, the accessible label and the extra attributes of one list.
+type listOptions struct {
+	id    string
+	label string
+	attrs templ.Attributes
+}
+
+// sidebarID returns the id of the sidebar element.
+func (s *Shell) sidebarID() string {
+	return s.contentID + sidebarIDSuffix
+}
+
+// mobileID returns the id of the mobile navigation's drawer dialog.
+func (s *Shell) mobileID() string {
+	return s.contentID + mobileIDSuffix
+}
+
+// navigation builds the sidebar, the mobile navigation and the drawer trigger of the
+// request's plan. A surface the plan leaves out is a nil component.
+func (s *Shell) navigation(r *http.Request, plan navPlan) navigationView {
+	view := navigationView{
+		sidebar:         nil,
+		mobile:          nil,
+		trigger:         nil,
+		triggerInHeader: s.cfg.NavSurfaces.DrawerTrigger == DrawerTriggerInHeader,
+	}
+	if plan.sidebar {
+		view.sidebar = s.list(r, plan, listOptions{
+			id:    s.sidebarID(),
+			label: s.sidebarLabel(),
+			attrs: s.boostAttrs(),
+		})
+	}
+
+	if plan.mobile {
+		view.mobile, view.trigger = s.mobileNavigation(r, plan, view.triggerInHeader)
+	}
+
+	return view
+}
+
+// mobileNavigation builds the mobile navigation in the shape Config.MobileNav names and
+// the drawer trigger that belongs to it (nil for the rail, the strip and a header trigger).
+func (s *Shell) mobileNavigation(r *http.Request, plan navPlan, inHeader bool) (templ.Component, templ.Component) {
+	surfaces := s.cfg.NavSurfaces
+	switch s.cfg.MobileNav {
+	case MobileDrawer:
+		var trigger templ.Component
+		if !inHeader {
+			trigger = triggerButton(s.mobileID())
+		}
+
+		return mobileDrawer(mobileDrawerProps{
+			ID:      s.mobileID(),
+			Title:   s.mobileTitle(),
+			Nonce:   s.nonce(r),
+			Trigger: trigger,
+			Brand:   surfaces.MobileBrand,
+			List: s.list(r, plan, listOptions{
+				id:    "",
+				label: mobileLabelDefault,
+				attrs: nil,
+			}),
+			Footer: surfaces.MobileFooter,
+		}), trigger
+	case MobileRail:
+		return mobileNav(mobileNavProps{
+			Label:  mobileLabelDefault,
+			Class:  mobileRailClass,
+			Brand:  surfaces.MobileBrand,
+			List:   s.mobileOwnList(r, plan, ownListRail),
+			Footer: surfaces.MobileFooter,
+		}), nil
+	case MobileStrip:
+		return mobileNav(mobileNavProps{
+			Label:  mobileLabelDefault,
+			Class:  mobileStripClass,
+			Brand:  surfaces.MobileBrand,
+			List:   s.mobileOwnList(r, plan, ownListHorizontal),
+			Footer: surfaces.MobileFooter,
+		}), nil
+	default:
+		return mobileNav(mobileNavProps{
+			Label:  mobileLabelDefault,
+			Class:  mobileStripClass,
+			Brand:  surfaces.MobileBrand,
+			List:   s.mobileOwnList(r, plan, ownListHorizontal),
+			Footer: surfaces.MobileFooter,
+		}), nil
+	}
+}
+
+// mobileOwnList returns the shell's own list over every row of the plan in the given
+// mobile orientation, without an id, a brand and a footer.
+func (s *Shell) mobileOwnList(r *http.Request, plan navPlan, orientation ownListOrientation) templ.Component {
+	//nolint:exhaustruct_v5 // ID, Class, Brand and Footer stay empty: the mobile surface hosts them itself.
+	return ownList(ownListProps{
+		Label:       mobileLabelDefault,
+		Orientation: orientation,
+		ContentID:   s.contentID,
+		NavWiring:   s.cfg.NavWiring,
+		Rows:        s.ownRows(r, plan),
+	})
+}
+
+// sidebarLabel returns the sidebar's accessible label: the knob, else the built-in label.
+func (s *Shell) sidebarLabel() string {
+	if s.cfg.NavSurfaces.SidebarAriaLabel != "" {
+		return s.cfg.NavSurfaces.SidebarAriaLabel
+	}
+
+	return sidebarLabelDefault
+}
+
+// mobileTitle returns the mobile drawer's title: the knob, else the built-in title.
+func (s *Shell) mobileTitle() string {
+	if s.cfg.NavSurfaces.MobileTitle != "" {
+		return s.cfg.NavSurfaces.MobileTitle
+	}
+
+	return mobileTitleDefault
+}
+
+// boostAttrs returns the htmx attributes of the sidebar under NavBoost, else nil.
+func (s *Shell) boostAttrs() templ.Attributes {
+	if s.cfg.NavWiring != NavBoost {
+		return nil
+	}
+
+	return templ.Attributes{
+		attrBoost:  "true",
+		attrTarget: "#" + s.contentID,
+		attrSwap:   boostSwapMode,
+	}
+}
+
+// list renders the rows of the plan: the library's sidebar navigation, or the shell's
+// own list when a row has a badge or the wiring is NavPartialSwap. The library sidebar
+// gets no CurrentPath on purpose: the shell computes Active itself, and the library's
+// own path match must never run for a shell item.
+func (s *Shell) list(r *http.Request, plan navPlan, options listOptions) templ.Component {
+	footer := s.slotComponents(SlotFooter, r)
+	if !s.ownListNeeded(plan) {
+		items := make([]navigation.SidebarNavItem, 0, len(plan.rows))
+		for _, row := range plan.rows {
+			items = append(items, navigation.SidebarNavItem{
+				Label:   row.label,
+				Href:    row.href,
+				Icon:    row.meta.Icon,
+				Active:  row.meta.Active,
+				Section: row.meta.SectionLabel,
+			})
+		}
+
+		return navigation.SidebarNav(navigation.SidebarNavProps{
+			ID:          options.id,
+			Class:       s.cfg.NavSurfaces.SidebarClass,
+			Attrs:       options.attrs,
+			AriaLabel:   options.label,
+			Nonce:       "",
+			Brand:       s.cfg.Brand,
+			Items:       items,
+			Footer:      footer,
+			Header:      nil,
+			CurrentPath: "",
+		})
+	}
+
+	//nolint:exhaustruct_v5 // Class stays empty: the own list has no sidebar class knob.
+	return ownList(ownListProps{
+		ID:          options.id,
+		Label:       options.label,
+		Attrs:       options.attrs,
+		Orientation: ownListVertical,
+		ContentID:   s.contentID,
+		NavWiring:   s.cfg.NavWiring,
+		Brand:       s.cfg.Brand,
+		Footer:      footer,
+		Rows:        s.ownRows(r, plan),
+	})
+}
+
+// ownListNeeded reports whether the plan renders through the shell's own list: a row
+// with a badge function or the NavPartialSwap wiring needs its markup.
+func (s *Shell) ownListNeeded(plan navPlan) bool {
+	if s.cfg.NavWiring == NavPartialSwap {
+		return true
+	}
+
+	byID := s.entriesByID()
+	for _, row := range plan.rows {
+		if entry, ok := byID[row.meta.ID]; ok && entry.nav.Badge != nil {
+			return true
+		}
+	}
+
+	return false
+}
+
+// entriesByID indexes the frozen navigation entries by ID, once per call.
+func (s *Shell) entriesByID() map[PageID]navEntry {
+	byID := make(map[PageID]navEntry, len(s.tables.entries))
+	for _, entry := range s.tables.entries {
+		byID[entry.meta.ID] = entry
+	}
+
+	return byID
+}
+
+// ownRows resolves every row of the plan into an own list row, calling each entry's
+// badge function once; a row without an entry or without a badge gets a nil component.
+func (s *Shell) ownRows(r *http.Request, plan navPlan) []ownRow {
+	byID := s.entriesByID()
+
+	rows := make([]ownRow, 0, len(plan.rows))
+
+	var emptyNav NavEntry
+
+	for _, row := range plan.rows {
+		item := ownRow{row: row, nav: emptyNav, badge: nil}
+		if entry, ok := byID[row.meta.ID]; ok {
+			item.nav = entry.nav
+
+			if entry.nav.Badge != nil {
+				item.badge = entry.nav.Badge(r)
+			}
+		}
+
+		rows = append(rows, item)
+	}
+
+	return rows
+}
+
+// sidebarOutOfBand returns the sidebar list again, marked hx-swap-oob so a partial
+// answer can replace it, or nil when the request's plan has no sidebar.
+func (s *Shell) sidebarOutOfBand(r *http.Request) templ.Component {
+	plan := s.plan(r)
+	if !plan.sidebar {
+		return nil
+	}
+
+	attrs := s.boostAttrs()
+	if attrs == nil {
+		attrs = templ.Attributes{}
+	}
+
+	attrs[attrSwapOOB] = "true"
+
+	return s.list(r, plan, listOptions{
+		id:    s.sidebarID(),
+		label: s.sidebarLabel(),
+		attrs: attrs,
+	})
+}
+
+# ---- region.templ ----
+package appshell
+
+// regionProps are the props of a partial answer: the page, the content, the element flag and the out-of-band component.
+type regionProps struct {
+	ContentID string
+	Page      PageMeta
+	Content   templ.Component
+	Element   bool
+	OutOfBand templ.Component
+}
+
+// region renders the partial answer: the content, wrapped in the region element when Element is set,
+// followed by the out-of-band component when it is present.
+templ region(p regionProps) {
+	if p.Element {
+		<div id={ p.ContentID } tabindex="-1" data-page={ p.Page.ID }>@p.Content</div>
+	} else {
+		@p.Content
+	}
+	@optional(p.OutOfBand)
+}
+
+# ---- render.go ----
+package appshell
+
+import (
+	"net/http"
+	"strings"
+
+	"github.com/a-h/templ"
+	"github.com/larsartmann/templ-components/datastar"
+	"github.com/larsartmann/templ-components/layout"
+	"github.com/larsartmann/templ-components/utils/wire"
+)
+
+const (
+	// titleSeparator joins the page title and the Config.Title suffix in the document title.
+	titleSeparator = " · "
+	// themeCookieName is the cookie the ThemeCookie policy reads.
+	themeCookieName = "theme"
+	// themeDarkValue is the cookie value that selects the dark theme.
+	themeDarkValue = "dark"
+	// darkBodyClass is appended to the body class under the dark cookie value.
+	darkBodyClass = "dark"
+	// hxHeadersAttr is the body attribute carrying the CSRF headers JSON.
+	hxHeadersAttr = "hx-headers"
+)
+
+// Frame returns the full document for the page: the navigation surfaces, the header
+// bar, the content region, the lock banner and the tail, as the app's hooks shape them.
+// The caller renders it; the shell never writes to the response writer here.
+func (s *Shell) Frame(page PageMeta, content templ.Component, r *http.Request) templ.Component {
+	plan := s.plan(r)
+	nav := s.navigation(r, plan)
+	regionView := region(regionProps{
+		ContentID: s.contentID,
+		Page:      page,
+		Content:   content,
+		Element:   true,
+		OutOfBand: nil,
+	})
+	shellProps := layout.DefaultAppShellProps()
+	shellProps.Sidebar = nav.sidebar
+	shellProps.MobileNav = nav.mobile
+	shellProps.Header = s.headerBar(page, r, nav)
+	shellProps.Content = regionView
+
+	return frame(frameProps{
+		Base:   s.pageProps(page, r),
+		Shell:  shellProps,
+		Banner: s.lockBanner(page, r),
+		Tail:   s.tailComponents(r),
+	})
+}
+
+// Region returns the partial answer for the page: the content alone, or wrapped in the
+// content region element when the runtime or the boosted navigation swaps an element,
+// followed by the sidebar out of band under boosted navigation.
+func (s *Shell) Region(page PageMeta, content templ.Component, r *http.Request) templ.Component {
+	element := wire.IsDatastar(r) || s.cfg.NavWiring == NavBoost
+	outOfBand := s.sidebarOutOfBandIfBoosted(r)
+
+	return region(regionProps{
+		ContentID: s.contentID,
+		Page:      page,
+		Content:   content,
+		Element:   element,
+		OutOfBand: outOfBand,
+	})
+}
+
+// sidebarOutOfBandIfBoosted returns the sidebar out of band under boosted navigation only.
+func (s *Shell) sidebarOutOfBandIfBoosted(r *http.Request) templ.Component {
+	if s.cfg.NavWiring != NavBoost {
+		return nil
+	}
+
+	return s.sidebarOutOfBand(r)
+}
+
+// tailComponents returns the tail slot components, leaving out an empty slot.
+func (s *Shell) tailComponents(r *http.Request) []templ.Component {
+	tail := s.slotComponents(SlotTail, r)
+	if tail == nil {
+		return nil
+	}
+
+	return []templ.Component{tail}
+}
+
+// documentTitle returns the page title, joined with the Config.Title suffix when set.
+func (s *Shell) documentTitle(page PageMeta) string {
+	if s.cfg.Title == "" {
+		return page.Title
+	}
+
+	return page.Title + titleSeparator + s.cfg.Title
+}
+
+// pageProps returns the base layout props of the document: the title and description of
+// the page, the runtime scripts the Config allows, the theme policy's settings and the
+// app's hooks, with Config.PageProps applied last.
+func (s *Shell) pageProps(page PageMeta, r *http.Request) layout.PageProps {
+	props := layout.DefaultPageProps()
+	props.Title = s.documentTitle(page)
+	props.Description = page.Description
+	props.HTMXVersion = ""
+	props.HTMXUseSRI = false
+	props.HTMXResponseTargets = false
+	props.HTMXSrc = s.htmxSrc()
+	props.NoThemeScript = s.cfg.Theme != ThemeScript
+	props.BodyClass = s.bodyClass(props.BodyClass, r)
+	props.Nonce = s.nonce(r)
+	props.BodyDataAttrs = s.bodyDataAttrs(r)
+	props.HeadContent = s.headAssets(r)
+
+	if s.cfg.PageProps != nil {
+		props = s.cfg.PageProps(r, props)
+	}
+
+	return props
+}
+
+// htmxSrc returns the htmx source the runtimes allow: the app's URL, the library's
+// embedded copy, or no htmx at all.
+func (s *Shell) htmxSrc() string {
+	switch s.cfg.Runtimes {
+	case RuntimesNone, RuntimesDatastar:
+		return layout.HTMXNone
+	case RuntimesHTMX, RuntimesBoth:
+		if s.cfg.HTMXSrc != "" {
+			return s.cfg.HTMXSrc
+		}
+
+		return layout.HTMXSelfHost
+	default:
+		return layout.HTMXNone
+	}
+}
+
+// bodyClass returns the app's body class when the hook is set, else the library default,
+// plus the dark class when the cookie policy reads a dark theme.
+func (s *Shell) bodyClass(defaultClass string, r *http.Request) string {
+	class := defaultClass
+	if s.cfg.BodyClass != nil {
+		class = s.cfg.BodyClass(r)
+	}
+
+	if s.cfg.Theme == ThemeCookie && themeCookieIsDark(r) {
+		class = strings.TrimSpace(class + " " + darkBodyClass)
+	}
+
+	return class
+}
+
+// themeCookieIsDark reports whether the request carries the dark theme cookie.
+func themeCookieIsDark(r *http.Request) bool {
+	cookie, err := r.Cookie(themeCookieName)
+
+	return err == nil && cookie.Value == themeDarkValue
+}
+
+// bodyDataAttrs returns the body attributes: the CSRF headers JSON when the hook is set.
+func (s *Shell) bodyDataAttrs(r *http.Request) templ.Attributes {
+	if s.cfg.CSRFHeaders == nil {
+		return nil
+	}
+
+	headers := s.cfg.CSRFHeaders(r)
+	if headers == "" {
+		return nil
+	}
+
+	return templ.Attributes{hxHeadersAttr: headers}
+}
+
+// headAssets returns the head content: the Datastar script the runtimes allow, then every
+// frozen asset, then the app's extra head content.
+func (s *Shell) headAssets(r *http.Request) templ.Component {
+	nonce := s.nonce(r)
+
+	assets := make([]assetView, 0, len(s.tables.assets))
+	for _, asset := range s.tables.assets {
+		assets = append(assets, assetView{asset: asset, nonce: nonce})
+	}
+
+	return headAssets(headAssetsProps{
+		Datastar: s.datastarScript(nonce),
+		Assets:   assets,
+		Extra:    s.headExtra(r),
+		Nonce:    nonce,
+	})
+}
+
+// headExtra returns the app's extra head content, or nil when the hook is not set.
+func (s *Shell) headExtra(r *http.Request) templ.Component {
+	if s.cfg.HeadExtra == nil {
+		return nil
+	}
+
+	return s.cfg.HeadExtra(r)
+}
+
+// nonce returns the request nonce, or empty when the hook is not set.
+func (s *Shell) nonce(r *http.Request) string {
+	if s.cfg.Nonce == nil {
+		return ""
+	}
+
+	return s.cfg.Nonce(r)
+}
+
+// datastarScript returns the self-hosted Datastar script under the runtimes that load it.
+func (s *Shell) datastarScript(nonce string) templ.Component {
+	switch s.cfg.Runtimes {
+	case RuntimesDatastar, RuntimesBoth:
+		return datastar.SDKScript(datastar.SDKScriptProps{ //nolint:exhaustruct_v5 // Src wins over Version and CDN
+			Src: s.cfg.DatastarSrc,
+
+			Nonce: nonce,
+		})
+	case RuntimesNone, RuntimesHTMX:
+		return nil
+	default:
+		return nil
+	}
+}
+
+// headerBar returns the app's header bar when the hook is set, else the built-in bar
+// with its status and action slots, the theme toggle and the drawer trigger.
+func (s *Shell) headerBar(page PageMeta, r *http.Request, nav navigationView) templ.Component {
+	if s.cfg.HeaderBar != nil {
+		return s.cfg.HeaderBar(page, r)
+	}
+
+	trigger := nav.trigger
+	if !nav.triggerInHeader {
+		trigger = nil
+	}
+
+	return headerBar(headerBarProps{
+		Page:        page,
+		Nonce:       s.nonce(r),
+		Status:      s.headerSlot(SlotHeaderStatus, r),
+		Action:      s.headerSlot(SlotHeaderAction, r),
+		ThemeToggle: s.cfg.Theme == ThemeScript,
+		Trigger:     trigger,
+	})
+}
+
+// headerSlot returns the one component of a header slot, or nil when the slot is empty.
+func (s *Shell) headerSlot(id Slot, r *http.Request) []templ.Component {
+	if len(s.tables.slots[id]) == 0 {
+		return nil
+	}
+
+	return []templ.Component{s.slotComponents(id, r)}
+}
+
+// lockView returns the app's view for a locked page when the hook is set, else the built-in locked card.
+func (s *Shell) lockView(page PageMeta, r *http.Request) templ.Component {
+	if s.cfg.LockView != nil {
+		return s.cfg.LockView(page, r)
+	}
+
+	return lockedCard()
+}
+
+// lockBanner returns the app's lock banner for a locked page, or nil.
+func (s *Shell) lockBanner(page PageMeta, r *http.Request) templ.Component {
+	if !page.Locked || s.cfg.LockBanner == nil {
+		return nil
+	}
+
+	return s.cfg.LockBanner(r)
+}
+
+// errorView returns the built-in error view for a status and message.
+func (s *Shell) errorView(status int, message string) templ.Component {
+	return errorView(errorViewProps{Status: status, Message: message})
+}
+
+# ---- shell.go ----
+package appshell
+
+import "net/http"
+
+const unknownPageMessage = "unknown page or link"
+
+// frozenPage is one served page with the metadata Build derived from it.
+type frozenPage struct {
+	page Page
+	meta PageMeta
+}
+
+// navEntry is one listed page or link as the navigation surfaces read it.
+type navEntry struct {
+	meta     PageMeta
+	nav      NavEntry
+	requires GateName
+	carry    []string
+}
+
+// shellTables are the declarations Build froze: served pages, listed entries, sections, gates, slots and assets.
+type shellTables struct {
+	pages    map[PageID]*frozenPage
+	order    []*frozenPage
+	metas    map[PageID]PageMeta
+	entries  []navEntry
+	sections map[SectionID]Section
+	gates    map[GateName]Gate
+	slots    map[Slot][]SlotContribution
+	assets   []Asset
+}
+
+// Shell is the frozen stage: the declarations of a Builder after Build, with no
+// mutators. A Shell is safe for concurrent requests.
+type Shell struct {
+	cfg       Config
+	contentID string
+	detect    PartialDetector
+	tables    shellTables
+}
+
+// newShell freezes the given tables under the given Config.
+func newShell(cfg Config, tables shellTables) *Shell {
+	return &Shell{
+		cfg:       cfg,
+		contentID: cfg.contentID(),
+		detect:    cfg.detector(),
+		tables:    tables,
+	}
+}
+
+// PageMeta returns the frozen metadata of the page or link with the given ID.
+// An ID that was never declared returns a Rejection with the code appshell.invalid.
+func (s *Shell) PageMeta(id PageID) (PageMeta, error) {
+	meta, ok := s.tables.metas[id]
+	if !ok {
+		return PageMeta{}, invalidRejection([]string{problemLine(pageContextKey, string(id), unknownPageMessage)})
+	}
+
+	return meta, nil
+}
+
+// IsPartial reports whether the request wants a partial answer, as the shell's
+// own detector sees it. A history-restore request is always a document.
+func (s *Shell) IsPartial(r *http.Request) bool {
+	if isHistoryRestore(r) {
+		return false
+	}
+
+	return s.detect(r)
+}
+
+// access evaluates the named gate for the request. An empty gate name allows,
+// and a gate that is missing or answers outside the three verdicts hides.
+func (s *Shell) access(requires GateName, r *http.Request) Access {
+	if requires == "" {
+		return AccessAllow
+	}
+
+	gate, ok := s.tables.gates[requires]
+	if !ok || gate == nil {
+		return AccessHide
+	}
+
+	verdict := gate(r)
+	if verdict != AccessAllow && verdict != AccessLock {
+		return AccessHide
+	}
+
+	return verdict
+}
+
+# ---- slot.go ----
+package appshell
+
+import (
+	"context"
+	"io"
+	"net/http"
+
+	"github.com/a-h/templ"
+	errorfamily "github.com/larsartmann/go-error-family"
+)
+
+const (
+	codeSlotRenderFailed = "appshell.slot_render_failed"
+	slotFailedFormat     = "slot %s failed to render"
+)
+
+// slotComponents returns one component that renders every contribution of the slot in
+// frozen order, or nil when the slot has no contributions. A nil component from a
+// contribution is skipped. The first error stops the render: a family error a
+// contribution returns comes back unchanged, any other error is wrapped as an
+// Orchestration failure with the code codeSlotRenderFailed.
+func (s *Shell) slotComponents(slot Slot, r *http.Request) templ.Component {
+	contributions := s.tables.slots[slot]
+	if len(contributions) == 0 {
+		return nil
+	}
+
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		for _, contribution := range contributions {
+			component, err := contribution.Render(r)
+			if err != nil {
+				return errorfamily.WrapOncef(
+					err,
+					errorfamily.Orchestration,
+					codeSlotRenderFailed,
+					slotFailedFormat,
+					slot,
+				)
+			}
+
+			if component == nil {
+				continue
+			}
+
+			if err = component.Render(ctx, w); err != nil {
+				return errorfamily.WrapOncef(
+					err,
+					errorfamily.Orchestration,
+					codeSlotRenderFailed,
+					slotFailedFormat,
+					slot,
+				)
+			}
+		}
+
+		return nil
+	})
+}
+
+# ---- validate.go ----
+package appshell
+
+import (
+	"fmt"
+	"strings"
+)
+
+const (
+	datastarSrcNeededMessage = "%s needs a Datastar script URL: serve the datastar.js of " +
+		"github.com/larsartmann/go-datastar/static from the app and pass its URL here " +
+		"(appshell never emits the library's CDN default)"
+	htmxSrcNeededMessage = "CSPNoInline forbids the inline embedded htmx; serve htmx from the app and pass its URL here"
+	themeCSPMessage      = "CSPNoInline forbids the inline theme script; use ThemeCookie or ThemePreload"
+	mobileNavCSPMessage  = "CSPNoInline forbids the drawer's inline script; use MobileRail or MobileStrip"
+	contentRegionMessage = `must be an id without whitespace or "#"`
+	unknownValueFormat   = "unknown value %d"
+	missingIDMessage     = "missing ID"
+	duplicateIDMessage   = "duplicate ID"
+	missingNameMessage   = "missing name"
+	duplicateNameMessage = "duplicate name"
+	nilGateMessage       = "nil gate function"
+	unknownSlotMessage   = "unknown slot (use header-status, header-action, sidebar-footer or tail)"
+	nilRenderMessage     = "nil render function"
+	assetNoURLMessage    = "asset without a URL"
+
+	kindSection = "section"
+	kindGate    = "gate"
+	kindSlot    = "slot"
+
+	emptySubject = `""`
+)
+
+// problems lists every problem of the recorded declarations and the Config, in a
+// deterministic order: config, sections, gates, pages, links, slots, each in
+// record order. Every line names the contributor that recorded the declaration.
+func (b *Builder) problems() []string {
+	known := make(map[PageID]bool)
+	all := make([]string, 0, len(b.pages)+len(b.links)+len(b.sections)+len(b.gates)+len(b.slots))
+
+	all = append(all, configProblems(b.cfg)...)
+	all = append(all, b.sectionProblems()...)
+	all = append(all, b.gateProblems()...)
+	all = append(all, b.pageProblems(known)...)
+	all = append(all, b.linkProblems(known)...)
+	all = append(all, b.slotProblems()...)
+
+	return all
+}
+
+// attributed prefixes a problem detail with the owner that recorded it.
+func attributed(owner, detail string) string {
+	return owner + problemSeparator + detail
+}
+
+// configProblems lists the problems of a Config, each attributed to the app.
+func configProblems(cfg Config) []string {
+	problems := enumAxisProblems(cfg)
+	problems = append(problems, policyCombinationProblems(cfg)...)
+	problems = append(problems, contentRegionProblems(cfg)...)
+
+	return problems
+}
+
+// enumAxisProblems lists the problems of the six enum axes of a Config whose value is below zero or above its maximum.
+func enumAxisProblems(cfg Config) []string {
+	axes := []struct {
+		field string
+		value int8
+		max   int8
+	}{
+		{"Runtimes", int8(cfg.Runtimes), int8(RuntimesBoth)},
+		{"NavWiring", int8(cfg.NavWiring), int8(NavPartialSwap)},
+		{"Theme", int8(cfg.Theme), int8(ThemePreload)},
+		{"CSP", int8(cfg.CSP), int8(CSPNoInline)},
+		{"MobileNav", int8(cfg.MobileNav), int8(MobileStrip)},
+		{"DrawerTrigger", int8(cfg.NavSurfaces.DrawerTrigger), int8(DrawerTriggerInHeader)},
+	}
+
+	problems := make([]string, 0, len(axes))
+
+	for _, axis := range axes {
+		if axis.value < 0 || axis.value > axis.max {
+			problems = append(problems, unknownValueProblem(axis.field, axis.value))
+		}
+	}
+
+	return problems
+}
+
+// policyCombinationProblems lists the problems of the Config policy pairs that cannot be combined.
+func policyCombinationProblems(cfg Config) []string {
+	problems := make([]string, 0)
+
+	datastar := cfg.Runtimes == RuntimesDatastar || cfg.Runtimes == RuntimesBoth
+	if datastar && cfg.DatastarSrc == "" {
+		problems = append(
+			problems,
+			configProblem("DatastarSrc", fmt.Sprintf(datastarSrcNeededMessage, datastarRuntimeName(cfg.Runtimes))),
+		)
+	}
+
+	htmx := cfg.Runtimes == RuntimesHTMX || cfg.Runtimes == RuntimesBoth
+	if htmx && cfg.CSP == CSPNoInline && cfg.HTMXSrc == "" {
+		problems = append(problems, configProblem("HTMXSrc", htmxSrcNeededMessage))
+	}
+
+	if cfg.CSP == CSPNoInline && cfg.Theme == ThemeScript {
+		problems = append(problems, configProblem("Theme", themeCSPMessage))
+	}
+
+	if cfg.CSP == CSPNoInline && cfg.MobileNav == MobileDrawer {
+		problems = append(problems, configProblem("MobileNav", mobileNavCSPMessage))
+	}
+
+	return problems
+}
+
+// contentRegionProblems lists the problem of a Config ContentRegion that is not a bare element id.
+func contentRegionProblems(cfg Config) []string {
+	problems := make([]string, 0)
+
+	if strings.ContainsAny(cfg.ContentRegion, " \t\n\r#") {
+		problems = append(problems, configProblem("ContentRegion", contentRegionMessage))
+	}
+
+	return problems
+}
+
+// datastarRuntimeName returns the constant name of a Datastar-loading Runtimes.
+func datastarRuntimeName(r Runtimes) string {
+	if r == RuntimesDatastar {
+		return "RuntimesDatastar"
+	}
+
+	return "RuntimesBoth"
+}
+
+// unknownValueProblem renders the problem of an enum axis holding no defined constant.
+func unknownValueProblem(field string, value int8) string {
+	return configProblem(field, fmt.Sprintf(unknownValueFormat, value))
+}
+
+// configProblem renders one Config problem, attributed to the app.
+func configProblem(field, message string) string {
+	return attributed(attributionOwnerApp, problemLine("config", field, message))
+}
+
+// sectionProblems lists the problems of the recorded sections in record order.
+func (b *Builder) sectionProblems() []string {
+	problems := make([]string, 0)
+	seen := make(map[SectionID]bool)
+
+	for _, decl := range b.sections {
+		if decl.section.ID == "" {
+			problems = append(
+				problems,
+				attributed(decl.owner, problemLine(kindSection, emptySubject, missingIDMessage)),
+			)
+
+			continue
+		}
+
+		if seen[decl.section.ID] {
+			problems = append(
+				problems,
+				attributed(decl.owner, problemLine(kindSection, string(decl.section.ID), duplicateIDMessage)),
+			)
+
+			continue
+		}
+
+		seen[decl.section.ID] = true
+	}
+
+	return problems
+}
+
+// gateProblems lists the problems of the recorded gates in record order.
+func (b *Builder) gateProblems() []string {
+	problems := make([]string, 0)
+	seen := make(map[GateName]bool)
+
+	for _, decl := range b.gates {
+		if decl.name == "" {
+			problems = append(problems, attributed(decl.owner, problemLine(kindGate, emptySubject, missingNameMessage)))
+
+			continue
+		}
+
+		if seen[decl.name] {
+			problems = append(
+				problems,
+				attributed(decl.owner, problemLine(kindGate, string(decl.name), duplicateNameMessage)),
+			)
+
+			continue
+		}
+
+		if decl.gate == nil {
+			problems = append(
+				problems,
+				attributed(decl.owner, problemLine(kindGate, string(decl.name), nilGateMessage)),
+			)
+		}
+
+		seen[decl.name] = true
+	}
+
+	return problems
+}
+
+// slotProblems lists the problems of the recorded slot contributions in record order.
+func (b *Builder) slotProblems() []string {
+	problems := make([]string, 0)
+
+	for _, decl := range b.slots {
+		if !knownSlot(decl.slot) {
+			problems = append(
+				problems,
+				attributed(decl.owner, problemLine(kindSlot, string(decl.slot), unknownSlotMessage)),
+			)
+		}
+
+		if decl.contribution.Render == nil {
+			problems = append(
+				problems,
+				attributed(decl.owner, problemLine(kindSlot, string(decl.slot), nilRenderMessage)),
+			)
+		}
+
+		problems = append(problems, assetProblems(decl)...)
+	}
+
+	return problems
+}
+
+// assetProblems lists the assets of one slot contribution that have no URL.
+func assetProblems(decl slotDecl) []string {
+	problems := make([]string, 0)
+
+	for _, asset := range decl.contribution.Assets {
+		if asset.URL == "" {
+			problems = append(
+				problems,
+				attributed(decl.owner, problemLine(kindSlot, string(decl.slot), assetNoURLMessage)),
+			)
+		}
+	}
+
+	return problems
+}
+
+// knownSlot reports whether the id is one of the Slot constants of the shell.
+func knownSlot(id Slot) bool {
+	switch id {
+	case SlotHeaderStatus, SlotHeaderAction, SlotFooter, SlotTail:
+		return true
+	}
+
+	return false
+}
+
+# ---- validatepages.go ----
+package appshell
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/larsartmann/templ-components/icons"
+)
+
+const (
+	linkKind = "link"
+
+	unknownGateFormat      = "unknown gate %q"
+	unknownSectionFormat   = "unknown section %q"
+	unknownIconFormat      = "unknown icon %q"
+	patternProblemFormat   = "pattern %q: %s"
+	duplicatePatternFormat = "duplicate pattern %q (first declared by page %s)"
+
+	emptyPageHrefMessage   = "Page.Href returns an empty href"
+	pageHrefPathMessage    = `Page.Href must return a path starting with "/"`
+	listedNeedsHrefMessage = `a listed page needs an href: derive one from a "GET /path" pattern or set Page.Href`
+	emptyLinkHrefMessage   = "empty href"
+	emptyCarryParamMessage = "CarryParams contains an empty name"
+	alsoActiveFormat       = `AlsoActive %q must start with "/"`
+)
+
+// problemSubject is the subject of a problem line: the bare ID, or "" when the ID is empty.
+func problemSubject(id PageID) string {
+	if id == "" {
+		return emptySubject
+	}
+
+	return string(id)
+}
+
+// recordSets holds what the records established so far while the validation walks them.
+type recordSets struct {
+	known    map[PageID]bool
+	sections map[SectionID]bool
+	gates    map[GateName]bool
+}
+
+// newRecordSets collects the recorded sections and gates under their IDs.
+func (b *Builder) newRecordSets(known map[PageID]bool) recordSets {
+	sets := recordSets{known: known, sections: map[SectionID]bool{}, gates: map[GateName]bool{}}
+	for _, decl := range b.sections {
+		sets.sections[decl.section.ID] = true
+	}
+
+	for _, decl := range b.gates {
+		sets.gates[decl.name] = true
+	}
+
+	return sets
+}
+
+// pageProblems lists every problem of the recorded pages in record order, each
+// attributed to the owner that recorded the page. Requires and nav sections are
+// checked against the recorded gates and sections. Every ID it accepts or
+// reports is put into known, so a later page or link with the same ID is
+// reported too.
+func (b *Builder) pageProblems(known map[PageID]bool) []string {
+	sets := b.newRecordSets(known)
+	patterns := make(map[string]PageID)
+
+	problems := make([]string, 0, len(b.pages))
+	for _, decl := range b.pages {
+		problems = append(problems, onePageProblems(sets, patterns, decl)...)
+	}
+
+	return problems
+}
+
+// onePageProblems lists every problem of one page, attributed to the owner that recorded it.
+func onePageProblems(sets recordSets, patterns map[string]PageID, decl pageDecl) []string {
+	page := decl.page
+	pageID := problemSubject(page.ID)
+
+	var problems []string
+
+	add := func(message string) {
+		problems = append(problems, attributed(decl.owner, problemLine(pageContextKey, pageID, message)))
+	}
+
+	pageIdentityProblems(sets, page, add)
+	pageReferenceProblems(sets, page, add)
+	pagePatternProblems(patterns, page, add)
+	hrefPageProblems(decl, add)
+	pageNavEntryProblems(page, add)
+
+	sets.known[page.ID] = true
+
+	return problems
+}
+
+// pageIdentityProblems reports an empty ID, a duplicate ID and a nil render function.
+func pageIdentityProblems(sets recordSets, page Page, add func(string)) {
+	if page.ID == "" {
+		add(missingIDMessage)
+	} else if sets.known[page.ID] {
+		add(duplicateIDMessage)
+	}
+
+	if page.Render == nil {
+		add(nilRenderMessage)
+	}
+}
+
+// pageReferenceProblems reports an unknown gate, an unknown nav section and an unknown icon.
+func pageReferenceProblems(sets recordSets, page Page, add func(string)) {
+	if page.Requires != "" && !sets.gates[page.Requires] {
+		add(fmt.Sprintf(unknownGateFormat, page.Requires))
+	}
+
+	if page.Nav != nil && page.Nav.Section != "" && !sets.sections[page.Nav.Section] {
+		add(fmt.Sprintf(unknownSectionFormat, page.Nav.Section))
+	}
+
+	if page.Icon != "" && !icons.NameIsValid(page.Icon) {
+		add(fmt.Sprintf(unknownIconFormat, page.Icon))
+	}
+}
+
+// pagePatternProblems reports an unusable pattern and a duplicate pattern, and records the pattern.
+func pagePatternProblems(patterns map[string]PageID, page Page, add func(string)) {
+	for _, reason := range patternProblems(page.Pattern) {
+		add(fmt.Sprintf(patternProblemFormat, page.Pattern, reason))
+	}
+
+	if page.Pattern != "" {
+		if first, taken := patterns[page.Pattern]; taken {
+			add(fmt.Sprintf(duplicatePatternFormat, page.Pattern, first))
+		} else {
+			patterns[page.Pattern] = page.ID
+		}
+	}
+}
+
+// pageNavEntryProblems reports an unusable AlsoActive prefix and an empty CarryParams name.
+func pageNavEntryProblems(page Page, add func(string)) {
+	for _, prefix := range alsoActivePrefixes(page) {
+		if !strings.HasPrefix(prefix, pathSeparator) {
+			add(fmt.Sprintf(alsoActiveFormat, prefix))
+		}
+	}
+
+	for _, name := range page.CarryParams {
+		if name == "" {
+			add(emptyCarryParamMessage)
+		}
+	}
+}
+
+// alsoActivePrefixes returns the path prefixes that keep a listed page's row lit.
+func alsoActivePrefixes(page Page) []string {
+	if page.Nav == nil {
+		return nil
+	}
+
+	return page.Nav.AlsoActive
+}
+
+// hrefPageProblems reports a supplied href that is unusable, and a listed page
+// that has neither a supplied nor a derivable href. Page.Href is called once.
+func hrefPageProblems(decl pageDecl, add func(string)) {
+	page := decl.page
+	if page.Href != nil {
+		href := page.Href()
+		switch {
+		case href == "":
+			add(emptyPageHrefMessage)
+		case !strings.HasPrefix(href, pathSeparator):
+			add(pageHrefPathMessage)
+		}
+
+		return
+	}
+
+	if page.Nav != nil {
+		if _, ok := literalHref(page.Pattern); !ok {
+			add(listedNeedsHrefMessage)
+		}
+	}
+}
+
+// linkProblems lists every problem of the recorded links in record order, each
+// attributed to the contributor that recorded the link. Every link ID is put
+// into known, whether or not the link has problems.
+func (b *Builder) linkProblems(known map[PageID]bool) []string {
+	sets := b.newRecordSets(known)
+
+	var problems []string
+
+	for _, decl := range b.links {
+		link := decl.link
+		pageID := problemSubject(link.ID)
+		add := func(message string) {
+			problems = append(problems, attributed(decl.owner, problemLine(linkKind, pageID, message)))
+		}
+
+		if link.ID == "" {
+			add(missingIDMessage)
+		} else if sets.known[link.ID] {
+			add(duplicateIDMessage)
+		}
+
+		sets.known[link.ID] = true
+		if link.Href == "" {
+			add(emptyLinkHrefMessage)
+		}
+
+		if link.Requires != "" && !sets.gates[link.Requires] {
+			add(fmt.Sprintf(unknownGateFormat, link.Requires))
+		}
+
+		if link.Nav != nil && link.Nav.Section != "" && !sets.sections[link.Nav.Section] {
+			add(fmt.Sprintf(unknownSectionFormat, link.Nav.Section))
+		}
+
+		if link.Icon != "" && !icons.NameIsValid(link.Icon) {
+			add(fmt.Sprintf(unknownIconFormat, link.Icon))
+		}
+	}
+
+	return problems
+}
+
+# ---- views.templ ----
+package appshell
+
+import (
+	"github.com/larsartmann/templ-components/icons"
+	"github.com/larsartmann/templ-components/layout"
+)
+
+// headerBarRowClass lays out the bar's content; the library's header wrapper owns the chrome.
+const headerBarRowClass = "flex items-center gap-x-3 gap-y-2 px-4 py-3"
+
+// headerBarTitleClass marks the title block as the element allowed to shrink.
+const headerBarTitleClass = "min-w-0 flex-1"
+
+// headerBarIconClass sizes the page icon next to the title.
+const headerBarIconClass = "h-5 w-5 shrink-0 text-[var(--tc-sidebar-fg)]"
+
+// headerBarHeadingClass is the title line: icon plus a truncating h1.
+const headerBarHeadingClass = "flex items-center gap-x-2"
+
+// headerBarTitleTextClass truncates a long title to one line.
+const headerBarTitleTextClass = "truncate text-base font-semibold text-[var(--tc-sidebar-fg)]"
+
+// headerBarDescriptionClass is the optional second line under the title.
+const headerBarDescriptionClass = "mt-0.5 truncate text-sm text-[var(--tc-sidebar-muted)]"
+
+// headerBarToolsClass holds the pills, the theme toggle and the actions.
+const headerBarToolsClass = "ms-auto flex flex-wrap items-center gap-x-3"
+
+// lockedCardSectionClass centers the card in the content region.
+const lockedCardSectionClass = "flex min-h-48 items-center justify-center p-6"
+
+// lockedCardCardClass is the card's own classes.
+const lockedCardCardClass = "w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-center " +
+	"dark:border-gray-800 dark:bg-gray-900"
+
+// lockedCardIconClass sizes and colors the lock icon.
+const lockedCardIconClass = "mx-auto h-8 w-8 text-gray-400 dark:text-gray-500"
+
+// lockedCardHeadingClass is the locked page's heading.
+const lockedCardHeadingClass = "mt-3 text-lg font-semibold text-gray-900 dark:text-gray-100"
+
+// lockedCardBodyClass is the locked page's explanation.
+const lockedCardBodyClass = "mt-2 text-sm text-gray-500 dark:text-gray-400"
+
+// lockedCardLabel is the section's accessible name.
+const lockedCardLabel = "Locked page"
+
+// lockedCardHeading is the locked card's heading.
+const lockedCardHeading = "This page is locked"
+
+// lockedCardBody is CV's wording for a locked page, without its app-specific nouns.
+const lockedCardBody = "This page is locked and its content is withheld until you sign in. " +
+	"Sign in, then reload this page."
+
+// errorViewClass is the error view's own classes; it sits inside the content region.
+const errorViewClass = "rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 " +
+	"dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+
+	// optional renders the component when it is set; a nil component renders nothing.
+
+templ optional(component templ.Component) {
+	if component != nil {
+		@component
+	}
+}
+
+// headerBarProps are the props of the built-in page header bar.
+type headerBarProps struct {
+	Page        PageMeta
+	Nonce       string
+	Status      []templ.Component
+	Action      []templ.Component
+	ThemeToggle bool
+	Trigger     templ.Component
+}
+
+// headerBar is the built-in page header bar: trigger, title block, pills, theme toggle, actions.
+templ headerBar(p headerBarProps) {
+	<div class={ headerBarRowClass }>
+		if p.Trigger != nil {
+			@p.Trigger
+		}
+		<div class={ headerBarTitleClass }>
+			<div class={ headerBarHeadingClass }>
+				if p.Page.Icon != "" {
+					@icons.Icon(p.Page.Icon, headerBarIconClass)
+				}
+				<h1 class={ headerBarTitleTextClass }>{ p.Page.Title }</h1>
+			</div>
+			if p.Page.Description != "" {
+				<p class={ headerBarDescriptionClass }>{ p.Page.Description }</p>
+			}
+		</div>
+		<div class={ headerBarToolsClass }>
+			for _, status := range p.Status {
+				@optional(status)
+			}
+			if p.ThemeToggle {
+				@layout.ThemeToggle("", p.Nonce)
+			}
+			for _, action := range p.Action {
+				@optional(action)
+			}
+		</div>
+	</div>
+}
+
+// lockedCard is the built-in view for a page whose gate answered AccessLock.
+templ lockedCard() {
+	<section role="status" aria-label={ lockedCardLabel } class={ lockedCardSectionClass }>
+		<div class={ lockedCardCardClass }>
+			@icons.Icon(icons.Lock, lockedCardIconClass)
+			<h2 class={ lockedCardHeadingClass }>{ lockedCardHeading }</h2>
+			<p class={ lockedCardBodyClass }>{ lockedCardBody }</p>
+		</div>
+	</section>
+}
+
+// errorViewProps are the props of the built-in error view.
+type errorViewProps struct {
+	Status  int
+	Message string
+}
+
+// errorView is the built-in error view: the status and the message as plain text.
+templ errorView(p errorViewProps) {
+	<div role="alert" class={ errorViewClass }>
+		{ p.Status } { p.Message }
+	</div>
+}
