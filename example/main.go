@@ -46,8 +46,11 @@ func main() {
 	// registered through svc.HandleFunc, plus the framework's own, is listed
 	// as JSON or as an HTML table for browsers.
 	cfg.Endpoints = &appkit.EndpointsConfig{
-		BasicAuthUser: "ops",
-		BasicAuthPass: os.Getenv("ENDPOINTS_PASS"),
+		Path:                 "GET /endpoints",
+		Guard:                nil, // the built-in Basic Auth protects the listing
+		BasicAuthUser:        "ops",
+		BasicAuthPass:        os.Getenv("ENDPOINTS_PASS"),
+		AllowUnauthenticated: false,
 	}
 
 	err := run(cfg)
