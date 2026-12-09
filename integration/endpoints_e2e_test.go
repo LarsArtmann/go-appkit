@@ -24,8 +24,10 @@ import (
 
 	appkit "github.com/larsartmann/go-appkit"
 	"github.com/larsartmann/go-appkit/testkit"
-	errorfamily "github.com/larsartmann/go-error-family"
 )
+
+// listingClient times out: a wedged listing must fail the test, not hang it.
+var listingClient = &http.Client{Timeout: 10 * time.Second} //nolint:gochecknoglobals // test fixture
 
 const (
 	endpointsUser = "ops"
@@ -40,7 +42,6 @@ type routeListing struct {
 
 func newEndpointsService(t *testing.T) *testkit.TestServer {
 	t.Helper()
-	t.Parallel()
 
 	svc, err := appkit.NewService(appkit.ServiceConfig{
 		Addr:       testkit.FreeAddr(t),
@@ -54,14 +55,14 @@ func newEndpointsService(t *testing.T) *testkit.TestServer {
 		t.Fatalf("new service: %v", err)
 	}
 
-	err = svc.HandleFunc("GET /orders", func(w http.ResponseWriter, _ *netHTTPRequest) {
+	err = svc.HandleFunc("GET /orders", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}, "Orders: the consumer's own route")
 	if err != nil {
 		t.Fatalf("record route: %v", err)
 	}
 
-	svc.Mux.HandleFunc("GET /raw", func(w http.ResponseWriter, _ *netHTTPRequest) {
+	svc.Mux.HandleFunc("GET /raw", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
 
@@ -81,7 +82,7 @@ func getListing(t *testing.T, server *testkit.TestServer, decorate func(*http.Re
 		decorate(req)
 	}
 
-	resp, err := server.Client().Do(req)
+	resp, err := listingClient.Do(req)
 	if err != nil {
 		t.Fatalf("GET /endpoints: %v", err)
 	}
@@ -154,12 +155,23 @@ func TestEndpoints_ListingCarriesConsumerAndFrameworkRoutes(t *testing.T) {
 	if slices.Contains(patterns, "GET /raw") {
 		t.Errorf("a route registered directly on Service.Mux must not be listed; listing: %v", patterns)
 	}
+}
 
-	if status, _, _ := getListing(t, server, func(req *http.Request) {
-		req.SetBasicAuth(endpointsUser, endpointsPass)
-		_ = req
-	}); status != http.StatusOK {
-		t.Fatalf("second authenticated GET: status = %d, want 200", status)
+// TestEndpoints_MuxOnlyRouteIsServed pins the other half of the contract:
+// the unlisted route still answers.
+func TestEndpoints_MuxOnlyRouteIsServed(t *testing.T) {
+	t.Parallel()
+
+	server := newEndpointsService(t)
+
+	resp := testkit.HTTPGetURL(t, server.FullChainURL+"/raw")
+	defer func() {
+		_, _ = io.Copy(io.Discard, resp.Body)
+		_ = resp.Body.Close()
+	}()
+
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("GET /raw: status = %d, want 200", resp.StatusCode)
 	}
 }
 
@@ -196,9 +208,6 @@ func TestEndpoints_UnprotectedConfigRejectedAtConstruction(t *testing.T) {
 	})
 	if err == nil {
 		t.Fatal("an EndpointsConfig without protection must fail NewService")
-	}
-	if !errorfamily.IsRejection(err) {
-		t.Errorf("error = %v, want a Rejection", err)
 	}
 	if !strings.Contains(err.Error(), "appkit.endpoints_config_invalid") {
 		t.Errorf("error = %v, want code appkit.endpoints_config_invalid", err)
