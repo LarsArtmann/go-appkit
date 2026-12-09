@@ -39,13 +39,12 @@ A preset service gets a UI today only by leaving the preset. The appshell recipe
 | `APPKIT_UI`         | tri-bool | `on`, `off`                  | **off** (no page joins unasked)           | Rejection at boot |
 
 The first four rows are the frozen four, copied (preset note `:46-49`). The fifth is the new leg.
-
-Rules, each the parent's rule (preset note `:51-61`) applied to the new row:
+The parent's rules (preset note `:51-61`) apply to it unchanged:
 
 1. **Explicit code wins over env, both directions.** `Config.UI *UIConfig`: nil means `APPKIT_UI`
-   decides; non-nil means `UIConfig.Enabled` decides and the env var is ignored. That is the realtime
-   leg line for line: `triBool(envRealtime, false)`, then the code override (`preset/env.go:82-88`).
-2. **Absent is off.** The resolver line is `triBool(envUI, false)`. The const joins the frozen block
+   decides; non-nil means `UIConfig.Enabled` decides and the env var is ignored, the realtime leg's
+   line for line (`preset/env.go:82-88`).
+2. **Absent is off.** The resolver line is `triBool(envUI, false)`; the const joins the frozen block
    (`preset/env.go:10-16`).
 3. **Invalid is the shared Rejection.** `triBool` answers `preset.env_invalid` with
    `invalid APPKIT_UI="banana": want on|off` (`preset/env.go:21-37`) before any listener binds
@@ -56,49 +55,32 @@ Rules, each the parent's rule (preset note `:51-61`) applied to the new row:
 // UIConfig controls the UI leg. Enabled plus the zero value composes appshell's
 // defaults; each pointer field is an override, and nil means the leg's default.
 type UIConfig struct {
-	Enabled bool
-
-	// Contributors are the consumer's pages, links, sections, gates and slot
-	// contributions. New runs each through builder.Contribute, in slice order.
-	// None, with the leg on, is a Rejection at New (section 4).
-	Contributors []appshell.Contributor
-
-	// Title is the document-title suffix. Brand is the text at the top of the
-	// sidebar. Empty leaves appshell's own behavior for each.
-	Title string
-	Brand string
-
-	// Shell, when set, is the appshell.Config the leg starts from: the policy
-	// axes and the hooks. Nil starts from the zero Config.
-	Shell *appshell.Config
-
-	// NoCSRF removes the guard from the chain. CSRF, when set, is the guard's
-	// httputil.CSRFConfig; nil is {Secure: true}.
-	NoCSRF bool
-	CSRF   *httputil.CSRFConfig
+	Enabled      bool                 // code wins over APPKIT_UI
+	Contributors []appshell.Contributor // the consumer's records; run through builder.Contribute in order
+	Title        string               // document-title suffix; empty leaves appshell's behavior
+	Brand        string               // text at the top of the sidebar; empty leaves none
+	Shell        *appshell.Config     // the axes and hooks to start from; nil is the zero Config
+	NoCSRF       bool                 // removes the guard from the chain
+	CSRF         *httputil.CSRFConfig // the guard's config; nil is {Secure: true}
 }
 ```
 
 Field decisions:
 
-- **A slice of `appshell.Contributor`, not a callback on the builder.** Attribution decides it:
-  `Contribute` records under `contributor.Name()` (`appshell/builder.go:98-116`), so a bad pattern
-  reads `billing: pattern: ...` in the one `Build` error, while a callback's records read `app`, the
-  owner appkit's own records get (`appshell/builder.go:54-55`). The type also exists and is the
-  cross-repo contract (appshell design note `:125`), and a slice is data: built conditionally,
+- **A slice of `appshell.Contributor`, not a callback on the builder.** `Contribute` records under
+  `contributor.Name()` (`appshell/builder.go:98-116`), so a bad pattern reads `billing: pattern: ...`
+  in the one `Build` error; a callback's records read `app`, like appkit's own (`:54-55`). The type
+  is the cross-repo contract (appshell design note `:125`), and a slice is data: built conditionally,
   tested alone, ordered by position.
-- **Title and Brand as text.** `appshell.Config.Title` is a string and `Brand` a `templ.Component`
-  (`appshell/config.go:11`, `:19`), so the leg wraps the text. Empty means appshell's behavior: the
-  page title alone (`appshell/README.md:112`) and no brand. The leg invents no name for a service.
-- **Shell as one pointer.** One field carries every axis and hook a consumer may want (runtimes,
-  theme, `HeadExtra`, `PageProps`, the navigation policy; `appshell/config.go:10-41`); nil is
-  appshell's zero-value defaults (`appshell/README.md:173`), which are the template's
-  (`RuntimesNone`, plan `:421`). The leg writes `Nonce` and `CSRFHeaders` last, whatever `Shell`
-  holds, because both are wired to the chain.
+- **Title and Brand as text.** `appshell.Config.Brand` is a `templ.Component` (`appshell/config.go:19`),
+  so the leg wraps the text. Empty leaves appshell's behavior: the page title alone
+  (`appshell/README.md:112`) and no brand. The leg invents no name for a service.
+- **Shell as one pointer.** One field carries every axis and hook a consumer may want
+  (`appshell/config.go:10-41`); nil is appshell's zero-value defaults (`appshell/README.md:173`), the
+  template's too (`RuntimesNone`, plan `:421`). The leg writes `Nonce` and `CSRFHeaders` last.
 - **CSRF and NoCSRF.** The default is the recipe's `httputil.CSRFConfig{Secure: true}`
-  (`appshell/README.md:489`). `CSRF` exists for a host that serves plain HTTP: whether a browser
-  stores a Secure cookie there is browser behavior, not read here. `NoCSRF` exists for a service
-  whose mutations come from non-browser senders (section 4).
+  (`appshell/README.md:489`). `CSRF` serves a plain-HTTP host (whether a browser stores a Secure
+  cookie there is browser behavior, not read here); `NoCSRF` serves the webhook case of section 4.
 
 ## 3. What one call composes
 
@@ -108,8 +90,7 @@ flowchart TD
   B -->|off| Z["the spine only, as today"]
   B -->|on| C["the guard chain, appended after the security profile"]
   C --> D["appkit.NewService, health probe and dashboard, error pages, realtime"]
-  D --> E["appshell.New: Title, Brand, Shell, then the leg's own hooks"]
-  E --> F["builder.Contribute: appkit's contributors"]
+  D --> F["builder.Contribute: appkit's contributors"]
   F --> G["builder.Contribute: the consumer's contributors, in slice order"]
   G --> H{"Build: one Rejection, every problem with its owner"}
   H -->|problems| X["New fails, the otel provider is flushed"]
@@ -121,7 +102,7 @@ flowchart TD
 ### 3.1 Boot, in order
 
 1. `resolveLegs` settles `legs.ui` (section 2).
-2. Before `appkit.NewService` reads the config (`service.go:93`), and only when the leg is on, `New`
+2. Only when the leg is on, and before `appkit.NewService` reads the config (`service.go:93`), `New`
    appends the guard chain to `svcConfig.ExtraMiddlewares` after `applySecurity` wrote the profile's
    slice (`preset/preset.go:100-104`, `:239-248`).
 3. The spine mounts as today (`preset/preset.go:106-133`).
@@ -137,49 +118,45 @@ flowchart TD
 | endpoints | the routes page at `GET /routes` (below) | `Config.Endpoints` non-nil |
 | version | a pill in `SlotFooter` with `Config.Version` | `Config.Version` set, like `GET /version` (`routes.go:122-128`) |
 
-Sources: `Mounted.Probe()` (`health/mount.go:290`), the three statuses (go-health v0.11.0
-`types.go:13-28`) and the cached roll-up (its `accessors.go:70-76`). A slot renders in a frame only
+`Mounted.Probe()` is `health/mount.go:290`; the statuses are go-health v0.11.0 `types.go:13-28` and
+the cached roll-up its `accessors.go:70-76`. A slot renders in a frame only
 (`appshell/README.md:140-141`), so the pill shows the verdict of the last document served; the
 dashboard stays the live view.
 
-appkit's contributors run before the consumer's, so a reserved pattern is the consumer's error to
-read, and their rows sit in a closing section, so the consumer's pages come first in every
-navigation surface (`appshell/README.md:109-110`).
+appkit's contributors run first, so a reserved pattern is the consumer's error to read, and their
+rows sit in a closing section, so the consumer's pages come first in every navigation surface
+(`appshell/README.md:109-110`).
 
 The routes page is a table of `svc.Routes.Routes()` (`service.go:47`; httputil/endpoints v0.2.0
 `endpoints.go:245`). It never widens who reads the route table, which the listing protects by
-construction (`endpoints.go:32-38`, `:70-84`). So the page takes the protection it is handed and
-none it would have to copy: with `EndpointsConfig.Guard` the leg applies that middleware to the
-page; with `AllowUnauthenticated` the page is public, as the listing is; with Basic Auth the sidebar
-carries a `Link` to the listing instead of a page (`appshell/README.md:104`), because the challenge
-is the listing's to send (`endpoints.go:93-104`) and core's comparison is unexported
-(`metrics.go:254-273`).
+construction (`endpoints.go:32-38`, `:70-84`), so it takes the protection it is handed and none it
+would have to copy: with `EndpointsConfig.Guard` the leg applies that middleware to the page; with
+`AllowUnauthenticated` the page is public, as the listing is; with Basic Auth the sidebar carries a
+`Link` to the listing instead of a page (`appshell/README.md:104`), because the challenge is the
+listing's to send (`endpoints.go:93-104`) and core's comparison is unexported (`metrics.go:254-273`).
 
 ### 3.3 The request path
 
 Core builds one chain, outer to inner (`service.go:93-101`, `middleware.go:54-61`): the otel
-middleware when that leg is on (`preset/preset.go:96-98`); ServerTiming, Recovery, RequestID,
-Logging, Timeout and the basic security headers (`middleware.go:29-47`); the profile's
-`SecurityHeaders`, `BodyLimit` and, under strict, `OriginCheck` (`preset/security.go:39-50`); then
-the UI leg's chain; then the mux and the page.
+middleware when that leg is on (`preset/preset.go:96-98`); ServerTiming, Recovery, RequestID, Logging,
+Timeout and the basic security headers (`middleware.go:29-47`); the profile's `SecurityHeaders`,
+`BodyLimit` and, under strict, `OriginCheck` (`preset/security.go:39-50`); then the UI leg's chain;
+then the mux and the page.
 
 The leg's chain is two middlewares, in this order:
 
 1. **Nonce and policy**, the recipe's `nonceAndCSP` (`appshell/README.md:452-468`):
    `security.GenerateNonce` (`security/csp_nonce.go:18-27`), the policy `security.BuildCSP` builds
-   for `security.Production` and the nonce (`security/csp.go:75`), the header, and
-   `security.WithNonce` (`security/csp_nonce.go:33-35`). The shell's `Nonce` hook is the recipe's
-   bridge, `security.NonceFromContext(r.Context())` (`appshell/README.md:508`;
-   `security/csp_nonce.go:40-44`).
-2. **CSRF**, `security.CSRF(cfg, slog.Default())` (`security/csrf.go:25-39`; the recipe's value at
-   `appshell/README.md:489`), with `CSRFHeaders` the recipe's JSON (`appshell/README.md:492-501`).
-   A refused mutation then still answers under the service's policy and headers.
+   for `security.Production` and the nonce (`security/csp.go:75`), the header, `security.WithNonce`
+   (`security/csp_nonce.go:33-35`). The shell's `Nonce` hook is the recipe's bridge,
+   `security.NonceFromContext(r.Context())` (`appshell/README.md:508`; `security/csp_nonce.go:40-44`).
+2. **CSRF**: `security.CSRF(cfg, slog.Default())` (`security/csrf.go:25-39`; the recipe's value at
+   `appshell/README.md:489`) and the recipe's `CSRFHeaders` JSON (`:492-501`).
 
-| Security leg, resolved | Nonce and policy header                     | CSRF guard | `appshell.Config.CSP` and `Nonce`                                                                                 |
-| ---------------------- | ------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------- |
-| `none` (absent)        | none: no nonce is minted, no policy is sent | on         | `CSPNonce`, the zero value (`appshell/config.go:102-105`); `Nonce` returns `""`, so no nonce attribute is emitted (`:23`) |
-| `standard`             | on                                          | on         | same                                                                                                              |
-| `strict`               | on, inside `OriginCheck`                    | on         | same; `Origins` stays required (`preset/security.go:32-37`)                                                       |
+| Resolved security leg | Nonce and policy header                     | CSRF guard | The shell                                                                                                          |
+| --------------------- | ------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| `none` (absent)       | none: no nonce is minted, no policy is sent | on         | `CSPNonce`, the zero value (`appshell/config.go:102-105`); `Nonce` returns `""`, so no nonce attribute is emitted (`:23`) |
+| `standard`, `strict`  | on; under strict inside `OriginCheck`       | on         | same; `Origins` stays required (`preset/security.go:32-37`)                                                        |
 
 The rule: the policy header is a security posture, so it follows the security leg and never joins
 on the UI leg's own (security never silently joins a stack, preset note `:49`, `:147-148`). The CSRF
@@ -237,16 +214,11 @@ ADR-0045 rejects a prebuilt stylesheet (`:250-252`).
 
 Non-goals, one reason each:
 
-- **No second listener.** Core serves one `Addr` or one `Listener` (`config.go:175-187`); the UI
-  shares the service's mux and chain (plan `:84`, F20).
-- **No auth leg.** Gates exist (`appshell/README.md:117-129`), but who the user is waits for the
-  auth-bridge owner gate (`TODO_LIST.md:171`). appkit's three contributors stay public, as the
-  dashboard is.
+- **No second listener.** Core serves one `Addr` or one `Listener` (`config.go:175-187`); the UI shares the service's mux and chain (plan `:84`, F20).
+- **No auth leg.** Gates exist (`appshell/README.md:117-129`), but who the user is waits for the auth-bridge owner gate (`TODO_LIST.md:171`); appkit's three contributors stay public, as the dashboard is.
 - **No stylesheet, runtime file or favicon of the leg's own.** Section 3.4.
-- **No new symbol in appshell, core or security.** appshell's exported set is frozen to its design
-  note (`appshell/exported_test.go:89-120`); decision D1 (plan `:133`).
-- **No `*appshell.Shell` handed out.** The framed-handler way (`appshell/README.md:68`) stays a
-  direct appshell use until a consumer asks.
+- **No new symbol in appshell, core or security.** appshell's exported set is frozen to its design note (`appshell/exported_test.go:89-120`); decision D1 (plan `:133`).
+- **No `*appshell.Shell` handed out.** The framed-handler way (`appshell/README.md:68`) stays a direct appshell use until a consumer asks.
 - **No wrap around `Run`.** The consumer still registers the rest and blocks (preset note `:148-149`).
 
 ## 5. Test plan
@@ -315,8 +287,10 @@ default, and the two reserved patterns. Each is a guess the dogfood can correct.
 
 ### Self-review against the preset's recorded defects
 
-| Defect | What this note does about it |
-| --- | --- |
-| A resolved value that never reached the composer: `APPKIT_SECURITY=strict` booted the standard profile (`preset/CHANGELOG.md:51-61`). | `legs.ui` gates the mount, and the nonce and policy read the resolved profile, as `applySecurity` does (`preset/preset.go:233-235`). |
-| A mount riding another module's default routes panicked at boot (`preset/CHANGELOG.md:42-50`). | The leg registers only through `shell.Mount(svc)`, whose refusals are Rejections (`appshell/mount.go:56-68`), and the on-row of the matrix runs with and without the dashboard. |
-| A lifecycle action in the wrong hook bucket (`preset/CHANGELOG.md:69-93`). | The leg adds no hook. |
+- A resolved value that never reached the composer (`APPKIT_SECURITY=strict` booted the standard
+  profile, `preset/CHANGELOG.md:51-61`): `legs.ui` gates the mount, and the nonce and policy read the
+  resolved profile, as `applySecurity` does (`preset/preset.go:233-235`).
+- A mount riding another module's default routes panicked at boot (`preset/CHANGELOG.md:42-50`): the
+  leg registers only through `shell.Mount(svc)`, whose refusals are Rejections
+  (`appshell/mount.go:56-68`), and the on-row of the matrix runs with and without the dashboard.
+- A lifecycle action in the wrong hook bucket (`preset/CHANGELOG.md:69-93`): the leg adds no hook.
