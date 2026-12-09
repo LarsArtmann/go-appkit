@@ -66,6 +66,21 @@ type resolvedLegs struct {
 	hasSecurity bool
 }
 
+// uiLeg resolves the UI leg like every on/off leg: the switch decides and an
+// invalid value rejects, then explicit code wins over it.
+func uiLeg(cfg Config) (bool, error) {
+	on, err := triBool(envUI, false)
+	if err != nil {
+		return false, err
+	}
+
+	if cfg.UI != nil {
+		on = cfg.UI.Enabled
+	}
+
+	return on, nil
+}
+
 // resolveLegs applies the grammar: nil leg field -> the env switch decides;
 // non-nil leg field -> the leg's Enabled field decides and the env var is
 // ignored for that leg.
@@ -89,12 +104,8 @@ func resolveLegs(cfg Config) (resolvedLegs, error) {
 		legs.realtime = cfg.Realtime.Enabled
 	}
 
-	if legs.ui, err = triBool(envUI, false); err != nil {
+	if legs.ui, err = uiLeg(cfg); err != nil {
 		return legs, err
-	}
-
-	if cfg.UI != nil {
-		legs.ui = cfg.UI.Enabled
 	}
 
 	if legs.errorPages, err = triBool(envErrorPages, true); err != nil {
