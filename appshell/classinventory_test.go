@@ -88,7 +88,8 @@ func classInventoryInputs(entries []os.DirEntry) ([]string, error) {
 	templates := 0
 	for _, entry := range entries {
 		name := entry.Name()
-		template, source := strings.HasSuffix(name, classInventoryTemplSuffix), strings.HasSuffix(name, classInventoryGoSuffix)
+		template := strings.HasSuffix(name, classInventoryTemplSuffix)
+		source := strings.HasSuffix(name, classInventoryGoSuffix)
 		skipped := entry.IsDir() ||
 			strings.HasSuffix(name, classInventoryTestSuffix) ||
 			strings.HasSuffix(name, classInventoryGeneratedSuffix)
