@@ -65,7 +65,9 @@ first) and on a stale file whatever the generator prints, where the present leg 
 the output (`scripts/verify.sh:56-60`). Not claimed: that `tc css check`
 fails nextd's entry as it stands. It was not run, and `isLibraryDirectory` accepts any directory whose
 `go.mod` names the library (templ-components v1.28.0 `cmd/tc/css.go:969-985`), so the module-cache line may
-pass where the path exists; `README:330-332` says the check "passes two layouts and nothing else". The first
+pass where the path exists; `README:330-332` says the check "passes two layouts and nothing else"
+(a correction of that sentence was written into the go-appkit working tree on 2026-12-09 at 16:10,
+so it names the checkout case by the time this is read). The first
 row stands on the layout and the missing gate, not on a failing check.
 
 ## Ask
