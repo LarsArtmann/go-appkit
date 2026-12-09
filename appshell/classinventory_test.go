@@ -2,6 +2,7 @@ package appshell
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"slices"
 	"strings"
@@ -43,23 +44,12 @@ func TestClassInventoryFreshness(t *testing.T) {
 		t.Fatalf("read %s: %v", classInventoryDir, err)
 	}
 
-	names := make([]string, 0, len(entries))
-	for _, entry := range entries {
-		if entry.IsDir() || !classInventorySource(entry.Name()) {
-			continue
-		}
-
-		names = append(names, entry.Name())
+	names, err := classInventoryInputs(entries)
+	if err != nil {
+		t.Fatalf("%s would be empty: %v", classInventoryFile, err)
 	}
 
 	slices.Sort(names)
-	if !slices.ContainsFunc(names, classInventoryTemplate) {
-		t.Fatalf(
-			"%s would be empty: the package directory yields no %s file",
-			classInventoryFile,
-			classInventoryTemplSuffix,
-		)
-	}
 
 	got := classInventoryBuild(t, names)
 	if *goldenUpdate {
@@ -93,16 +83,30 @@ func TestClassInventoryFreshness(t *testing.T) {
 	}
 }
 
-func classInventorySource(name string) bool {
-	if strings.HasSuffix(name, classInventoryTestSuffix) || strings.HasSuffix(name, classInventoryGeneratedSuffix) {
-		return false
+func classInventoryInputs(entries []os.DirEntry) ([]string, error) {
+	names := make([]string, 0, len(entries))
+	templates := 0
+	for _, entry := range entries {
+		name := entry.Name()
+		template, source := strings.HasSuffix(name, classInventoryTemplSuffix), strings.HasSuffix(name, classInventoryGoSuffix)
+		skipped := entry.IsDir() ||
+			strings.HasSuffix(name, classInventoryTestSuffix) ||
+			strings.HasSuffix(name, classInventoryGeneratedSuffix)
+		switch {
+		case skipped || (!template && !source):
+			continue
+		case template:
+			templates++
+		}
+
+		names = append(names, name)
 	}
 
-	return classInventoryTemplate(name) || strings.HasSuffix(name, classInventoryGoSuffix)
-}
+	if templates == 0 {
+		return nil, fmt.Errorf("the package directory yields no %s file", classInventoryTemplSuffix)
+	}
 
-func classInventoryTemplate(name string) bool {
-	return strings.HasSuffix(name, classInventoryTemplSuffix)
+	return names, nil
 }
 
 func classInventoryBuild(t *testing.T, names []string) []byte {
