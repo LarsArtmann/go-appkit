@@ -103,10 +103,6 @@ func New(cfg Config) (*appkit.Service, error) {
 		}
 	}
 
-	if legs.ui {
-		svcConfig.ExtraMiddlewares = append(slices.Clone(svcConfig.ExtraMiddlewares), uiGuardChain(&cfg, legs.security)...)
-	}
-
 	systemd.Install(&svcConfig)
 	appkit.RegisterClassifications()
 
@@ -132,12 +128,6 @@ func New(cfg Config) (*appkit.Service, error) {
 	if legs.realtime {
 		hub, err = mountRealtime(svc, &cfg)
 		if err != nil {
-			return nil, bootFail(provider, err)
-		}
-	}
-
-	if legs.ui {
-		if err := mountUI(svc, &cfg); err != nil {
 			return nil, bootFail(provider, err)
 		}
 	}
