@@ -49,6 +49,8 @@ func serve() error {
 With the default policies the document loads no runtime script, navigation is plain MPA links, and a request is a partial
 only when the htmx or Datastar runtime header is present.
 
+The page is unstyled until the stylesheet of [Stylesheets](#stylesheets) is served at `/app.css`.
+
 ## Install
 
 The module path is `github.com/larsartmann/go-appkit/appshell`, released as `v0.1.0`:
@@ -184,14 +186,14 @@ A seventh enum, `Config.NavSurfaces.DrawerTrigger` (`DrawerTriggerAboveHeader`, 
 
 `Build` refuses these combinations:
 
-| Condition                                                                                            | Fix                                               |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| An enum axis holds a value no constant defines                                                       | use a listed constant                             |
-| `RuntimesDatastar` or `RuntimesBoth` with an empty `Config.DatastarSrc`                              | serve `datastar.js` from the app and pass its URL |
-| `CSPNoInline` with the embedded htmx (empty `Config.HTMXSrc` under `RuntimesHTMX` or `RuntimesBoth`) | serve htmx from the app and pass its URL          |
-| `CSPNoInline` with `ThemeScript`                                                                     | `ThemeCookie` or `ThemePreload`                   |
-| `CSPNoInline` with `MobileDrawer`                                                                    | `MobileRail` or `MobileStrip`                     |
-| `Config.ContentRegion` contains whitespace or `#`                                                    | a bare element id (default `appshell-content`)    |
+| Condition                                                                                            | Fix                                                                                              |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| An enum axis holds a value no constant defines                                                       | use a listed constant                                                                            |
+| `RuntimesDatastar` or `RuntimesBoth` with an empty `Config.DatastarSrc`                              | serve `datastar.js` from the app and pass its URL; see [Runtime and assets](#runtime-and-assets) |
+| `CSPNoInline` with the embedded htmx (empty `Config.HTMXSrc` under `RuntimesHTMX` or `RuntimesBoth`) | serve htmx from the app and pass its URL; see [Runtime and assets](#runtime-and-assets)          |
+| `CSPNoInline` with `ThemeScript`                                                                     | `ThemeCookie` or `ThemePreload`                                                                  |
+| `CSPNoInline` with `MobileDrawer`                                                                    | `MobileRail` or `MobileStrip`                                                                    |
+| `Config.ContentRegion` contains whitespace or `#`                                                    | a bare element id (default `appshell-content`)                                                   |
 
 No value ever makes the shell emit a CDN script: an empty `Config.HTMXSrc` means the htmx embedded in
 templ-components, and a Datastar URL comes only from the app.
@@ -233,6 +235,339 @@ renders the status and the message in the frame, or in the region for a partial.
 handler with the page's `PageMeta`, and the writer it hands down carries the final status, so a middleware sees it.
 `appshell.route_rejected` is the code of the `Rejection` that `Shell.Mount` returns for a pattern the router refuses;
 routes registered before it stay.
+
+## Stylesheets
+
+The shell renders markup styled with Tailwind utility classes: the classes of templ-components and
+the ones its own five templates use. It delivers no CSS at all. Nothing styles the page until your
+own Tailwind build scans those templates or their class inventory. Your app then serves the compiled
+file at the path the frame links: `/app.css`, unless your `Config.PageProps` hook sets the library's
+`CSSPath` field to another one. How you serve the file is in [Runtime and assets](#runtime-and-assets).
+
+templ-components owns the delivery, and appshell adds one line to each of its two layouts.
+[ADR-0050](https://github.com/LarsArtmann/templ-components/blob/master/docs/adr/0050-css-delivery-sync-and-verification.md)
+makes the vendored layout the default, the synced layout the fallback and `tc css check` the gate
+for both. [ADR-0045](https://github.com/LarsArtmann/templ-components/blob/master/docs/adr/0045-css-class-delivery.md)
+rejects compiled whole-library CSS: there is no prebuilt stylesheet to import. Each layout is three
+lines in one Tailwind entry: two from templ-components, one from appshell.
+
+The blocks below place the entry at `css/app.css`, one directory below the `go.mod` that requires
+appshell, as the [`tc` documentation](https://github.com/LarsArtmann/templ-components/blob/master/docs/cli.md)
+does. Every `@source` and `@import` path is relative to that file, never to the directory you run a
+command in. Run every command below inside the module that requires appshell.
+
+### Vendored layout (the default)
+
+Run `go mod vendor` before Tailwind, then write the entry (the first two `@source` lines are yours):
+
+```css
+@import "tailwindcss" source(none);
+@source "../internal/**/*.templ";
+@source "../internal/**/*.go";
+/* templ-components: the two lines ADR-0050 states. */
+@source "../vendor/github.com/larsartmann/templ-components";
+@import "../vendor/github.com/larsartmann/templ-components/layout/styles/templ-components.css";
+/* appshell: this one line is what the module adds. */
+@source "../vendor/github.com/larsartmann/go-appkit/appshell";
+/* Class-based dark mode: the default theme toggle switches .dark on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+```
+
+That one `@source` line is enough, because `go mod vendor` carries the module's `.templ` files and
+its class inventory file into that directory (the inventory from appshell v0.1.1 on). Nothing is
+copied and nothing is generated, so nothing can drift: `go get -u` and `go mod vendor` move markup
+and CSS together. Run `go mod vendor` again after every bump: a stale tree ships the previous version.
+
+### Synced layout (the fallback)
+
+The fallback serves a build that compiles CSS where no vendor tree exists: a CSS-only sandbox with
+no Go toolchain and no module cache. `tc init` scaffolds the entry `app.css` with the five library
+files. The sync writes them at the version your `go.mod` pins, each with a first-line stamp, and
+prints the lines the entry still needs. `go get` updates the Go code only, so re-run the sync after
+every library bump. The entry then takes these three lines instead of the three above:
+
+```bash
+GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css sync
+```
+
+A sync that carries the companion inventories prints a `tc: wrote` line for
+`appshell-classes.txt`; one that prints nothing for it does not carry them.
+
+```css
+@source "./templ-components-classes.txt";
+@import "./templ-components.css";
+/* appshell: this one line is what the module adds. */
+@source "./appshell-classes.txt";
+```
+
+`appshell-classes.txt` arrives with appshell v0.1.1: a file in the module's package directory that
+lists every class appshell's templates use, regenerated by the module's test suite. A `tc` that
+carries the companion inventories copies the file beside the entry with a first-line stamp and
+verifies it. templ-components v1.28.0 does not carry them: until yours does, `tc css sync` does not
+copy the file and `tc css check` passes without it, so a synced build leaves the shell partly
+unstyled and the check does not say so. The sync's `tc: wrote ...appshell-classes.txt` line is how
+you see that yours does. Use the vendored layout until then.
+
+### Never
+
+Each reason below is from
+[ADR-0050](https://github.com/LarsArtmann/templ-components/blob/master/docs/adr/0050-css-delivery-sync-and-verification.md),
+in its section Evidence or Root cause.
+
+- An `@source` line that points into the Go module cache. The path carries one machine and one
+  version and goes stale without a sign: the evidence lists a consumer whose entry held an absolute
+  path to `templ-components@v1.24.0` while its `go.mod` pinned v1.27.0 (Evidence).
+- A vendor tree that is absent where Tailwind runs. A gitignored `vendor/` exists only where
+  `go mod vendor` ran. The explicit `@source` line into it is scanned, but 3 of the 47 repositories
+  in the fleet run named a tree that does not exist where CSS is compiled (Evidence).
+- A stylesheet or `custom.css` hand-copied out of the library. Nothing ties a copy to the pinned
+  version and nothing fails when it drifts: the audit lists a consumer pinning v1.26.0 whose
+  `custom.css` is the library's v1.8.2 to v1.9.0 (Evidence, Root cause).
+
+### The gate
+
+`tc css check` belongs in your verify gate, beside build and tests. It is read-only and exits 1 on a
+finding. It passes two layouts and nothing else: an entry that scans the library's vendor tree and
+imports its stylesheet, or an entry that scans the synced class corpus and imports the synced
+stylesheet. `GOFLAGS=-mod=mod` belongs to the command: `cmd/tc` is never vendored. The last two
+lines are the compile and the proof:
+
+```bash
+GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check
+tailwindcss -i css/app.css -o static/app.css --minify
+grep -o -F '.min-h-48' static/app.css
+```
+
+Compile with the standalone `tailwindcss` binary, not with a Tailwind run embedded in a bundler.
+Both layouts are proven with that binary, and a wrapper does not do the hand-off for you: ADR-0050
+found that BuildFlow's `tailwind-build` provider writes neither the library files nor the `@source`
+lines. In nix it is `pkgs.tailwindcss_4`, the package the library's guide names for Tailwind v4.
+
+Until your `tc` carries the companion inventories the check is blind to appshell, so the last line is your proof.
+No templ-components source or class inventory at v1.28.0 contains `min-h-48`; appshell's templates
+use it for the built-in locked card. It prints `.min-h-48` when the shell's classes reached the build
+and nothing when they did not. The CSP and nonce policy is in [Nonce, CSP and CSRF](#nonce-csp-and-csrf).
+
+## Runtime and assets
+
+`Shell.Mount` registers page patterns only: the shell embeds no runtime, so it has no asset route of its own.
+What the document loads is decided by `Config` and by the assets you declare; serving each file is your app's
+work. This chapter says what each runtime mode makes the document load and what you serve for it. The
+stylesheet build is the subject of [Stylesheets](#stylesheets).
+
+`Config.Runtimes` decides which runtime script each full document carries. A partial answer carries no script
+([Partials](#partials)).
+
+| `Config.Runtimes`  | What the document loads                                                                                                                                   | What you serve                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `RuntimesNone`     | no runtime script                                                                                                                                         | no runtime file                                                    |
+| `RuntimesHTMX`     | htmx: one inline `script` element holding the copy embedded in templ-components, or with `Config.HTMXSrc` set one `script` element with that URL as `src` | nothing by default; htmx at `Config.HTMXSrc` once you set it       |
+| `RuntimesDatastar` | Datastar: one `script type="module"` element with `Config.DatastarSrc` as `src`; no htmx element                                                          | the Datastar bundle at `Config.DatastarSrc`                        |
+| `RuntimesBoth`     | the htmx element first, then the Datastar element                                                                                                         | what the `RuntimesHTMX` and `RuntimesDatastar` rows make you serve |
+
+`RuntimesNone` is the zero value of `Runtimes`, so a `Config` that does not set the field loads no runtime
+script. Each source field is read only under the values that load its runtime: `Config.HTMXSrc` changes
+nothing under `RuntimesNone` or `RuntimesDatastar`, and `Config.DatastarSrc` changes nothing under
+`RuntimesNone` or `RuntimesHTMX`. The runtime elements come first in the order that
+[Slots and assets](#slots-and-assets) describes.
+
+htmx is the one runtime with an embedded copy. The `layout` package of templ-components embeds
+`static/htmx.min.js`, and under `RuntimesHTMX` or `RuntimesBoth` an empty `Config.HTMXSrc` makes the shell
+pass the library's `HTMXSelfHost` sentinel, so `layout.Base` writes that copy into an inline `script`
+element. You serve nothing for htmx then. `Config.HTMXSrc` is the self-host step: you serve your own htmx
+file from the app and pass its URL, and the document loads it by URL instead. The library keeps its copy in
+an unexported variable, so the file is yours to embed.
+
+Under `RuntimesNone` and `RuntimesDatastar` no htmx element exists, so `CSPNoInline` asks nothing of the
+`Config.HTMXSrc` field there; the one case `Build` refuses is the embedded-htmx row of the Build-refusal
+table under [Policies](#policies).
+
+When `Config.Nonce` returns a nonce, the inline htmx element and the Datastar element carry it as their
+`nonce` attribute. The htmx element loaded by URL carries none. [Nonce, CSP and CSRF](#nonce-csp-and-csrf)
+covers the nonce.
+
+Datastar has no embedded copy to inline, so the document loads it by URL only. The `go-datastar` module ships
+the serving side: `datastar.ScriptHandler()` returns an `http.Handler` that serves the embedded client with
+`Content-Type`, `ETag` and `Cache-Control` headers and answers `405` to every method but `GET` and `HEAD`.
+
+On an app hosted on go-appkit core you register that handler with `Service.Handle`, the method for an
+`http.Handler` that also records the route for the endpoint listing; `HandleFunc` is the same call for a bare
+handler function. The block needs `github.com/larsartmann/go-datastar` (package `datastar`), the core module
+`github.com/larsartmann/go-appkit` (package `appkit`) and `github.com/larsartmann/go-appkit/appshell`:
+
+```go
+// registerDatastar serves the Datastar runtime from the app itself.
+func registerDatastar(svc *appkit.Service) error {
+	return svc.Handle("GET /datastar.js", datastar.ScriptHandler(), "Datastar runtime script")
+}
+
+// datastarConfig is the Config of a shell whose document loads Datastar.
+func datastarConfig() appshell.Config {
+	return appshell.Config{
+		Runtimes:    appshell.RuntimesDatastar,
+		DatastarSrc: "/datastar.js",
+	}
+}
+```
+
+`RuntimesBoth` takes the same two steps and adds the htmx decision above. On a plain `*http.ServeMux` the
+registration is `mux.Handle("GET /datastar.js", datastar.ScriptHandler())`. The handler sends
+`Cache-Control: public, max-age=86400`, so a browser skips revalidation for up to 24 hours; go-datastar
+recommends a URL with the version as a `?v=` parameter, and with the shell that URL is your `DatastarSrc`. The
+tracked ask for a self-hosted Datastar source in templ-components is its issue 108:
+https://github.com/LarsArtmann/templ-components/issues/108.
+
+Every document also links a stylesheet and a favicon, at paths that are the library's defaults. The shell
+builds the document from `layout.PageProps` of templ-components v1.28.0 and starts from
+`layout.DefaultPageProps()`, which sets `CSSPath` to `/app.css` and `Favicon` to `/favicon.svg`; `layout.Base`
+renders each as a `link` element when it is not empty. Serve nothing there and every page answers 404 for
+them. `Config.PageProps` runs last on those props: set `CSSPath` and `Favicon` there to your own paths, or to
+`""` to drop the link.
+
+Anything else the document needs is a slot asset (`AssetScript`, `AssetStylesheet`, `Nonced`), which
+[Slots and assets](#slots-and-assets) describes. Serve the compiled stylesheet at `CSSPath` like any other
+file of your app: embed it with `//go:embed` and register a handler for that path. [Stylesheets](#stylesheets)
+shows how the file is built.
+
+## Nonce, CSP and CSRF
+
+The design note counts five CSRF wirings across the fleet's five apps. This chapter turns the wiring of the
+three guards into one recipe and one test, for an app hosted on go-appkit core (`appkit.NewService`),
+because the [security](../security/README.md) module needs core (see the end). The shell owns none of it:
+it validates no CSRF and sets no policy header, and it carries into the document what your middleware put
+into the request through two hooks of `Config`, `Nonce` and `CSRFHeaders`.
+
+**Nonce and CSP.** `Config.Nonce` returns the nonce of the request; the shell puts it into the nonce
+attribute of the script elements that take one (see [Runtime and assets](#runtime-and-assets)) and of
+every asset marked `Nonced`. Mint a fresh nonce per request, store it in the request context and name it
+in the `Content-Security-Policy` header, and an inline script runs only when it carries the nonce.
+The block needs `net/http` and `github.com/larsartmann/go-appkit/security`.
+
+```go
+// nonceAndCSP mints one nonce per request, stores it in the request context and sends the policy header.
+func nonceAndCSP(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		nonce, err := security.GenerateNonce()
+		if err != nil {
+			http.Error(w, "nonce generation failed", http.StatusInternalServerError)
+
+			return
+		}
+
+		policy := security.BuildCSP(security.CSPConfig{Environment: security.Production, Nonce: nonce})
+		w.Header().Set("Content-Security-Policy", policy)
+		next.ServeHTTP(w, r.WithContext(security.WithNonce(r.Context(), nonce)))
+	})
+}
+```
+
+`BuildCSP` writes the nonce into `script-src` when `CSPConfig.Nonce` is set; `style-src` is `'self'` plus
+`'unsafe-inline'` when `CSPConfig.StyleInline` is set (see [the security README](../security/README.md#batteries)).
+`security.AddNonceToScriptSrc` does the same for a policy string you already hold. Put the middleware in
+`ServiceConfig.ExtraMiddlewares` (`[]httputil.Middleware{nonceAndCSP}`), which appends to the default
+stack; `Middlewares` replaces that stack and `OuterMiddlewares` wraps it. `Config.Nonce` takes a
+`*http.Request`, `security.NonceFromContext` a `context.Context`: the hook needs a bridge.
+
+**CSRF.** `security.CSRF` takes an `httputil.CSRFConfig` and a `*slog.Logger` and returns httputil's
+double-submit middleware; set `Secure` to true in production. Wrap each mutating handler as you register it,
+for example `svc.Handle("POST /logout", csrf(http.HandlerFunc(logout)), "Sign out")`. Mount the pages
+on the same service (`shell.Mount(svc)`). A safe method passes: the middleware makes sure the cookie
+`csrf_token` exists and keeps a token for the page to render. A POST, PUT, PATCH or DELETE must bring the
+matching token in the header `X-Csrf-Token` or, as the fallback, in the form field `csrf_token`.
+`Config.CSRFHeaders` returns the JSON of the body's `hx-headers` attribute, and htmx sends the headers named
+there. The block needs `encoding/json`, `log/slog`, `net/http`, `github.com/larsartmann/go-appkit/appshell`,
+`github.com/larsartmann/go-appkit/security` and `github.com/larsartmann/httputil`.
+
+```go
+// csrf is the one CSRF guard of the app.
+var csrf = security.CSRF(httputil.CSRFConfig{Secure: true}, slog.Default())
+
+// csrfHeaders is the JSON of the body hx-headers attribute: the header htmx sends back with each request.
+func csrfHeaders(r *http.Request) string {
+	token := httputil.CSRFTokenFromRequest(r)
+	if token == "" {
+		return ""
+	}
+
+	value, _ := json.Marshal(map[string]string{httputil.DefaultCSRFHeaderName: token})
+
+	return string(value)
+}
+
+// shellConfig wires the hooks. Nonce bridges the request to the security package's context; Wrap lets each
+// page request pass csrf, so the page can render the token.
+func shellConfig() appshell.Config {
+	return appshell.Config{
+		Title:       "Invoices",
+		Nonce:       func(r *http.Request) string { return security.NonceFromContext(r.Context()) },
+		CSRFHeaders: csrfHeaders,
+		Wrap:        func(_ appshell.PageMeta, next http.Handler) http.Handler { return csrf(next) },
+	}
+}
+```
+
+Two mistakes are easy. `Config.CSRFHeaders` must return the JSON alone: `httputil.CSRFTokenHXHeaders`
+returns a whole attribute (`hx-headers='...'`), and the shell would set that string as the value of the body's
+`hx-headers` attribute. And the pages must pass the CSRF middleware too, hence `Wrap`: the token exists only
+in the request context inside that middleware, so a page that bypasses it has no token to render, and its
+mutating requests arrive without one and are refused.
+
+Three rules follow. Each cites the
+[design note](../docs/planning/2026-12-03_ui-composition-shell-design-note.md) by its section heading.
+
+1. **One mux and one middleware chain.** The header and the script elements of one document must name the
+   same nonce. A page from a second chain has none, or one the header does not name, and under the policy its
+   inline scripts do not run. Section 4.9, Per-page middleware and mount composition: "One mux, one chain."
+2. **A mutating route never passes `Mount`.** `Mount` registers only the pages declared on the builder, so
+   nothing the shell does guards a mutation: you wrap it yourself. Section 4.3, Policies: "The shell does not
+   own CSRF validation: each app keeps its middleware, the shell only carries the token into the document."
+3. **`Config.Wrap` wraps page routes only.** It runs around each page the shell serves and around nothing
+   else, so it never guards a mutation. Section 4.9 again: "The shell never wraps routes it does not serve."
+
+One test pins the guard. It needs `log/slog`, `net/http`, `net/http/httptest`, `testing`,
+`github.com/larsartmann/go-appkit/security` and `github.com/larsartmann/httputil`.
+
+```go
+func TestMutationNeedsCSRFToken(t *testing.T) {
+	t.Parallel()
+
+	guard := security.CSRF(httputil.CSRFConfig{Secure: true}, slog.Default())
+	logout := guard(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	// The loopback address lets httputil mark the request same-origin, as a browser's headers do.
+	bare := httptest.NewRequest(http.MethodPost, "/logout", nil)
+	bare.RemoteAddr = "127.0.0.1:1234"
+	refused := httptest.NewRecorder()
+	logout.ServeHTTP(refused, bare)
+	if refused.Code != http.StatusForbidden {
+		t.Fatalf("POST without a token: got status %d, want %d", refused.Code, http.StatusForbidden)
+	}
+
+	token, cookie := httputil.CSRFTestToken(guard)
+	if token == "" || cookie == nil {
+		t.Fatal("CSRFTestToken returned no token or no cookie")
+	}
+
+	signed := httptest.NewRequest(http.MethodPost, "/logout", nil)
+	signed.RemoteAddr = "127.0.0.1:1234"
+	signed.AddCookie(cookie)
+	signed.Header.Set(httputil.DefaultCSRFHeaderName, token)
+	accepted := httptest.NewRecorder()
+	logout.ServeHTTP(accepted, signed)
+	if accepted.Code != http.StatusNoContent {
+		t.Fatalf("POST with the token: got status %d, want %d", accepted.Code, http.StatusNoContent)
+	}
+}
+```
+
+**Hosts outside appkit.** cqrs-htmx ships the one-call chain `RecommendedSecurityMiddleware`: recovery,
+security headers and a per-request nonce with a policy of its own, read with `httputil.NonceFromRequest`,
+which has the signature the `Nonce` hook takes. It leaves CSRF to you; `httputil.CSRFMiddleware` takes an
+`httputil.CSRFConfig` directly, and `security.CSRF` only strips a `*` from `TrustedOrigins` with a warning.
+The caveat stands: the security module's go.mod requires core. The command
+`go get github.com/larsartmann/go-appkit/security` brings core into your module graph, although the
+`security` package itself imports nothing from core.
 
 ## Testing your shell
 
@@ -289,6 +624,8 @@ cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go run github.com/a-h/templ/cmd/t
 cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go run github.com/a-h/templ/cmd/templ@v0.3.1100 generate
 cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go mod tidy
 ```
+
+`TestClassInventoryFreshness` guards the class inventory: it fails when `appshell-classes.txt` lags the package sources, and its message names the command that regenerates the file.
 
 ## Dependencies
 
