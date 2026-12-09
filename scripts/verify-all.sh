@@ -80,7 +80,12 @@ if ! GOTOOLCHAIN="$GOTOOLCHAIN" go version >/dev/null 2>&1; then
 	exit 2
 fi
 
-LOG_DIR=$(mktemp -d /tmp/go-appkit-verify-XXXXXX)
+# Logs live off /tmp (2026-12-09: the three lint logs of a red run were gone
+# before they were read, AGENTS.md "Evidence off /tmp"); VERIFY_LOG_DIR moves
+# them, and runs older than 30 days are trashed on the way in.
+LOG_DIR="${VERIFY_LOG_DIR:-$HOME/.cache/go-appkit/verify-all/$(date +%Y%m%d-%H%M%S)}"
+mkdir -p "$LOG_DIR"
+find "$(dirname "$LOG_DIR")" -mindepth 1 -maxdepth 1 -type d -mtime +30 -exec trash {} + 2>/dev/null || true
 FAILED=()
 STARTED=$SECONDS
 
@@ -125,9 +130,11 @@ if [[ $SKIP_TESTS == false ]]; then
 fi
 
 if [[ $SKIP_LINT == false ]]; then
-	# The pinned linter (scripts/lib/golangci.sh), never a PATH binary; the
-	# first call builds it into the module cache, the rest reuse it.
-	# GOLANGCI_LINT=1 lints with the PATH binary instead.
+	# The pinned linter (scripts/lib/golangci.sh), never a PATH binary of
+	# another version; GOLANGCI_LINT=1 lints with the PATH binary instead.
+	# The timeout is 30m: the linter's own 1m default expired three modules
+	# at load ~230 on 2026-12-09 (exit 4) that pass in under a minute when
+	# the box is calm; GOLANGCI_LINT_TIMEOUT overrides it.
 	if [[ "${GOLANGCI_LINT:-}" == 1 ]]; then
 		golangci_lint=(golangci-lint)
 	else
@@ -143,13 +150,13 @@ if [[ $SKIP_LINT == false ]]; then
 		# into the per-module log (CI's fleet-lint died this way on httpx,
 		# 2026-11-08 — exit 1 at "--- lint httpx ---", zero findings shown).
 		if [[ "$mod" == "integration" ]]; then
-			if (cd "$mod" && GOWORK=off "${golangci_lint[@]}" run ./...) >"$log" 2>&1; then
+			if (cd "$mod" && GOWORK=off "${golangci_lint[@]}" run --timeout "${GOLANGCI_LINT_TIMEOUT:-30m}" ./...) >"$log" 2>&1; then
 				verdict "$mod lint" 0 "$log"
 			else
 				verdict "$mod lint" $? "$log"
 			fi
 		else
-			if (cd "$mod" && "${golangci_lint[@]}" run ./...) >"$log" 2>&1; then
+			if (cd "$mod" && "${golangci_lint[@]}" run --timeout "${GOLANGCI_LINT_TIMEOUT:-30m}" ./...) >"$log" 2>&1; then
 				verdict "$mod lint" 0 "$log"
 			else
 				verdict "$mod lint" $? "$log"
