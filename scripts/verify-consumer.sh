@@ -30,6 +30,11 @@
 # snippet references beyond the target module must be stdlib or one of the
 # modules named by --allow.
 #
+# Snippets live in scripts/_consumer-snippets/ (any new snippet goes
+# there). The leading underscore keeps the Go tool from scanning it:
+# a package-less snippet in a scanned directory breaks go list ./...
+# module-wide (2026-12-09: that held every commit for twelve hours).
+#
 # Exit codes: 0 the snippet compiles against the published tag · 1 it does
 # not (proxy, resolution, or API drift) · 2 usage.
 
@@ -37,6 +42,7 @@ set -euo pipefail
 
 usage() {
 	echo "usage: $0 [--allow <import path>]... <module>@<version> [<snippet.go>]"
+	echo "snippets: scripts/_consumer-snippets/"
 }
 
 alias_is_go_identifier() {
