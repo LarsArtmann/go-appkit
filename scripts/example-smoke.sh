@@ -30,6 +30,16 @@ fail() {
 	status=1
 }
 
+# The prober is built ONCE per run: `go run` per poll needs seconds of toolchain
+# startup under load and let the 10s readiness window expire on a service that
+# was answering (2026-12-09, load ~125).
+PROBE_BIN="/tmp/example-smoke-probe-$$"
+(cd "$root" && "${go_env[@]}" go build -o "$PROBE_BIN" ./scripts/probe) || {
+	echo "FAIL: example-smoke: the prober (scripts/probe) did not build"
+	exit 1
+}
+trap 'rm -f "$PROBE_BIN"' EXIT
+
 # probe <port> <path:status[:user:pass]>
 probe() {
 	local port="$1" path status creds
@@ -38,9 +48,9 @@ probe() {
 	if [[ "$status" == *:* ]]; then
 		creds="${status#*:}"
 		status="${status%%:*}"
-		"${go_env[@]}" go run ./scripts/probe "http://127.0.0.1:$port$path" "$status" "$creds" 2>/dev/null
+		"$PROBE_BIN" "http://127.0.0.1:$port$path" "$status" "$creds" 2>/dev/null
 	else
-		"${go_env[@]}" go run ./scripts/probe "http://127.0.0.1:$port$path" "$status" 2>/dev/null
+		"$PROBE_BIN" "http://127.0.0.1:$port$path" "$status" 2>/dev/null
 	fi
 }
 
