@@ -6,7 +6,7 @@ require (
 	github.com/a-h/templ v0.3.1118 // held by go-health-dashboard v0.13.3+ (its generated templ code targets v0.3.1100; dashboard v0.12.x predates the rename and does not compile here)
 	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
 	github.com/larsartmann/go-appkit v0.14.0
-	github.com/larsartmann/go-appkit/appshell v0.1.0
+	github.com/larsartmann/go-appkit/appshell v0.1.1
 	github.com/larsartmann/go-appkit/cqrs v0.11.0
 	github.com/larsartmann/go-appkit/docs v0.3.5
 	github.com/larsartmann/go-appkit/errorpages v0.1.4
