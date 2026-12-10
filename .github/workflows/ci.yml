@@ -284,7 +284,9 @@ jobs:
   # Format check (2026-12-07): the generator does not format, and a template
   # that landed unformatted was rewritten by a commit-time format pass without
   # a regeneration. The pinned formatter's output is stable under the newer
-  # machine CLI too (v0.3.1123 leaves it unchanged).
+  # machine CLI too (v0.3.1123 leaves it unchanged). The last step prints
+  # the full patch on a mismatch, not only its stat: the patch is the fix
+  # (the local twin, scripts/check-templ-fresh.sh, names the command).
   templ-fresh:
     runs-on: ubuntu-latest
     steps:
@@ -298,8 +300,8 @@ jobs:
       - name: Regenerate templ files
         working-directory: appshell
         run: GOWORK=off go run github.com/a-h/templ/cmd/templ@v0.3.1100 generate
-      - name: The committed files match the generator's output
-        run: git diff --exit-code --stat -- appshell/
+      - name: The committed files match the generator's output (the step prints the full patch)
+        run: git diff --exit-code -- appshell/
 
   # AGENTS deps-table drift guard (found twice 2026-11-03; script 530d71a,
   # pre-tag-wired same day): every Core Dependencies table row must equal the
