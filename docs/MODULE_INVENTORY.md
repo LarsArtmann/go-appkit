@@ -5,7 +5,7 @@
 > `local-only` column carries tags that exist locally but not yet on origin
 > (the release window). Capability truth lives in [CAPABILITIES.md](CAPABILITIES.md).
 
-**As of:** 2026-12-07_12:59 UTC
+**As of:** 2026-12-10_05:32 UTC
 
 | Module           | Import path                                             | Newest on origin              | Local-only |
 | ---------------- | ------------------------------------------------------- | ----------------------------- | ---------- |
@@ -23,4 +23,4 @@
 | `systemd`        | `github.com/larsartmann/go-appkit/systemd`              | `systemd/v0.2.1`              | `—`        |
 | `config`         | `github.com/larsartmann/go-appkit/config`               | `config/v0.1.2`               | `—`        |
 | `preset`         | `github.com/larsartmann/go-appkit/preset`               | `preset/v0.1.2`               | `—`        |
-| `appshell`       | `github.com/larsartmann/go-appkit/appshell`             | `appshell/v0.1.0`             | `—`        |
+| `appshell`       | `github.com/larsartmann/go-appkit/appshell`             | `appshell/v0.1.1`             | `—`        |
