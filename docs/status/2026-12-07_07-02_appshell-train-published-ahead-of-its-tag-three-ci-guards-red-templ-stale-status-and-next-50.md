@@ -157,7 +157,7 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 
 33. docs-gates `--audit-all`: 89 unharvested open items across 168 reports, pre-existing and unchanged by this window; drain them or pin the count.
 34. Fix `scripts/tag-module.sh` (tags before `--tidy-integration`; `--global` insteadOf) (carried).
-35. Land the API-diff script as a repo script and wire it into the gate (carried).
+35. ~~Land the API-diff script as a repo script and wire it into the gate (carried).~~ routed to TODO_LIST "Release ritual step 1: file the" (TODO_LIST.md:55; judged 2026-12-10)
 36. `scripts/purge-module-cache.sh` for the stale-cache repair (carried).
 37. Audit every script for `GOFLAGS=-mod=mod` (carried).
 38. ~~A clock step in the release ritual's dating (carried).~~ done 2026-12-07 — step 2 of the release ritual in `AGENTS.md`.
@@ -168,13 +168,13 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 
 **Template and fleet (43 to 50)**
 
-43. Refresh integration's cqrs-htmx and go-cqrs-lite pins (carried).
-44. `example-smoke` against the new `Endpoints` config (carried).
+43. ~~Refresh integration's cqrs-htmx and go-cqrs-lite pins (carried).~~ done — integration re-pinned to cqrs-htmx v4.19.1 (hold lifted 2026-11-29) and go-cqrs-lite query/v4 v4.11.0 + system/v4 v4.20.0 with the integration pins moved in the same step (TODO_LIST.md:88; TODO_LIST.md:189; integration/go.mod:7,29)
+44. ~~`example-smoke` against the new `Endpoints` config (carried).~~ done — the example sets Endpoints with Basic Auth and scripts/example-smoke.sh probes 401 without and 200 with credentials, the eight-example run green (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:316)
 45. A metrics byte-identity assertion for `AggregatesOnly: false` (carried).
 46. Trash the template's `result*` links (the vulnix poison class) (carried).
-47. Decide the GitHub Releases policy (carried twice; see `g1`).
+47. ~~Decide the GitHub Releases policy (carried twice; see `g1`).~~ routed to TODO_LIST "appshell after the first tag: the open" (TODO_LIST.md:57; judged 2026-12-10)
 48. Add appshell to the go-service-template tuple once a consumer needs it (the preset leg).
-49. Re-run the adoption census baseline row if the appshell tag changes the count (it should not).
+49. ~~Re-run the adoption census baseline row if the appshell tag changes the count (it should not).~~ moot — The appshell tag adds no consumer app, so the census count cannot change; the baseline re-run is recorded not due before 2027-05 (2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:100)
 50. ~~Re-baseline `art-dupl` if the templ regeneration moves clone groups (only if item 5 says so).~~ done 2026-12-07 — nothing to re-baseline: `scripts/check-art-dupl.sh` reports no new clone group after the regeneration and the new integration test.
 
 **Carry-over from report #2's list:** items 1 to 11 exist as edits (items 1 to 10 above finish them); 15, 16 and 17 are done; 21 is moot (`f871ef60c` is on origin); 12 to 14, 18 to 20 and 22 to 50 remain open and are folded into the list above.
