@@ -103,9 +103,7 @@ func New(cfg Config) (*appkit.Service, error) {
 		}
 	}
 
-	if legs.ui {
-		svcConfig.ExtraMiddlewares = append(slices.Clone(svcConfig.ExtraMiddlewares), uiGuardChain(&cfg, legs.security)...)
-	}
+	applyUIGuards(&svcConfig, &cfg, legs)
 
 	systemd.Install(&svcConfig)
 	appkit.RegisterClassifications()
@@ -136,10 +134,8 @@ func New(cfg Config) (*appkit.Service, error) {
 		}
 	}
 
-	if legs.ui {
-		if err := mountUI(svc, &cfg); err != nil {
-			return nil, bootFail(provider, err)
-		}
+	if err := mountUILeg(svc, &cfg, legs); err != nil {
+		return nil, bootFail(provider, err)
 	}
 
 	return svc, nil
@@ -240,6 +236,16 @@ func mountRealtime(svc *appkit.Service, cfg *Config) (*realtime.Hub, error) {
 	return hub, nil
 }
 
+// mountUILeg mounts the UI leg's pages when the leg resolved on; an off leg
+// mounts nothing, and an error leaves New through bootFail like every mount.
+func mountUILeg(svc *appkit.Service, cfg *Config, legs resolvedLegs) error {
+	if !legs.ui {
+		return nil
+	}
+
+	return mountUI(svc, cfg)
+}
+
 // applySecurity resolves the profile's middlewares onto the service config.
 // The profile is the one resolveLegs settled on, so the env-selected and the
 // code-selected shape compose identically.
@@ -255,6 +261,19 @@ func applySecurity(svcConfig *appkit.ServiceConfig, secCfg *SecurityConfig, prof
 	svcConfig.ExtraMiddlewares = middlewares
 
 	return nil
+}
+
+// applyUIGuards appends the UI leg's guard chain when the leg resolved on. It
+// runs after applySecurity wrote the profile's slice: the chain takes the
+// profile's posture and joins that slice, outer to inner, where core runs it
+// before the mux.
+func applyUIGuards(svcConfig *appkit.ServiceConfig, cfg *Config, legs resolvedLegs) {
+	if !legs.ui {
+		return
+	}
+
+	guards := uiGuardChain(cfg, legs.security)
+	svcConfig.ExtraMiddlewares = append(slices.Clone(svcConfig.ExtraMiddlewares), guards...)
 }
 
 // dashboardOpts mounts the real-time dashboard unless opted out. Without it

@@ -1,3 +1,5 @@
+> **Live remainder:** archived 2026-12-10 by the cadence ritual, run by hand because the archive verb counts struck items as open. Every section f item carries an inline verdict judged on {JUDGED} against a line that was read: done with evidence, rejected with a source, or routed to the living row that owns it. Owning sections live in the living docs (TODO_LIST.md, ROADMAP.md).
+
 # Status 2026-12-07 11:34 CET: the appshell release, second session
 
 **Session:** the manager session that landed the appshell module (its first report:
@@ -363,53 +365,53 @@ other writers, so this sha is a snapshot).
 
 Ranked by impact on the release first. Items 1 to 9 are the release; item 10 and up follow it.
 
-1. Land the regenerated `appshell/frame_templ.go` on master as its own commit: run the pinned
-   generator in `appshell/` (the result is the file of commit `c1490f31c`, sha256 above), run the
-   module suite and lint, commit. Critical, S, Bug. **→ TODO P1 — appshell release train: commit, publish and the first tag**
-2. Add an empty `## [Unreleased]` section with an `### Added` list ("Nothing yet.") above
-   `## [0.1.0]` in `appshell/CHANGELOG.md`, the form `health/CHANGELOG.md` uses. Medium, S,
-   Documentation.
-3. Update line 49 of `appshell/STACK.md` (the module has a tag: `go get …/appshell@v0.1.0`).
-   Medium, S, Documentation.
-4. Make `TODO_LIST.md` true: the header line and the P1 row "appshell release train" (items 1
-   and 2 done, item 3 open), with a `docs-gates freshness --pre-flight` on every changed line.
-   High, S, Documentation. **→ TODO P1 — appshell release train: commit, publish and the first tag**
-5. Cut the tag on the final commit, with the clock first: `date`; the CHANGELOG date must equal
-   it (`./scripts/check-tagged-changelogs.sh` compares the two); then `git tag -a
-   appshell/v0.1.0 -m "<semantic delta>"` and `./scripts/pre-tag-checks.sh appshell/v0.1.0`.
-   The claims are already on master, so the gate's claim legs turn green the moment the tag
-   exists. Critical, S, Release.
-6. Regenerate `docs/MODULE_INVENTORY.md` after the local tag exists (item e4) and commit it, so
-   `check-module-inventory` is green at the gate. High, S, Release.
-7. Push the tag alone, wait until the proxy serves it (`go list -m -versions
-   github.com/larsartmann/go-appkit/appshell`, then the `.info` and `.zip` of `v0.1.0`), then
-   push master (11 local commits are waiting). Critical, S, Release.
-8. Fresh-consumer proxy check with the exact version:
-   `go run docs/recipes/_proxycheck/main.go github.com/larsartmann/go-appkit/appshell@v0.1.0`,
-   and fix the one-letter path in `docs/recipes/fresh-consumer-proxy-check.md`. High, S,
-   Release.
-9. Regenerate the module inventory again after the push and read CI back on the pushed commit:
-   `templ-fresh`, `proxy-smoke (appshell)`, `module-doc-claims`, `pin-drift`, `test (./appshell)`
-   success, only `ci-preflight` red. High, S, Release.
-10. The integration leg: require appshell at the published tag in `integration/go.mod`, extend
-    `documentedPins` in `integration/doc.go`, and write the E2E of design note section 11.6 row
-    p (a shell mounted on a core `Service` through `shell.Mount(svc)`: one document, one
-    partial, the lock banner, `appshelltest.TestPartialsScriptFree`). High, M, Feature. **→ TODO P1 — appshell release train: commit, publish and the first tag**
-11. Fetch the pkg.go.dev page of the module at `v0.1.0` to trigger indexing, then read it back.
-    Medium, S, Documentation.
-12. Add a claim line to a P1 row before a release train starts, so that parallel sessions see
-    who owns it (e2). Medium, S, Process.
-13. Correct the header of `./scripts/module-inventory.sh`, or change its first-tag behavior
-    (e4). Medium, S, Quality.
-14. Change `./scripts/tag-module.sh` to push the tag first and master after the proxy answers
-    (e5); its `--tidy-integration` path is reported broken by the other session's reports and
-    was not used here. Medium, S, Quality.
-15. Templ hygiene (e6): "format, then regenerate" in the module README and the agent notes; a
-    `templ fmt -fail` step in the `templ-fresh` job; one formatter version for the repository.
-    High, M, Quality.
-16. Add the two claim guards to the pre-push hook for master pushes (the other session's e2; I
-    confirm the gap from the hook file: it runs the foreign-tags and push-order guards only).
-    Medium, S, Quality.
+1. ~~Land the regenerated `appshell/frame_templ.go` on master as its own commit: run the pinned~~ done at `10138ec1e`
+   ~~generator in `appshell/` (the result is the file of commit `c1490f31c`, sha256 above), run the~~
+   ~~module suite and lint, commit. Critical, S, Bug. **→ TODO P1 — appshell release train: commit, publish and the first tag**~~
+2. ~~Add an empty `## [Unreleased]` section with an `### Added` list ("Nothing yet.") above~~ done — the [Unreleased] scaffold was added to appshell/CHANGELOG.md by the second session at 19:43-20:42 (2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:114)
+   ~~`## [0.1.0]` in `appshell/CHANGELOG.md`, the form `health/CHANGELOG.md` uses. Medium, S,~~
+   ~~Documentation.~~
+3. ~~Update line 49 of `appshell/STACK.md` (the module has a tag: `go get …/appshell@v0.1.0`).~~ done — the wiring line now reads go get github.com/larsartmann/go-appkit/appshell@v0.1.0, the first tag cut 2026-12-07 (appshell/STACK.md:49)
+   ~~Medium, S, Documentation.~~
+4. ~~Make `TODO_LIST.md` true: the header line and the P1 row "appshell release train" (items 1~~ done — the P1 row appshell release train is closed struck done (2026-12-07) with its evidence and the header line names the first tag (TODO_LIST.md:56)
+   ~~and 2 done, item 3 open), with a `docs-gates freshness --pre-flight` on every changed line.~~
+   ~~High, S, Documentation. **→ TODO P1 — appshell release train: commit, publish and the first tag**~~
+5. ~~Cut the tag on the final commit, with the clock first: `date`; the CHANGELOG date must equal~~ done — appshell/v0.1.0 was cut on commit 345398aa3 (verified) with the CHANGELOG date 2026-12-07 equal to the tag date (appshell/CHANGELOG.md:38)
+   ~~it (`./scripts/check-tagged-changelogs.sh` compares the two); then `git tag -a~~
+   ~~appshell/v0.1.0 -m "<semantic delta>"` and `./scripts/pre-tag-checks.sh appshell/v0.1.0`.~~
+   ~~The claims are already on master, so the gate's claim legs turn green the moment the tag~~
+   ~~exists. Critical, S, Release.~~
+6. ~~Regenerate `docs/MODULE_INVENTORY.md` after the local tag exists (item e4) and commit it, so~~ done — the module inventory row carries appshell/v0.1.0 (docs/MODULE_INVENTORY.md:26)
+   ~~`check-module-inventory` is green at the gate. High, S, Release.~~
+7. ~~Push the tag alone, wait until the proxy serves it (`go list -m -versions~~ done — the tag was cut on 345398aa3 after a green gate, pushed first, waited for on the proxy by a fresh consumer, then master pushed last (TODO_LIST.md:56; TODO_LIST.md:57)
+   ~~github.com/larsartmann/go-appkit/appshell`, then the `.info` and `.zip` of `v0.1.0`), then~~
+   ~~push master (11 local commits are waiting). Critical, S, Release.~~
+8. ~~Fresh-consumer proxy check with the exact version:~~ done — the recipe names docs/recipes/_proxycheck/main.go, the correct path, and the proxy check printed PASS (docs/recipes/fresh-consumer-proxy-check.md:18)
+   ~~`go run docs/recipes/_proxycheck/main.go github.com/larsartmann/go-appkit/appshell@v0.1.0`,~~
+   ~~and fix the one-letter path in `docs/recipes/fresh-consumer-proxy-check.md`. High, S,~~
+   ~~Release.~~
+9. ~~Regenerate the module inventory again after the push and read CI back on the pushed commit:~~ done — CI run 47862015111 on pushed 05f25db08 shows templ-fresh, test (./appshell), test (./integration), proxy-smoke (appshell), module-doc-claims and pin-drift success (section h close-out of this report, line 31)
+   ~~`templ-fresh`, `proxy-smoke (appshell)`, `module-doc-claims`, `pin-drift`, `test (./appshell)`~~
+   ~~success, only `ci-preflight` red. High, S, Release.~~
+10. ~~The integration leg: require appshell at the published tag in `integration/go.mod`, extend~~ done — the integration leg landed the same day: the e2e mounts a shell on a core Service, go.mod pins the published tag, documentedPins lists it (TODO_LIST.md:56)
+    ~~`documentedPins` in `integration/doc.go`, and write the E2E of design note section 11.6 row~~
+    ~~p (a shell mounted on a core `Service` through `shell.Mount(svc)`: one document, one~~
+    ~~partial, the lock banner, `appshelltest.TestPartialsScriptFree`). High, M, Feature. **→ TODO P1 — appshell release train: commit, publish and the first tag**~~
+11. ~~Fetch the pkg.go.dev page of the module at `v0.1.0` to trigger indexing, then read it back.~~ done — appshell/v0.1.0 is listed on the public Go module index (2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:124)
+    ~~Medium, S, Documentation.~~
+12. ~~Add a claim line to a P1 row before a release train starts, so that parallel sessions see~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-10)
+    ~~who owns it (e2). Medium, S, Process.~~
+13. ~~Correct the header of `./scripts/module-inventory.sh`, or change its first-tag behavior~~ done — the header was rewritten so --check judges origin truth only, first tag included, naming the 2026-12-07 appshell/v0.1.0 case (scripts/module-inventory.sh:12)
+    ~~(e4). Medium, S, Quality.~~
+14. ~~Change `./scripts/tag-module.sh` to push the tag first and master after the proxy answers~~ done — scripts/tag-module.sh pushes the tags, runs scripts/wait-for-proxy.sh, then pushes master last (scripts/tag-module.sh:199)
+    ~~(e5); its `--tidy-integration` path is reported broken by the other session's reports and~~
+    ~~was not used here. Medium, S, Quality.~~
+15. ~~Templ hygiene (e6): "format, then regenerate" in the module README and the agent notes; a~~ done — templ hygiene done 2026-12-07: the pinned formatter on both templates and a fmt -fail leg in CI templ-fresh and scripts/check-templ-fresh.sh (TODO_LIST.md:57); the format-then-regenerate recipe is in the agent notes (AGENTS.md:23)
+    ~~`templ fmt -fail` step in the `templ-fresh` job; one formatter version for the repository.~~
+    ~~High, M, Quality.~~
+16. ~~Add the two claim guards to the pre-push hook for master pushes (the other session's e2; I~~ done — scripts/check-claims-before-push.sh is the third leg of the pre-push hook, run on master pushes (.githooks/pre-push:20)
+    ~~confirm the gap from the hook file: it runs the foreign-tags and push-order guards only).~~
+    ~~Medium, S, Quality.~~
 17. ~~Close the "tag now or after a design note v5" question in the other session's list with the~~ done — the design-note-v5 question is closed in the 00:55 report's errata: the note is at v4.2, v4 applied the REQUIRED rows, a tag adds no new freeze (2026-12-07_00-55_thirteen-tag-release-wave-verified-and-stale-hash-repaired-status-and-next-50.md:195)
     ~~evidence of a8: no v5 is needed before a tag. Medium, S, Documentation.~~
 18. ~~Decide the GitHub Releases policy for this repository (tags only, as for the 13 wave tags,~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-10)
@@ -419,7 +421,7 @@ Ranked by impact on the release first. Items 1 to 9 are the release; item 10 and
 20. ~~Add a clock step to the release ritual in `AGENTS.md` ("run `date`; the CHANGELOG date must~~ done — the release ritual says run date first and the section date must equal the tag's creation date (AGENTS.md:148)
     ~~equal the tag date"). Both sessions of tonight date their CHANGELOGs after the other one's~~
     ~~midnight error; the rule is still prose in a report. Medium, S, Documentation.~~
-21. ~~Trash the clone and the two scratch probes under~~ done — the private clone, the compile proof and the formatter probes were trashed at 17:18; logs/ and logs/patches/ stay (section h close-out of this report, line 45)
+21. ~~Trash the clone and the two scratch probes under~~ done — the private clone, the compile proof and the formatter probes were trashed at 17:18; logs/ and logs/patches/ stay (section h close-out of this report, line 47)
     ~~`/home/lars/.cache/go-appkit/appshell-release-2026-12-06/` (`repo/`, `routercheck/`,~~
     ~~`fmtprobe/`) once item 1 has landed; keep `logs/` (the evidence of this report). Low, S,~~
     ~~Cleanup.~~
@@ -433,7 +435,7 @@ Ranked by impact on the release first. Items 1 to 9 are the release; item 10 and
 25. ~~Run `./scripts/verify-all.sh` and `./scripts/check-structure-linter.sh` on the tree that~~ done — scripts/verify-all.sh appshell ALL GREEN and scripts/check-structure-linter.sh 0 findings recorded on the post-tag tree (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:77)
     ~~gets tagged and record the verdicts (not run by either appshell session tonight). High, M,~~
     ~~Quality.~~
-26. ~~Run `docs-gates` (freshness, annotate, audit-all) after the release and record the counts;~~ done — docs-gates annotate CLEAN (234 files, 5015 struck items) recorded after the tag, freshness ran, audit-all replay followed on 2026-12-09 (section h close-out of this report, line 90)
+26. ~~Run `docs-gates` (freshness, annotate, audit-all) after the release and record the counts;~~ done — docs-gates annotate CLEAN (234 files, 5015 struck items) recorded after the tag, freshness ran, audit-all replay followed on 2026-12-09 (section h close-out of this report, line 92)
     ~~the other manager session's 11:47 report carries its own numbers, which I did not check.~~
     ~~Medium, S, Documentation.~~
 27. ~~Add the daemon's reformat-then-regenerate case to `./scripts/verify-all.sh` for appshell~~ done — scripts/check-templ-fresh.sh (format leg, regenerate, diff, self-tested) is wired into scripts/verify-all.sh and the pre-tag gate (2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:137)
@@ -449,10 +451,10 @@ Ranked by impact on the release first. Items 1 to 9 are the release; item 10 and
 30. ~~Answer the other session's owner question about the `frame.templ` rewrite in the tree (its~~ done — question 2 of the 07:02 report answered with evidence: the committed template is the pinned formatter's own form, nothing restored (2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:128)
     ~~07:02 report, question 2) with the probe result: keep the committed form; both formatter~~
     ~~versions produce it. Low, S, Documentation.~~
-31. ~~Decide whether `navlist.templ` and `views.templ` take the pinned formatter's two~~ done — navlist.templ and views.templ took the shape both formatter versions keep and were regenerated; suite ok under -race, lint 0 issues (section h close-out of this report, line 56)
+31. ~~Decide whether `navlist.templ` and `views.templ` take the pinned formatter's two~~ done — navlist.templ and views.templ took the shape both formatter versions keep and were regenerated; suite ok under -race, lint 0 issues (section h close-out of this report, line 58)
     ~~comment-only changes, and if yes format and regenerate in one change with an explained~~
     ~~diff. Low, S, Quality.~~
-32. ~~Point the three appshell reports of 2026-12-07 at each other (one errata line each), so a~~ done — one reader's-map line sits in each of the three 2026-12-07 reports alongside the errata and outcome blocks (section h close-out of this report, line 37)
+32. ~~Point the three appshell reports of 2026-12-07 at each other (one errata line each), so a~~ done — one reader's-map line sits in each of the three 2026-12-07 reports alongside the errata and outcome blocks (section h close-out of this report, line 39)
     ~~reader of one finds the other two. Low, S, Documentation.~~
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
