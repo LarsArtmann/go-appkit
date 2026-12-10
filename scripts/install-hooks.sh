@@ -239,13 +239,18 @@ if [[ "$mode" == self-test ]]; then
 	require "after the install a commit runs the tracked post-commit hook" test -e "$state"
 
 	# The pre-push legs drive the clone's installed trampoline by hand with
-	# the protocol line git feeds a hook on a push.
+	# the protocol line git feeds a hook on a push. The green leg rides the
+	# committed tree itself: it is red exactly when master carries a version
+	# claim ahead of its tag, which is a finding about master, not about this
+	# self-test.
 	scratch_home="$scratch/home"
 	mkdir -p "$scratch_home"
 	prepush_leg "a master push of HEAD runs the claims guard: green" 0 'CLAIMS BEFORE PUSH: green'
 	# The fixture commit may skip the clone's own hooks: the checks above
 	# already proved they fire, and this one only needs a claim no tag backs.
-	printf '\nShipped through appshell **v0.2.0**\n' >>"$repo/FEATURES.md"
+	# v0.0.0 is chosen because no module of this repository will release it,
+	# so the leg cannot turn green when the next real tag appears.
+	printf '\nShipped through appshell **v0.0.0**\n' >>"$repo/FEATURES.md"
 	git -C "$repo" -c core.hooksPath=/dev/null "${ident[@]}" commit --quiet -am 'self-test: a claim with no tag behind it'
 	prepush_leg "a master push with a claim whose tag is on neither origin nor in the push: red" 1 'check-claims-before-push.sh FAILED'
 
