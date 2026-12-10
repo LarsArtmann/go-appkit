@@ -4,7 +4,7 @@
 
 ## Verdict
 
-The sweep moved: 154 strikes in twelve live reports and one archived one, three reports archived, the oldest open P1 row of the manager closed, and every one of the roughly ninety path-and-line citations behind tonight's strikes read against the cited line before it was applied (six wrong or weak citations caught and corrected). The documentation battery is still red on the same three gates as at 21:05, with better numbers: audit-all counts 71 unharvested items (80), 39 reports are unarchived (39; three archived, three added by other sessions), and the oldest live report is 27 days old against a threshold of 29. The main miss of the session is the harvest landing: about sixty report items are judged "harvest" and wait for rows; the rows are written and pre-flighted, but seven of nine fail the pre-flight on five coincidental token matches, and the decision how to land them is the owner's question 2.
+The sweep moved: 154 strikes in nine reports (eight of the live tree, three of which were archived afterwards, and one archived report), three reports archived, the oldest open P1 row of the manager closed, and every path-and-line citation behind tonight's strikes (about one hundred) read against the cited line before it was applied (six wrong or weak citations caught and corrected). The documentation battery is still red on the same three gates as at 21:05, with better numbers: audit-all counts 71 unharvested items (80), 39 reports are unarchived (39; three archived, three added by other sessions), and the oldest live report is 27 days old against a threshold of 29. The main miss of the session is the harvest landing: about sixty report items are judged "harvest" and wait for rows; the rows are written and pre-flighted, but seven of nine fail the pre-flight on five coincidental token matches, and the decision how to land them is the owner's question 2.
 
 ## Numbers at 03:37 CET
 
@@ -12,11 +12,11 @@ The sweep moved: 154 strikes in twelve live reports and one archived one, three 
 | ----------------------------------------------- | ---------------- | ---------------- | ----------------------------------------- |
 | Live reports (`docs/status/`)                   | 39               | 39               | 3 archived, 3 added by other sessions     |
 | Section f items in live reports                 | 1433             | 1464             | new reports of other sessions             |
-| Struck section f items in live reports          | 223              | 274              | +154 applied, minus 90 in archived files  |
+| Struck section f items in live reports          | 223              | 274              | 154 applied tonight; 90 struck items left the live count with the three archived files; the rest is other sessions' strikes and new reports |
 | Bare section f items in live reports            | 1210             | 1190             |                                           |
 | Unharvested open items (audit-all, 180 reports) | 80               | 71               |                                           |
 | Unarchived reports (threshold 15)               | 39               | 39               | oldest 27 days (threshold 29)             |
-| Judge passes applied this session               |                  | 14               | 10 on flash, 4 carried over on GLM-5.4    |
+| Judge passes applied this session               |                  | 14               | 10 dispatched tonight on flash, 4 carried over from 2026-12-08 |
 | Striking verdicts applied this session          |                  | 154              | 145 by judges, 9 by the manager           |
 
 ## a) Fully done
@@ -30,7 +30,7 @@ The sweep moved: 154 strikes in twelve live reports and one archived one, three 
 7. **The P1 row "Integration re-pin: a proxy-resolution pass as the mandatory final step" is closed** in place (`TODO_LIST.md:50`): the pass runs by default in `scripts/tag-module.sh` (lines 199 to 209), `--skip-proxy-pass` is the explicit opt-out, the release gate exited 0 on `appshell/v0.1.0` on 2026-12-08 at 22:20, and the release ritual steps 5 and 6 name it. Pre-flighted in rewrite mode first: SAFE, and the struck row still binds two historical items.
 8. **`./scripts/verify-all.sh` ran once at the committed tree** (00:37, 221 s, logs under `~/.cache/go-appkit/verify-all/20261210-003724`): 16 modules, every build, vet, test and lint leg PASS except `preset lint` with one finding (see b).
 9. **The tip CI run was read** (`48421366378` on `b98cd3472`, the commit the owner's sync pushed at 23:32): red only on `ci-preflight` (designed) and `test (./preset)`; the seven fleet-lint findings, the example-smoke red and the art-dupl red of run `48363047890` are gone.
-10. **Sibling tag scan, clean.** No checkout holds a tag that its origin lacks: go-cqrs-lite 1708 of 1708, cqrs-htmx 273 of 273, httputil 40 of 40, PapDashboard 3 of 3, BuildFlow 7 of 7, go-service-template 0 (03:10 CET). This settles the "check the sibling checkouts" item of the `2026-12-04_01-15` report (line 31 of its section f) and the scan half of item 15 of the `14-23` report; their strikes wait for question 2 only because they cite this report.
+10. **Sibling tag scan, clean.** No checkout holds a tag that its origin lacks: go-cqrs-lite 1708 of 1708, cqrs-htmx 273 of 273, httputil 40 of 40, PapDashboard 3 of 3, BuildFlow 7 of 7, go-service-template 0 (03:10 CET). This settles the "check the sibling checkouts" item of the `2026-12-04_01-15` report (item 14, line 31) and the scan half of item 15 of the `14-23` report; their strikes wait for question 2 only because they cite this report.
 11. **Three checks recorded for pending strikes:** the scripts carry no `mod=mod` anywhere (`scripts/`, `.githooks/`, `.github/`; every script clears `GOFLAGS` itself); Dependabot PR 122 is CLOSED since 2026-12-07 (open today: 113, 120, 127, 128, 129, 130, 131); the nightly vulnerability runs of 2026-12-07, 12-08 and 12-09 on the released tree all succeeded.
 12. **The public module page of `appshell` at v0.1.0 renders**: published 2026-12-07, 21 imports, a valid go.mod, licence UNKNOWN and the documentation hidden (the standing licence decision), and the note that v0.1.1 is the latest.
 13. **Three stale build links trashed** in the go-service-template checkout (`result`, `result-1`, `result-2`; built 2026-11-23 and 2026-12-06), the vulnix poison class of the standing rule.
@@ -127,4 +127,4 @@ Nothing was lost and nothing is unrecoverable. Four real mistakes, all caught in
 
 ### Modern Web Guidance
 
-Not applicable to this session: no markup, style script or browser API was written.
+Not applicable to this session: no markup, stylesheet or browser API was written.
