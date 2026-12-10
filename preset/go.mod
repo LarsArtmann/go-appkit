@@ -3,6 +3,7 @@ module github.com/larsartmann/go-appkit/preset
 go 1.27.4
 
 require (
+	github.com/a-h/templ v0.3.1118
 	github.com/larsartmann/go-appkit v0.14.0
 	github.com/larsartmann/go-appkit/appshell v0.1.1
 	github.com/larsartmann/go-appkit/errorpages v0.1.4
@@ -22,7 +23,6 @@ require (
 
 require (
 	github.com/Oudwins/tailwind-merge-go v0.2.3 // indirect
-	github.com/a-h/templ v0.3.1118 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/aymerick/douceur v0.2.0 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
