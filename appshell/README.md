@@ -604,6 +604,11 @@ combination, plus curated full documents; regenerate them with `go test -run Tes
 freeze test pins every exported symbol to the design note: a new exported symbol fails it until the design note is
 revised.
 
+For a shell mounted on a core `appkit.Service` through published tags, the reference is the integration module's
+`integration/appshell_e2e_test.go` (`TestAppshellMountsOnCoreServiceThroughPublishedTags`): a document with the
+service's `Server-Timing` header, an htmx partial, a locked page with its lock view and banner, a member page, and the
+script-free partial check, all against the released module.
+
 ## Build & verify
 
 Hermetic commands, run from the repository root:
