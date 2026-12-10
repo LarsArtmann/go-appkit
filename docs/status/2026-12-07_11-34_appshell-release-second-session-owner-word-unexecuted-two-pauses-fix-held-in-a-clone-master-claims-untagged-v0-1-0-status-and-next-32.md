@@ -410,50 +410,50 @@ Ranked by impact on the release first. Items 1 to 9 are the release; item 10 and
 16. Add the two claim guards to the pre-push hook for master pushes (the other session's e2; I
     confirm the gap from the hook file: it runs the foreign-tags and push-order guards only).
     Medium, S, Quality.
-17. Close the "tag now or after a design note v5" question in the other session's list with the
-    evidence of a8: no v5 is needed before a tag. Medium, S, Documentation.
-18. Decide the GitHub Releases policy for this repository (tags only, as for the 13 wave tags,
-    or a release page per module tag). Medium, decision, Process.
-19. Answer the open question of my first report: does the preset leg start right after the tag,
-    or after the browser-history migration? High, decision, Feature.
-20. Add a clock step to the release ritual in `AGENTS.md` ("run `date`; the CHANGELOG date must
-    equal the tag date"). Both sessions of tonight date their CHANGELOGs after the other one's
-    midnight error; the rule is still prose in a report. Medium, S, Documentation.
-21. Trash the clone and the two scratch probes under
-    `/home/lars/.cache/go-appkit/appshell-release-2026-12-06/` (`repo/`, `routercheck/`,
-    `fmtprobe/`) once item 1 has landed; keep `logs/` (the evidence of this report). Low, S,
-    Cleanup.
-22. Fix the comment count above the `proxy-smoke` matrix (e10). Low, S, Documentation.
-23. Record in the agent notes that a daemon format pass can rewrite a template without
-    regenerating its output, with the 2026-12-07 case and the correct cause (an unformatted
-    template, not two formatter versions fighting over `frame.templ`). Medium, S,
-    Documentation.
-24. HARVEST this section into `TODO_LIST.md` and `ROADMAP.md` with a `--pre-flight` per line,
-    once the owner lifts the wait. Medium, M, Documentation.
-25. Run `./scripts/verify-all.sh` and `./scripts/check-structure-linter.sh` on the tree that
-    gets tagged and record the verdicts (not run by either appshell session tonight). High, M,
-    Quality.
-26. Run `docs-gates` (freshness, annotate, audit-all) after the release and record the counts;
-    the other manager session's 11:47 report carries its own numbers, which I did not check.
-    Medium, S, Documentation.
-27. Add the daemon's reformat-then-regenerate case to `./scripts/verify-all.sh` for appshell
-    (a generate step followed by `git diff --exit-code -- appshell/`), so the red is found
-    locally and not only in CI. Medium, S, Quality.
-28. Re-read `appshell/README.md` on master against the tagged tree once the tag exists: it
-    states `shell.Mount(svc)` for core `v0.14.0` and later; the compile proof is in this
-    report's scope list and should become a line in the integration E2E (item 10). Low, S,
-    Documentation.
-29. Annotate the "Open, owner acts" part of my first report (2026-12-06 08:11) with the outcome:
-    the daemon committed and pushed the tree on 2026-12-06, CI's first live runs for the module
-    were green (run `47695944491`), and the tag is still open. Medium, S, Documentation.
-30. Answer the other session's owner question about the `frame.templ` rewrite in the tree (its
-    07:02 report, question 2) with the probe result: keep the committed form; both formatter
-    versions produce it. Low, S, Documentation.
-31. Decide whether `navlist.templ` and `views.templ` take the pinned formatter's two
-    comment-only changes, and if yes format and regenerate in one change with an explained
-    diff. Low, S, Quality.
-32. Point the three appshell reports of 2026-12-07 at each other (one errata line each), so a
-    reader of one finds the other two. Low, S, Documentation.
+17. ~~Close the "tag now or after a design note v5" question in the other session's list with the~~ done — the design-note-v5 question is closed in the 00:55 report's errata: the note is at v4.2, v4 applied the REQUIRED rows, a tag adds no new freeze (2026-12-07_00-55_thirteen-tag-release-wave-verified-and-stale-hash-repaired-status-and-next-50.md:195)
+    ~~evidence of a8: no v5 is needed before a tag. Medium, S, Documentation.~~
+18. ~~Decide the GitHub Releases policy for this repository (tags only, as for the 13 wave tags,~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-10)
+    ~~or a release page per module tag). Medium, decision, Process.~~
+19. ~~Answer the open question of my first report: does the preset leg start right after the tag,~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-10)
+    ~~or after the browser-history migration? High, decision, Feature.~~
+20. ~~Add a clock step to the release ritual in `AGENTS.md` ("run `date`; the CHANGELOG date must~~ done — the release ritual says run date first and the section date must equal the tag's creation date (AGENTS.md:148)
+    ~~equal the tag date"). Both sessions of tonight date their CHANGELOGs after the other one's~~
+    ~~midnight error; the rule is still prose in a report. Medium, S, Documentation.~~
+21. ~~Trash the clone and the two scratch probes under~~ done — the private clone, the compile proof and the formatter probes were trashed at 17:18; logs/ and logs/patches/ stay (section h close-out of this report, line 45)
+    ~~`/home/lars/.cache/go-appkit/appshell-release-2026-12-06/` (`repo/`, `routercheck/`,~~
+    ~~`fmtprobe/`) once item 1 has landed; keep `logs/` (the evidence of this report). Low, S,~~
+    ~~Cleanup.~~
+22. ~~Fix the comment count above the `proxy-smoke` matrix (e10). Low, S, Documentation.~~ done — the proxy-smoke comment in .github/workflows/ci.yml no longer names a count, commit 4e0760aad (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:172)
+23. ~~Record in the agent notes that a daemon format pass can rewrite a template without~~ done — the agent notes record the 2026-12-07 case: daemon commit e88e9e375 reformatted frame.templ without regenerating, cause committed-unformatted (AGENTS.md:127)
+    ~~regenerating its output, with the 2026-12-07 case and the correct cause (an unformatted~~
+    ~~template, not two formatter versions fighting over `frame.templ`). Medium, S,~~
+    ~~Documentation.~~
+24. ~~HARVEST this section into `TODO_LIST.md` and `ROADMAP.md` with a `--pre-flight` per line,~~ moot — the owner lifted the wait and the appended outcome and addendum blocks dispositioned every section-f item; the only open decisions (18, 19) already live in the open P2 row TODO_LIST.md:57, so nothing remains to harvest
+    ~~once the owner lifts the wait. Medium, M, Documentation.~~
+25. ~~Run `./scripts/verify-all.sh` and `./scripts/check-structure-linter.sh` on the tree that~~ done — scripts/verify-all.sh appshell ALL GREEN and scripts/check-structure-linter.sh 0 findings recorded on the post-tag tree (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:77)
+    ~~gets tagged and record the verdicts (not run by either appshell session tonight). High, M,~~
+    ~~Quality.~~
+26. ~~Run `docs-gates` (freshness, annotate, audit-all) after the release and record the counts;~~ done — docs-gates annotate CLEAN (234 files, 5015 struck items) recorded after the tag, freshness ran, audit-all replay followed on 2026-12-09 (section h close-out of this report, line 90)
+    ~~the other manager session's 11:47 report carries its own numbers, which I did not check.~~
+    ~~Medium, S, Documentation.~~
+27. ~~Add the daemon's reformat-then-regenerate case to `./scripts/verify-all.sh` for appshell~~ done — scripts/check-templ-fresh.sh (format leg, regenerate, diff, self-tested) is wired into scripts/verify-all.sh and the pre-tag gate (2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:137)
+    ~~(a generate step followed by `git diff --exit-code -- appshell/`), so the red is found~~
+    ~~locally and not only in CI. Medium, S, Quality.~~
+28. ~~Re-read `appshell/README.md` on master against the tagged tree once the tag exists: it~~ done — the compile proof became the integration E2E through published tags, appshell v0.1.0 on core v0.14.0 (integration/appshell_e2e_test.go:1)
+    ~~states `shell.Mount(svc)` for core `v0.14.0` and later; the compile proof is in this~~
+    ~~report's scope list and should become a line in the integration E2E (item 10). Low, S,~~
+    ~~Documentation.~~
+29. ~~Annotate the "Open, owner acts" part of my first report (2026-12-06 08:11) with the outcome:~~ done — the 08:11 report carries an appended Outcome block dated 2026-12-07 17:40 CET recording the daemon push, CI and tag outcome (2026-12-06_08-11_appshell-landed-unreleased-lint-zero-twenty-guards-green-first-tag-is-the-owners-act-status-and-next-8.md:165)
+    ~~the daemon committed and pushed the tree on 2026-12-06, CI's first live runs for the module~~
+    ~~were green (run `47695944491`), and the tag is still open. Medium, S, Documentation.~~
+30. ~~Answer the other session's owner question about the `frame.templ` rewrite in the tree (its~~ done — question 2 of the 07:02 report answered with evidence: the committed template is the pinned formatter's own form, nothing restored (2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:128)
+    ~~07:02 report, question 2) with the probe result: keep the committed form; both formatter~~
+    ~~versions produce it. Low, S, Documentation.~~
+31. ~~Decide whether `navlist.templ` and `views.templ` take the pinned formatter's two~~ done — navlist.templ and views.templ took the shape both formatter versions keep and were regenerated; suite ok under -race, lint 0 issues (section h close-out of this report, line 56)
+    ~~comment-only changes, and if yes format and regenerate in one change with an explained~~
+    ~~diff. Low, S, Quality.~~
+32. ~~Point the three appshell reports of 2026-12-07 at each other (one errata line each), so a~~ done — one reader's-map line sits in each of the three 2026-12-07 reports alongside the errata and outcome blocks (section h close-out of this report, line 37)
+    ~~reader of one finds the other two. Low, S, Documentation.~~
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
 

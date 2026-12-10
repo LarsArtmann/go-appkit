@@ -116,29 +116,29 @@ The pending list of the 13:05 report is worked through except for the archive de
 
 Impact first. None of these is in TODO_LIST.md yet.
 
-1. Make the tree safe: fix the daemon's Go cache, or authorize one manual commit of the 38 paths; then push and read CI job by job. Critical, S, Infrastructure. <!-- fresh:skip -->
+1. ~~Make the tree safe: fix the daemon's Go cache, or authorize one manual commit of the 38 paths; then push and read CI job by job. Critical, S, Infrastructure.~~ done — the daemon read-only-cache stall ended with a 13:46 service restart and it committed and pushed everything as 70d4174a0 (hash verified); CI run 47678841241 on that commit was later read job by job (2026-12-06_18-35_manager-session-12-judge-pipeline-332-verdicts-15-reports-archived-27-rows-harvested-daemon-recovered-and-pushed-status-and-next-46.md:10) <!-- fresh:skip -->
 
-2. Read the FEATURES.md result of the running item, then `dprint check FEATURES.md`. Critical, S, Documentation. <!-- fresh:skip -->
+2. ~~Read the FEATURES.md result of the running item, then `dprint check FEATURES.md`. Critical, S, Documentation.~~ done — the FEATURES.md edits were reviewed and landed with the appshell document landing (17 FULLY_FUNCTIONAL and 3 PLANNED rows) and dprint check on every changed markdown file exits 0 (2026-12-06_08-11_appshell-landed-unreleased-lint-zero-twenty-guards-green-first-tag-is-the-owners-act-status-and-next-8.md:52) <!-- fresh:skip -->
 
-3. Apply the three judge passes in flight (06-37; 12-13, items 1 to 14 and 15 to 28) with `tools/apply_verdicts.py`, then `docs-gates annotate .`, `rows` and `dprint check`. High, S, Documentation. <!-- fresh:skip -->
+3. ~~Apply the three judge passes in flight (06-37; 12-13, items 1 to 14 and 15 to 28) with `tools/apply_verdicts.py`, then `docs-gates annotate .`, `rows` and `dprint check`. High, S, Documentation.~~ done — the three in-flight passes were applied and both reports are fully struck and archived among the fifteen (2026-12-06_18-35_manager-session-12-judge-pipeline-332-verdicts-15-reports-archived-27-rows-harvested-daemon-recovered-and-pushed-status-and-next-46.md:43) <!-- fresh:skip -->
 
-4. Archive the five ready reports with `tools/archive_reports.py --apply`: banner, `git mv`, the index manifest, re-based links, `./scripts/check-status-index.sh` green. High, S, Documentation. <!-- fresh:skip -->
+4. ~~Archive the five ready reports with `tools/archive_reports.py --apply`: banner, `git mv`, the index manifest, re-based links, `./scripts/check-status-index.sh` green. High, S, Documentation.~~ done — the five ready reports are inside the fifteen archived with the manual tool (banner, git mv, manifest, re-pointed links) (2026-12-06_18-35_manager-session-12-judge-pipeline-332-verdicts-15-reports-archived-27-rows-harvested-daemon-recovered-and-pushed-status-and-next-46.md:40) <!-- fresh:skip -->
 
-5. Judge passes over the remaining 21 oldest reports in chunks of 14 items (about 790 items, about 55 passes), oldest and smallest first; archive each report as it completes until 15 remain. High, L, Documentation. <!-- fresh:skip -->
+5. ~~Judge passes over the remaining 21 oldest reports in chunks of 14 items (about 790 items, about 55 passes), oldest and smallest first; archive each report as it completes until 15 remain. High, L, Documentation.~~ routed to AGENTS "A status report is archived only after every" (AGENTS.md:87; judged 2026-12-10) <!-- fresh:skip -->
 
-6. The 88 unharvested items: 16 in three newer reports and 17 in eight archived reports as subset passes (`mk_judge_prompt.py <report> --unharvested`), the other 55 inside the full passes; then `audit-all` at 0. High, L, Documentation. <!-- fresh:skip -->
+6. ~~The 88 unharvested items: 16 in three newer reports and 17 in eight archived reports as subset passes (`mk_judge_prompt.py <report> --unharvested`), the other 55 inside the full passes; then `audit-all` at 0. High, L, Documentation.~~ routed to AGENTS "A status report is archived only after every" (AGENTS.md:87; judged 2026-12-10) <!-- fresh:skip -->
 
-7. Harvest into `TODO_LIST.md` with one writer and `docs-gates freshness . --pre-flight` on every candidate line: the HARVEST verdicts of the judge passes and the open items of the 01:15, 05:15, 14:23 and 13:05 reports; then strike each harvested item with its pointer. High, M, Documentation. <!-- fresh:skip -->
+7. ~~Harvest into `TODO_LIST.md` with one writer and `docs-gates freshness . --pre-flight` on every candidate line: the HARVEST verdicts of the judge passes and the open items of the 01:15, 05:15, 14:23 and 13:05 reports; then strike each harvested item with its pointer. High, M, Documentation.~~ done — 27 rows landed in TODO_LIST.md pre-flighted and byte-exact with 24 open asks struck by ROUTED pointers that quote the row title (2026-12-06_18-35_manager-session-12-judge-pipeline-332-verdicts-15-reports-archived-27-rows-harvested-daemon-recovered-and-pushed-status-and-next-46.md:47) <!-- fresh:skip -->
 
-8. Annotate the 13:05 report's section f for today's work (items 1, 2, 3, 5, 7 and 13 done; 8 and 9 replaced by the judge pipeline). High, S, Documentation. <!-- fresh:skip -->
+8. ~~Annotate the 13:05 report's section f for today's work (items 1, 2, 3, 5, 7 and 13 done; 8 and 9 replaced by the judge pipeline). High, S, Documentation.~~ routed to AGENTS "A status report is archived only after every" (AGENTS.md:87; judged 2026-12-10) <!-- fresh:skip -->
 
-9. `AGENTS.md` line 82: add `hooks.go`, `run.go` and `metrics_render.go` to the pointer list. Medium, S, Documentation. <!-- fresh:skip -->
+9. ~~`AGENTS.md` line 82: add `hooks.go`, `run.go` and `metrics_render.go` to the pointer list. Medium, S, Documentation.~~ done — the three missing file names were added to the AGENTS.md core-file pointer list in the stale-docs pass (2026-12-06_18-35_manager-session-12-judge-pipeline-332-verdicts-15-reports-archived-27-rows-harvested-daemon-recovered-and-pushed-status-and-next-46.md:60) <!-- fresh:skip -->
 
-10. Write the judge pipeline down as a recipe in the repository (the five tools, the verdict grammar, the gates), so the next session does not rebuild it. Medium, S, Documentation. <!-- fresh:skip -->
+10. ~~Write the judge pipeline down as a recipe in the repository (the five tools, the verdict grammar, the gates), so the next session does not rebuild it. Medium, S, Documentation.~~ done — the pipeline recipe is in the repository at docs/agents/status-report-judge-pipeline.md with its AGENTS.md pointer (2026-12-06_18-35_manager-session-12-judge-pipeline-332-verdicts-15-reports-archived-27-rows-harvested-daemon-recovered-and-pushed-status-and-next-46.md:69) <!-- fresh:skip -->
 
 11. File the archive-verb limitation upstream with the probe recipe (repo: docs-gates). Medium, S, Quality. <!-- fresh:skip -->
 
-12. A TODO row with `repo: projects-management-automation` for the daemon's read-only Go cache, with the journal lines as evidence. Medium, S, Infrastructure. <!-- fresh:skip -->
+12. ~~A TODO row with `repo: projects-management-automation` for the daemon's read-only Go cache, with the journal lines as evidence. Medium, S, Infrastructure.~~ moot — the daemon stall was fixed by the 13:46 service restart and the class is already filed upstream as pma#358 by another session, so nothing remains to track <!-- fresh:skip -->
 
 13. `docs/agents/module-details.md` has no httpx section, so `httpx/codec.go` is unnamed. Low, S, Documentation. <!-- fresh:skip -->
 
@@ -148,7 +148,7 @@ Impact first. None of these is in TODO_LIST.md yet.
 
 16. A random audit of 20 applied verdicts across the resolved reports: read item, cited line and verdict side by side. Medium, S, Documentation. <!-- fresh:skip -->
 
-17. Carry items 14 to 30 of the 13:05 report unchanged (the fleet hooks row, the cqrs-htmx self-test, the second tag form of go-cqrs-lite, the stale branches, the carried guards, the key rotation). Medium, M, Quality. <!-- fresh:skip -->
+17. ~~Carry items 14 to 30 of the 13:05 report unchanged (the fleet hooks row, the cqrs-htmx self-test, the second tag form of go-cqrs-lite, the stale branches, the carried guards, the key rotation). Medium, M, Quality.~~ **Superseded — docs/agents/status-report-judge-pipeline.md.** <!-- fresh:skip -->
 
 ## g) Questions I can not answer myself
 

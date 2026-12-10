@@ -130,7 +130,7 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 14. ~~Add the templ freshness leg to `verify-all.sh` and a `.templ`-changed leg to the pre-commit hook.~~ done 2026-12-07 for `verify-all.sh` and the pre-tag gate — `scripts/check-templ-fresh.sh` (self-test: a green and a born-red leg; on the pre-regeneration commit it names `appshell/frame_templ.go`); the pre-commit leg was not added on purpose, because the daemon commits unhooked.
 15. ~~Write the first-tag runbook under `docs/agents/` (the tag-first order of `e1`).~~ won't be a separate file, decided 2026-12-07 — the tag-first order lives in the AGENTS.md gotcha "Claims before tag under a live daemon" and in the release ritual; a second copy would drift.
 16. ~~Record this incident in the agent notes as a gotcha: claims before tag under a live daemon (2026-12-07), with the one-line rule.~~ **DONE 2026-12-07 07:30:** the Gotchas section of `AGENTS.md` carries "Claims before tag under a live daemon (2026-12-07 incident)" with the tag-first rule and the `templ-fresh` fact.
-17. Inspect `go-service-template`'s daemon commit `0727637` and confirm the stamp is what master carries.
+17. ~~Inspect `go-service-template`'s daemon commit `0727637` and confirm the stamp is what master carries.~~ done — the daemon commit is stamp-neutral (.gitignore +18 only) and origin master carries the stamped 2026-12-07 tuple (go-service-template checkout, AGENTS.md line 29)
 18. ~~Confirm the 13 wave tags' SHAs are unchanged (the immutability audit after this much movement).~~ done 2026-12-07 — all 93 local tags equal the SHAs on origin (`git ls-remote --tags origin` against `git rev-parse refs/tags/<name>`), the 13 wave tags and `appshell/v0.1.0` included.
 
 **Templ and CI hygiene (19 to 24)**
@@ -138,25 +138,25 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 19. Identify the tool that reformatted `frame.templ` and make it generation-aware.
 20. Make `templ-fresh` print the full patch, not only `--stat`.
 21. Decide on `ci-preflight` so one run can be green (carried).
-22. Run `scripts/check-structure-linter.sh` locally and record the verdict (carried).
+22. ~~Run `scripts/check-structure-linter.sh` locally and record the verdict (carried).~~ done — the structure linter ran locally at 0 findings and the verdict is recorded (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:77)
 23. `govulncheck` at the released tree, appshell included (carried).
 24. ~~pkg.go.dev render check for appshell after the tag (carried).~~ done 2026-12-07 — the module page lists v0.1.0 (Dec 7, 2026) with its 10 non-stdlib imports; the documentation is license-gated, as decided on 2026-09-16.
 
 **appshell follow-through (25 to 32)**
 
 25. ~~Integration leg: pin `appshell/v0.1.0` with `documentedPins`; an E2E that mounts a shell on a core `Service` and asserts the frame, the region, the lock banner and `TestPartialsScriptFree`.~~ done 2026-12-07 — `integration/go.mod` requires the published tag, `documentedPins` lists it, and `integration/appshell_e2e_test.go` mounts a shell on a core `Service` through `Shell.Mount(svc)` (document, partial, locked document with banner, member document, locked partial without banner, `TestPartialsScriptFree`); the suite, lint and CI are green; the pin raises integration's templ-components to v1.28.0 and makes `a-h/templ` a direct require.
-26. The preset leg for appshell (design note §8, leg 2), unblocked by the tag.
-27. The P1 preset route-registry adoption, by porting hunks.
-28. Decide preset's family bump: `preset/v0.1.3` now or the P1 train.
-29. The first migration, browser-history (design note §8, row 1).
-30. A performance baseline for appshell under `scripts/quiet-run.sh` (carried).
-31. A `GET /endpoints` E2E in integration (carried).
-32. README recipes for `WithStrictReadiness` (health) and `WithStatus` (httpx) (carried).
+26. ~~The preset leg for appshell (design note §8, leg 2), unblocked by the tag.~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-10)
+27. ~~The P1 preset route-registry adoption, by porting hunks.~~ routed to TODO_LIST "preset: adopt the core route registry" (TODO_LIST.md:49; judged 2026-12-10)
+28. ~~Decide preset's family bump: `preset/v0.1.3` now or the P1 train.~~ routed to TODO_LIST "preset: adopt the core route registry" (TODO_LIST.md:49; judged 2026-12-10)
+29. ~~The first migration, browser-history (design note §8, row 1).~~ routed to ROADMAP "appshell migration train (design note section 8)" (ROADMAP.md:194; judged 2026-12-10)
+30. ~~A performance baseline for appshell under `scripts/quiet-run.sh` (carried).~~ routed to TODO_LIST "appshell follow-ups after the landing" (TODO_LIST.md:73; judged 2026-12-10)
+31. ~~A `GET /endpoints` E2E in integration (carried).~~ done — integration/endpoints_e2e_test.go landed with five green tests (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:315)
+32. ~~README recipes for `WithStrictReadiness` (health) and `WithStatus` (httpx) (carried).~~ done — the two README recipes exist and read (health/README.md:117)
 
 **Corpus and guards (33 to 42)**
 
 33. docs-gates `--audit-all`: 89 unharvested open items across 168 reports, pre-existing and unchanged by this window; drain them or pin the count.
-34. Fix `scripts/tag-module.sh` (tags before `--tidy-integration`; `--global` insteadOf) (carried).
+34. ~~Fix `scripts/tag-module.sh` (tags before `--tidy-integration`; `--global` insteadOf) (carried).~~ done — scripts/tag-module.sh now creates the tags before the integration tidy and carries insteadOf as GIT_CONFIG env (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:42)
 35. ~~Land the API-diff script as a repo script and wire it into the gate (carried).~~ routed to TODO_LIST "Release ritual step 1: file the" (TODO_LIST.md:55; judged 2026-12-10)
 36. `scripts/purge-module-cache.sh` for the stale-cache repair (carried).
 37. Audit every script for `GOFLAGS=-mod=mod` (carried).

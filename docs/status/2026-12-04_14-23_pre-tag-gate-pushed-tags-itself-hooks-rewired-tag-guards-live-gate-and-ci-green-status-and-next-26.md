@@ -117,55 +117,55 @@ The original request, the 29 BuildFlow error findings, is still open: I did not 
 
 Impact first. Items 1 to 3 finish this session's work; none is in TODO_LIST.md yet.
 
-1. AGENTS.md line 127: reword the sentence with the nested backticks, `dprint check AGENTS.md` exit 0, commit. Critical, S, Documentation. <!-- fresh:skip -->
+1. ~~AGENTS.md line 127: reword the sentence with the nested backticks, `dprint check AGENTS.md` exit 0, commit. Critical, S, Documentation.~~ done — the nested-backticks sentence of AGENTS.md was reworded and committed; dprint check AGENTS.md exits 0, verified 19:24 the same day (section h close-out of this report, line 40) <!-- fresh:skip -->
 
-2. Correct the push attribution a second time, in the 01:15 report (the seven correction tails on lines 48, 82, 83, 84, 89, 99, 188) and in the 05:15 report (its sections d and g): the publisher was the pre-tag gate's command substitution, not a manual push; `docs-gates run .` keeps `annotate` CLEAN. Critical, S, Documentation. <!-- fresh:skip -->
+2. ~~Correct the push attribution a second time, in the 01:15 report (the seven correction tails on lines 48, 82, 83, 84, 89, 99, 188) and in the 05:15 report (its sections d and g): the publisher was the pre-tag gate's command substitution, not a manual push; `docs-gates run .` keeps `annotate` CLEAN. Critical, S, Documentation.~~ done — both corrections landed: the 01:15 report carries its second correction on six lines and the 05:15 report on three, with annotate, rows and dprint green (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:54) <!-- fresh:skip -->
 
-3. Read the CI run for the commit that carries `bd0ffb7dc` and this report; the expected red is `ci-preflight` alone. Critical, S, Quality. <!-- fresh:skip -->
+3. ~~Read the CI run for the commit that carries `bd0ffb7dc` and this report; the expected red is `ci-preflight` alone. Critical, S, Quality.~~ done — CI run 47416205271 on 3d027d4eb, the commit carrying bd0ffb7dc and this report, read job by job: 46 jobs, red only ci-preflight (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:56) <!-- fresh:skip -->
 
-4. Hermetic integration suite (`GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1` in `integration/`), the integration lint under a quiet box, and the fresh-`GOMODCACHE` `go get` of `github.com/larsartmann/go-appkit/cqrs@v0.11.0`. High, M, Quality. <!-- fresh:skip -->
+4. ~~Hermetic integration suite (`GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1` in `integration/`), the integration lint under a quiet box, and the fresh-`GOMODCACHE` `go get` of `github.com/larsartmann/go-appkit/cqrs@v0.11.0`. High, M, Quality.~~ done — the hermetic integration suite (-race), integration vet and lint and the fresh-GOMODCACHE go get of cqrs@v0.11.0 are green (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:57) <!-- fresh:skip -->
 
 5. The original request: run `buildflow`, then drain the error findings: `todo-check` (2), `file-size-check` (24 files over 350 lines, question 2), `docs-gates` (`audit-all` 100 unharvested items, `cadence` 40 unarchived reports). High, L, Quality. <!-- fresh:skip -->
 
-6. `buildflow -s todo-check --format finding`; read the two flagged lines in `httpx/httpxtest/assert_test.go`; fix the text or file a BuildFlow issue when the excerpt is a tool defect. High, S, Quality. <!-- fresh:skip -->
+6. ~~`buildflow -s todo-check --format finding`; read the two flagged lines in `httpx/httpxtest/assert_test.go`; fix the text or file a BuildFlow issue when the excerpt is a tool defect. High, S, Quality.~~ done — todo-check is at 0 findings after renaming buggyEmbeddingWrapper to plainEmbeddingWrapper and rewording two comments in httpx/httpxtest/assert_test.go (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:21) <!-- fresh:skip -->
 
 7. Harvest section f of the 01:15, the 05:15 and this report into TODO_LIST.md, deduped against the appshell rows, every line pre-flighted. High, M, Documentation. <!-- fresh:skip -->
 
 8. Hooks decision (question 1): keep the trampolines, or switch to `core.hooksPath` per checkout or machine-wide; a TODO row with `repo: SystemNix` for the machine-wide setting. High, S, Infrastructure. <!-- fresh:skip -->
 
-9. Make the "no mutating git command inside a substitution" sweep a standing guard in `scripts/pre-tag-checks.sh` and a CI job. High, S, Feature. <!-- fresh:skip -->
+9. ~~Make the "no mutating git command inside a substitution" sweep a standing guard in `scripts/pre-tag-checks.sh` and a CI job. High, S, Feature.~~ done — scripts/check-git-mutation-in-substitution.sh is wired as the first entry of the scripts/pre-tag-checks.sh guard loop, as CI job git-substitution-guard, and into the pre-commit hook (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:60) <!-- fresh:skip -->
 
-10. Run the same sweep over the sibling repos' scripts (go-cqrs-lite, cqrs-htmx, httputil, BuildFlow). High, S, Bug. <!-- fresh:skip -->
+10. ~~Run the same sweep over the sibling repos' scripts (go-cqrs-lite, cqrs-htmx, httputil, BuildFlow). High, S, Bug.~~ done — the sibling sweep found zero real cases in go-cqrs-lite, cqrs-htmx, httputil and BuildFlow (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:61) <!-- fresh:skip -->
 
-11. Probe every other checkout that tracks a `.githooks/` directory for the same inert state; `./scripts/install-hooks.sh --check` or the equivalent. Medium, S, Infrastructure. <!-- fresh:skip -->
+11. ~~Probe every other checkout that tracks a `.githooks/` directory for the same inert state; `./scripts/install-hooks.sh --check` or the equivalent. Medium, S, Infrastructure.~~ done — the hooks probe covered 327 checkouts: 51 track a .githooks/ directory, 23 active, 20 inert, with file and line for every doc claiming a live hook (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:62) <!-- fresh:skip -->
 
-12. Extend `check-pin-drift.sh` to the go-cqrs-lite pins, which no guard sees today. Medium, M, Feature. <!-- fresh:skip -->
+12. ~~Extend `check-pin-drift.sh` to the go-cqrs-lite pins, which no guard sees today. Medium, M, Feature.~~ done — scripts/check-pin-drift.sh judges the go-cqrs-lite pins in new section 2b (11 integration pins, all published) with a 7-case self-test and a proven offline degradation path (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:63) <!-- fresh:skip -->
 
-13. A committed self-test for the tagged-artifact section of `scripts/pre-tag-checks.sh` (its floor check drifted for ten days). Medium, S, Quality. <!-- fresh:skip -->
+13. ~~A committed self-test for the tagged-artifact section of `scripts/pre-tag-checks.sh` (its floor check drifted for ten days). Medium, S, Quality.~~ routed to TODO_LIST "Pre-tag gate: a committed self-test for the tagged-artifact section" (TODO_LIST.md:52; judged 2026-12-10) <!-- fresh:skip -->
 
-14. One release-window shape for `check-go-tidy-stable.sh` (red) and `check-gosum-canonical.sh` (DEFERRED). Medium, S, Quality. <!-- fresh:skip -->
+14. ~~One release-window shape for `check-go-tidy-stable.sh` (red) and `check-gosum-canonical.sh` (DEFERRED). Medium, S, Quality.~~ routed to TODO_LIST "check-go-tidy-stable.sh: release-window shape (routed 2026-12-06" (TODO_LIST.md:53; judged 2026-12-10) <!-- fresh:skip -->
 
 15. Find the entry vector of the 1030 foreign tags (question 3), and scan the sibling checkouts for local tags missing on their origin. Medium, S, Bug. <!-- fresh:skip -->
 
-16. Decide `sync-tags` in `git-town.toml` and write the answer into the release ritual. Medium, S, Process. <!-- fresh:skip -->
+16. ~~Decide `sync-tags` in `git-town.toml` and write the answer into the release ritual. Medium, S, Process.~~ done — sync-tags = false decided in git-town.toml and written into the release ritual (AGENTS.md:151) <!-- fresh:skip -->
 
-17. The upstream ask: foreign tags and push order as BuildFlow steps. Medium, S, Feature. <!-- fresh:skip -->
+17. ~~The upstream ask: foreign tags and push order as BuildFlow steps. Medium, S, Feature.~~ done — the ask is filed upstream as LarsArtmann/BuildFlow#140, covering foreign tags and push order (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:34) <!-- fresh:skip -->
 
 18. A daily venue for `check-features-claims.sh` and the newest-published leg of `check-consumer-claims.sh`, so a claim cannot rot for ten days. Medium, M, Quality. <!-- fresh:skip -->
 
-19. Delete or keep the two stale local branches and their git-town parent entry. Low, S, Cleanup. <!-- fresh:skip -->
+19. ~~Delete or keep the two stale local branches and their git-town parent entry. Low, S, Cleanup.~~ routed to TODO_LIST "Two stale local branches: chore/otel-go-floor and chore/otel-go-floor-2" (TODO_LIST.md:133; judged 2026-12-10) <!-- fresh:skip -->
 
 20. The daemon's message generator: the 05:15 report found its provider refused at `127.0.0.1:52625` (not re-checked today); most commits today are `chore: auto-commit N changed file(s) (heuristic)`, and real fixes land under that text. Low, S, Process. <!-- fresh:skip -->
 
 21. A concurrent-session protocol for this repo: three writers were in it today (this session, the appshell session, the daemon). Medium, S, Process. <!-- fresh:skip -->
 
-22. Carried, not re-verified: the 48 erraudit warnings, the 17 library-policy warnings, `encoding/json/v2` in two files. Low, M, Quality. <!-- fresh:skip -->
+22. ~~Carried, not re-verified: the 48 erraudit warnings, the 17 library-policy warnings, `encoding/json/v2` in two files. Low, M, Quality.~~ routed to TODO_LIST "erraudit: triage the 48 warnings (routed 2026-12-06" (TODO_LIST.md:141; judged 2026-12-10) <!-- fresh:skip -->
 
-23. Carried: a retry or an annotation for the `sum.golang.org` stream error in `proxy-smoke`. Low, S, Quality. <!-- fresh:skip -->
+23. ~~Carried: a retry or an annotation for the `sum.golang.org` stream error in `proxy-smoke`. Low, S, Quality.~~ routed to TODO_LIST "proxy-smoke: retry or annotate the sum.golang.org stream error" (TODO_LIST.md:54; judged 2026-12-10) <!-- fresh:skip -->
 
-24. Carried, owner-only: the `SSH_PRIVATE_KEY` Actions secret (the existing P1 row); it is the last red job. Medium, S, Infrastructure. <!-- fresh:skip -->
+24. ~~Carried, owner-only: the `SSH_PRIVATE_KEY` Actions secret (the existing P1 row); it is the last red job. Medium, S, Infrastructure.~~ routed to TODO_LIST "CI: restore the SSH_PRIVATE_KEY Actions secret (P1, integration audit" (TODO_LIST.md:61; judged 2026-12-10) <!-- fresh:skip -->
 
-25. Carried: the quiet-run ceiling (a time-boxed pinned run). Medium, S, Process. <!-- fresh:skip -->
+25. ~~Carried: the quiet-run ceiling (a time-boxed pinned run). Medium, S, Process.~~ routed to TODO_LIST "quiet-run ceiling: decide a time-boxed pinned run (owner question;" (TODO_LIST.md:143; judged 2026-12-10) <!-- fresh:skip -->
 
 26. Carried from the eleventh pass: go-cqrs-lite CI run `47138610305`, the go-cqrs-lite Benchmarks workflow, the cqrs-htmx root release and stage 2, the recipe 2.53 snippet check. Low, M, Quality. <!-- fresh:skip -->
 
