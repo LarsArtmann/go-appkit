@@ -17,7 +17,8 @@ import (
 // the one error gate, and Shell.Mount registers every page through
 // Service.Handle, so a page joins the route listing like any other route.
 // The spine registered first, so a page on a taken pattern (the error-pages
-// catch-all owns "/") fails New here, not at the first request.
+// catch-all owns "/" while that leg is on) fails New here, not at the first
+// request.
 //
 // A leg that is on with no contributor is a Rejection, also when Config.UI is
 // nil and only the switch is on: the pages are the consumer's, so APPKIT_UI=on
