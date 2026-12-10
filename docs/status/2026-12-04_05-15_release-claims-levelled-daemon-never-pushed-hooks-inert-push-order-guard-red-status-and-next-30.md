@@ -107,65 +107,65 @@
 
 Impact first. Items 1 to 7 finish this session's work; none is in TODO_LIST.md yet.
 
-1. Fix `pins()` in `scripts/check-push-order.sh` (one non-whitespace separator per pin), self-test five of five, real run green on HEAD. Critical, S, Bug. <!-- fresh:skip -->
+1. ~~Fix `pins()` in `scripts/check-push-order.sh` (one non-whitespace separator per pin), self-test five of five, real run green on HEAD. Critical, S, Bug.~~ done — push-order guard fixed: rewritten pins() with self-test 12 of 12 and a green real run (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:45) <!-- fresh:skip -->
 
-2. Repair the eight `annotate` findings in the 01:15 report: render each correction tail as `**→ corrected 2026-12-04: ...**` (the recognised verdict form) on lines 48, 82, 83, 84, 89, 99, 188, and take line 11's `catalog-v471-tmp` out of backticks; `docs-gates run .` shows `annotate` green again. Critical, S, Documentation. <!-- fresh:skip -->
+2. ~~Repair the eight `annotate` findings in the 01:15 report: render each correction tail as `**→ corrected 2026-12-04: ...**` (the recognised verdict form) on lines 48, 82, 83, 84, 89, 99, 188, and take line 11's `catalog-v471-tmp` out of backticks; `docs-gates run .` shows `annotate` green again. Critical, S, Documentation.~~ done — the eight annotate findings in the 01:15 report are repaired and the gate reads CLEAN again (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:47) <!-- fresh:skip -->
 
-3. Integration: hermetic `GOWORK=off GOTOOLCHAIN=go1.27.4 go mod tidy` in `integration/` to drop the four `go.sum` lines, `check-go-tidy-stable.sh` green, then the `go-tidy-stable` job green on the next push. Critical, S, Quality. <!-- fresh:skip -->
+3. ~~Integration: hermetic `GOWORK=off GOTOOLCHAIN=go1.27.4 go mod tidy` in `integration/` to drop the four `go.sum` lines, `check-go-tidy-stable.sh` green, then the `go-tidy-stable` job green on the next push. Critical, S, Quality.~~ done — hermetic tidy dropped the stale integration go.sum lines; tidy-stable, gosum-canonical and the CI job green (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:48) <!-- fresh:skip -->
 
-4. Read CI run `47264955306` job by job (`gh run view <id> --repo LarsArtmann/go-appkit > file`); rerun a failed job only for a network flake; expected reds after item 3: `ci-preflight` alone. Critical, S, Quality. <!-- fresh:skip -->
+4. ~~Read CI run `47264955306` job by job (`gh run view <id> --repo LarsArtmann/go-appkit > file`); rerun a failed job only for a network flake; expected reds after item 3: `ci-preflight` alone. Critical, S, Quality.~~ done — CI run 47264955306 read job by job: 46 jobs, 43 green, one skipped, two red (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:23) <!-- fresh:skip -->
 
-5. Wire both guards: `check-foreign-tags.sh` and `check-push-order.sh` into the standing-guard loop of `scripts/pre-tag-checks.sh` (loop plus header), and the push-order call in front of the push in `scripts/tag-module.sh`. Critical, S, Feature. <!-- fresh:skip -->
+5. ~~Wire both guards: `check-foreign-tags.sh` and `check-push-order.sh` into the standing-guard loop of `scripts/pre-tag-checks.sh` (loop plus header), and the push-order call in front of the push in `scripts/tag-module.sh`. Critical, S, Feature.~~ done — both guards wired into scripts/pre-tag-checks.sh and scripts/tag-module.sh (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:54) <!-- fresh:skip -->
 
-6. Write `.githooks/pre-push` as a thin dispatcher (foreign tags when tags are pushed, push order when master is pushed); it stays inert until item 8 is decided. High, S, Feature. <!-- fresh:skip -->
+6. ~~Write `.githooks/pre-push` as a thin dispatcher (foreign tags when tags are pushed, push order when master is pushed); it stays inert until item 8 is decided. High, S, Feature.~~ done — .githooks/pre-push written as the thin dispatcher (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:50) <!-- fresh:skip -->
 
-7. AGENTS.md truth pass (167 of 220 lines today): the daemon does not push (three bullets), the hooks are not live (one bullet), the foreign-tag gotcha with the two guards and the self-test flags, the guard-loop wording, the four owed lines (client-id stamping has no site in this module; the `cqrs/audit.go` top comment names the native writer; go-cqrs-lite pins are invisible to `check-pin-drift.sh`; evidence off `/tmp`). High, S, Documentation. <!-- fresh:skip -->
+7. ~~AGENTS.md truth pass (167 of 220 lines today): the daemon does not push (three bullets), the hooks are not live (one bullet), the foreign-tag gotcha with the two guards and the self-test flags, the guard-loop wording, the four owed lines (client-id stamping has no site in this module; the `cqrs/audit.go` top comment names the native writer; go-cqrs-lite pins are invisible to `check-pin-drift.sh`; evidence off `/tmp`). High, S, Documentation.~~ done — the AGENTS.md truth pass landed, eight lines rewritten and four bullets added (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:10) <!-- fresh:skip -->
 
 8. Owner: restore `core.hooksPath=.githooks` (SystemNix module or per checkout), or decide the hooks stay off and `buildflow` by hand is the gate; TODO row with `repo: SystemNix`. High, S, Infrastructure. <!-- fresh:skip -->
 
-9. Hermetic integration suite (`GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1` in `integration/`), the integration lint under a quiet box, and the fresh-`GOMODCACHE` `go get github.com/larsartmann/go-appkit/cqrs@v0.11.0`. High, M, Quality. <!-- fresh:skip -->
+9. ~~Hermetic integration suite (`GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1` in `integration/`), the integration lint under a quiet box, and the fresh-`GOMODCACHE` `go get github.com/larsartmann/go-appkit/cqrs@v0.11.0`. High, M, Quality.~~ done — release close-out green: hermetic -race suite, vet, lint, fresh-GOMODCACHE go get of cqrs@v0.11.0 (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:57) <!-- fresh:skip -->
 
-10. One full green run of `./scripts/pre-tag-checks.sh cqrs/v0.11.0` after items 3 and 5 (the tag shipped without one). High, S, Quality. <!-- fresh:skip -->
+10. ~~One full green run of `./scripts/pre-tag-checks.sh cqrs/v0.11.0` after items 3 and 5 (the tag shipped without one). High, S, Quality.~~ done — the full pre-tag gate ran green for cqrs/v0.11.0, the run the tag shipped without (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:57) <!-- fresh:skip -->
 
 11. Harvest section f of this report and of the 01:15 report into TODO_LIST.md, deduped against the appshell rows, every line pre-flighted (`--replace` for a rewritten row). High, M, Documentation. <!-- fresh:skip -->
 
 12. The two older `docs-gates` debts, as their own docs-health pass: 100 unharvested items (`audit-all`, pin 0) and 38 unarchived reports (`cadence`, threshold 15). High, L, Documentation. <!-- fresh:skip -->
 
-13. `buildflow -s todo-check --format finding`; read `httpx/httpxtest/assert_test.go` lines 13 and 48; fix the text or file a BuildFlow issue. High, S, Quality. <!-- fresh:skip -->
+13. ~~`buildflow -s todo-check --format finding`; read `httpx/httpxtest/assert_test.go` lines 13 and 48; fix the text or file a BuildFlow issue. High, S, Quality.~~ done — todo-check at 0 findings after the rename and two reworded comments in httpx/httpxtest/assert_test.go (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:58) <!-- fresh:skip -->
 
-14. `shellcheck scripts/pre-tag-checks.sh`; remove the unused `workgo_n` in `scripts/check-go-directives.sh`; then `buildflow -s shellcheck --format finding` for the remaining warnings. Medium, S, Quality. <!-- fresh:skip -->
+14. ~~`shellcheck scripts/pre-tag-checks.sh`; remove the unused `workgo_n` in `scripts/check-go-directives.sh`; then `buildflow -s shellcheck --format finding` for the remaining warnings. Medium, S, Quality.~~ done — shellcheck is at 0 findings on every script and hook (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:56) <!-- fresh:skip -->
 
-15. `file-size-check` (24 files over 350 lines): owner decision (question 2), then split or configure. High, L, Refactor. <!-- fresh:skip -->
+15. ~~`file-size-check` (24 files over 350 lines): owner decision (question 2), then split or configure. High, L, Refactor.~~ done — the file-size gate is at 0 findings after all 24 oversized files were split (2026-12-05_20-20_manager-session-11-splits-done-file-size-zero-docs-named-again-lints-green-pretag-green-four-reports-resolved-by-judge-pipeline-nothing-committed-since-0207-status-and-next-30.md:54) <!-- fresh:skip -->
 
-16. Find the entry vector of the 1030 foreign tags (question 3); until known, `check-foreign-tags.sh` is the net. High, M, Bug. <!-- fresh:skip -->
+16. ~~Find the entry vector of the 1030 foreign tags (question 3); until known, `check-foreign-tags.sh` is the net. High, M, Bug.~~ done — the entry vector is proven: one git fetch without --no-tags from cqrs/ at 17:35 on 2026-12-03 (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:65) <!-- fresh:skip -->
 
-17. Scan the sibling checkouts (go-cqrs-lite, cqrs-htmx, PapDashboard, BuildFlow) for local tags missing on their origin: `git for-each-ref` against `git ls-remote --tags origin`. Medium, S, Bug. <!-- fresh:skip -->
+17. ~~Scan the sibling checkouts (go-cqrs-lite, cqrs-htmx, PapDashboard, BuildFlow) for local tags missing on their origin: `git for-each-ref` against `git ls-remote --tags origin`. Medium, S, Bug.~~ done — the four sibling checkouts scanned against their origins on 2026-12-06: go-cqrs-lite 1708=1708, cqrs-htmx 273=273, PapDashboard 3=3, BuildFlow 7=7, no tag missing on an origin (2026-12-06_18-35_manager-session-12-judge-pipeline-332-verdicts-15-reports-archived-27-rows-harvested-daemon-recovered-and-pushed-status-and-next-46.md:258) <!-- fresh:skip -->
 
-18. Decide `sync-tags` in `git-town.toml` and write the answer into the release ritual (carried: 01:15 question 3). Medium, S, Process. <!-- fresh:skip -->
+18. ~~Decide `sync-tags` in `git-town.toml` and write the answer into the release ritual (carried: 01:15 question 3). Medium, S, Process.~~ done — sync-tags=false decided and set in git-town.toml, proven with dry runs, stated in the release ritual and the AGENTS.md foreign-tags bullet (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:66) <!-- fresh:skip -->
 
-19. Draft the upstream ask: foreign tags and push order as BuildFlow steps (fleet value); filing stays the owner's. Medium, S, Feature. <!-- fresh:skip -->
+19. ~~Draft the upstream ask: foreign tags and push order as BuildFlow steps (fleet value); filing stays the owner's. Medium, S, Feature.~~ done — the upstream ask filed as LarsArtmann/BuildFlow#140, "add three guard steps: git-substitution-guard, foreign-tags, push-order", open with no duplicate issue (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:34) <!-- fresh:skip -->
 
-20. A daily venue for `check-features-claims.sh` and the newest-published leg of `check-consumer-claims.sh` (CI schedule or pre-commit), so a claim cannot rot for ten days. Medium, M, Quality. <!-- fresh:skip -->
+20. ~~A daily venue for `check-features-claims.sh` and the newest-published leg of `check-consumer-claims.sh` (CI schedule or pre-commit), so a claim cannot rot for ten days. Medium, M, Quality.~~ routed to TODO_LIST "Claims guards: a same-day venue for" (TODO_LIST.md:51; judged 2026-12-10) <!-- fresh:skip -->
 
-21. One release-window shape for `check-go-tidy-stable.sh` and `check-gosum-canonical.sh` (today one goes red, the other says DEFERRED). Medium, S, Quality. <!-- fresh:skip -->
+21. ~~One release-window shape for `check-go-tidy-stable.sh` and `check-gosum-canonical.sh` (today one goes red, the other says DEFERRED). Medium, S, Quality.~~ routed to TODO_LIST "check-go-tidy-stable.sh: release-window shape" (TODO_LIST.md:53; judged 2026-12-10) <!-- fresh:skip -->
 
-22. A committed self-test for the tagged-artifact section of `pre-tag-checks.sh` (the floor check drifted for ten days). Medium, S, Quality. <!-- fresh:skip -->
+22. ~~A committed self-test for the tagged-artifact section of `pre-tag-checks.sh` (the floor check drifted for ten days). Medium, S, Quality.~~ routed to TODO_LIST "Pre-tag gate: a committed self-test for" (TODO_LIST.md:52; judged 2026-12-10) <!-- fresh:skip -->
 
-23. Move `/tmp/appkit-tags`, `/tmp/appkit-tags/s3` and `/tmp/appkit-ci` to `~/.cache/go-appkit/tag-cleanup-2026-12-03/`; trash the extracted `cqrs/v0.10.0` tree under `/tmp/appkit-tags/old`. Low, S, Cleanup. <!-- fresh:skip -->
+23. ~~Move `/tmp/appkit-tags`, `/tmp/appkit-tags/s3` and `/tmp/appkit-ci` to `~/.cache/go-appkit/tag-cleanup-2026-12-03/`; trash the extracted `cqrs/v0.10.0` tree under `/tmp/appkit-tags/old`. Low, S, Cleanup.~~ moot — the /tmp/appkit-tags, /tmp/appkit-tags/s3 and /tmp/appkit-ci trees were gone by 2026-12-04 11:50 before any move, so nothing was left to relocate and the standing fix is the evidence-off-/tmp rule (AGENTS.md:103; 2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:16) <!-- fresh:skip -->
 
-24. Delete or keep `chore/otel-go-floor` and `chore/otel-go-floor-2` and the `git-town-branch.chore/otel-go-floor.parent` entry. Low, S, Cleanup. <!-- fresh:skip -->
+24. ~~Delete or keep `chore/otel-go-floor` and `chore/otel-go-floor-2` and the `git-town-branch.chore/otel-go-floor.parent` entry. Low, S, Cleanup.~~ routed to TODO_LIST "Two stale local branches: chore/otel-go-floor and" (TODO_LIST.md:133; judged 2026-12-10) <!-- fresh:skip -->
 
 25. The daemon's message provider at `127.0.0.1:52625` is refused (journal); owner-side: bring it back or accept heuristic messages. Medium, S, Process. <!-- fresh:skip -->
 
-26. A concurrent-session protocol for this repo (section d, item 6), written into AGENTS.md. Medium, S, Process. <!-- fresh:skip -->
+26. ~~A concurrent-session protocol for this repo (section d, item 6), written into AGENTS.md. Medium, S, Process.~~ done — the concurrent-session protocol is written into AGENTS.md as its own bullet beside the filings race (AGENTS.md:131) <!-- fresh:skip -->
 
-27. Carried from the 01:15 report, not re-verified: the 48 erraudit warnings (one triage), the 17 library-policy warnings (a verdict per line), `encoding/json/v2` in `config/file.go` and `httpx/bind.go`. Low, M, Quality. <!-- fresh:skip -->
+27. ~~Carried from the 01:15 report, not re-verified: the 48 erraudit warnings (one triage), the 17 library-policy warnings (a verdict per line), `encoding/json/v2` in `config/file.go` and `httpx/bind.go`. Low, M, Quality.~~ routed to TODO_LIST "erraudit: triage the 48 warnings" (TODO_LIST.md:141; judged 2026-12-10) <!-- fresh:skip -->
 
-28. Carried: a retry or an annotation for the `sum.golang.org` stream error in `proxy-smoke`. Low, S, Quality. <!-- fresh:skip -->
+28. ~~Carried: a retry or an annotation for the `sum.golang.org` stream error in `proxy-smoke`. Low, S, Quality.~~ routed to TODO_LIST "proxy-smoke: retry or annotate the sum.golang.org" (TODO_LIST.md:54; judged 2026-12-10) <!-- fresh:skip -->
 
-29. Carried, owner-only: the `SSH_PRIVATE_KEY` Actions secret (the existing P1 row). Medium, S, Infrastructure. <!-- fresh:skip -->
+29. ~~Carried, owner-only: the `SSH_PRIVATE_KEY` Actions secret (the existing P1 row). Medium, S, Infrastructure.~~ routed to TODO_LIST "CI: restore the SSH_PRIVATE_KEY Actions secret" (TODO_LIST.md:61; judged 2026-12-10) <!-- fresh:skip -->
 
-30. Carried: the quiet-run ceiling (time-boxed pinned run). Medium, S, Process. <!-- fresh:skip -->
+30. ~~Carried: the quiet-run ceiling (time-boxed pinned run). Medium, S, Process.~~ routed to TODO_LIST "quiet-run ceiling: decide a time-boxed pinned run" (TODO_LIST.md:143; judged 2026-12-10) <!-- fresh:skip -->
 
 31. Carried from the eleventh pass, not re-verified: go-cqrs-lite CI run `47138610305`, the go-cqrs-lite Benchmarks workflow, the cqrs-htmx root release and stage 2, the recipe 2.53 snippet check. Low, M, Quality. <!-- fresh:skip -->
 

@@ -132,44 +132,44 @@ Guard-side consequences of a tag: `check-pin-drift.sh` **already** knows `appshe
 **appshell `v0.1.0` train (1-14, ordered and complete)**
 
 1. ~~`appshell/CHANGELOG.md`: `## [Unreleased]` → `## [0.1.0] - 2026-12-07` (verify `date` first — the midnight class bit me once).~~ done — the changelog entry carries the release date: the heading of the 0.1.0 section reads "## [0.1.0] - 2026-12-07" (appshell/CHANGELOG.md:16)
-2. `appshell/README.md`: three claim sites — line 12 ("This module is UNRELEASED: no tag exists"), line 53 ("It is unreleased: no tag exists…"), line 310 ("Unreleased. The first migration app is browser-history…") → `v0.1.0`, and keep the migration statement as _not yet migrated_.
-3. `FEATURES.md`: section heading (line 411) drop "— unreleased", the paragraph at 413 rewritten to a release record, and a `Shipped through appshell **v0.1.0** (2026-12-07: …)` claim added.
-4. `scripts/check-features-claims.sh`: extend `tag_pattern()` with `appshell) echo "appshell/v*"` **before** the claim lands, or step 3 fails its own guard.
-5. `docs/CAPABILITIES.md`: the `As of` list (line 13) and the appshell row (line 19, "unreleased (landed 2026-12-05)") → `v0.1.0`.
-6. `ROADMAP.md`: line 183 status, and line 20's module arithmetic ("14 released modules plus the unreleased integration suite" → 15 + integration).
-7. `README.md`: module-table cell at line 102 ("unreleased until its first tag").
-8. `AGENTS.md`: the module-count sentence (line 8), the appshell module bullet (line 23), the "Latest per module" tail (add `appshell v0.1.0`), a wave bullet, **and rewrite the stale "appshell is a design, not a module" gotcha**.
-9. `docs/agents/module-details.md:257`: "is UNRELEASED: no tag exists, and the first tag is the repository owner's act" → released at v0.1.0.
-10. Design note: add a **v4.3** revision line recording that `appshell/v0.1.0` shipped with **no contract change** (the section 4.2 list is unchanged).
-11. `ci.yml`: add `github.com/larsartmann/go-appkit/appshell` to the `proxy-smoke` matrix and change the "thirteen released modules" comment to fourteen.
-12. `git tag -a appshell/v0.1.0 -m "appshell v0.1.0: initial release — builder/shell freeze, gates, slots, frame and region, five partial detectors, four policy axes"` + `./scripts/pre-tag-checks.sh appshell/v0.1.0`.
-13. Push the tag alone, confirm proxy resolution, run `docs/recipes/_proxycheck/main.go github.com/larsartmann/go-appkit/appshell@v0.1.0`, then push master.
-14. `./scripts/module-inventory.sh` post-push; verify CI on the final code-bearing commit and record the run id.
+2. ~~`appshell/README.md`: three claim sites — line 12 ("This module is UNRELEASED: no tag exists"), line 53 ("It is unreleased: no tag exists…"), line 310 ("Unreleased. The first migration app is browser-history…") → `v0.1.0`, and keep the migration statement as _not yet migrated_.~~ done — the three unreleased claim sites now state v0.1.0 and the migration statement stays not-yet-migrated (appshell/README.md:12)
+3. ~~`FEATURES.md`: section heading (line 411) drop "— unreleased", the paragraph at 413 rewritten to a release record, and a `Shipped through appshell **v0.1.0** (2026-12-07: …)` claim added.~~ done — heading carries the version and a Shipped-through release claim exists (FEATURES.md:413)
+4. ~~`scripts/check-features-claims.sh`: extend `tag_pattern()` with `appshell) echo "appshell/v*"` **before** the claim lands, or step 3 fails its own guard.~~ done — tag_pattern() matches appshell (scripts/check-features-claims.sh:31)
+5. ~~`docs/CAPABILITIES.md`: the `As of` list (line 13) and the appshell row (line 19, "unreleased (landed 2026-12-05)") → `v0.1.0`.~~ done — the As-of list and the appshell row show v0.1.0 (docs/CAPABILITIES.md:19)
+6. ~~`ROADMAP.md`: line 183 status, and line 20's module arithmetic ("14 released modules plus the unreleased integration suite" → 15 + integration).~~ done — arithmetic reads 15 released modules plus integration, appshell bullet says shipped at v0.1.0 (ROADMAP.md:20)
+7. ~~`README.md`: module-table cell at line 102 ("unreleased until its first tag").~~ done — the module-table cell shows (v0.1.0) (README.md:102)
+8. ~~`AGENTS.md`: the module-count sentence (line 8), the appshell module bullet (line 23), the "Latest per module" tail (add `appshell v0.1.0`), a wave bullet, **and rewrite the stale "appshell is a design, not a module" gotcha**.~~ done — module count, appshell bullet, Latest-per-module tail, wave bullet and released-state gotcha all landed (AGENTS.md:23)
+9. ~~`docs/agents/module-details.md:257`: "is UNRELEASED: no tag exists, and the first tag is the repository owner's act" → released at v0.1.0.~~ done — the section opens "has shipped as v0.1.0 (2026-12-07)" (docs/agents/module-details.md:257)
+10. ~~Design note: add a **v4.3** revision line recording that `appshell/v0.1.0` shipped with **no contract change** (the section 4.2 list is unchanged).~~ done — v4.3 revision line records the tag shipping with no contract change (docs/planning/2026-12-03_ui-composition-shell-design-note.md:19)
+11. ~~`ci.yml`: add `github.com/larsartmann/go-appkit/appshell` to the `proxy-smoke` matrix and change the "thirteen released modules" comment to fourteen.~~ done — appshell added to the proxy-smoke matrix (.github/workflows/ci.yml:155)
+12. ~~`git tag -a appshell/v0.1.0 -m "appshell v0.1.0: initial release — builder/shell freeze, gates, slots, frame and region, five partial detectors, four policy axes"` + `./scripts/pre-tag-checks.sh appshell/v0.1.0`.~~ done at `345398aa3`
+13. ~~Push the tag alone, confirm proxy resolution, run `docs/recipes/_proxycheck/main.go github.com/larsartmann/go-appkit/appshell@v0.1.0`, then push master.~~ done — the tag was pushed alone at 13:54 and the fresh-consumer proxy check PASSED for appshell@v0.1.0 (2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:100)
+14. ~~`./scripts/module-inventory.sh` post-push; verify CI on the final code-bearing commit and record the run id.~~ done — inventory row regenerated at 13:59 and CI run 47856449248 on d97d9ddaf is green except designed ci-preflight (2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:34)
 
 **The daemon's four-module pin bump (15-21)**
 
-15. Write `[Unreleased]` lines in `otel`, `preset`, `security`, `systemd` CHANGELOGs for the core v0.14.0 bump (and preset's five family pins).
-16. Re-run `GOWORK=off … go test ./... -race` + lint in those four modules after the bump (nothing has verified them).
-17. Run `check-go-tidy-stable.sh` for those four (the daemon tidied; prove it is stable).
-18. Decide whether `preset`'s family bump ships as `preset/v0.1.3` or rides the P1 adoption train.
+15. ~~Write `[Unreleased]` lines in `otel`, `preset`, `security`, `systemd` CHANGELOGs for the core v0.14.0 bump (and preset's five family pins).~~ done — [Unreleased] bump entries exist in all four module CHANGELOGs, preset also listing the family pins (preset/CHANGELOG.md:33)
+16. ~~Re-run `GOWORK=off … go test ./... -race` + lint in those four modules after the bump (nothing has verified them).~~ done — race tests green for all four modules, hermetic GOWORK=off with private GOCACHE (2026-12-07_07-02_appshell-train-published-ahead-of-its-tag-three-ci-guards-red-templ-stale-status-and-next-50.md:26)
+17. ~~Run `check-go-tidy-stable.sh` for those four (the daemon tidied; prove it is stable).~~ done — scripts/check-go-tidy-stable.sh otel preset security systemd exited 0 (2026-12-07_07-02_appshell-train-published-ahead-of-its-tag-three-ci-guards-red-templ-stale-status-and-next-50.md:27)
+18. ~~Decide whether `preset`'s family bump ships as `preset/v0.1.3` or rides the P1 adoption train.~~ done — the family bump shipped as preset v0.1.2 on 2026-12-07, so nothing was left to ride the adoption train (preset/CHANGELOG.md:38)
 19. Make the daemon's go-mod-update step write CHANGELOG lines, or scope it away from modules inside their drift window.
-20. Confirm the 13 released tags' SHAs are unchanged (immutability audit after this much movement).
-21. Decide the fate of the foreign unpushed commit `f871ef60c` (another writer's annotation) — leave, or push with the next train.
+20. ~~Confirm the 13 released tags' SHAs are unchanged (immutability audit after this much movement).~~ done — all tags audited equal to origin, 93 of 93, the 13 wave tags included (2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:147)
+21. ~~Decide the fate of the foreign unpushed commit `f871ef60c` (another writer's annotation) — leave, or push with the next train.~~ moot — The foreign commit f871ef60c is on origin (a sync pushed it) and the 07-02 report declares the item moot, so nothing remains to decide
 
 **Release leftovers (22-50)**
 
-22. Decide GitHub Releases policy; if yes, generate 14 release pages from the CHANGELOG sections.
-23. pkg.go.dev render checks for the 14 modules; record.
-24. govulncheck at the released tree (root, otel, preset, cqrs, integration, appshell).
-25. Run `scripts/check-structure-linter.sh` locally and record the verdict (CI skipped it).
-26. Apply the parked preset route-registry adoption (P1) by porting hunks, not restoring the old tree.
-27. Add a `GET /endpoints` E2E to integration (auth path + negotiation through a published tag).
-28. Document `WithStrictReadiness` in `health/README.md` (two-line recipe + the 503-on-any-fail contract).
-29. Document `WithStatus`/`Status[T]` in `httpx/README.md`.
-30. Update `preset/README.md` release-state for v0.1.2 (#84/#85).
-31. Refresh integration's cqrs-htmx (v4.19.1) and go-cqrs-lite pins.
-32. Reconcile Dependabot PR #122 (likely stale after the re-pin).
-33. Retire or fix `ci-preflight` so CI can be genuinely green.
+22. ~~Decide GitHub Releases policy; if yes, generate 14 release pages from the CHANGELOG sections.~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-10)
+23. ~~pkg.go.dev render checks for the 14 modules; record.~~ routed to TODO_LIST "Watchlist refresh (standing; swept 2026-10-13, v7 T24" (TODO_LIST.md:217; judged 2026-12-10)
+24. ~~govulncheck at the released tree (root, otel, preset, cqrs, integration, appshell).~~ done — the nightly govulncheck CI job is green on the pushed tip run 48197859319 (2026-12-09_14-13_superb-ui-ux-onramp-manager-run-nine-tasks-done-tc-companion-green-in-a-worktree-twelve-hour-daemon-stall-status-and-next-40.md:160)
+25. ~~Run `scripts/check-structure-linter.sh` locally and record the verdict (CI skipped it).~~ done — scripts/check-structure-linter.sh ran locally at 0 findings and the verdict is recorded (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:77)
+26. ~~Apply the parked preset route-registry adoption (P1) by porting hunks, not restoring the old tree.~~ done — the route-registry adoption was applied by porting hunks: Config.Endpoints, realtime through svc.Handle, endpoints_test.go, README, CHANGELOG (2026-12-10_00-47_superb-ui-ux-onramp-third-report-thirteen-of-24-done-appshell-v0-1-1-published-t10-hardened-uncommitted-preset-ui-leg-begun-paused-on-the-owners-word-status-self-review-and-next-40.md:58)
+27. ~~Add a `GET /endpoints` E2E to integration (auth path + negotiation through a published tag).~~ done — GET /endpoints is under five integration E2E tests plus two example-smoke probes, all green (2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:39)
+28. ~~Document `WithStrictReadiness` in `health/README.md` (two-line recipe + the 503-on-any-fail contract).~~ done — health/README.md documents WithStrictReadiness with the 503-on-any-fail contract (health/README.md:117)
+29. ~~Document `WithStatus`/`Status[T]` in `httpx/README.md`.~~ done — httpx/README.md documents WithStatus and Status[T] (httpx/README.md:62)
+30. ~~Update `preset/README.md` release-state for v0.1.2 (#84/#85).~~ moot — preset/README.md carries no release-state block at 565915794, in the v0.1.2 tag tree or on master, so there is nothing to update
+31. ~~Refresh integration's cqrs-htmx (v4.19.1) and go-cqrs-lite pins.~~ done — integration pins cqrs-htmx v4.19.1 with the refreshed go-cqrs-lite set and the pin hold lifted (TODO_LIST.md:189)
+32. ~~Reconcile Dependabot PR #122 (likely stale after the re-pin).~~ routed to TODO_LIST "Dependabot's open updates against the pins of 2026-12-07" (TODO_LIST.md:165; judged 2026-12-10)
+33. ~~Retire or fix `ci-preflight` so CI can be genuinely green.~~ routed to TODO_LIST "CI: restore the SSH_PRIVATE_KEY Actions secret" (TODO_LIST.md:61; judged 2026-12-10)
 34. Fix `tag-module.sh`: create tags before `--tidy-integration`, and use `--global` insteadOf.
 35. Add the clock step / automation to the CHANGELOG dating in the release ritual.
 36. Extend the AGENTS stale-cache gotcha with the **local re-cut** variant and this session's exact purge recipe.
