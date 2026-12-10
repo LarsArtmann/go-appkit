@@ -1,3 +1,5 @@
+> **Live remainder:** archived 2026-12-10 by the cadence ritual, run by hand because the archive verb counts struck items as open. Every section f item carries an inline verdict judged on {JUDGED} against a line that was read: done with evidence, rejected with a source, or routed to the living row that owns it. Owning sections live in the living docs (TODO_LIST.md, ROADMAP.md).
+
 # appshell (the composable UI shell for Go + templ): design session, first draft corrected, nothing built, status and next 50
 
 - **Written:** 2026-12-03 20:31 CET (owner stop instruction: status now, then wait)

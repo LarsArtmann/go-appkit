@@ -2,7 +2,7 @@
 
 - **Written:** 2026-12-04 05:38 CET (owner instruction: status now, then wait)
 - **Window:** 2026-12-03 21:34 to 2026-12-04 05:27 CET for the work (the closing loop of the 2026-12-03 20-31 report); this report and its own closing loop from 05:38
-- **Continues:** `docs/status/2026-12-03_20-31_appshell-ui-composition-shell-design-session-status-and-next-50.md`; its dated addendum is the record of the loop
+- **Continues:** `docs/status/archived/2026-12-03_20-31_appshell-ui-composition-shell-design-session-status-and-next-50.md`; its dated addendum is the record of the loop
 - **Plan of record:** `docs/planning/2026-12-03_ui-composition-shell-design-note.md` (v2, unchanged)
 - **Owner instruction of this pass:** "get this all done! leverage TARGETED zai/GLM-5.3-flash subagents, to be efficient!", then "you are the manager of sub agents!", then this status request with the instruction to report only on this session's run and what I noticed.
 

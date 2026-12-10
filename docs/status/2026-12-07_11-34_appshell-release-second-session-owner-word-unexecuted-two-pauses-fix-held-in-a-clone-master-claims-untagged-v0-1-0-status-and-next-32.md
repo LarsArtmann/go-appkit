@@ -1,7 +1,7 @@
 # Status 2026-12-07 11:34 CET: the appshell release, second session
 
 **Session:** the manager session that landed the appshell module (its first report:
-`docs/status/2026-12-06_08-11_appshell-landed-unreleased-lint-zero-twenty-guards-green-first-tag-is-the-owners-act-status-and-next-8.md`).
+`docs/status/archived/2026-12-06_08-11_appshell-landed-unreleased-lint-zero-twenty-guards-green-first-tag-is-the-owners-act-status-and-next-8.md`).
 Active 2026-12-06 21:17 to 21:50 CET and 2026-12-07 01:26 to about 03:30 CET (about 2 h 40 min
 of work); paused twice in between (about 3 h 35 min, then about 8 h) by interrupts outside this
 session's control.
