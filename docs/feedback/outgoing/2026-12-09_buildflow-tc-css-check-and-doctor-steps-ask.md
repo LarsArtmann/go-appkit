@@ -49,6 +49,7 @@ entry that lacked appshell's line (log line 36), so the steps proposed below do 
 At `f00affb7a`, `tailwind-build` compiles what an entry names and adds nothing (dedented, comments mine):
 
 ```go
+// skip-validate
 // tools/providers/tailwind_tools.go, lines 127 and 129
 args := []string{"--input", ep.input, "--output", ep.output}
 output, err := runner.Run(ctx, "tailwindcss", args...)
