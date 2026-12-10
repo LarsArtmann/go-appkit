@@ -8,16 +8,16 @@ The sweep moved: 154 strikes in nine reports (eight of the live tree, three of w
 
 ## Numbers at 03:37 CET
 
-| Measure                                         | 2026-12-09 21:05 | 2026-12-10 03:37 | Delta                                     |
-| ----------------------------------------------- | ---------------- | ---------------- | ----------------------------------------- |
-| Live reports (`docs/status/`)                   | 39               | 39               | 3 archived, 3 added by other sessions     |
-| Section f items in live reports                 | 1433             | 1464             | new reports of other sessions             |
+| Measure                                         | 2026-12-09 21:05 | 2026-12-10 03:37 | Delta                                                                                                                                       |
+| ----------------------------------------------- | ---------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live reports (`docs/status/`)                   | 39               | 39               | 3 archived, 3 added by other sessions                                                                                                       |
+| Section f items in live reports                 | 1433             | 1464             | new reports of other sessions                                                                                                               |
 | Struck section f items in live reports          | 223              | 274              | 154 applied tonight; 90 struck items left the live count with the three archived files; the rest is other sessions' strikes and new reports |
-| Bare section f items in live reports            | 1210             | 1190             |                                           |
-| Unharvested open items (audit-all, 180 reports) | 80               | 71               |                                           |
-| Unarchived reports (threshold 15)               | 39               | 39               | oldest 27 days (threshold 29)             |
-| Judge passes applied this session               |                  | 14               | 10 dispatched tonight on flash, 4 carried over from 2026-12-08 |
-| Striking verdicts applied this session          |                  | 154              | 145 by judges, 9 by the manager           |
+| Bare section f items in live reports            | 1210             | 1190             |                                                                                                                                             |
+| Unharvested open items (audit-all, 180 reports) | 80               | 71               |                                                                                                                                             |
+| Unarchived reports (threshold 15)               | 39               | 39               | oldest 27 days (threshold 29)                                                                                                               |
+| Judge passes applied this session               |                  | 14               | 10 dispatched tonight on flash, 4 carried over from 2026-12-08                                                                              |
+| Striking verdicts applied this session          |                  | 154              | 145 by judges, 9 by the manager                                                                                                             |
 
 ## a) Fully done
 
@@ -109,21 +109,21 @@ Nothing was lost and nothing is unrecoverable. Four real mistakes, all caught in
 
 ## Verification record
 
-| Time (CET)     | Command                                                                  | Result                                                                                                   |
-| -------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| 12-09 21:33    | `date`, `git status`, `git log`                                          | HEAD `3d8cc5ab0`, tree clean, load 49                                                                    |
-| 12-09 22:05    | `tools/take_snapshot.sh 2205`                                            | living docs copied, 232 TODO lines, 179 agent-note lines                                                 |
-| 12-09 22:10    | `tools/judge_cycle.sh` (rafael, amy, domina, connie)                    | 36 strikes, annotate CLEAN each; one repair after the table defect (item 28)                             |
-| 12-09 22:30    | `tools/take_snapshot.sh 2230`, four flash judges dispatched              | emily, tiago, felipe, candy                                                                              |
-| 12-09 22:45    | `strike_todo_row.py` on the proxy-pass row, pre-flighted in rewrite mode | SAFE; one stray bracket repaired (item 29)                                                               |
-| 12-10 00:10    | `gh run list`, `gh run view 48421366378`                                 | origin `b98cd3472`; red: `ci-preflight`, `test (./preset)`                                               |
-| 12-10 00:37    | `./scripts/verify-all.sh`                                                | 221 s; every leg PASS but `preset lint` (1 finding)                                                      |
-| 12-10 00:50    | `apply_verdicts.py` on the section-a table of the `20-31` report         | 9 rows, `docs-gates rows` clean, annotate CLEAN                                                          |
-| 12-10 01:00    | `archive_reports.py --apply` (two reports)                               | index OK after the move                                                                                   |
-| 12-10 01:25    | `hot_tokens.py`, per-line `--pre-flight` of nine candidate rows          | 2 SAFE, 7 UNSAFE, 21 would-flip lines over 5 items (item 19)                                             |
-| 12-10 02:40    | `archive_reports.py --apply` (`2026-12-07_11-34`)                        | 32 strikes applied before; index OK                                                                      |
-| 12-10 03:10    | sibling tag scan (six checkouts), `trash` of three template links       | zero local-only tags; zero links left                                                                    |
-| 12-10 03:37    | `docs-gates run .`, `strike_census.py .`                                 | freshness FAIL (1 item of the other session's `03-23` report), audit-all FAIL (71), cadence FAIL (39 unarchived, oldest 27 days); annotate, routing, citations, stamps, vocabulary, agents PASS |
+| Time (CET)  | Command                                                                  | Result                                                                                                                                                                                          |
+| ----------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 12-09 21:33 | `date`, `git status`, `git log`                                          | HEAD `3d8cc5ab0`, tree clean, load 49                                                                                                                                                           |
+| 12-09 22:05 | `tools/take_snapshot.sh 2205`                                            | living docs copied, 232 TODO lines, 179 agent-note lines                                                                                                                                        |
+| 12-09 22:10 | `tools/judge_cycle.sh` (rafael, amy, domina, connie)                     | 36 strikes, annotate CLEAN each; one repair after the table defect (item 28)                                                                                                                    |
+| 12-09 22:30 | `tools/take_snapshot.sh 2230`, four flash judges dispatched              | emily, tiago, felipe, candy                                                                                                                                                                     |
+| 12-09 22:45 | `strike_todo_row.py` on the proxy-pass row, pre-flighted in rewrite mode | SAFE; one stray bracket repaired (item 29)                                                                                                                                                      |
+| 12-10 00:10 | `gh run list`, `gh run view 48421366378`                                 | origin `b98cd3472`; red: `ci-preflight`, `test (./preset)`                                                                                                                                      |
+| 12-10 00:37 | `./scripts/verify-all.sh`                                                | 221 s; every leg PASS but `preset lint` (1 finding)                                                                                                                                             |
+| 12-10 00:50 | `apply_verdicts.py` on the section-a table of the `20-31` report         | 9 rows, `docs-gates rows` clean, annotate CLEAN                                                                                                                                                 |
+| 12-10 01:00 | `archive_reports.py --apply` (two reports)                               | index OK after the move                                                                                                                                                                         |
+| 12-10 01:25 | `hot_tokens.py`, per-line `--pre-flight` of nine candidate rows          | 2 SAFE, 7 UNSAFE, 21 would-flip lines over 5 items (item 19)                                                                                                                                    |
+| 12-10 02:40 | `archive_reports.py --apply` (`2026-12-07_11-34`)                        | 32 strikes applied before; index OK                                                                                                                                                             |
+| 12-10 03:10 | sibling tag scan (six checkouts), `trash` of three template links        | zero local-only tags; zero links left                                                                                                                                                           |
+| 12-10 03:37 | `docs-gates run .`, `strike_census.py .`                                 | freshness FAIL (1 item of the other session's `03-23` report), audit-all FAIL (71), cadence FAIL (39 unarchived, oldest 27 days); annotate, routing, citations, stamps, vocabulary, agents PASS |
 
 ### Modern Web Guidance
 
