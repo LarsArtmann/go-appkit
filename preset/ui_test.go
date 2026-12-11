@@ -367,17 +367,19 @@ func TestUI_ReservedPatternRejects(t *testing.T) {
 // and takes the posture of the resolved security profile. The nonce and policy
 // join under standard and strict only, the CSRF guard under every profile
 // unless NoCSRF is set, and nothing joins when the leg is off.
+type guardChainRow struct {
+	name       string
+	cfg        *Config
+	profile    SecurityProfile
+	wantPolicy bool
+	wantGuard  bool
+}
+
 func TestUI_GuardChainOrder(t *testing.T) {
 	on := &Config{UI: &UIConfig{}}
 	bare := &Config{UI: &UIConfig{NoCSRF: true}}
 
-	rows := []struct {
-		name       string
-		cfg        *Config
-		profile    SecurityProfile
-		wantPolicy bool
-		wantGuard  bool
-	}{
+	rows := []guardChainRow{
 		{name: "nil Config", profile: SecurityStandard},
 		{name: "leg off", cfg: &Config{}, profile: SecurityStandard},
 		{name: "none", cfg: on, profile: SecurityNone, wantGuard: true},
@@ -391,87 +393,103 @@ func TestUI_GuardChainOrder(t *testing.T) {
 
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
-			chain := uiGuardChain(row.cfg, row.profile)
-
-			wantLen := 0
-			if row.wantPolicy {
-				wantLen++
-			}
-
-			if row.wantGuard {
-				wantLen++
-			}
-
-			if len(chain) != wantLen {
-				t.Fatalf("chain holds %d middlewares, want %d", len(chain), wantLen)
-			}
-
-			var seen uiProbe
-
-			handler := httputil.Chain(uiProbeHandler(&seen), chain...)
-
-			page := uiServe(t, handler, http.MethodGet, "/ui-test/page")
-			if !seen.reached {
-				t.Fatal("GET did not reach the page")
-			}
-
-			if got := page.Header().Get("Content-Security-Policy") != ""; got != row.wantPolicy {
-				t.Errorf("GET: policy header present = %t, want %t", got, row.wantPolicy)
-			}
-
-			if got := uiSetCSRF(page.Result().Cookies()); got != row.wantGuard {
-				t.Errorf("GET: CSRF cookie set = %t, want %t", got, row.wantGuard)
-			}
-
-			if (seen.nonce != "") != row.wantPolicy || (seen.token != "") != row.wantGuard {
-				t.Errorf("GET: the page saw a nonce %t and a token %t, want %t and %t",
-					seen.nonce != "", seen.token != "", row.wantPolicy, row.wantGuard)
-			}
-
-			wantStatus := http.StatusNoContent
-			if row.wantGuard {
-				wantStatus = http.StatusForbidden
-			}
-
-			post := uiServe(t, handler, http.MethodPost, "/ui-test/echo")
-			if post.Code != wantStatus {
-				t.Errorf("token-less POST = %d, want %d", post.Code, wantStatus)
-			}
-
-			// The policy is the outer middleware: a request the guard refuses
-			// still carries the header it wrote before delegating.
-			if got := post.Header().Get("Content-Security-Policy") != ""; got != row.wantPolicy {
-				t.Errorf("POST: policy header present = %t, want %t", got, row.wantPolicy)
-			}
+			runGuardChainRow(t, row)
 		})
 	}
 
 	t.Run("the policy is outermost and the guard second", func(t *testing.T) {
-		chain := uiGuardChain(on, SecurityStandard)
-		if len(chain) != 2 {
-			t.Fatalf("standard chain holds %d middlewares, want the policy and the guard", len(chain))
-		}
-
-		var policy, guard uiProbe
-
-		outer := uiServe(t, chain[0](uiProbeHandler(&policy)), http.MethodGet, "/ui-test/page")
-		if outer.Header().Get("Content-Security-Policy") == "" || policy.nonce == "" {
-			t.Error("chain[0] sends no policy and mints no nonce: want the nonce and policy middleware")
-		}
-
-		if uiSetCSRF(outer.Result().Cookies()) || policy.token != "" {
-			t.Error("chain[0] sets a CSRF cookie or a token: the guard is not second")
-		}
-
-		inner := uiServe(t, chain[1](uiProbeHandler(&guard)), http.MethodGet, "/ui-test/page")
-		if !uiSetCSRF(inner.Result().Cookies()) || guard.token == "" {
-			t.Error("chain[1] sets no CSRF cookie and no token: want the CSRF guard")
-		}
-
-		if inner.Header().Get("Content-Security-Policy") != "" || guard.nonce != "" {
-			t.Error("chain[1] sends a policy or mints a nonce: the nonce and policy middleware is not outermost")
-		}
+		assertPolicyOutermost(t, uiGuardChain(on, SecurityStandard))
 	})
+}
+
+// runGuardChainRow boots one row: the chain carries exactly the wanted
+// middlewares, a GET reaches the page under the wanted header and cookie
+// state, and a token-less POST is 403 exactly when the guard joined.
+func runGuardChainRow(t *testing.T, row guardChainRow) {
+	t.Helper()
+
+	chain := uiGuardChain(row.cfg, row.profile)
+
+	wantLen := 0
+	if row.wantPolicy {
+		wantLen++
+	}
+
+	if row.wantGuard {
+		wantLen++
+	}
+
+	if len(chain) != wantLen {
+		t.Fatalf("chain holds %d middlewares, want %d", len(chain), wantLen)
+	}
+
+	var seen uiProbe
+
+	handler := httputil.Chain(uiProbeHandler(&seen), chain...)
+
+	page := uiServe(t, handler, http.MethodGet, "/ui-test/page")
+	if !seen.reached {
+		t.Fatal("GET did not reach the page")
+	}
+
+	if got := page.Header().Get("Content-Security-Policy") != ""; got != row.wantPolicy {
+		t.Errorf("GET: policy header present = %t, want %t", got, row.wantPolicy)
+	}
+
+	if got := uiSetCSRF(page.Result().Cookies()); got != row.wantGuard {
+		t.Errorf("GET: CSRF cookie set = %t, want %t", got, row.wantGuard)
+	}
+
+	if (seen.nonce != "") != row.wantPolicy || (seen.token != "") != row.wantGuard {
+		t.Errorf("GET: the page saw a nonce %t and a token %t, want %t and %t",
+			seen.nonce != "", seen.token != "", row.wantPolicy, row.wantGuard)
+	}
+
+	wantStatus := http.StatusNoContent
+	if row.wantGuard {
+		wantStatus = http.StatusForbidden
+	}
+
+	post := uiServe(t, handler, http.MethodPost, "/ui-test/echo")
+	if post.Code != wantStatus {
+		t.Errorf("token-less POST = %d, want %d", post.Code, wantStatus)
+	}
+
+	// The policy is the outer middleware: a request the guard refuses
+	// still carries the header it wrote before delegating.
+	if got := post.Header().Get("Content-Security-Policy") != ""; got != row.wantPolicy {
+		t.Errorf("POST: policy header present = %t, want %t", got, row.wantPolicy)
+	}
+}
+
+// assertPolicyOutermost pins the chain order: chain[0] is the nonce and
+// policy middleware, chain[1] the CSRF guard.
+func assertPolicyOutermost(t *testing.T, chain []httputil.Middleware) {
+	t.Helper()
+
+	if len(chain) != 2 {
+		t.Fatalf("standard chain holds %d middlewares, want the policy and the guard", len(chain))
+	}
+
+	var policy, guard uiProbe
+
+	outer := uiServe(t, chain[0](uiProbeHandler(&policy)), http.MethodGet, "/ui-test/page")
+	if outer.Header().Get("Content-Security-Policy") == "" || policy.nonce == "" {
+		t.Error("chain[0] sends no policy and mints no nonce: want the nonce and policy middleware")
+	}
+
+	if uiSetCSRF(outer.Result().Cookies()) || policy.token != "" {
+		t.Error("chain[0] sets a CSRF cookie or a token: the guard is not second")
+	}
+
+	inner := uiServe(t, chain[1](uiProbeHandler(&guard)), http.MethodGet, "/ui-test/page")
+	if !uiSetCSRF(inner.Result().Cookies()) || guard.token == "" {
+		t.Error("chain[1] sets no CSRF cookie and no token: want the CSRF guard")
+	}
+
+	if inner.Header().Get("Content-Security-Policy") != "" || guard.nonce != "" {
+		t.Error("chain[1] sends a policy or mints a nonce: the nonce and policy middleware is not outermost")
+	}
 }
 
 // TestUI_PolicyFollowsSecurity: the nonce and policy follow the resolved
