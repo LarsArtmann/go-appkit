@@ -20,6 +20,28 @@ All notable changes to this module are documented here. The format follows
   every consumer route registered through the Service are listed. Pinned by
   `TestEndpoints_ListingCarriesCoreRealtimeAndConsumerRoutes`.
 
+- Framed UI leg (opt-in): `Config.UI` plugs a consumer's pages into the
+  `go-appkit/appshell` frame. `UIConfig.Contributors` record their pages on
+  an appshell `Builder`, and `Shell.Mount` registers each one through
+  `Service.Handle`, so a page is a served and listed route. The switch is
+  `APPKIT_UI` (`on|off`, absent is off) under the explicit-code-wins
+  precedence: nil `Config.UI` lets the switch decide, non-nil decides
+  itself through `UIConfig.Enabled`; an invalid value rejects at `New` as
+  `preset.env_invalid`. Boot Rejections: the leg on with a nil or
+  contributor-less `Config.UI` is `preset.ui_no_pages` (also when only
+  `APPKIT_UI=on` is set: the pages are the consumer's); a page on a pattern
+  already on the mux (the error-pages catch-all owns `/`) fails as
+  `preset.ui_mount_failed` around appshell's `route_rejected`; a `Build`
+  Rejection fails `New` unchanged (`appshell.invalid`). The request path
+  adds a guard chain inside the security profile's middlewares: `standard`
+  and `strict` add a nonce and policy middleware (one nonce per request,
+  named by the `Content-Security-Policy` it sends) ahead of the CSRF guard,
+  `none` runs the guard alone; the guard joins under every profile unless
+  `UIConfig.NoCSRF` is set. Pinned by the seven `TestUI_*` tests in
+  `ui_test.go`, the `APPKIT_UI` rows in `env_test.go`, and
+  `TestConflictMatrix_UI` (twelve rows: the six-row grammar under the
+  dashboard and under `NoDashboard`).
+
 ### Changed
 
 - The realtime stream now mounts through the service's route registry
