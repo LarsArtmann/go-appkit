@@ -3,7 +3,7 @@ module github.com/larsartmann/go-appkit/appshell
 go 1.27
 
 require (
-	github.com/a-h/templ v0.3.1100
+	github.com/a-h/templ v0.3.1118
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/templ-components v1.28.0
 	github.com/larsartmann/templ-components/datastar v1.28.0
