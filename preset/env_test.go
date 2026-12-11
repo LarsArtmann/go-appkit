@@ -26,6 +26,10 @@ func TestResolveLegs_AllAbsent(t *testing.T) {
 		t.Error("realtime on with APPKIT_REALTIME absent, want off")
 	}
 
+	if legs.ui {
+		t.Error("ui on with APPKIT_UI absent, want off")
+	}
+
 	if !legs.errorPages {
 		t.Error("errorPages off with APPKIT_ERRORPAGES absent, want on (spine member)")
 	}
@@ -38,12 +42,14 @@ func TestResolveLegs_AllAbsent(t *testing.T) {
 func TestResolveLegs_CodeWinsBothDirections(t *testing.T) {
 	t.Setenv("APPKIT_OTEL", "on")
 	t.Setenv("APPKIT_REALTIME", "on")
+	t.Setenv("APPKIT_UI", "on")
 	t.Setenv("APPKIT_ERRORPAGES", "off")
 	t.Setenv("APPKIT_SECURITY", "strict")
 
 	legs, err := resolveLegs(Config{
 		OTEL:       &OTELConfig{Enabled: false},
 		Realtime:   &RealtimeConfig{Enabled: false},
+		UI:         &UIConfig{Enabled: false},
 		ErrorPages: &ErrorPagesConfig{Enabled: true},
 		Security:   &SecurityConfig{Enabled: false},
 	})
@@ -59,6 +65,10 @@ func TestResolveLegs_CodeWinsBothDirections(t *testing.T) {
 		t.Error("code-disabled realtime overridden by env")
 	}
 
+	if legs.ui {
+		t.Error("code-disabled ui overridden by env")
+	}
+
 	if !legs.errorPages {
 		t.Error("code-enabled errorPages overridden by env")
 	}
@@ -66,11 +76,24 @@ func TestResolveLegs_CodeWinsBothDirections(t *testing.T) {
 	if legs.hasSecurity {
 		t.Error("code-disabled security overridden by env")
 	}
+
+	// The ui leg's other direction: the switch now says off, the code says on.
+	t.Setenv("APPKIT_UI", "off")
+
+	legs, err = resolveLegs(Config{UI: &UIConfig{Enabled: true}})
+	if err != nil {
+		t.Fatalf("resolveLegs: %v", err)
+	}
+
+	if !legs.ui {
+		t.Error("code-enabled ui overridden by env")
+	}
 }
 
 func TestResolveLegs_EnvDecidesWhenCodeNil(t *testing.T) {
 	t.Setenv("APPKIT_OTEL", "on")
 	t.Setenv("APPKIT_REALTIME", "on")
+	t.Setenv("APPKIT_UI", "on")
 	t.Setenv("APPKIT_ERRORPAGES", "off")
 	t.Setenv("APPKIT_SECURITY", "standard")
 
@@ -86,6 +109,10 @@ func TestResolveLegs_EnvDecidesWhenCodeNil(t *testing.T) {
 			legs.realtime,
 			legs.errorPages,
 		)
+	}
+
+	if !legs.ui {
+		t.Error("ui off with APPKIT_UI=on and Config.UI nil, want on (env decides)")
 	}
 
 	if legs.security != SecurityStandard || !legs.hasSecurity {
@@ -112,6 +139,7 @@ func TestResolveLegs_InvalidValuesReject(t *testing.T) {
 	}{
 		{name: "otel", env: "APPKIT_OTEL", want: "APPKIT_OTEL"},
 		{name: "realtime", env: "APPKIT_REALTIME", want: "APPKIT_REALTIME"},
+		{name: "ui", env: "APPKIT_UI", want: "APPKIT_UI"},
 		{name: "errorpages", env: "APPKIT_ERRORPAGES", want: "APPKIT_ERRORPAGES"},
 		{name: "security", env: "APPKIT_SECURITY", want: "APPKIT_SECURITY"},
 	} {
