@@ -48,7 +48,7 @@ usage() {
 alias_is_go_identifier() {
 	[[ "$1" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || return 1
 	case "$1" in
-	break|case|chan|const|continue|default|defer|else|fallthrough|for|func|go|goto|if|import|interface|map|package|range|return|select|struct|switch|type|var)
+	break | case | chan | const | continue | default | defer | else | fallthrough | for | func | go | goto | if | import | interface | map | package | range | return | select | struct | switch | type | var)
 		return 1
 		;;
 	esac
