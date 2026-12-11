@@ -3,6 +3,7 @@ package preset_test
 import (
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
@@ -380,5 +381,5 @@ func TestConflictMatrix_UI(t *testing.T) {
 		twins = append(twins, row)
 	}
 
-	runMatrix(t, append(rows, twins...))
+	runMatrix(t, slices.Concat(rows, twins))
 }
