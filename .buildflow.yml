@@ -49,6 +49,8 @@ go_mod_ignore_dirs:
 # Go-forced to the max member directive (a lower line fails every workspace
 # command); go-work-sync's re-raise of go.work is correct — do not hand-
 # lower it. The patched toolchain survives at the build layer: every
-# README/CI command pins GOTOOLCHAIN=go1.27.4 (the release that cleared
-# GO-2026-6859/6809/6617). Ritual: re-run check-go-directives after every
-# BuildFlow pass / floor train.
+# README command pins GOTOOLCHAIN=go1.27.5 (the release that cleared
+# GO-2026-7037, -7038, -7039, -7049, -7051, -7052; go1.27.4 cleared
+# GO-2026-6859/6809/6617), and CI takes the newest published patch of the
+# floor (check-latest on every setup-go step, 2026-12-15). Ritual: re-run
+# check-go-directives after every BuildFlow pass / floor train.
