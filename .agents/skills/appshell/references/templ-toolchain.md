@@ -26,8 +26,8 @@ version.
    Run the two commands of go-appkit's appshell bullet in one change:
 
 ```bash
-cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go run github.com/a-h/templ/cmd/templ@v0.3.1100 fmt .
-cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go run github.com/a-h/templ/cmd/templ@v0.3.1100 generate
+cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go run github.com/a-h/templ/cmd/templ@v0.3.1100 fmt .
+cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go run github.com/a-h/templ/cmd/templ@v0.3.1100 generate
 ```
 
 4. **Keep a drift leg: a gate that fails when a committed generated file is not what the pinned
@@ -66,8 +66,8 @@ change):
 
 ```bash
 go get github.com/a-h/templ@<version>
-cd <module> && GOWORK=off GOTOOLCHAIN=go1.27.4 go run github.com/a-h/templ/cmd/templ@<version> fmt .
-cd <module> && GOWORK=off GOTOOLCHAIN=go1.27.4 go run github.com/a-h/templ/cmd/templ@<version> generate
+cd <module> && GOWORK=off GOTOOLCHAIN=go1.27.5 go run github.com/a-h/templ/cmd/templ@<version> fmt .
+cd <module> && GOWORK=off GOTOOLCHAIN=go1.27.5 go run github.com/a-h/templ/cmd/templ@<version> generate
 ```
 
 `go get` moves the require, and the `tool` directive resolves the generator at that require's
