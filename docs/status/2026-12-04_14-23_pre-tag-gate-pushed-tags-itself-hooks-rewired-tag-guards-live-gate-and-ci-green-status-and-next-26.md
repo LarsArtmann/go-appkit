@@ -145,7 +145,7 @@ Impact first. Items 1 to 3 finish this session's work; none is in TODO_LIST.md y
 
 14. ~~One release-window shape for `check-go-tidy-stable.sh` (red) and `check-gosum-canonical.sh` (DEFERRED). Medium, S, Quality.~~ routed to TODO_LIST "check-go-tidy-stable.sh: release-window shape (routed 2026-12-06" (TODO_LIST.md:53; judged 2026-12-10) <!-- fresh:skip -->
 
-15. Find the entry vector of the 1030 foreign tags (question 3), and scan the sibling checkouts for local tags missing on their origin. Medium, S, Bug. <!-- fresh:skip -->
+15. ~~Find the entry vector of the 1030 foreign tags (question 3), and scan the sibling checkouts for local tags missing on their origin. Medium, S, Bug.~~ done — the entry vector was proven on 2026-12-05 against the session database (a fetch of go-cqrs-lite from the module directory with four tag refspecs, AGENTS.md:134), and the sibling scan of 2026-12-10 is clean (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:33) <!-- fresh:skip -->
 
 16. ~~Decide `sync-tags` in `git-town.toml` and write the answer into the release ritual. Medium, S, Process.~~ done — sync-tags = false decided in git-town.toml and written into the release ritual (AGENTS.md:151) <!-- fresh:skip -->
 
@@ -157,7 +157,7 @@ Impact first. Items 1 to 3 finish this session's work; none is in TODO_LIST.md y
 
 20. The daemon's message generator: the 05:15 report found its provider refused at `127.0.0.1:52625` (not re-checked today); most commits today are `chore: auto-commit N changed file(s) (heuristic)`, and real fixes land under that text. Low, S, Process. <!-- fresh:skip -->
 
-21. A concurrent-session protocol for this repo: three writers were in it today (this session, the appshell session, the daemon). Medium, S, Process. <!-- fresh:skip -->
+21. ~~A concurrent-session protocol for this repo: three writers were in it today (this session, the appshell session, the daemon). Medium, S, Process.~~ done — the concurrent-session protocol stands in the agent notes since 2026-12-10: one owner per file, claim sentences on ledger rows, never revert another session's text (AGENTS.md:131) <!-- fresh:skip -->
 
 22. ~~Carried, not re-verified: the 48 erraudit warnings, the 17 library-policy warnings, `encoding/json/v2` in two files. Low, M, Quality.~~ routed to TODO_LIST "erraudit: triage the 48 warnings (routed 2026-12-06" (TODO_LIST.md:141; judged 2026-12-10) <!-- fresh:skip -->
 
