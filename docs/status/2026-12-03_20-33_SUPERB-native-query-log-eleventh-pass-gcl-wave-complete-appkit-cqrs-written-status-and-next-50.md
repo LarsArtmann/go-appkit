@@ -79,59 +79,59 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-1. Re-check go-cqrs-lite `CI` run `47138610305` on `2040b55f2`; name every red job and its cause.
+1. ~~Re-check go-cqrs-lite `CI` run `47138610305` on `2040b55f2`; name every red job and its cause.~~ moot — the run is on a commit many master-generations stale and go-cqrs-lite later re-triaged its CI reds wholesale, so no verdict on run 47138610305 is left to track
 
 <!-- fresh:skip -->
 
-2. Decide the fate of the go-cqrs-lite `Benchmarks` workflow (iroh LTO build failure, noise gate).
+2. ~~Decide the fate of the go-cqrs-lite `Benchmarks` workflow (iroh LTO build failure, noise gate).~~ done — the Benchmarks workflow was kept and repaired, not removed: iroh LTO strip steps landed in that repository's Benchmarks workflow and later runs go green (go-cqrs-lite checkout, 2026-12-05_12-56_thirteen-issues-fixed-in-tree-12-lint-findings-open-full-gates-not-run.md line 40)
 
 <!-- fresh:skip -->
 
-3. Check background shell 089 (cqrs-htmx quiet-run preflight); read `rel/ch-*.exit`, rerun whatever did not run.
+3. ~~Check background shell 089 (cqrs-htmx quiet-run preflight); read `rel/ch-*.exit`, rerun whatever did not run.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 221; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
-4. Settle the quiet-run ceiling question (question 2) and write the answer into the recipe.
+4. ~~Settle the quiet-run ceiling question (question 2) and write the answer into the recipe.~~ routed to TODO_LIST "quiet-run ceiling: decide a time-boxed pinned run" (TODO_LIST.md:143; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
-5. go-appkit: rerun `GOWORK=off golangci-lint run ./...` in `integration/` under the quiet gate.
+5. ~~go-appkit: rerun `GOWORK=off golangci-lint run ./...` in `integration/` under the quiet gate.~~ done — the release close-out ran the integration lint to a real verdict, golangci-lint --timeout 30m printing 0 issues beside go vet 0 (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:19)
 
 <!-- fresh:skip -->
 
-6. go-appkit: `git log origin/master..HEAD`, confirm every commit compiles for the modules it touches, or land a fix-up commit before pushing.
+6. ~~go-appkit: `git log origin/master..HEAD`, confirm every commit compiles for the modules it touches, or land a fix-up commit before pushing.~~ moot — the five commits went to origin/master in the 05:13:20 push recorded in the reflog (2026-12-04_05-15_release-claims-levelled-daemon-never-pushed-hooks-inert-push-order-guard-red-status-and-next-30.md:19), so no unpushed commit is left to vet
 
 <!-- fresh:skip -->
 
-7. go-appkit: run `./scripts/pre-tag-checks.sh cqrs/v0.11.0`; the gosum-canonical integration leg is expected to fail until the tag is on the proxy.
+7. ~~go-appkit: run `./scripts/pre-tag-checks.sh cqrs/v0.11.0`; the gosum-canonical integration leg is expected to fail until the tag is on the proxy.~~ done — ./scripts/pre-tag-checks.sh cqrs/v0.11.0 ran 00:16-00:22 with exit 1 and six failing legs as predicted, then fully green at 14:02 (2026-12-04_01-15_foreign-tags-blocked-tag-push-cqrs-v0.11.0-published-release-claims-owed-status-and-next-50.md:24)
 
 <!-- fresh:skip -->
 
-8. go-appkit: push only the tag `cqrs/v0.11.0`; wait for the proxy `.zip`; rerun `./scripts/check-gosum-canonical.sh integration` until green; then push master.
+8. ~~go-appkit: push only the tag `cqrs/v0.11.0`; wait for the proxy `.zip`; rerun `./scripts/check-gosum-canonical.sh integration` until green; then push master.~~ done — cqrs/v0.11.0 published on origin and proxy-served, scripts/check-gosum-canonical.sh integration exit 0, master pushed 05:13:20, CI green but for designed ci-preflight (2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:10)
 
 <!-- fresh:skip -->
 
-9. go-appkit: fresh-`GOMODCACHE` `go get github.com/larsartmann/go-appkit/cqrs@v0.11.0` in a scratch module.
+9. ~~go-appkit: fresh-`GOMODCACHE` `go get github.com/larsartmann/go-appkit/cqrs@v0.11.0` in a scratch module.~~ done — fresh-GOMODCACHE go get github.com/larsartmann/go-appkit/cqrs@v0.11.0 resolved in a scratch module and go list -m prints v0.11.0 (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:20)
 
 <!-- fresh:skip -->
 
-10. go-appkit: full `integration` suite hermetic after the tag is public (`GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1`).
+10. ~~go-appkit: full `integration` suite hermetic after the tag is public (`GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1`).~~ done — the hermetic integration suite ran green after the tag went public, GOWORK=off go test -race ok in 7.994s with vet 0 (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:19)
 
 <!-- fresh:skip -->
 
-11. go-appkit: update `AGENTS.md` (latest per module, Release State bullet) to `cqrs v0.11.0`.
+11. ~~go-appkit: update `AGENTS.md` (latest per module, Release State bullet) to `cqrs v0.11.0`.~~ done — AGENTS.md release claims levelled: Latest per module names cqrs v0.11.0 with the dated release bullet (2026-12-04_05-15_release-claims-levelled-daemon-never-pushed-hooks-inert-push-order-guard-red-status-and-next-30.md:41)
 
 <!-- fresh:skip -->
 
-12. go-appkit: close the `TODO_LIST.md` row "cqrs: adopt the native query log" with receipts.
+12. ~~go-appkit: close the `TODO_LIST.md` row "cqrs: adopt the native query log" with receipts.~~ done — the TODO_LIST row cqrs: adopt the native query log is closed with receipts and its acceptance criteria marked met (TODO_LIST.md:88)
 
 <!-- fresh:skip -->
 
-13. go-appkit: correct the plan of record (`docs/planning/2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md`): the wave is four modules, `system.DomainConfig.QueryAudit` and the trim methods exist as published at v4.20.0.
+13. ~~go-appkit: correct the plan of record (`docs/planning/2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md`): the wave is four modules, `system.DomainConfig.QueryAudit` and the trim methods exist as published at v4.20.0.~~ done — the plan of record is annotated in place with a dated header update, a section 10 cqrs re-pin row and a section 11 errata bullet (2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:15)
 
 <!-- fresh:skip -->
 
-14. go-appkit: the two AGENTS lines still owed from the earlier passes (client-id stamping has no site in this module; `audit.go` top comment now names the native writer).
+14. ~~go-appkit: the two AGENTS lines still owed from the earlier passes (client-id stamping has no site in this module; `audit.go` top comment now names the native writer).~~ done — the four owed AGENTS lines landed: client-id stamping has no call site in this module and the cqrs/audit.go top comment names the native writer (2026-12-04_01-15_foreign-tags-blocked-tag-push-cqrs-v0.11.0-published-release-claims-owed-status-and-next-50.md:150)
 
 <!-- fresh:skip -->
 
@@ -139,27 +139,27 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-16. cqrs-htmx root: finish the preflight on the rebased tree (`release/root-v4.20.0`), restore hook churn with `git show HEAD:<path> > <path>`.
+16. ~~cqrs-htmx root: finish the preflight on the rebased tree (`release/root-v4.20.0`), restore hook churn with `git show HEAD:<path> > <path>`.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 221; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
-17. cqrs-htmx root: push `HEAD:master`, CI green on the exact tagged commit.
+17. ~~cqrs-htmx root: push `HEAD:master`, CI green on the exact tagged commit.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 221; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
-18. cqrs-htmx root: `verify-tag.sh . v4.20.0 --dry-run`, then `--push`; proxy and `go get` check; `bump-dep` carrier sweep.
+18. ~~cqrs-htmx root: `verify-tag.sh . v4.20.0 --dry-run`, then `--push`; proxy and `go get` check; `bump-dep` carrier sweep.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root" (cqrs-htmx checkout, TODO_LIST.md line 220; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
-19. cqrs-htmx stage 2: rebase `feat/client-tracking-setup` in `/home/lars/.cache/ch-tracking/wt`, receipts under `[Unreleased]`.
+19. ~~cqrs-htmx stage 2: rebase `feat/client-tracking-setup` in `/home/lars/.cache/ch-tracking/wt`, receipts under `[Unreleased]`.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root" (cqrs-htmx checkout, TODO_LIST.md line 220; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
-20. cqrs-htmx stage 2: hermetic builds, `GOEXPERIMENT=jsonv2 nix run .#check-modules` (115 of 115), push, CI.
+20. ~~cqrs-htmx stage 2: hermetic builds, `GOEXPERIMENT=jsonv2 nix run .#check-modules` (115 of 115), push, CI.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root" (cqrs-htmx checkout, TODO_LIST.md line 220; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
-21. cqrs-htmx stage 2: setup tag `v4.19.0`, close the TODO row, remove the two tracking worktrees.
+21. ~~cqrs-htmx stage 2: setup tag `v4.19.0`, close the TODO row, remove the two tracking worktrees.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root" (cqrs-htmx checkout, TODO_LIST.md line 220; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
@@ -167,11 +167,11 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-23. cqrs-htmx: Node parity test for the embedded tracker.
+23. ~~cqrs-htmx: Node parity test for the embedded tracker.~~ done — the parity ask shipped as drift test TestTrackerDeviceKeyMatchesSyncClient pinning the device-key block tracker.js duplicates from sync-client.js (cqrs-htmx checkout, tracking_test.go line 853)
 
 <!-- fresh:skip -->
 
-24. cqrs-htmx: `TrackerScriptTag(path)` cannot emit `data-track-url` (filed in their TODO list).
+24. ~~cqrs-htmx: `TrackerScriptTag(path)` cannot emit `data-track-url` (filed in their TODO list).~~ done — TrackerScriptTag(path, endpoint...) landed on cqrs-htmx master 2026-11-29, renders data-track-url, CI run 46231318468 green (2026-11-29_10-31_SUPERB-native-query-log-seventh-pass-tracker-endpoint-and-plan-close-out-status-and-next-25.md:9)
 
 <!-- fresh:skip -->
 
@@ -179,11 +179,11 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-26. go-cqrs-lite: Benchmarks workflow, the iroh LTO build (skip or exclude the iroh-dependent bench).
+26. ~~go-cqrs-lite: Benchmarks workflow, the iroh LTO build (skip or exclude the iroh-dependent bench).~~ done — the iroh LTO blocker in Benchmarks was fixed by strip steps, a strip script wired into the build jobs of that repository's Benchmarks workflow, instead of skipping the bench (go-cqrs-lite checkout, 2026-12-05_12-56_thirteen-issues-fixed-in-tree-12-lint-findings-open-full-gates-not-run.md line 40)
 
 <!-- fresh:skip -->
 
-27. go-cqrs-lite: Benchmarks workflow, the noise gate under runner variance.
+27. ~~go-cqrs-lite: Benchmarks workflow, the noise gate under runner variance.~~ done — the Benchmarks noise gate verifiably passes again; its one later failure was transient and green on retry as run 47854242000 (go-cqrs-lite checkout, 2026-12-08_11-08_release-prep-red-classes-cleared-retracts-gate-fixed-master-push-stalled-no-tags-cut.md line 40)
 
 <!-- fresh:skip -->
 
@@ -191,15 +191,15 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-29. go-cqrs-lite: the lint-config dispute (sibling's slimmed `.golangci.yml` versus the guard that heals it; question 1 of the tenth pass still open).
+29. ~~go-cqrs-lite: the lint-config dispute (sibling's slimmed `.golangci.yml` versus the guard that heals it; question 1 of the tenth pass still open).~~ routed to the go-cqrs-lite TODO_LIST "Lint-config guard: install the systemd timer (OWNER, one" (go-cqrs-lite checkout, TODO_LIST.md line 1835; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
-30. go-cqrs-lite: main checkout is one commit behind origin with two modified skill reference files (`.agents/skills/go-cqrs-lite/references/modules.md`, `recipes.md`); owner or sibling to commit or discard.
+30. ~~go-cqrs-lite: main checkout is one commit behind origin with two modified skill reference files (`.agents/skills/go-cqrs-lite/references/modules.md`, `recipes.md`); owner or sibling to commit or discard.~~ moot — the described state is gone: the go-cqrs-lite working tree is clean today and the checkout sits 6 commits ahead and 0 behind origin, with neither skill reference file modified
 
 <!-- fresh:skip -->
 
-31. go-appkit: the sibling's appshell design files ride the same unpushed master; a push of mine publishes them. Tell that session before pushing.
+31. ~~go-appkit: the sibling's appshell design files ride the same unpushed master; a push of mine publishes them. Tell that session before pushing.~~ moot — master was pushed 2026-12-04 05:13:20 CET and the appshell session continued unperturbed, landing appshell on master 2026-12-05, so no heads-up is left to chase
 
 <!-- fresh:skip -->
 
