@@ -55,7 +55,7 @@ else
 		fi
 		if [[ ! -x "$golangci_binary" ]]; then
 			echo "NOTE: building golangci-lint v${GOLANGCI_LINT_VERSION} once into $golangci_binary (minutes on a loaded machine)" >&2
-			if ! env GOWORK=off GOFLAGS= GOTOOLCHAIN="${GOTOOLCHAIN:-go1.27.4}" GOBIN="$golangci_cache" GOPRIVATE= \
+			if ! env GOWORK=off GOFLAGS= GOTOOLCHAIN="${GOTOOLCHAIN:-go1.27.5}" GOBIN="$golangci_cache" GOPRIVATE= \
 				go install "${GOLANGCI_LINT_PACKAGE}@v${GOLANGCI_LINT_VERSION}"; then
 				exec 9>&-
 				golangci_fail "go install ${GOLANGCI_LINT_PACKAGE}@v${GOLANGCI_LINT_VERSION} failed; set GOLANGCI_LINT_BIN to a v${GOLANGCI_LINT_VERSION} binary"

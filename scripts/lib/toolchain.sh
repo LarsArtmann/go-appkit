@@ -15,7 +15,7 @@
 #   source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/toolchain.sh"
 #   export GOTOOLCHAIN="$(go_toolchain_for "$floor")"
 
-APPKIT_TOOLCHAIN_PATCH="${APPKIT_TOOLCHAIN_PATCH:-1.27.4}"
+APPKIT_TOOLCHAIN_PATCH="${APPKIT_TOOLCHAIN_PATCH:-1.27.5}"
 
 go_toolchain_for() {
 	local directive="$1"
