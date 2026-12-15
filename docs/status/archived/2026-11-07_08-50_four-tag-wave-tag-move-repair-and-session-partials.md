@@ -158,7 +158,7 @@ wave is ON ORIGIN and consumer-verified.
    ~~`WithEnvironment` attribute rename together.~~
 5. ~~**config/v0.1.1**: clear the informational x/sys module-level finding~~ done — config v0.1.1 shipped: x/sys bumped v0.1.0 to v0.49.0, GO-2026-5024 finding cleared (2026-11-07_11-00_superb-v14-continued-mandate-c1-httpx-and-three-more-tags.md:15)
    ~~(x/sys bump) on config's next natural train.~~
-6. ~~**L18 owner rulings ○** — now including the two new memos (H8,~~ routed to TODO_LIST "Auth-bridge DECISION — OWNER GATE (memo DRAFTED" (TODO_LIST.md:146; judged 2026-12-05)
+6. ~~**L18 owner rulings ○** — now including the two new memos (H8,~~ routed to TODO_LIST "Auth-bridge DECISION — OWNER GATE (memo DRAFTED" (TODO_LIST.md:171; judged 2026-12-05)
    ~~auth-bridge) and the machine-ops authority question.~~
 
 ## g) THREE QUESTIONS FOR THE OWNER

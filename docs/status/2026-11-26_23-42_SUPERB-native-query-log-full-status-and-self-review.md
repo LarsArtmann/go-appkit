@@ -245,7 +245,7 @@ Not mine, but true and relevant to "is master green":
     ~~end on the new extractor.~~
 21. ~~cqrs-htmx re-pin: `query.WithClientID` instead of the string-keyed custom~~ done — the query carries its device key under the shared client.id key and dashboardui reads it (cqrs-htmx checkout, CHANGELOG.md line 30)
     ~~entry; dashboardui reads `query.MetadataKeyClientID`.~~
-22. ~~Decision on the backfill of pre-change audit rows.~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:147; judged 2026-12-08)
+22. ~~Decision on the backfill of pre-change audit rows.~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:148; judged 2026-12-08)
 
 **Client tracking (the second half of the ask):**
 
@@ -273,10 +273,10 @@ Not mine, but true and relevant to "is master green":
 
 **Design and quality:**
 
-32. ~~Device key on commands (split brain S2): `command.WithClientID` upstream~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:147; judged 2026-12-08)
+32. ~~Device key on commands (split brain S2): `command.WithClientID` upstream~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:148; judged 2026-12-08)
     ~~and `CommandOptionsFromContext` in cqrs-htmx.~~
-33. ~~`command.AuditMiddleware` upstream, so go-appkit's `commandAuditor` can go.~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:147; judged 2026-12-08)
-34. ~~Subject-keyed layout for the query log when a deployment passes about~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:147; judged 2026-12-08)
+33. ~~`command.AuditMiddleware` upstream, so go-appkit's `commandAuditor` can go.~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:148; judged 2026-12-08)
+34. ~~Subject-keyed layout for the query log when a deployment passes about~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:148; judged 2026-12-08)
     ~~100,000 rows.~~
 35. ~~`JournalSweeper` and the dated-envelope rule on the Postgres, MySQL, and~~ **Won't implement — 2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:658 deliberately not built; trigger is the first consumer on pebble, Postgres, MySQL or DuckDB that needs age-based retention.**
     ~~DuckDB typed WALs.~~

@@ -278,9 +278,9 @@ Ranked by impact. Items 1 and 2 close this train; 3 and 4 are decisions only the
    ~~Decision. **→ TODO P2 — appshell after the first tag**~~
 5. ~~Repair or retire `--tidy-integration` in `scripts/tag-module.sh` (its own header now calls it~~ done — --tidy-integration in scripts/tag-module.sh repaired and proven live in a private clone (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:42)
    ~~broken). Medium, S, Quality. **→ TODO P2 — appshell after the first tag**~~
-6. ~~Dependabot `#120`: close it, or move the three templ pins together with a regeneration.~~ routed to TODO_LIST "Dependabot's open updates against the pins of 2026-12-07" (TODO_LIST.md:164; judged 2026-12-08)
+6. ~~Dependabot `#120`: close it, or move the three templ pins together with a regeneration.~~ routed to TODO_LIST "Dependabot's open updates against the pins of 2026-12-07" (TODO_LIST.md:165; judged 2026-12-08)
    ~~Medium, S, Release. **→ TODO P2 — Dependabot's open updates against the pins of 2026-12-07**~~
-7. ~~Dependabot `#126`: the two new family versions in the pin fixture inside the pull request, or~~ routed to TODO_LIST "Dependabot's open updates against the pins of 2026-12-07" (TODO_LIST.md:164; judged 2026-12-08)
+7. ~~Dependabot `#126`: the two new family versions in the pin fixture inside the pull request, or~~ routed to TODO_LIST "Dependabot's open updates against the pins of 2026-12-07" (TODO_LIST.md:165; judged 2026-12-08)
    ~~a close. Medium, S, Release. **→ TODO P2 — Dependabot's open updates against the pins of~~
    ~~2026-12-07**~~
 8. ~~Extend the pre-push claims guard to the "Latest per module" sentence of the agent notes.~~ done — the pre-push claims guard now judges the agent notes' Latest per module sentence too (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:44)
@@ -295,19 +295,19 @@ Ranked by impact. Items 1 and 2 close this train; 3 and 4 are decisions only the
     was still building at 11:32). Medium, M, Process.
 13. Look at the failed user unit `go-cqrs-nightly-bench.service`. Low, S, Process.
 14. Decide `ci-preflight` (the designed red) so that one run can read green. Medium, S, Process.
-15. Read the pkg.go.dev documentation page of `appshell` at `v0.1.0` (only the versions page was
-    read). Low, S, Documentation.
+15. ~~Read the pkg.go.dev documentation page of `appshell` at `v0.1.0` (only the versions page was~~ done — the public module page of appshell at v0.1.0 renders: 21 imports, a valid go.mod, licence UNKNOWN under the standing licence decision, and the note that v0.1.1 is the latest (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:35)
+    ~~read). Low, S, Documentation.~~
 16. ~~Trash the three scratch directories this session created after the first cleanup~~ done — fmtprobe2, waitprobe and artdupl-pin trashed, logs kept (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:51)
     ~~(`fmtprobe2/`, `waitprobe/`, `artdupl-pin/` under~~
     ~~`~/.cache/go-appkit/appshell-release-2026-12-06/`); keep `logs/`. Low, S, Cleanup.~~
-17. Write the hot-token list for TODO drafts (the `--margins` output of one run) into the agent
-    notes' docs-gates gotcha. Low, S, Documentation.
+17. ~~Write the hot-token list for TODO drafts (the `--margins` output of one run) into the agent~~ done — the hot-token list stands in the agent notes, the culprit tokens of the 2026-12-07/08 batches (AGENTS.md:136)
+    ~~notes' docs-gates gotcha. Low, S, Documentation.~~
 18. Add a born-red sample rule to the subagent brief template: the probe output that proves the
     sample, pasted into the brief. Low, S, Process.
-19. Record in the agent notes that a templ version bump moves three places at once (go.mod, the
-    CI job's named version, a regeneration). Low, S, Documentation.
-20. Re-run `docs-gates freshness . --audit-all` after the other session's harvest and compare
-    the count with its 21:18 record. Low, S, Documentation.
+19. ~~Record in the agent notes that a templ version bump moves three places at once (go.mod, the~~ done — the three-place rule stands in the appshell bullet of the agent notes: module go.mod, the two versions the CI job names, a regeneration (AGENTS.md:23)
+    ~~CI job's named version, a regeneration). Low, S, Documentation.~~
+20. ~~Re-run `docs-gates freshness . --audit-all` after the other session's harvest and compare~~ done — audit-all was re-run on 2026-12-10 after the other session's harvest and compared: 80 unharvested items down to 71 (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:17)
+    ~~the count with its 21:18 record. Low, S, Documentation.~~
 21. Run `./scripts/verify-all.sh` over all modules once on the pushed master (CI covers it; the
     local record of this train covers appshell only). Low, M, Quality.
 22. ~~The browser-history migration on appshell (leg 3 of the module row), after decision 4.~~ routed to ROADMAP "appshell migration train (design note section 8)" (ROADMAP.md:194; judged 2026-12-08)

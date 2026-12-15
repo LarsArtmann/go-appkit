@@ -214,7 +214,7 @@ shipped. The honest damage list, worst first:
 modules for the full record. 3. Run example-smoke.sh locally post-bump.
 4. ~~Repo-wide stale-count sweep ("12 modules" / "11 member modules") —~~ done — stale counts trued (README 11 member modules->13, AGENTS 12 modules->14 dirs) and master exited pushed, tip-CI then verified clean-except-designed-red (2026-11-07_08-50_four-tag-wave-tag-move-repair-and-session-partials.md:11,48; 2026-11-07_11-00_superb-v14-continued-mandate-c1-httpx-and-three-more-tags.md:12)
 ~~one truth pass. 5. Push master + tip-CI verify (session close). ○~~
-6. ~~SigNoz semconv-families flip re-probe. 7. quiet-run probe cleanup to~~ done — SigNoz semconv flip executed same day (v1.26.0->v1.43.0 + deployment.environment.name rename, otel v0.4.0) and L6 quiet-run captured-probe polish + 2048 MB provenance shipped (TODO_LIST.md:197; 2026-11-07_08-50_four-tag-wave-tag-move-repair-and-session-partials.md:59,62)
+6. ~~SigNoz semconv-families flip re-probe. 7. quiet-run probe cleanup to~~ done — SigNoz semconv flip executed same day (v1.26.0->v1.43.0 + deployment.environment.name rename, otel v0.4.0) and L6 quiet-run captured-probe polish + 2048 MB provenance shipped (TODO_LIST.md:221; 2026-11-07_08-50_four-tag-wave-tag-move-repair-and-session-partials.md:59,62)
 ~~captured names + document the 2048 MB default's provenance. 8. Commit~~
 ~~the report + keep the treadmill rule (adjudicate/archives below).~~
 
