@@ -79,7 +79,7 @@ const anyMethodLabel = "*"
 const pillClass = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium"
 
 // pillPassTone, pillWarnTone and pillFailTone color a pill by verdict;
-// pillQuietTone is the version pill's, which carries no verdict.
+// pillQuietTone is the footer pills' (version and metrics), which carry none.
 const (
 	pillPassTone  = "border-green-300 bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-300"
 	pillWarnTone  = "border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
@@ -100,6 +100,13 @@ const (
 // versionPillTitle is the version pill's tooltip.
 const versionPillTitle = "Build version"
 
+// metricsPillText and metricsPillTitle are the metrics pill's text and
+// tooltip.
+const (
+	metricsPillText  = "metrics"
+	metricsPillTitle = "Prometheus metrics exposition is enabled"
+)
+
 // appkitSection is appkit's closing navigation section as its contributors
 // share it: Build refuses a section ID twice, so it is recorded once, however
 // many of them list a row in it.
@@ -107,8 +114,9 @@ type appkitSection struct {
 	recorded bool
 }
 
-// healthContributor contributes the status page and the header pill. Both read
-// the probe's cached roll-up verdict, so neither runs a check.
+// healthContributor contributes the status page and the header pill when a
+// health probe is mounted. Both read the probe's cached roll-up verdict, so
+// neither runs a check.
 type healthContributor struct {
 	// status is the probe's cached roll-up verdict.
 	status func() gohealth.Status
@@ -119,9 +127,9 @@ type healthContributor struct {
 	section *appkitSection
 }
 
-// endpointsContributor contributes the routes page, or under Basic Auth a
-// link to the listing: the route table never gets a weaker guard than the
-// listing it is read from.
+// endpointsContributor contributes the routes page when the route listing is
+// on, or under Basic Auth a link to the listing instead: the route table
+// never gets a weaker guard than the listing it is read from.
 type endpointsContributor struct {
 	// routes is the registry's route table, a fresh snapshot per call.
 	routes func() []endpoints.Route
@@ -137,19 +145,25 @@ type endpointsContributor struct {
 }
 
 // versionContributor contributes the build version as a pill in the sidebar
-// footer.
+// footer when Config.Version is set.
 type versionContributor struct {
 	// version is Config.Version, shown as given.
 	version string
 }
 
+// metricsContributor contributes the metrics pill, a quiet pill in the sidebar
+// footer that says the Prometheus metrics surface is on. It joins when
+// Config.Metrics is set and shows no value: the collector is core's own and
+// has no accessor here.
+type metricsContributor struct{}
+
 // AppkitContributors returns appkit's own UI contributors in the order the
 // leg contributes them, before the consumer's: health, then endpoints when
-// Config.Endpoints is set, then version when Config.Version is set. The
-// arguments are the values New holds when it mounts the leg: the Config, the
-// service whose registry the routes page reads, and the health surface
-// health.Mount returned. A nil mounted contributes no health page: without a
-// probe there is no verdict to show.
+// Config.Endpoints is set, then version when Config.Version is set, then
+// metrics when Config.Metrics is set. The arguments are the values New holds
+// when it mounts the leg: the Config, the service whose registry the routes
+// page reads, and the health surface health.Mount returned. A nil mounted
+// contributes no health page: without a probe there is no verdict to show.
 func AppkitContributors(cfg *Config, svc *appkit.Service, mounted *health.Mounted) []appshell.Contributor {
 	section := new(appkitSection)
 
@@ -169,6 +183,10 @@ func AppkitContributors(cfg *Config, svc *appkit.Service, mounted *health.Mounte
 
 	if cfg.Version != "" {
 		contributors = append(contributors, versionContributor{version: cfg.Version})
+	}
+
+	if cfg.Metrics != nil {
+		contributors = append(contributors, metricsContributor{})
 	}
 
 	return contributors
@@ -194,14 +212,14 @@ func newEndpointsContributor(
 }
 
 // record declares the section on the builder, once.
-func (s *appkitSection) record(b *appshell.Builder) {
+func (s *appkitSection) record(builder *appshell.Builder) {
 	if s.recorded {
 		return
 	}
 
 	s.recorded = true
 
-	b.Section(appshell.Section{ID: appkitSectionID, Label: appkitSectionLabel, Order: appkitSectionOrder})
+	builder.Section(appshell.Section{ID: appkitSectionID, Label: appkitSectionLabel, Order: appkitSectionOrder})
 }
 
 // appkitNavEntry lists a row in appkit's section, at the given order.
@@ -219,10 +237,10 @@ func (healthContributor) Name() string {
 
 // Mount records the status page and the header pill on the builder. The
 // markup is uicontributors.templ, generated into this package.
-func (c healthContributor) Mount(b *appshell.Builder) {
-	c.section.record(b)
+func (c healthContributor) Mount(builder *appshell.Builder) {
+	c.section.record(builder)
 
-	b.Page(c.page())
+	builder.Page(c.page())
 
 	statusSlot := appshell.SlotContribution{ //nolint:exhaustruct_v5 // a pill needs no asset and no order
 		Render: func(*http.Request) (templ.Component, error) {
@@ -230,7 +248,7 @@ func (c healthContributor) Mount(b *appshell.Builder) {
 		},
 	}
 
-	b.Slot(appshell.SlotHeaderStatus, statusSlot)
+	builder.Slot(appshell.SlotHeaderStatus, statusSlot)
 }
 
 // page is the status page: public and listed in appkit's section, reading the
@@ -255,16 +273,16 @@ func (endpointsContributor) Name() string {
 
 // Mount records the routes page on the builder, or under Basic Auth the link
 // to the listing instead, because the challenge is the listing's to send.
-func (c endpointsContributor) Mount(b *appshell.Builder) {
-	c.section.record(b)
+func (c endpointsContributor) Mount(builder *appshell.Builder) {
+	c.section.record(builder)
 
 	if c.basicAuth {
-		b.Link(c.link())
+		builder.Link(c.link())
 
 		return
 	}
 
-	b.Page(c.page())
+	builder.Page(c.page())
 }
 
 // page is the routes page: listed in the navigation, and reading the table
@@ -276,12 +294,12 @@ func (c endpointsContributor) page() appshell.Page {
 		Title:       routesTitle,
 		Description: routesDescription,
 		Nav:         appkitNavEntry(routesNavOrder),
-		Render: func(w http.ResponseWriter, r *http.Request) (templ.Component, error) {
-			if !c.admit(w, r) {
+		Render: func(response http.ResponseWriter, request *http.Request) (templ.Component, error) {
+			if !c.admit(response, request) {
 				return nil, nil // appshell's contract: (nil, nil) means the page answered itself
 			}
 
-			w.Header().Set("Cache-Control", noStoreCacheControl)
+			response.Header().Set("Cache-Control", noStoreCacheControl)
 
 			return routesView(c.routes()), nil
 		},
@@ -305,7 +323,7 @@ func (c endpointsContributor) link() appshell.Link {
 // has no per-page middleware, and Config.Wrap is the consumer's around every
 // page, so the guard runs inside Render; that keeps the route table exactly
 // as protected as the listing it is read from.
-func (c endpointsContributor) admit(w http.ResponseWriter, r *http.Request) bool {
+func (c endpointsContributor) admit(response http.ResponseWriter, request *http.Request) bool {
 	if c.guard == nil {
 		return true
 	}
@@ -315,7 +333,7 @@ func (c endpointsContributor) admit(w http.ResponseWriter, r *http.Request) bool
 		admitted = true
 	})
 
-	c.guard(next).ServeHTTP(w, r)
+	c.guard(next).ServeHTTP(response, request)
 
 	return admitted
 }
@@ -326,14 +344,40 @@ func (versionContributor) Name() string {
 }
 
 // Mount records the version pill in the sidebar footer.
-func (c versionContributor) Mount(b *appshell.Builder) {
+func (c versionContributor) Mount(builder *appshell.Builder) {
 	footer := appshell.SlotContribution{ //nolint:exhaustruct_v5 // a pill needs no asset and no order
 		Render: func(*http.Request) (templ.Component, error) {
 			return versionPill(c.version), nil
 		},
 	}
 
-	b.Slot(appshell.SlotFooter, footer)
+	builder.Slot(appshell.SlotFooter, footer)
+}
+
+// Name is the owner Build attributes this contributor's records to.
+func (metricsContributor) Name() string {
+	return "metrics"
+}
+
+// Mount records the metrics pill in the sidebar footer.
+func (metricsContributor) Mount(builder *appshell.Builder) {
+	footer := appshell.SlotContribution{ //nolint:exhaustruct_v5 // a pill needs no asset and no order
+		Render: func(*http.Request) (templ.Component, error) {
+			return templ.Raw(metricsPillMarkup()), nil
+		},
+	}
+
+	builder.Slot(appshell.SlotFooter, footer)
+}
+
+// metricsPillMarkup is the metrics pill as raw markup, the appshell README's
+// templ.Raw form: every part is a constant of this file, so nothing in it
+// needs escaping. The classes are the version pill's, so the two footer pills
+// look alike.
+func metricsPillMarkup() string {
+	classes := pillClass + " " + pillQuietTone
+
+	return `<span class="` + classes + `" title="` + metricsPillTitle + `">` + metricsPillText + `</span>`
 }
 
 // healthPillTone returns the tone of a roll-up verdict, the class list the
