@@ -1,7 +1,7 @@
 # appkit/preset
 
 One-call composition of the go-appkit family: `preset.New` boots a service
-with the always-on spine plus opt-in legs, driven by four frozen environment
+with the always-on spine plus opt-in legs, driven by five frozen environment
 switches with explicit-code-wins precedence.
 
 ## What joins the service
@@ -17,7 +17,7 @@ build-info label) when `Config.Version` is set.
 **Lifecycle hooks pass through, consumer first:** `Config.StartHooks`,
 `Config.DrainHooks`, and `Config.ShutdownHooks` run before the preset's own
 spine closures in every phase (health Mounted start/drain, realtime hub
-drain, otel provider flush) — so consumer shutdown work is still covered by
+drain, otel provider flush), so consumer shutdown work is still covered by
 traces.
 
 **Legs (env-driven, code overridable):** see the grammar table below.
@@ -28,21 +28,49 @@ traces.
 | ------------------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------- |
 | `APPKIT_OTEL`       | `on` \| `off`                | off    | otel tracing: Setup + middleware + shutdown flush                                         |
 | `APPKIT_REALTIME`   | `on` \| `off`                | off    | SSE hub mounted at `/events` (configurable pattern) through the route registry, so listed |
-| `APPKIT_ERRORPAGES` | `on` \| `off`                | on     | spine member — opt out with `off`                                                         |
+| `APPKIT_ERRORPAGES` | `on` \| `off`                | on     | spine member, opt out with `off`                                                          |
 | `APPKIT_SECURITY`   | `none`\|`standard`\|`strict` | none   | security profile (see below)                                                              |
+| `APPKIT_UI`         | `on` \| `off`                | off    | framed UI leg: consumer pages through `Config.UI` in the appshell frame                   |
 
 Invalid values fail fast at `New` with a Rejection naming the variable.
 
 **Explicit code wins over env, both directions:** a nil leg field in `Config`
 means the env switch decides; a non-nil leg decides itself via its `Enabled`
-field and the env var is ignored for that leg.
+field and the env var's value is ignored for that leg (an invalid one still
+rejects).
 
 ## Security profiles
 
 - `standard`: `security.SecurityHeaders` (production posture) + `BodyLimit`
   (1 MiB default, configurable).
-- `strict`: standard + `security.OriginCheck` — `Config.Security.Origins` is
+- `strict`: standard + `security.OriginCheck`; `Config.Security.Origins` is
   REQUIRED and boot rejects without it.
+
+## UI leg
+
+`APPKIT_UI=on` (or `Config.UI` set in code) mounts a framed UI over
+`go-appkit/appshell`: your pages render inside the shell's sidebar and
+header document, each registered through `svc.Handle`, so it is served and
+listed.
+
+```go
+svc, err := preset.New(preset.Config{
+    Addr: ":8080",
+    UI: &preset.UIConfig{
+        Enabled:      true,
+        Contributors: []appshell.Contributor{myPages{}},
+    },
+})
+```
+
+- The switch alone never boots an appless shell: `APPKIT_UI=on` with no
+  `Config.UI` (or with no contributors) rejects at `New` with
+  `preset.ui_no_pages`. A page on a pattern the mux already owns (the
+  error-pages catch-all takes `/`) rejects with `preset.ui_mount_failed`.
+- Under `standard` and `strict` the leg adds a nonce and policy middleware
+  (one nonce per request, named by the `Content-Security-Policy` it sends)
+  ahead of a CSRF guard (token-less mutations are 403); `none` runs the
+  guard alone. `UIConfig.NoCSRF` drops the guard.
 
 ## Quick start
 
@@ -93,10 +121,13 @@ cd preset && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1
 ```
 
 vet/build with the same prefix; lint from this directory
-(`golangci-lint run ./...`, one module at a time — concurrent runs race on the
+(`golangci-lint run ./...`, one module at a time; concurrent runs race on the
 shared build cache).
 
 ## Design
 
 Grammar freeze, posture table, conflict-matrix plan:
 `docs/planning/2026-11-06_appkit-preset-design-note.md` (repo root).
+
+UI leg design note (grammar, guards, release shape):
+`docs/planning/2026-12-09_19-55_appkit-preset-ui-leg-design-note.md`.
