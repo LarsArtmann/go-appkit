@@ -15,7 +15,7 @@ into one coherent service lifecycle.
 Run, don't trust — these blocks execute green before every release:
 
 ```bash
-GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1   # the suite (root + testkit)
+GOWORK=off GOTOOLCHAIN=go1.27.5 go test ./... -race -count=1   # the suite (root + testkit)
 PORT=18099 go run ./example &                                   # the live tour (bash)
 curl -s localhost:18099/health; curl -si localhost:18099/ | grep -i server-timing
 kill -TERM %1                                                   # watch the shutdown phase lines
@@ -77,7 +77,7 @@ Requires Go 1.27 or later (the core module declares the `go 1.27` floor;
 satellite modules declare their dependency-forced `go mod tidy` minimums
 between `go 1.27.2` and `go 1.27.4` — `go get` demands the highest directive
 in the chain until the family re-tags at the floor; the repo builds and tests
-on the patched `go1.27.4` toolchain).
+on the patched `go1.27.5` toolchain).
 
 ## Modules in this repository
 
@@ -554,16 +554,16 @@ it:
 
 Go >= 1.27 (the core module declares the `go 1.27` floor; satellite go.mods
 carry dependency-forced minimums up to `go 1.27.4`; the commands below pin
-`GOTOOLCHAIN=go1.27.4`, the patched toolchain this repo tests with):
+`GOTOOLCHAIN=go1.27.5`, the patched toolchain this repo tests with):
 
 ```bash
 go test ./...            # workspace: builds + tests the 14 member modules
-GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1
+GOTOOLCHAIN=go1.27.5 go test ./... -race -count=1
 ```
 
 The `integration` module (cross-module E2E) is deliberately NOT a workspace
 member — it pins PUBLISHED tags only, so its suite runs hermetic from its own
-directory: `cd integration && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./...`.
+directory: `cd integration && GOWORK=off GOTOOLCHAIN=go1.27.5 go test ./...`.
 
 Per-module verify (hermetic, resolves like a consumer via the proxy) and
 per-module lint commands live in each module README under
