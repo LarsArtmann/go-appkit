@@ -149,7 +149,7 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 27. ~~The P1 preset route-registry adoption, by porting hunks.~~ routed to TODO_LIST "preset: adopt the core route registry" (TODO_LIST.md:49; judged 2026-12-10)
 28. ~~Decide preset's family bump: `preset/v0.1.3` now or the P1 train.~~ routed to TODO_LIST "preset: adopt the core route registry" (TODO_LIST.md:49; judged 2026-12-10)
 29. ~~The first migration, browser-history (design note §8, row 1).~~ routed to ROADMAP "appshell migration train (design note section 8)" (ROADMAP.md:194; judged 2026-12-10)
-30. ~~A performance baseline for appshell under `scripts/quiet-run.sh` (carried).~~ routed to TODO_LIST "appshell follow-ups after the landing" (TODO_LIST.md:73; judged 2026-12-10)
+30. ~~A performance baseline for appshell under `scripts/quiet-run.sh` (carried).~~ routed to TODO_LIST "appshell follow-ups after the landing" (TODO_LIST.md:74; judged 2026-12-10)
 31. ~~A `GET /endpoints` E2E in integration (carried).~~ done — integration/endpoints_e2e_test.go landed with five green tests (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:315)
 32. ~~README recipes for `WithStrictReadiness` (health) and `WithStatus` (httpx) (carried).~~ done — the two README recipes exist and read (health/README.md:117)
 
@@ -168,7 +168,7 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 
 **Template and fleet (43 to 50)**
 
-43. ~~Refresh integration's cqrs-htmx and go-cqrs-lite pins (carried).~~ done — integration re-pinned to cqrs-htmx v4.19.1 (hold lifted 2026-11-29) and go-cqrs-lite query/v4 v4.11.0 + system/v4 v4.20.0 with the integration pins moved in the same step (TODO_LIST.md:88; TODO_LIST.md:189; integration/go.mod:7,29)
+43. ~~Refresh integration's cqrs-htmx and go-cqrs-lite pins (carried).~~ done — integration re-pinned to cqrs-htmx v4.19.1 (hold lifted 2026-11-29) and go-cqrs-lite query/v4 v4.11.0 + system/v4 v4.20.0 with the integration pins moved in the same step (TODO_LIST.md:89; TODO_LIST.md:200; integration/go.mod:7,29)
 44. ~~`example-smoke` against the new `Endpoints` config (carried).~~ done — the example sets Endpoints with Basic Auth and scripts/example-smoke.sh probes 401 without and 200 with credentials, the eight-example run green (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:316)
 45. A metrics byte-identity assertion for `AggregatesOnly: false` (carried).
 46. ~~Trash the template's `result*` links (the vulnix poison class) (carried).~~ done — the three stale build links (result, result-1, result-2) were trashed in the go-service-template checkout (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:36)

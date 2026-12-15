@@ -156,15 +156,15 @@ Impact: Critical / High / Medium / Low. Effort: S (under 30 minutes) / M (30 min
 **Module v0.1 (after the decisions and the spike)**
 
 19. ~~Module bay for `/appshell`: go.mod requiring templ-components v1.28.0 and go-error-family, LICENSE, standalone `.golangci.yml`, doc.go, README with a Build and verify block, CHANGELOG. Critical, M, Feature.~~ done — the /appshell module bay exists and shipped as appshell/v0.1.0 on 2026-12-07 (appshell/CHANGELOG.md:38)
-20. ~~go.work entry, dependabot entry, `docs/MODULE_INVENTORY.md`, a `docs/agents/module-details.md` section (the charter and parity guards compute the first two). High, S, Documentation.~~ done — go.work entry, dependabot entry, MODULE_INVENTORY row and module-details section all landed, row closed 2026-12-06 (TODO_LIST.md:72)
-21. ~~`STACK.md` for the module and `stack-drift-check.sh` (owed at inception by the stack-selection skill). Medium, S, Documentation.~~ done — the module's stack record landed with its stack-drift-check enforcement line (appshell/STACK.md:9), and the drift check passed when the row closed (TODO_LIST.md:72)
+20. ~~go.work entry, dependabot entry, `docs/MODULE_INVENTORY.md`, a `docs/agents/module-details.md` section (the charter and parity guards compute the first two). High, S, Documentation.~~ done — go.work entry, dependabot entry, MODULE_INVENTORY row and module-details section all landed, row closed 2026-12-06 (TODO_LIST.md:73)
+21. ~~`STACK.md` for the module and `stack-drift-check.sh` (owed at inception by the stack-selection skill). Medium, S, Documentation.~~ done — the module's stack record landed with its stack-drift-check enforcement line (appshell/STACK.md:9), and the drift check passed when the row closed (TODO_LIST.md:73)
 22. ~~The descriptor types with constructors that reject invalid values: `Page`, `NavEntry`, `Section`, `Access`, `Gate`, `PageID`, `GateName`, `SectionID`. Critical, M, Feature.~~ done — all eight descriptor types shipped in appshell v0.1.0 (appshell/appshell.go:47)
 23. ~~`Builder` with `Section`, `Gate`, `Page`, `Slot`, `Contribute` and a `Build()` that returns one Rejection listing every problem. Critical, M, Feature.~~ done — Builder with Section, Gate, Page, Slot, Contribute and a single Build() gate shipped (appshell/builder.go:122)
 24. ~~The frozen `Shell`: `Mount(Router)`, the handler (gate, detect, render), `Frame`, the `Nav` projection. Critical, L, Feature.~~ done — frozen Shell with Mount(Router), the gate-detect-render handler, Frame and the Nav projection shipped (appshell/mount.go:59)
 25. ~~The four shell slots and asset declaration, deduplication and linking. High, M, Feature.~~ done — the four shell slots shipped exactly as header-status, header-action, sidebar-footer and tail (appshell/appshell.go:82)
 26. ~~The policies: `Runtimes`, `NavWiring`, `PartialDetector` on `wire.IsHTMX` and `wire.IsDatastar`, `ThemePolicy`, `CSPPosture`, `MobileNav`. Critical, L, Feature.~~ done — the policy set shipped as Runtimes, NavWiring, ThemePolicy, CSPPosture, MobileNav and PartialDetector (appshell/config.go:82)
 27. ~~The request hooks: `Nonce`, `CSRFHeaders` through `PageProps.BodyDataAttrs`, `HeadExtra`, `BodyClass`. High, S, Feature.~~ done — the four request hooks shipped as Config fields Nonce, CSRFHeaders, HeadExtra and BodyClass (appshell/config.go:23)
-28. ~~The projections: sidebar, mobile nav, command palette, document title. High, M, Feature.~~ done — the sidebar, mobile-nav and document-title projections shipped in appshell/v0.1.0 (2026-12-07); v1 renders no command palette by record, a named non-goal of the module (TODO_LIST.md:68; appshell/README.md:649)
+28. ~~The projections: sidebar, mobile nav, command palette, document title. High, M, Feature.~~ done — the sidebar, mobile-nav and document-title projections shipped in appshell/v0.1.0 (2026-12-07); v1 renders no command palette by record, a named non-goal of the module (TODO_LIST.md:69; appshell/README.md:649)
 29. ~~A freeze test pinning the exported symbol set of the package. High, S, Quality.~~ done at `1d5622de1`
 
 **Tests**
@@ -179,29 +179,29 @@ Impact: Critical / High / Medium / Low. Effort: S (under 30 minutes) / M (30 min
 
 **Integration**
 
-37. ~~The preset leg: `Assemble` and `Mount(svc)` in one call; an env switch only after the module ships. High, M, Feature.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:68; judged 2026-12-10)
-38. ~~appkit's own contributors: the health UI page and status pill, the endpoints listing page, the version and metrics pill. High, M, Feature.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:68; judged 2026-12-10)
+37. ~~The preset leg: `Assemble` and `Mount(svc)` in one call; an env switch only after the module ships. High, M, Feature.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:69; judged 2026-12-10)
+38. ~~appkit's own contributors: the health UI page and status pill, the endpoints listing page, the version and metrics pill. High, M, Feature.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:69; judged 2026-12-10)
 39. ~~Write down the rule that pages register once and `/endpoints` stays a separate projection. Medium, S, Documentation.~~ done at `1d5622de1`
 
 **Cross-repo**
 
-40. ~~cqrs-htmx `adminui`: a `Config.Frame` hook in the `LayoutFunc` shape, an exported nav model, asset URLs; draft the ask, file on the owner's word. High, M, Feature.~~ routed to TODO_LIST "appshell cross-repo ask: cqrs-htmx adminui frame seam" (TODO_LIST.md:75; judged 2026-12-10)
-41. ~~templ-components: align the embedded htmx (2.0.10, `layout/embed.go`) with the CDN default and cqrs-htmx (2.0.11). Medium, S, Bug.~~ routed to TODO_LIST "appshell follow-ups after the landing (routed 2026-12-06" (TODO_LIST.md:73; judged 2026-12-10)
-42. ~~templ-components: decide on per-item attributes for `SidebarNavItem` (needed for `PartialSwap` on the library sidebar). Low, S, Feature.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:68; judged 2026-12-10)
+40. ~~cqrs-htmx `adminui`: a `Config.Frame` hook in the `LayoutFunc` shape, an exported nav model, asset URLs; draft the ask, file on the owner's word. High, M, Feature.~~ routed to TODO_LIST "appshell cross-repo ask: cqrs-htmx adminui frame seam" (TODO_LIST.md:76; judged 2026-12-10)
+41. ~~templ-components: align the embedded htmx (2.0.10, `layout/embed.go`) with the CDN default and cqrs-htmx (2.0.11). Medium, S, Bug.~~ routed to TODO_LIST "appshell follow-ups after the landing (routed 2026-12-06" (TODO_LIST.md:74; judged 2026-12-10)
+42. ~~templ-components: decide on per-item attributes for `SidebarNavItem` (needed for `PartialSwap` on the library sidebar). Low, S, Feature.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:69; judged 2026-12-10)
 43. ~~SKILLS repo: replace `style.border-dashed: true` in `architecture-visualization/references/d2-syntax.md` with `style.stroke-dash: 3`. Low, S, Bug.~~ done — SKILLS repo commit `175ae90`
 
 **Fleet migration (one app per step, after v0.1)**
 
-44. ~~browser-history onto the shell: cookie theme, header-or-query detection, body `hx-headers`, palette and title from the registry. Critical, M, Cleanup.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:68; judged 2026-12-10)
-45. ~~CV's console onto the shell: `Boost`, OOB, `Lock`. High, M, Cleanup.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:68; judged 2026-12-10)
-46. ~~bank-sync onto the shell: both runtimes, `CarryParams`, `NotSecFetchNavigate`, the kiosk body class. High, L, Cleanup.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:68; judged 2026-12-10)
-47. ~~dnsblockd: the dashboard onto the shell; the public block pages as a second shell with no runtimes. Medium, L, Cleanup.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:68; judged 2026-12-10)
-48. ~~webphone, last: `NoInline`, the preload theme, `PartialSwap`, the `HeadExtra` config meta, i18n. Medium, L, Cleanup.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:68; judged 2026-12-10)
+44. ~~browser-history onto the shell: cookie theme, header-or-query detection, body `hx-headers`, palette and title from the registry. Critical, M, Cleanup.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:69; judged 2026-12-10)
+45. ~~CV's console onto the shell: `Boost`, OOB, `Lock`. High, M, Cleanup.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:69; judged 2026-12-10)
+46. ~~bank-sync onto the shell: both runtimes, `CarryParams`, `NotSecFetchNavigate`, the kiosk body class. High, L, Cleanup.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:69; judged 2026-12-10)
+47. ~~dnsblockd: the dashboard onto the shell; the public block pages as a second shell with no runtimes. Medium, L, Cleanup.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:69; judged 2026-12-10)
+48. ~~webphone, last: `NoInline`, the preload theme, `PartialSwap`, the `HeadExtra` config meta, i18n. Medium, L, Cleanup.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:69; judged 2026-12-10)
 
 **Docs and process**
 
 49. ~~Persist the six scout reports under `docs/research/` so the brief's provenance paragraph can be followed. Medium, S, Documentation.~~ done at `ea415362b`, `bd0ffb7dc`
-50. ~~Add the appshell terms to `docs/DOMAIN_LANGUAGE.md` once the module exists; FEATURES and ROADMAP rows at the first tag. Low, S, Documentation.~~ done — the appshell domain terms (38 rows) and the FEATURES and ROADMAP rows landed, and the first tag appshell/v0.1.0 was published 2026-12-07 (TODO_LIST.md:72; TODO_LIST.md:56)
+50. ~~Add the appshell terms to `docs/DOMAIN_LANGUAGE.md` once the module exists; FEATURES and ROADMAP rows at the first tag. Low, S, Documentation.~~ done — the appshell domain terms (38 rows) and the FEATURES and ROADMAP rows landed, and the first tag appshell/v0.1.0 was published 2026-12-07 (TODO_LIST.md:73; TODO_LIST.md:56)
 
 Harvest state when this file was written: item 1 and the name and first-app gates, items 19 to 29 in leg form, 37, 38 and 44 to 48 are carried by the existing TODO_LIST P2 row. Nothing else was in a living doc. What happened after is the dated line under "Repo state at stop".
 

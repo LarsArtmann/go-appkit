@@ -156,10 +156,10 @@ and the go-cqrs-lite module row). T22 for the tracking work. The plan file close
 45. Status of the `fetchLater` quota on long-lived tabs: nothing measured yet.
 46. Update `docs/DOMAIN_LANGUAGE.md` with signal, signals journal, tracked event.
 47. ~~Update go-appkit `FEATURES.md` when cqrs next tags (audit trail row exists, unreleased).~~ done — FEATURES.md is level with the cqrs v0.11.0 tag of 2026-12-03: the cqrs section says shipped through v0.11.0 and the audit-trail row is FULLY_FUNCTIONAL (FEATURES.md:86; FEATURES.md:118)
-48. ~~Re-pin go-appkit and cqrs-htmx onto the go-cqrs-lite tags that carry T08 to T12.~~ done — go-appkit cqrs re-pinned onto query/v4 v4.11.0, system/v4 v4.20.0, metaengine/v4 v4.27.0 and sqliteengine/v4 v4.10.0, shipped as cqrs v0.11.0 (TODO_LIST.md:88); cqrs-htmx master pins query/v4 v4.11.0 (cqrs-htmx checkout, go.mod line 16)
+48. ~~Re-pin go-appkit and cqrs-htmx onto the go-cqrs-lite tags that carry T08 to T12.~~ done — go-appkit cqrs re-pinned onto query/v4 v4.11.0, system/v4 v4.20.0, metaengine/v4 v4.27.0 and sqliteengine/v4 v4.10.0, shipped as cqrs v0.11.0 (TODO_LIST.md:91); cqrs-htmx master pins query/v4 v4.11.0 (cqrs-htmx checkout, go.mod line 16)
 49. ~~`docs/MODULE_INVENTORY.md` and AGENTS.md were uncommitted at 05:23; confirm the daemon~~ moot — both files are tracked and clean in the working tree now (git status --porcelain prints nothing for them), so the uncommitted-at-05:23 state is gone and there is nothing left to confirm
     ~~committed them before judging the tip CI.~~
-50. ~~Close this report's rows into TODO_LIST (docs-health HARVEST) before the next session.~~ done — the plan follow-ups behind the rows of this report were closed into TODO rows in go-appkit and cqrs-htmx on 2026-11-28 (T23 close-out) (TODO_LIST.md:88; 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:56)
+50. ~~Close this report's rows into TODO_LIST (docs-health HARVEST) before the next session.~~ done — the plan follow-ups behind the rows of this report were closed into TODO rows in go-appkit and cqrs-htmx on 2026-11-28 (T23 close-out) (TODO_LIST.md:91; 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:56)
 
 ## Addendum, 2026-11-27 05:25 CET
 

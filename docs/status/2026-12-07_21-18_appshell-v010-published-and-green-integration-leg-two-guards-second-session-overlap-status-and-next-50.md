@@ -243,7 +243,7 @@ behind; the tree is clean.
    line. Medium, M.
 8. ~~Owner decision: GitHub Releases, tags only or a page per module tag.~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-15)
 9. ~~Owner decision: `preset/v0.1.3` now or on the P1 train; when the appshell preset leg starts.~~ **Superseded — 2026-12-09_00-33_SUPERB-ui-ux-onramp.md:520 (the preset tag rides that train as preset/v0.2.0).**
-10. ~~The appshell preset leg (one-call composition with appkit's own contributors). High, M.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:68; judged 2026-12-15)
+10. ~~The appshell preset leg (one-call composition with appkit's own contributors). High, M.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:69; judged 2026-12-15)
 11. ~~The P1 preset route-registry adoption (the re-apply of commits `f3338d2` to `54370ac`).~~ routed to TODO_LIST "preset: adopt the core route registry" (TODO_LIST.md:49; judged 2026-12-15)
     ~~High, M.~~
 12. ~~The browser-history migration (design note section 8, row 1). High, M.~~ routed to ROADMAP "appshell migration train (design note section 8)" (ROADMAP.md:194; judged 2026-12-15)

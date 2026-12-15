@@ -153,19 +153,19 @@ Impact first. Items 1 to 7 finish this session's work; none is in TODO_LIST.md y
 
 23. ~~Move `/tmp/appkit-tags`, `/tmp/appkit-tags/s3` and `/tmp/appkit-ci` to `~/.cache/go-appkit/tag-cleanup-2026-12-03/`; trash the extracted `cqrs/v0.10.0` tree under `/tmp/appkit-tags/old`. Low, S, Cleanup.~~ moot — the /tmp/appkit-tags, /tmp/appkit-tags/s3 and /tmp/appkit-ci trees were gone by 2026-12-04 11:50 before any move, so nothing was left to relocate and the standing fix is the evidence-off-/tmp rule (AGENTS.md:103; 2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:16) <!-- fresh:skip -->
 
-24. ~~Delete or keep `chore/otel-go-floor` and `chore/otel-go-floor-2` and the `git-town-branch.chore/otel-go-floor.parent` entry. Low, S, Cleanup.~~ routed to TODO_LIST "Two stale local branches: chore/otel-go-floor and" (TODO_LIST.md:133; judged 2026-12-10) <!-- fresh:skip -->
+24. ~~Delete or keep `chore/otel-go-floor` and `chore/otel-go-floor-2` and the `git-town-branch.chore/otel-go-floor.parent` entry. Low, S, Cleanup.~~ routed to TODO_LIST "Two stale local branches: chore/otel-go-floor and" (TODO_LIST.md:134; judged 2026-12-10) <!-- fresh:skip -->
 
 25. The daemon's message provider at `127.0.0.1:52625` is refused (journal); owner-side: bring it back or accept heuristic messages. Medium, S, Process. <!-- fresh:skip -->
 
 26. ~~A concurrent-session protocol for this repo (section d, item 6), written into AGENTS.md. Medium, S, Process.~~ done — the concurrent-session protocol is written into AGENTS.md as its own bullet beside the filings race (AGENTS.md:131) <!-- fresh:skip -->
 
-27. ~~Carried from the 01:15 report, not re-verified: the 48 erraudit warnings (one triage), the 17 library-policy warnings (a verdict per line), `encoding/json/v2` in `config/file.go` and `httpx/bind.go`. Low, M, Quality.~~ routed to TODO_LIST "erraudit: triage the 48 warnings" (TODO_LIST.md:141; judged 2026-12-10) <!-- fresh:skip -->
+27. ~~Carried from the 01:15 report, not re-verified: the 48 erraudit warnings (one triage), the 17 library-policy warnings (a verdict per line), `encoding/json/v2` in `config/file.go` and `httpx/bind.go`. Low, M, Quality.~~ routed to TODO_LIST "erraudit: triage the 48 warnings" (TODO_LIST.md:142; judged 2026-12-10) <!-- fresh:skip -->
 
 28. ~~Carried: a retry or an annotation for the `sum.golang.org` stream error in `proxy-smoke`. Low, S, Quality.~~ routed to TODO_LIST "proxy-smoke: retry or annotate the sum.golang.org" (TODO_LIST.md:54; judged 2026-12-10) <!-- fresh:skip -->
 
 29. ~~Carried, owner-only: the `SSH_PRIVATE_KEY` Actions secret (the existing P1 row). Medium, S, Infrastructure.~~ routed to TODO_LIST "CI: restore the SSH_PRIVATE_KEY Actions secret" (TODO_LIST.md:61; judged 2026-12-10) <!-- fresh:skip -->
 
-30. ~~Carried: the quiet-run ceiling (time-boxed pinned run). Medium, S, Process.~~ routed to TODO_LIST "quiet-run ceiling: decide a time-boxed pinned run" (TODO_LIST.md:143; judged 2026-12-10) <!-- fresh:skip -->
+30. ~~Carried: the quiet-run ceiling (time-boxed pinned run). Medium, S, Process.~~ routed to TODO_LIST "quiet-run ceiling: decide a time-boxed pinned run" (TODO_LIST.md:144; judged 2026-12-10) <!-- fresh:skip -->
 
 31. Carried from the eleventh pass, not re-verified: go-cqrs-lite CI run `47138610305`, the go-cqrs-lite Benchmarks workflow, the cqrs-htmx root release and stage 2, the recipe 2.53 snippet check. Low, M, Quality. <!-- fresh:skip -->
 

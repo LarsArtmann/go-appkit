@@ -91,7 +91,7 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-4. ~~Settle the quiet-run ceiling question (question 2) and write the answer into the recipe.~~ routed to TODO_LIST "quiet-run ceiling: decide a time-boxed pinned run" (TODO_LIST.md:143; judged 2026-12-15)
+4. ~~Settle the quiet-run ceiling question (question 2) and write the answer into the recipe.~~ routed to TODO_LIST "quiet-run ceiling: decide a time-boxed pinned run" (TODO_LIST.md:144; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
@@ -123,7 +123,7 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-12. ~~go-appkit: close the `TODO_LIST.md` row "cqrs: adopt the native query log" with receipts.~~ done — the TODO_LIST row cqrs: adopt the native query log is closed with receipts and its acceptance criteria marked met (TODO_LIST.md:88)
+12. ~~go-appkit: close the `TODO_LIST.md` row "cqrs: adopt the native query log" with receipts.~~ done — the TODO_LIST row cqrs: adopt the native query log is closed with receipts and its acceptance criteria marked met (TODO_LIST.md:89)
 
 <!-- fresh:skip -->
 

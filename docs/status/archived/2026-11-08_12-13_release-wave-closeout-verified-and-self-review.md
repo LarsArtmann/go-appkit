@@ -202,13 +202,13 @@ forced 50 would be re-listing parked rows)
    ~~red left).~~
 9. ~~B6/B8 route batteries — blocked on H8 owner decision, memos~~ routed to TODO_LIST "Battery program waves W3-W5 — W3 COMPLETE" (TODO_LIST.md:180; judged 2026-12-05)
    ~~standing.~~
-10. ~~go-sse v0.7.0 + cqrs-htmx v4.16.0 + templ-components unblock watch~~ done — the templ-breakage hold was lifted 2026-11-29 after the recorded unblock trigger was met (TODO_LIST.md:187)
+10. ~~go-sse v0.7.0 + cqrs-htmx v4.16.0 + templ-components unblock watch~~ done — the templ-breakage hold was lifted 2026-11-29 after the recorded unblock trigger was met (TODO_LIST.md:222)
     ~~(templ breakage hold; trigger recorded).~~
-11. ~~Per-repo battery-swap recipe instances (dnsblockd first — the~~ routed to TODO_LIST "Adoption-wave battery-swap recipes (routed 2026-11-06" (TODO_LIST.md:170; judged 2026-12-05)
+11. ~~Per-repo battery-swap recipe instances (dnsblockd first — the~~ routed to TODO_LIST "Adoption-wave battery-swap recipes (routed 2026-11-06" (TODO_LIST.md:181; judged 2026-12-05)
     ~~−1,600 LOC exemplar; consumer repos execute).~~
-12. ~~`go-service-template` sibling repo creation (owner-gated) + the~~ done — the go-service-template sibling repo was created, filled per the verdict spec, and the dogfood probe passed 2026-11-21 (TODO_LIST.md:99)
+12. ~~`go-service-template` sibling repo creation (owner-gated) + the~~ done — the go-service-template sibling repo was created, filled per the verdict spec, and the dogfood probe passed 2026-11-21 (TODO_LIST.md:103)
     ~~dogfood probe.~~
-13. ~~Auth-bridge owner decision (memo standing; gates the preset auth~~ routed to TODO_LIST "Auth-bridge DECISION — OWNER GATE (memo DRAFTED" (TODO_LIST.md:171; judged 2026-12-05)
+13. ~~Auth-bridge owner decision (memo standing; gates the preset auth~~ routed to TODO_LIST "Auth-bridge DECISION — OWNER GATE (memo DRAFTED" (TODO_LIST.md:182; judged 2026-12-05)
     ~~leg).~~
 14. ~~H8 route-seam owner decision (memo standing; gates B6/B8 + the~~ done — the H8 svc.Routes() seam question was answered by adopting httputil/endpoints, landing in core 2026-11-27 (FEATURES.md:45)
     ~~endpoints-verdict row).~~
@@ -222,7 +222,7 @@ forced 50 would be re-listing parked rows)
 19. ~~otel OTLP logs signal (gate closed-not-met; re-run consumer audit~~ routed to TODO_LIST "otel: OTLP logs signal build — GATED, gate" (TODO_LIST.md:195; judged 2026-12-05)
     ~~on next claims refresh).~~
 20. ~~SigNoz live validation (accepted-risk; needs an instance).~~ routed to TODO_LIST "SigNoz live validation — ACCEPTED-RISK (Q2 resolved" (TODO_LIST.md:196; judged 2026-12-05)
-21. ~~`scripts/count-adopters.sh` re-run after this wave — four new~~ done — the adoption counter re-ran in SUPERB v17 T19, 2026-11-21 baseline: direct 7/42, zero new consumers; cadence now six-monthly (AGENTS.md:158)
+21. ~~`scripts/count-adopters.sh` re-run after this wave — four new~~ done — the adoption counter re-ran in SUPERB v17 T19, 2026-11-21 baseline: direct 7/42, zero new consumers; cadence now six-monthly (AGENTS.md:162)
     ~~tags, zero new consumers expected; watch drift.~~
 22. ~~Consumer heads-up check: does any consumer now pin httpx/systemd?~~ routed to TODO_LIST "Watchlist refresh (standing; swept 2026-10-13, v7" (TODO_LIST.md:191; judged 2026-12-05)
     ~~(None did at wave time; verify on next claims refresh.)~~
@@ -232,7 +232,7 @@ forced 50 would be re-listing parked rows)
     ~~rebuild, cache-DB VACUUM (parked P2 row).~~
 25. ~~Machine watch: nixpkgs go still 1.26.10 < floor (standing).~~ routed to TODO_LIST "Go toolchain watch — re-checked 2026-11-07: nixpkgs-unstable" (TODO_LIST.md:190; judged 2026-12-05)
 26. ~~otel upstream v1.48 watch (standing).~~ routed to TODO_LIST "Watch: upstream otel v1.48.0 train readiness" (TODO_LIST.md:199; judged 2026-12-05)
-27. ~~docs-health HARVEST of this report's §f into TODO_LIST (the rows~~ done — the harvest ran 2026-12-06: item 3 routed to the AGENTS wrapcheck rule (AGENTS.md:123), item 5 moot, item 2 harvested as the TODO_LIST row (TODO_LIST.md:48)
+27. ~~docs-health HARVEST of this report's §f into TODO_LIST (the rows~~ done — the harvest ran 2026-12-06: item 3 routed to the AGENTS wrapcheck rule (AGENTS.md:125), item 5 moot, item 2 harvested as the TODO_LIST row (TODO_LIST.md:48)
     ~~above that are new: #2, #3, #5 as watch wording; most others~~
     ~~already live as rows — dedupe at harvest time).~~
 28. ~~Nightly flake leg review after a week of `-count=5` runs on the~~ done — the review ran 2026-12-06 over the nightly record: the leg is integration-only (.github/workflows/flake.yml:21) and was green on all nine nights 2026-11-08 to 2026-11-16 (runs 42446402147 to 43803930553), no integration SSE flake caught; the otel class sits outside the leg and was dispositioned moot in item 5 (.github/workflows/flake.yml:32)
