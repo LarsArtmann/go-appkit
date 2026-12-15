@@ -614,9 +614,9 @@ script-free partial check, all against the released module.
 Hermetic commands, run from the repository root:
 
 ```bash
-cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go build ./...
-cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go vet ./...
-cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1
+cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go build ./...
+cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go vet ./...
+cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go test ./... -race -count=1
 ```
 
 Lint from the module directory, never concurrently with another module's lint run:
@@ -631,9 +631,9 @@ and then regenerated in the same change (the generator does not format, and CI's
 the two lines after any template change, and the last line after any import change:
 
 ```bash
-cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go run github.com/a-h/templ/cmd/templ@v0.3.1100 fmt .
-cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go run github.com/a-h/templ/cmd/templ@v0.3.1100 generate
-cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go mod tidy
+cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go run github.com/a-h/templ/cmd/templ@v0.3.1100 fmt .
+cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go run github.com/a-h/templ/cmd/templ@v0.3.1100 generate
+cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go mod tidy
 ```
 
 `TestClassInventoryFreshness` guards the class inventory: it fails when `appshell-classes.txt` lags the package sources, and its message names the command that regenerates the file.

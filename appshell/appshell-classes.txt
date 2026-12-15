@@ -1,5 +1,5 @@
 # appshell class inventory: GENERATED, do not edit.
-# Regenerate: cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go test -run TestClassInventoryFreshness -count=1 -update .
+# Regenerate: cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go test -run TestClassInventoryFreshness -count=1 -update .
 # Without -update, the same command fails on drift: regenerate and commit the file with the change that caused it.
 # Purpose (templ-components ADR-0045 and ADR-0050): a tracked, environment-independent scan corpus of this package's sources for the synced stylesheet layout, so Tailwind sees every class appshell renders.
 # Copy next to your app.css and add: @source "./appshell-classes.txt";

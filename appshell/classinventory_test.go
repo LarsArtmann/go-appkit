@@ -13,7 +13,7 @@ const (
 	classInventoryDir        = "."
 	classInventoryFile       = "appshell-classes.txt"
 	classInventoryFileMode   = 0o644
-	classInventoryRegenerate = "cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go test -run TestClassInventoryFreshness -count=1 -update ."
+	classInventoryRegenerate = "cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go test -run TestClassInventoryFreshness -count=1 -update ."
 
 	classInventoryTemplSuffix     = ".templ"
 	classInventoryGoSuffix        = ".go"
@@ -34,7 +34,7 @@ const (
 // the file lags its sources. The test rebuilds the inventory from every .templ and .go source of the package
 // directory, `*_test.go` and `*_templ.go` excluded, and byte-compares it with the committed file, so an
 // edited source fails the suite until the file is regenerated with
-// `cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go test -run TestClassInventoryFreshness -count=1 -update .`
+// `cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go test -run TestClassInventoryFreshness -count=1 -update .`
 // and committed with the change.
 func TestClassInventoryFreshness(t *testing.T) {
 	t.Parallel()
