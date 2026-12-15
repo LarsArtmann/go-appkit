@@ -134,7 +134,7 @@ func New(cfg Config) (*appkit.Service, error) {
 		}
 	}
 
-	if err := mountUILeg(svc, &cfg, legs); err != nil {
+	if err := mountUILeg(svc, &cfg, legs, mounted); err != nil {
 		return nil, bootFail(provider, err)
 	}
 
@@ -238,12 +238,13 @@ func mountRealtime(svc *appkit.Service, cfg *Config) (*realtime.Hub, error) {
 
 // mountUILeg mounts the UI leg's pages when the leg resolved on; an off leg
 // mounts nothing, and an error leaves New through bootFail like every mount.
-func mountUILeg(svc *appkit.Service, cfg *Config, legs resolvedLegs) error {
+// The mounted health surface passes through for appkit's status page and pill.
+func mountUILeg(svc *appkit.Service, cfg *Config, legs resolvedLegs, mounted *health.Mounted) error {
 	if !legs.ui {
 		return nil
 	}
 
-	return mountUI(svc, cfg)
+	return mountUI(svc, cfg, mounted)
 }
 
 // applySecurity resolves the profile's middlewares onto the service config.
