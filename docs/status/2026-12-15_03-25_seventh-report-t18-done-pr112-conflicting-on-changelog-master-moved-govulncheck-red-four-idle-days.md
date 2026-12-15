@@ -9,7 +9,7 @@ Pinned heads: go-appkit master `24cafa72` (local == origin, tree carries one unc
 What I forgot:
 
 1. **PR 112 sat unmonitored for four idle days.** Master moved three commits under a green PR and the PR went CONFLICTING on 2026-12-1x. I never set a monitor (`gh event listen --timeout`) or a re-check cadence; the conflict surfaced only when this report's fact gathering looked. A green PR is not a merged PR.
-2. **My preset README edit has sat uncommitted for four days.** Every other daemon sweep landed within minutes during the 12-11 night; this one never did, and I never asked why. I have no explanation, only the fact (`git status`: ` M preset/README.md`, HEAD `24cafa72`).
+2. **My preset README edit has sat uncommitted for four days.** Every other daemon sweep landed within minutes during the 12-11 night; this one never did, and I never asked why. I have no explanation, only the fact (`git status`: `M preset/README.md`, HEAD `24cafa72`).
 3. **I never verified whether templ-components' own CI runs on pull requests.** PR 112 shows exactly three checks (GitGuardian, CodeRabbit, DontMergeMeYet); no ci.yaml or website.yml run ever appeared. If those workflows trigger on master pushes only, the merge commit is the first code proof the repo's CI gives, and my local ritual is the only pre-merge code gate.
 
 What could have been done better:
@@ -29,19 +29,19 @@ What to still improve:
 
 ## 0. Timeline
 
-| When | What |
-| --- | --- |
-| 12-11 02:41 | Owner answers via the question tool: Q1 yes (commit, push, PR), Q2 yes (T18 starts), Q3 cut a release after the PR lands |
-| 02:47 | Commit `cac11b28` (eleven files) lands through the pre-commit hook (guards + BuildFlow staged-only, 55s), tree clean |
-| 02:56 | ci-repro attempt 1 (5s): PATH templ v0.3.1123 re-stamped 153 generated files against the committed v0.3.1118 pins; mutations restored (`ALLOW_GIT_DESTRUCTIVE=1`, own side effect) |
-| 03:13 | Attempt 2 under `nix develop` (17m21s): templ leg clean; CSS Freshness leg red: committed app.css stale by exactly one rule, `.min-h-48` |
-| 03:3x | Root cause proven mine: `examples/demo/demo.css` scans every repo `.go` file by design, so my test canary fed the demo stylesheet. Fix: `@source not "../../cmd/**/*.go"` + CHANGELOG Fixed bullet; recompile byte-identical to HEAD; commit `82d2f0cb` |
-| 06:11 | Attempt 3 at `82d2f0cb`: `VERDICT: PASS (exit 0)` (22m47s, website leg first run) |
-| 06:16 | Branch pushed, PR 112 opened (house-voice body, checker 0 FAIL 0 WARN); GitGuardian, DontMergeMeYet, CodeRabbit all pass |
-| 03:0x-06:5x | T18 tests: nora (env_test.go, +28), petra (conflict_test.go, +127, 12 subtests), iris (ui_test.go, 636 lines, seven tests) after refocus nudges; manager fixes: unused `body` kept as a drain, gocognit 46>30 split into `runGuardChainRow` + `assertPolicyOutermost`, `slices.Concat` for the prealloc |
-| 07:0x | Battery green: gofmt/gofumpt clean, golangci-lint 0 issues, `GOWORK=off go test ./... -race -count=1` ok 32.0s; the six uiguards symbols produce no lint finding (IDE noise) |
-| 08:1x | T18 docs: vera (CHANGELOG entry), uma (doc.go four to five switches); tessa (README) dies on the z.ai 5-hour limit (resets 12-12 03:40:48); manager writes the README directly; dprint and module vet green; T18 complete |
-| 08:3x | Ledger row 08:3x; session idles awaiting instructions |
+| When        | What                                                                                                                                                                                                                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 12-11 02:41 | Owner answers via the question tool: Q1 yes (commit, push, PR), Q2 yes (T18 starts), Q3 cut a release after the PR lands                                                                                                                                                                                                             |
+| 02:47       | Commit `cac11b28` (eleven files) lands through the pre-commit hook (guards + BuildFlow staged-only, 55s), tree clean                                                                                                                                                                                                                 |
+| 02:56       | ci-repro attempt 1 (5s): PATH templ v0.3.1123 re-stamped 153 generated files against the committed v0.3.1118 pins; mutations restored (`ALLOW_GIT_DESTRUCTIVE=1`, own side effect)                                                                                                                                                   |
+| 03:13       | Attempt 2 under `nix develop` (17m21s): templ leg clean; CSS Freshness leg red: committed app.css stale by exactly one rule, `.min-h-48`                                                                                                                                                                                             |
+| 03:3x       | Root cause proven mine: `examples/demo/demo.css` scans every repo `.go` file by design, so my test canary fed the demo stylesheet. Fix: `@source not "../../cmd/**/*.go"` + CHANGELOG Fixed bullet; recompile byte-identical to HEAD; commit `82d2f0cb`                                                                              |
+| 06:11       | Attempt 3 at `82d2f0cb`: `VERDICT: PASS (exit 0)` (22m47s, website leg first run)                                                                                                                                                                                                                                                    |
+| 06:16       | Branch pushed, PR 112 opened (house-voice body, checker 0 FAIL 0 WARN); GitGuardian, DontMergeMeYet, CodeRabbit all pass                                                                                                                                                                                                             |
+| 03:0x-06:5x | T18 tests: nora (env_test.go, +28), petra (conflict_test.go, +127, 12 subtests), iris (ui_test.go, 636 lines, seven tests) after refocus nudges; manager fixes: unused `body` kept as a drain, gocognit 46>30 split into `runGuardChainRow` + `assertPolicyOutermost`, `slices.Concat` for the prealloc                              |
+| 07:0x       | Battery green: gofmt/gofumpt clean, golangci-lint 0 issues, `GOWORK=off go test ./... -race -count=1` ok 32.0s; the six uiguards symbols produce no lint finding (IDE noise)                                                                                                                                                         |
+| 08:1x       | T18 docs: vera (CHANGELOG entry), uma (doc.go four to five switches); tessa (README) dies on the z.ai 5-hour limit (resets 12-12 03:40:48); manager writes the README directly; dprint and module vet green; T18 complete                                                                                                            |
+| 08:3x       | Ledger row 08:3x; session idles awaiting instructions                                                                                                                                                                                                                                                                                |
 | 12-15 03:25 | This report. Master moved 3 commits (`8c2acebe` SearchResults region fix, `3417760c` class-inventory carry, `36f10b30` CI vuln gate); PR 112 is CONFLICTING on CHANGELOG.md only (`git merge-tree --write-tree origin/master 82d2f0cb`, one conflicted file); go-appkit tip CI: flake success, govulncheck failure (run 49206148815) |
 
 ## a) Fully done
@@ -146,5 +146,5 @@ What to still improve:
 2. `cd /home/lars/.cache/worktrees/tc-css-companion && git merge-tree --write-tree origin/master 82d2f0cb` (ran 03:26: exit 1, CHANGELOG.md the only conflict; log at `~/.cache/go-appkit/ui-onramp-2026-12-09/exec/r11-mergetree2.log`).
 3. `cd /home/lars/projects/go-appkit && git log --oneline ff4581a7..origin/master` in the templ worktree (ran: three commits, `8c2acebe`, `3417760c`, `36f10b30`).
 4. `gh run list --repo LarsArtmann/go-appkit --limit 3` (ran 03:25: flake success, govulncheck failure on `24cafa72`).
-5. `cd /home/lars/projects/go-appkit && git status --porcelain` (ran 03:25: ` M preset/README.md` only).
+5. `cd /home/lars/projects/go-appkit && git status --porcelain` (ran 03:25: `M preset/README.md` only).
 6. T18 evidence: `cd /home/lars/projects/go-appkit/preset && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1` (ran 07:0x: ok 32.0s) and `golangci-lint run ./...` from the same directory (ran: 0 issues); battery logs at `~/.cache/go-appkit/ui-onramp-2026-12-09/exec/r10-preset-battery2.log`.
