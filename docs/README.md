@@ -24,11 +24,11 @@ chain (caught 2026-10-12).
 
 ```bash
 cd docs
-GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1
-GOWORK=off GOTOOLCHAIN=go1.27.4 go vet ./... && GOWORK=off GOTOOLCHAIN=go1.27.4 go build ./...
+GOWORK=off GOTOOLCHAIN=go1.27.5 go test ./... -race -count=1
+GOWORK=off GOTOOLCHAIN=go1.27.5 go vet ./... && GOWORK=off GOTOOLCHAIN=go1.27.5 go build ./...
 golangci-lint run ./...        # from this directory
 ```
 
-`GOTOOLCHAIN=go1.27.4` is pinned as the tested toolchain (the repo floor is
+`GOTOOLCHAIN=go1.27.5` is pinned as the tested toolchain (the repo floor is
 `go 1.27`; module go.mods carry their dependency-forced tidy minimums);
 `GOWORK=off` makes the run hermetic.
