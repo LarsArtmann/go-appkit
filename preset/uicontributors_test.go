@@ -344,18 +344,17 @@ func uiContribAssertOrder(t *testing.T, body string, markers ...string) {
 func uiContribOperationsGroup(t *testing.T, body string) string {
 	t.Helper()
 
-	start := strings.Index(body, uiContribOperationsSummary)
-	if start < 0 {
+	_, operations, found := strings.Cut(body, uiContribOperationsSummary)
+	if !found {
 		t.Fatalf("the navigation lists no %q section; body: %s", appkitSectionLabel, body)
 	}
 
-	rest := body[start:]
-	end := strings.Index(rest, uiContribGroupClosing)
-	if end < 0 {
+	operations, _, found = strings.Cut(operations, uiContribGroupClosing)
+	if !found {
 		t.Fatalf("the %q section never closes; body: %s", appkitSectionLabel, body)
 	}
 
-	return rest[:end]
+	return operations
 }
 
 // runUIContribEndpointsRow builds the shell of one endpoints row on the
