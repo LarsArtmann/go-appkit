@@ -115,26 +115,26 @@ How I work, concretely:
 
 **cqrs-htmx, land stage 1**
 
-1. Rebase `feat/client-tracking-root` onto `9d5090fa`. The newest 4 master commits touch 35 files and overlap mine in `AGENTS.md`, `docs/gotchas.md` and `FEATURES.md` (the other session added a gotcha): expect conflicts there.
-2. Bump `docs/CORPUS_BASELINE` to the measured value with the reason (63 lines of guide edits that are not mine), or wait for their bump.
-3. Fast re-verify: root race suite, coverage gate, root-size, the five doc gates, release-train.
-4. Wait for your answer to question 2, then fast-forward the main checkout (`merge --ff-only`).
-5. `nix run .#push-and-watch` from the main checkout; read the run for the pushed SHA job by job.
-6. Triage every red: mine or foreign; fix mine the same day.
-7. Confirm in CI: release-train green after the sweep; `lint (usermgmt)` state; corpus budget green.
-8. Delete `backup/client-tracking-af3d7d95` and `backup/client-tracking-ba1ed0b6` once the push is green.
+1. ~~Rebase `feat/client-tracking-root` onto `9d5090fa`. The newest 4 master commits touch 35 files and overlap mine in `AGENTS.md`, `docs/gotchas.md` and `FEATURES.md` (the other session added a gotcha): expect conflicts there.~~ done — stage 1 was rebased onto the moving master, three times, with the expected conflicts in that repository's agent notes, gotchas document and feature inventory resolved, and landed as f5a7f625 (2026-11-28_13-58_SUPERB-native-query-log-landing-pass-status-and-next-50.md:36)
+2. ~~Bump `docs/CORPUS_BASELINE` to the measured value with the reason (63 lines of guide edits that are not mine), or wait for their bump.~~ done — master had bumped the corpus baseline itself (to 72,485), so the separate bump was dropped and the landed docs commit carries the measured 72,493 (2026-11-28_13-58_SUPERB-native-query-log-landing-pass-status-and-next-50.md:36)
+3. ~~Fast re-verify: root race suite, coverage gate, root-size, the five doc gates, release-train.~~ done — stage 1 verified before the push on f5a7f625, 19 steps all green: race suite, coverage gate, root-size, the five doc gates and release-train among them (2026-11-28_13-58_SUPERB-native-query-log-landing-pass-status-and-next-50.md:35)
+4. ~~Wait for your answer to question 2, then fast-forward the main checkout (`merge --ff-only`).~~ done — stage 1 was fast-forwarded and landed on origin master at 09:32, five commits up to f5a7f625 (2026-11-28_13-58_SUPERB-native-query-log-landing-pass-status-and-next-50.md:33)
+5. ~~`nix run .#push-and-watch` from the main checkout; read the run for the pushed SHA job by job.~~ done — the push went out and its run was read job by job: run 46126292470 on the pushed f5a7f625 with one foreign red, then run 46139636027 green in every job (2026-11-28_13-58_SUPERB-native-query-log-landing-pass-status-and-next-50.md:34)
+6. ~~Triage every red: mine or foreign; fix mine the same day.~~ done — the one red job was triaged as foreign (fails at base 7dd15af7 without these commits, red on the two tips before) and no red was mine to fix (2026-11-28_13-58_SUPERB-native-query-log-landing-pass-status-and-next-50.md:34)
+7. ~~Confirm in CI: release-train green after the sweep; `lint (usermgmt)` state; corpus budget green.~~ done — master CI run 46139636027 on 64ea7092 is green in every job after the sweep, covering release-train, the lint jobs including lint (usermgmt) and the corpus budget (2026-11-28_13-58_SUPERB-native-query-log-landing-pass-status-and-next-50.md:18)
+8. ~~Delete `backup/client-tracking-af3d7d95` and `backup/client-tracking-ba1ed0b6` once the push is green.~~ done — both backup branches were deleted together with feat/client-tracking and the merged feat/client-tracking-root, after the no-file-changed check (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:46)
 
 **cqrs-htmx, finish stage 2 (owner: me; landing owner: you, through the root tag)**
 
-9. Docs delta commit: restore the setup-side texts of README, FEATURES, CHANGELOG, skill, setup README and e2e README; AGENTS.md by script (browser proof on the root bullet, the setup surface).
-10. Cherry-pick the quiet-at-info commit (`e52d9bc1`).
-11. Strip the three `(cherry picked from commit ...)` lines.
-12. Prove the stage-2 tree equals the old combined tip `e52d9bc1` (only the AGENTS.md table formatting may differ).
-13. Verify stage 2 in workspace mode: three race suites, root and setup lint one at a time, coverage gates, dep budgets, module layers, route postures, root-size, root-files, skill gates, docs links.
-14. Run the full Chromium battery (expect 122) and the Firefox tracker spec on the rebuilt tree.
-15. Smoke `examples/tracking-demo` (boot, probe, graceful stop, port 8094).
-16. Push `feat/client-tracking-setup` to origin as a branch, after stage 1 is on master.
-17. Owner: cut root `v4.20.0` per the release playbook (train-preflight, `verify-tag.sh`), then setup `v4.20.0` with its pin bump.
+9. ~~Docs delta commit: restore the setup-side texts of README, FEATURES, CHANGELOG, skill, setup README and e2e README; AGENTS.md by script (browser proof on the root bullet, the setup surface).~~ done — the stage-2 docs delta was applied as a delta: setup-side texts restored, master's own lines re-applied, AGENTS.md by script with the browser proof (2026-11-28_09-05_SUPERB-native-query-log-sixth-session-status-and-next-50.md:42)
+10. ~~Cherry-pick the quiet-at-info commit (`e52d9bc1`).~~ done — the quiet-at-info commit was cherry-picked as ac3f027e, the tip of the rebuilt stage-2 stack in the second worktree (2026-11-28_09-05_SUPERB-native-query-log-sixth-session-status-and-next-50.md:41)
+11. ~~Strip the three `(cherry picked from commit ...)` lines.~~ done — the three cherry-pick trailers were stripped with git filter-branch --msg-filter, no hooks (2026-11-28_09-05_SUPERB-native-query-log-sixth-session-status-and-next-50.md:41)
+12. ~~Prove the stage-2 tree equals the old combined tip `e52d9bc1` (only the AGENTS.md table formatting may differ).~~ done — the tree-equality proof against e52d9bc1 ran: whitespace-insensitive diff shows only master's own lines and the httputil pins differing (2026-11-28_09-05_SUPERB-native-query-log-sixth-session-status-and-next-50.md:43)
+13. ~~Verify stage 2 in workspace mode: three race suites, root and setup lint one at a time, coverage gates, dep budgets, module layers, route postures, root-size, root-files, skill gates, docs links.~~ done — stage 2 verified on the pushed tip ebd71bbe: three race suites, three lints 0 issues one at a time, 20 gates green including module layers, dep budgets, root-size, root-files, skill gates, docs links (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:41)
+14. ~~Run the full Chromium battery (expect 122) and the Firefox tracker spec on the rebuilt tree.~~ done — the Chromium battery passed 122 and the Firefox tracker spec passed 3 on the rebuilt, pushed tree ebd71bbe (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:42)
+15. ~~Smoke `examples/tracking-demo` (boot, probe, graceful stop, port 8094).~~ done — the tracking-demo smoke ran on port 8094 from ebd71bbe: health, tracker tag on /, tracker.js, /signals listing and filtering, SIGTERM exit 0 (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:44)
+16. ~~Push `feat/client-tracking-setup` to origin as a branch, after stage 1 is on master.~~ done — origin/feat/client-tracking-setup = ebd71bbe, pushed 15:39 with the pre-push gates green (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:45)
+17. ~~Owner: cut root `v4.20.0` per the release playbook (train-preflight, `verify-tag.sh`), then setup `v4.20.0` with its pin bump.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 220; judged 2026-12-15)
 18. After the tag is on the proxy: rebase stage 2, bump the setup, e2e and example pins with `bump-dep.sh`, `check-module-isolation.sh --examples` green, fast-forward, push-and-watch.
 19. Delete `feat/client-tracking` and `feat/client-tracking-setup`; remove the second worktree; trash the scratch files.
 
