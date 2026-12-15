@@ -217,7 +217,8 @@ func (healthContributor) Name() string {
 	return "health"
 }
 
-// Mount records the status page and the header pill on the builder.
+// Mount records the status page and the header pill on the builder. The
+// markup is uicontributors.templ, generated into this package.
 func (c healthContributor) Mount(b *appshell.Builder) {
 	c.section.record(b)
 
@@ -225,7 +226,7 @@ func (c healthContributor) Mount(b *appshell.Builder) {
 
 	statusSlot := appshell.SlotContribution{ //nolint:exhaustruct_v5 // a pill needs no asset and no order
 		Render: func(*http.Request) (templ.Component, error) {
-			return templ.Raw(healthPillLink(c.status())), nil
+			return healthPillLink(c.status()), nil
 		},
 	}
 
@@ -242,7 +243,7 @@ func (c healthContributor) page() appshell.Page {
 		Description: statusDescription,
 		Nav:         appkitNavEntry(statusNavOrder),
 		Render: func(_ http.ResponseWriter, _ *http.Request) (templ.Component, error) {
-			return templ.Raw(statusView(c.status(), c.dashboard)), nil
+			return statusView(c.status(), c.dashboard), nil
 		},
 	}
 }
@@ -277,12 +278,12 @@ func (c endpointsContributor) page() appshell.Page {
 		Nav:         appkitNavEntry(routesNavOrder),
 		Render: func(w http.ResponseWriter, r *http.Request) (templ.Component, error) {
 			if !c.admit(w, r) {
-				return nil, nil
+				return nil, nil // appshell's contract: (nil, nil) means the page answered itself
 			}
 
 			w.Header().Set("Cache-Control", noStoreCacheControl)
 
-			return templ.Raw(routesView(c.routes())), nil
+			return routesView(c.routes()), nil
 		},
 	}
 }
@@ -328,80 +329,17 @@ func (versionContributor) Name() string {
 func (c versionContributor) Mount(b *appshell.Builder) {
 	footer := appshell.SlotContribution{ //nolint:exhaustruct_v5 // a pill needs no asset and no order
 		Render: func(*http.Request) (templ.Component, error) {
-			return templ.Raw(versionPill(c.version)), nil
+			return versionPill(c.version), nil
 		},
 	}
 
 	b.Slot(appshell.SlotFooter, footer)
 }
 
-// statusView renders the status page: the verdict as a pill, one sentence on
-// what it is, and the link to the surface that shows the checks.
-func statusView(status gohealth.Status, dashboard bool) string {
-	link := probeLinkText
-
-	if dashboard {
-		link = dashboardLinkText
-	}
-
-	var page strings.Builder
-
-	page.WriteString(`<div class="flex flex-col gap-y-3">`)
-	page.WriteString(`<p class="flex flex-wrap items-center gap-x-2 text-sm">`)
-	page.WriteString(statusLeadText + ` `)
-	page.WriteString(healthPill(status))
-	page.WriteString(`</p><p class="text-sm">` + statusNoteText + `</p>`)
-	page.WriteString(`<p class="text-sm"><a class="underline" href="` + healthPath + `">`)
-	page.WriteString(link + `</a></p></div>`)
-
-	return page.String()
-}
-
-// routesView renders the route table with the listing's three columns, in
-// the registry's own order; every cell is escaped, as the listing escapes it.
-func routesView(routes []endpoints.Route) string {
-	var table strings.Builder
-
-	table.WriteString(`<table class="w-full border-collapse text-sm">`)
-	table.WriteString(`<thead><tr><th scope="col" class="py-1 pe-4 text-left font-medium">Method</th>`)
-	table.WriteString(`<th scope="col" class="py-1 pe-4 text-left font-medium">Pattern</th>`)
-	table.WriteString(`<th scope="col" class="py-1 text-left font-medium">Summary</th></tr></thead><tbody>`)
-
-	for _, route := range routes {
-		table.WriteString(`<tr><td class="py-1 pe-4 font-mono">`)
-		table.WriteString(templ.EscapeString(routeMethod(route.Method)))
-		table.WriteString(`</td><td class="py-1 pe-4 font-mono">`)
-		table.WriteString(templ.EscapeString(route.Pattern))
-		table.WriteString(`</td><td class="py-1">`)
-		table.WriteString(templ.EscapeString(route.Summary))
-		table.WriteString(`</td></tr>`)
-	}
-
-	table.WriteString(`</tbody></table>`)
-
-	return table.String()
-}
-
-// healthPill renders the verdict as a pill, for the status page.
-func healthPill(status gohealth.Status) string {
-	return `<span` + statusPillAttrs(status) + `>` + templ.EscapeString(status) + `</span>`
-}
-
-// healthPillLink renders the same pill as a link to the status page, for
-// the header, where the sidebar's row is out of sight on a phone.
-func healthPillLink(status gohealth.Status) string {
-	return `<a href="` + statusHref + `"` + statusPillAttrs(status) +
-		`>` + templ.EscapeString(status) + `</a>`
-}
-
-// statusPillAttrs is the class list and the tooltip every status pill carries.
-func statusPillAttrs(status gohealth.Status) string {
-	return ` class="` + pillClass + ` ` + healthPillTone(status) + `" title="` + statusPillTitle + `"`
-}
-
-// healthPillTone returns the tone of a roll-up verdict. The verdict stays the
-// pill's text, so color is never the only signal; an unknown verdict reads
-// like pass, as go-health's Rank ranks it.
+// healthPillTone returns the tone of a roll-up verdict, the class list the
+// status pills in uicontributors.templ add to pillClass. The verdict stays
+// the pill's text, so color is never the only signal; an unknown verdict
+// reads like pass, as go-health's Rank ranks it.
 func healthPillTone(status gohealth.Status) string {
 	switch status {
 	case gohealth.StatusFail:
@@ -413,12 +351,6 @@ func healthPillTone(status gohealth.Status) string {
 	default:
 		return pillPassTone
 	}
-}
-
-// versionPill renders the build version as the sidebar footer's pill.
-func versionPill(version string) string {
-	return `<span class="` + pillClass + ` ` + pillQuietTone + `" title="` + versionPillTitle + `">` +
-		templ.EscapeString(version) + `</span>`
 }
 
 // listingHref is the navigation href of the route listing: the path of its
@@ -437,8 +369,8 @@ func listingHref(pattern string) string {
 	return path
 }
 
-// routeMethod is the method cell of a route: the method, or the listing's
-// label for a pattern that matches every method.
+// routeMethod is the method cell of a route in uicontributors.templ: the
+// method, or the listing's label for a pattern that matches every method.
 func routeMethod(method string) string {
 	if method == "" {
 		return anyMethodLabel
