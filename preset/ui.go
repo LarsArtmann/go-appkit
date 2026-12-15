@@ -7,14 +7,16 @@ import (
 	"github.com/a-h/templ"
 	"github.com/larsartmann/go-appkit"
 	"github.com/larsartmann/go-appkit/appshell"
+	"github.com/larsartmann/go-appkit/health"
 	"github.com/larsartmann/go-appkit/security"
 	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/httputil"
 )
 
-// mountUI builds the framed UI leg and mounts its pages on the service: the
-// consumer's contributors record their pages on an appshell Builder, Build is
-// the one error gate, and Shell.Mount registers every page through
+// mountUI builds the framed UI leg and mounts its pages on the service:
+// appkit's own contributors record first (health status, routes, version),
+// then the consumer's contributors record their pages on an appshell Builder,
+// Build is the one error gate, and Shell.Mount registers every page through
 // Service.Handle, so a page joins the route listing like any other route.
 // The spine registered first, so a page on a taken pattern (the error-pages
 // catch-all owns "/" while that leg is on) fails New here, not at the first
@@ -24,7 +26,7 @@ import (
 // nil and only the switch is on: the pages are the consumer's, so APPKIT_UI=on
 // on a binary without UI code fails at boot instead of booting a shell that is
 // not the app.
-func mountUI(svc *appkit.Service, cfg *Config) error {
+func mountUI(svc *appkit.Service, cfg *Config, mounted *health.Mounted) error {
 	if cfg.UI == nil || len(cfg.UI.Contributors) == 0 {
 		return errorfamily.NewRejection(
 			"preset.ui_no_pages",
@@ -35,6 +37,10 @@ func mountUI(svc *appkit.Service, cfg *Config) error {
 	uiCfg := cfg.UI
 
 	builder := appshell.New(uiShellConfig(uiCfg))
+
+	for _, contributor := range AppkitContributors(cfg, svc, mounted) {
+		builder.Contribute(contributor)
+	}
 
 	for _, contributor := range uiCfg.Contributors {
 		builder.Contribute(contributor)
