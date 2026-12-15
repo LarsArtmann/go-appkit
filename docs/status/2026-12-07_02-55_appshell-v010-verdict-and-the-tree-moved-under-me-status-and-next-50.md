@@ -170,23 +170,23 @@ Guard-side consequences of a tag: `check-pin-drift.sh` **already** knows `appshe
 31. ~~Refresh integration's cqrs-htmx (v4.19.1) and go-cqrs-lite pins.~~ done — integration pins cqrs-htmx v4.19.1 with the refreshed go-cqrs-lite set and the pin hold lifted (TODO_LIST.md:189)
 32. ~~Reconcile Dependabot PR #122 (likely stale after the re-pin).~~ routed to TODO_LIST "Dependabot's open updates against the pins of 2026-12-07" (TODO_LIST.md:165; judged 2026-12-10)
 33. ~~Retire or fix `ci-preflight` so CI can be genuinely green.~~ routed to TODO_LIST "CI: restore the SSH_PRIVATE_KEY Actions secret" (TODO_LIST.md:61; judged 2026-12-10)
-34. Fix `tag-module.sh`: create tags before `--tidy-integration`, and use `--global` insteadOf.
-35. Add the clock step / automation to the CHANGELOG dating in the release ritual.
+34. ~~Fix `tag-module.sh`: create tags before `--tidy-integration`, and use `--global` insteadOf.~~ done — scripts/tag-module.sh now creates the tags (step 2) before --tidy-integration (step 3), and the insteadOf rewrite ships as GIT_CONFIG_* env, repaired and proven live 2026-12-08 (AGENTS.md:153)
+35. ~~Add the clock step / automation to the CHANGELOG dating in the release ritual.~~ done — the release ritual step 2 says to run date first and demands the section date equal the tag creation date, with the midnight re-date rule and scripts/check-tagged-changelogs.sh comparing the two (AGENTS.md:149)
 36. Extend the AGENTS stale-cache gotcha with the **local re-cut** variant and this session's exact purge recipe.
-37. Land the API-diff script as `scripts/check-api-delta.sh` and wire it into the pre-tag gate (`--expect-additions-only`).
+37. ~~Land the API-diff script as `scripts/check-api-delta.sh` and wire it into the pre-tag gate (`--expect-additions-only`).~~ routed to TODO_LIST "Release ritual step 1: file the" (TODO_LIST.md:55; judged 2026-12-15)
 38. Add `scripts/purge-module-cache.sh <module> <ver>` (download dir + extracted dir + VCS clone, read-only aware).
-39. Audit every script for `GOFLAGS=-mod=mod`.
+39. ~~Audit every script for `GOFLAGS=-mod=mod`.~~ done — the audit is recorded: the scripts carry no mod=mod anywhere (scripts/, .githooks/, .github/) and every script clears GOFLAGS itself (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:34)
 40. Harvest report #1 and this report into TODO_LIST with `--pre-flight` on each line.
-41. Measure the docs-gates state (`annotate`, `audit-all`, `cadence`) — untouched for two sessions.
+41. ~~Measure the docs-gates state (`annotate`, `audit-all`, `cadence`) — untouched for two sessions.~~ done — the docs-gates state was measured and recorded on 2026-12-10: annotate PASS, audit-all FAIL at 71 unharvested items, cadence FAIL at 39 unarchived reports with the oldest 27 days (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:126)
 42. Write the appshell train as a runbook in `docs/agents/` (13 documents is too much to re-derive).
 43. Add a release close-out checklist file (the order I reconstructed from prose twice).
-44. Verify the next master CI run end-to-end and record it.
-45. Re-run the full pre-tag gate on the final pushed tree for a green record on the closing commit.
-46. Confirm `example-smoke` exercises the new `Endpoints` config (or add it).
+44. ~~Verify the next master CI run end-to-end and record it.~~ done — the next master runs were verified job-by-job and recorded: run 47856449248 on d97d9ddaf with 49 jobs, 47 success, only the designed ci-preflight and structure-linter pair off, then runs 47862015111 and 47892975009 the same way (2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:34)
+45. ~~Re-run the full pre-tag gate on the final pushed tree for a green record on the closing commit.~~ done — the release gate ./scripts/pre-tag-checks.sh appshell/v0.1.0 exited 0 on 2026-12-08 at 22:20 on the closing tree with the proxy pass in place (TODO_LIST.md:50)
+46. ~~Confirm `example-smoke` exercises the new `Endpoints` config (or add it).~~ done — example-smoke exercises the new Endpoints config: two green probes hit /endpoints, 401 unauthenticated and 200 with ops plus ENDPOINTS_PASS (2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:39)
 47. Add a metrics byte-identity assertion for `AggregatesOnly: false` in integration.
-48. Clean the template's `result`, `result-1`, `result-2` links (vulnix poison class).
-49. Decide whether appshell needs any integration presence at all (it has zero sibling imports; likely a composition smoke only).
-50. Re-baseline `art-dupl` if any of the above lands test churn (currently green).
+48. ~~Clean the template's `result`, `result-1`, `result-2` links (vulnix poison class).~~ done — the three stale build links (result, result-1, result-2) were trashed in the go-service-template checkout, the vulnix poison class of the standing rule (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:36)
+49. ~~Decide whether appshell needs any integration presence at all (it has zero sibling imports; likely a composition smoke only).~~ done — decided by landing: integration pins the published appshell/v0.1.0 and integration/appshell_e2e_test.go mounts a shell on a core Service through Shell.Mount(svc), one composition E2E as the item guessed (TODO_LIST.md:56)
+50. ~~Re-baseline `art-dupl` if any of the above lands test churn (currently green).~~ moot — the test churn landed but the gate stayed green: the two clone groups this churn could add were not reported, so no re-baseline was needed (2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:101)
 
 ---
 
