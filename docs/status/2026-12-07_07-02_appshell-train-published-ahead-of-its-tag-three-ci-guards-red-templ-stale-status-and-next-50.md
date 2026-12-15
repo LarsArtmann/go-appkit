@@ -155,7 +155,7 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 
 **Corpus and guards (33 to 42)**
 
-33. docs-gates `--audit-all`: 89 unharvested open items across 168 reports, pre-existing and unchanged by this window; drain them or pin the count.
+33. ~~docs-gates `--audit-all`: 89 unharvested open items across 168 reports, pre-existing and unchanged by this window; drain them or pin the count.~~ routed to TODO_LIST "Docs-gates hygiene pair (docs-health audit 2026-11-21)" (TODO_LIST.md:129; judged 2026-12-15)
 34. ~~Fix `scripts/tag-module.sh` (tags before `--tidy-integration`; `--global` insteadOf) (carried).~~ done — scripts/tag-module.sh now creates the tags before the integration tidy and carries insteadOf as GIT_CONFIG env (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:42)
 35. ~~Land the API-diff script as a repo script and wire it into the gate (carried).~~ routed to TODO_LIST "Release ritual step 1: file the" (TODO_LIST.md:55; judged 2026-12-10)
 36. `scripts/purge-module-cache.sh` for the stale-cache repair (carried).

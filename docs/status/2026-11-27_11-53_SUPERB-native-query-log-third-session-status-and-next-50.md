@@ -185,8 +185,8 @@ Nothing foreign was modified, nothing was force-moved, nothing was pushed by me,
     ~~spec.~~
 14. ~~Run the Firefox advisory: `nix run .#e2e-firefox -- --project=firefox tracker.spec.ts`;~~ done — the Firefox tracker advisory ran 3 passed and the result is recorded in the plan verification table (2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:554)
     ~~record the result in the plan.~~
-15. Decide e2 (`EngineBackend` helper or doc line) and e5 (boot line level); implement.
-16. Add the Node parity test for the device key (e8) and the e2e README paragraph (e9).
+15. ~~Decide e2 (`EngineBackend` helper or doc line) and e5 (boot line level); implement.~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-15)
+16. ~~Add the Node parity test for the device key (e8) and the e2e README paragraph (e9).~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-15)
 17. ~~Rebase `feat/client-tracking` onto master `abb70d54`; re-run the root and setup suites;~~ done — the tracking branch was rebased and landed in two stages: stage 1 on cqrs-htmx master with CI run 46126292470 green, stage 2 pushed to origin as feat/client-tracking-setup = ebd71bbe (2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:729; 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:45)
     ~~fast-forward master; push; read the CI run of the pushed tip.~~
 18. ~~Commit the docs (T21) in the same branch before step 17, or as a follow-up commit after it.~~ done — the T21 docs were committed on the branch as 16f1d5fe: root README section, setup README, FEATURES rows, three CHANGELOG entries, skill section, AGENTS bullets, gotchas 71 and 72 (2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:44)
@@ -204,12 +204,12 @@ Nothing foreign was modified, nothing was force-moved, nothing was pushed by me,
     ~~(T10 field, T11 no wire change, T12 deferred, T17 value-typed adapter core and~~
     ~~`NewSignalsJournal` returning an error, the shell mounts no tracking, the T15 rulings above,~~
     ~~the commit split of T14 to T16), header status line.~~
-26. TODO rows: go-appkit (preset pointer to tracking; the `occurred_at` sweep if deferred) and
-    cqrs-htmx (tag train for the isolation legs; the root-package extraction candidate).
+26. ~~TODO rows: go-appkit (preset pointer to tracking; the `occurred_at` sweep if deferred) and~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-15)
+    ~~cqrs-htmx (tag train for the isolation legs; the root-package extraction candidate).~~
 27. ~~Final report ending with `### Modern Web Guidance`.~~ done — the close-out report of the wave was written and ends with the Modern Web Guidance section (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:241)
 28. After owner question 3: keep the shell as is, or add tracking to it behind an identity seam.
-29. Open an issue or add a gotcha for the typed-nil trap of `*errorfamily.Error` (e3).
-30. Consider a `docs/guides/client-tracking.md` once the feature is tagged (ROADMAP row now).
+29. ~~Open an issue or add a gotcha for the typed-nil trap of `*errorfamily.Error` (e3).~~ routed to TODO_LIST "Typed-nil trap of" (TODO_LIST.md:177; judged 2026-12-15)
+30. ~~Consider a `docs/guides/client-tracking.md` once the feature is tagged (ROADMAP row now).~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-15)
 
 ## g) Questions only the owner can answer
 

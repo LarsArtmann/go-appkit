@@ -135,7 +135,7 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-15. go-appkit: snippet check on recipe 2.53 (cqrs-htmx cookbook) against the new pins.
+15. ~~go-appkit: snippet check on recipe 2.53 (cqrs-htmx cookbook) against the new pins.~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
@@ -163,7 +163,7 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-22. cqrs-htmx: real-engine `signals` sweep test (an aged row is removed on SQLite).
+22. ~~cqrs-htmx: real-engine `signals` sweep test (an aged row is removed on SQLite).~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
@@ -175,7 +175,7 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-25. go-cqrs-lite: `pin-sweep.sh --no-build` must not refresh the cqrs-lint golden before tidy.
+25. ~~go-cqrs-lite: `pin-sweep.sh --no-build` must not refresh the cqrs-lint golden before tidy.~~ routed to TODO_LIST "The query engine repository: the nightly benchmark gate" (TODO_LIST.md:173; judged 2026-12-15)
 
 <!-- fresh:skip -->
 
@@ -187,7 +187,7 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-28. go-cqrs-lite: decide the `[Unreleased]` drain (90 bullets, question 3 of the tenth pass still open).
+28. ~~go-cqrs-lite: decide the `[Unreleased]` drain (90 bullets, question 3 of the tenth pass still open).~~ routed to TODO_LIST "The query engine repository: the nightly benchmark gate" (TODO_LIST.md:173; judged 2026-12-15)
 
 <!-- fresh:skip -->
 

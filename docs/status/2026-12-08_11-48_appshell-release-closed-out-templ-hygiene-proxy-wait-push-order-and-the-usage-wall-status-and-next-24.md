@@ -291,10 +291,10 @@ Ranked by impact. Items 1 and 2 close this train; 3 and 4 are decisions only the
     Documentation.
 11. ~~Update the "half done" wording of the push-order item in the claimed P2 row once item 2 has~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-08)
     ~~its log. Low, S, Documentation. **→ TODO P2 — appshell after the first tag**~~
-12. Investigate the daemon's 11.5-hour commit stall in the automation repository (the build gate
-    was still building at 11:32). Medium, M, Process.
-13. Look at the failed user unit `go-cqrs-nightly-bench.service`. Low, S, Process.
-14. Decide `ci-preflight` (the designed red) so that one run can read green. Medium, S, Process.
+12. ~~Investigate the daemon's 11.5-hour commit stall in the automation repository (the build gate~~ routed to TODO_LIST "Automation asks, six legs" (TODO_LIST.md:169; judged 2026-12-15)
+    ~~was still building at 11:32). Medium, M, Process.~~
+13. ~~Look at the failed user unit `go-cqrs-nightly-bench.service`. Low, S, Process.~~ routed to TODO_LIST "The query engine repository: the nightly benchmark gate" (TODO_LIST.md:173; judged 2026-12-15)
+14. ~~Decide `ci-preflight` (the designed red) so that one run can read green. Medium, S, Process.~~ routed to TODO_LIST "CI: restore the SSH_PRIVATE_KEY Actions secret" (TODO_LIST.md:61; judged 2026-12-15)
 15. ~~Read the pkg.go.dev documentation page of `appshell` at `v0.1.0` (only the versions page was~~ done — the public module page of appshell at v0.1.0 renders: 21 imports, a valid go.mod, licence UNKNOWN under the standing licence decision, and the note that v0.1.1 is the latest (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:35)
     ~~read). Low, S, Documentation.~~
 16. ~~Trash the three scratch directories this session created after the first cleanup~~ done — fmtprobe2, waitprobe and artdupl-pin trashed, logs kept (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:51)
@@ -302,8 +302,8 @@ Ranked by impact. Items 1 and 2 close this train; 3 and 4 are decisions only the
     ~~`~/.cache/go-appkit/appshell-release-2026-12-06/`); keep `logs/`. Low, S, Cleanup.~~
 17. ~~Write the hot-token list for TODO drafts (the `--margins` output of one run) into the agent~~ done — the hot-token list stands in the agent notes, the culprit tokens of the 2026-12-07/08 batches (AGENTS.md:136)
     ~~notes' docs-gates gotcha. Low, S, Documentation.~~
-18. Add a born-red sample rule to the subagent brief template: the probe output that proves the
-    sample, pasted into the brief. Low, S, Process.
+18. ~~Add a born-red sample rule to the subagent brief template: the probe output that proves the~~ routed to TODO_LIST "Subagent briefs: a born-red sample" (TODO_LIST.md:170; judged 2026-12-15)
+    ~~sample, pasted into the brief. Low, S, Process.~~
 19. ~~Record in the agent notes that a templ version bump moves three places at once (go.mod, the~~ done — the three-place rule stands in the appshell bullet of the agent notes: module go.mod, the two versions the CI job names, a regeneration (AGENTS.md:23)
     ~~CI job's named version, a regeneration). Low, S, Documentation.~~
 20. ~~Re-run `docs-gates freshness . --audit-all` after the other session's harvest and compare~~ done — audit-all was re-run on 2026-12-10 after the other session's harvest and compared: 80 unharvested items down to 71 (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:17)

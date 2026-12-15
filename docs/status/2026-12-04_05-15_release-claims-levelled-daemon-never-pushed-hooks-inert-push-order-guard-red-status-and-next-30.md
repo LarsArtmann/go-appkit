@@ -129,7 +129,7 @@ Impact first. Items 1 to 7 finish this session's work; none is in TODO_LIST.md y
 
 11. Harvest section f of this report and of the 01:15 report into TODO_LIST.md, deduped against the appshell rows, every line pre-flighted (`--replace` for a rewritten row). High, M, Documentation. <!-- fresh:skip -->
 
-12. The two older `docs-gates` debts, as their own docs-health pass: 100 unharvested items (`audit-all`, pin 0) and 38 unarchived reports (`cadence`, threshold 15). High, L, Documentation. <!-- fresh:skip -->
+12. ~~The two older `docs-gates` debts, as their own docs-health pass: 100 unharvested items (`audit-all`, pin 0) and 38 unarchived reports (`cadence`, threshold 15). High, L, Documentation.~~ routed to TODO_LIST "Docs-gates hygiene pair (docs-health audit 2026-11-21)" (TODO_LIST.md:129; judged 2026-12-15) <!-- fresh:skip -->
 
 13. ~~`buildflow -s todo-check --format finding`; read `httpx/httpxtest/assert_test.go` lines 13 and 48; fix the text or file a BuildFlow issue. High, S, Quality.~~ done — todo-check at 0 findings after the rename and two reworded comments in httpx/httpxtest/assert_test.go (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:58) <!-- fresh:skip -->
 
@@ -155,7 +155,7 @@ Impact first. Items 1 to 7 finish this session's work; none is in TODO_LIST.md y
 
 24. ~~Delete or keep `chore/otel-go-floor` and `chore/otel-go-floor-2` and the `git-town-branch.chore/otel-go-floor.parent` entry. Low, S, Cleanup.~~ routed to TODO_LIST "Two stale local branches: chore/otel-go-floor and" (TODO_LIST.md:134; judged 2026-12-10) <!-- fresh:skip -->
 
-25. The daemon's message provider at `127.0.0.1:52625` is refused (journal); owner-side: bring it back or accept heuristic messages. Medium, S, Process. <!-- fresh:skip -->
+25. ~~The daemon's message provider at `127.0.0.1:52625` is refused (journal); owner-side: bring it back or accept heuristic messages. Medium, S, Process.~~ routed to TODO_LIST "Automation asks, six legs" (TODO_LIST.md:169; judged 2026-12-15) <!-- fresh:skip -->
 
 26. ~~A concurrent-session protocol for this repo (section d, item 6), written into AGENTS.md. Medium, S, Process.~~ done — the concurrent-session protocol is written into AGENTS.md as its own bullet beside the filings race (AGENTS.md:131) <!-- fresh:skip -->
 
@@ -167,7 +167,7 @@ Impact first. Items 1 to 7 finish this session's work; none is in TODO_LIST.md y
 
 30. ~~Carried: the quiet-run ceiling (time-boxed pinned run). Medium, S, Process.~~ routed to TODO_LIST "quiet-run ceiling: decide a time-boxed pinned run" (TODO_LIST.md:144; judged 2026-12-10) <!-- fresh:skip -->
 
-31. Carried from the eleventh pass, not re-verified: go-cqrs-lite CI run `47138610305`, the go-cqrs-lite Benchmarks workflow, the cqrs-htmx root release and stage 2, the recipe 2.53 snippet check. Low, M, Quality. <!-- fresh:skip -->
+31. ~~Carried from the eleventh pass, not re-verified: go-cqrs-lite CI run `47138610305`, the go-cqrs-lite Benchmarks workflow, the cqrs-htmx root release and stage 2, the recipe 2.53 snippet check. Low, M, Quality.~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-15) <!-- fresh:skip -->
 
 ## g) Questions I can not answer myself
 

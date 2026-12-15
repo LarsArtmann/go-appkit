@@ -155,7 +155,7 @@ Impact first. Items 1 to 3 finish this session's work; none is in TODO_LIST.md y
 
 19. ~~Delete or keep the two stale local branches and their git-town parent entry. Low, S, Cleanup.~~ routed to TODO_LIST "Two stale local branches: chore/otel-go-floor and chore/otel-go-floor-2" (TODO_LIST.md:134; judged 2026-12-10) <!-- fresh:skip -->
 
-20. The daemon's message generator: the 05:15 report found its provider refused at `127.0.0.1:52625` (not re-checked today); most commits today are `chore: auto-commit N changed file(s) (heuristic)`, and real fixes land under that text. Low, S, Process. <!-- fresh:skip -->
+20. ~~The daemon's message generator: the 05:15 report found its provider refused at `127.0.0.1:52625` (not re-checked today); most commits today are `chore: auto-commit N changed file(s) (heuristic)`, and real fixes land under that text. Low, S, Process.~~ routed to TODO_LIST "Automation asks, six legs" (TODO_LIST.md:169; judged 2026-12-15) <!-- fresh:skip -->
 
 21. ~~A concurrent-session protocol for this repo: three writers were in it today (this session, the appshell session, the daemon). Medium, S, Process.~~ done — the concurrent-session protocol stands in the agent notes since 2026-12-10: one owner per file, claim sentences on ledger rows, never revert another session's text (AGENTS.md:131) <!-- fresh:skip -->
 
@@ -167,7 +167,7 @@ Impact first. Items 1 to 3 finish this session's work; none is in TODO_LIST.md y
 
 25. ~~Carried: the quiet-run ceiling (a time-boxed pinned run). Medium, S, Process.~~ routed to TODO_LIST "quiet-run ceiling: decide a time-boxed pinned run (owner question;" (TODO_LIST.md:144; judged 2026-12-10) <!-- fresh:skip -->
 
-26. Carried from the eleventh pass: go-cqrs-lite CI run `47138610305`, the go-cqrs-lite Benchmarks workflow, the cqrs-htmx root release and stage 2, the recipe 2.53 snippet check. Low, M, Quality. <!-- fresh:skip -->
+26. ~~Carried from the eleventh pass: go-cqrs-lite CI run `47138610305`, the go-cqrs-lite Benchmarks workflow, the cqrs-htmx root release and stage 2, the recipe 2.53 snippet check. Low, M, Quality.~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-15) <!-- fresh:skip -->
 
 ## g) Questions I can not answer myself
 
