@@ -10,6 +10,16 @@
 # The scanner version is pinned to the same version the local record used
 # (nixpkgs govulncheck 1.9.0, DB 2026-11-05) so CI verdicts and local
 # verdicts stay comparable; bump both together.
+#
+# Toolchain (2026-12-15): every setup-go step carries `check-latest: true`.
+# Without it the action takes the newest 1.27.x already cached on the runner
+# image and exports GOTOOLCHAIN=local, so CI ran go1.27.4 for ten days after
+# go1.27.5 was published (2026-12-04) and this nightly stayed red on six
+# stdlib vulnerabilities fixed in that release (GO-2026-7037, -7038, -7039,
+# -7049, -7051, -7052; runs 48925322971, 49061907525, 49206148815). With it
+# the major.minor floor of go.mod resolves to the newest published patch. The
+# local belts (GOTOOLCHAIN=go1.27.x in the READMEs, APPKIT_TOOLCHAIN_PATCH in
+# scripts/lib/toolchain.sh) follow by floor train.
 name: govulncheck
 
 on:
@@ -50,6 +60,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          check-latest: true
       - name: Install govulncheck (pinned)
         run: go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
       - name: Scan

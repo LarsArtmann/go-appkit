@@ -109,9 +109,13 @@ jobs:
         if: github.event_name != 'pull_request' && env.SSH_KEY_PRESENT == 'true'
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+      # check-latest: true on every setup-go step: take the newest published
+      # patch of the go.mod floor, never the one cached on the runner image
+      # (the action exports GOTOOLCHAIN=local; see govulncheck.yml, 2026-12-15).
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          check-latest: true
       - name: Build
         working-directory: ${{ matrix.module }}
         run: GOWORK=off go build ./...
@@ -159,6 +163,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          check-latest: true
       - name: Resolve latest tag of ${{ matrix.module }}
         id: latest
         run: echo "version=$(go list -m -versions ${{ matrix.module }} | tr ' ' '\n' | grep -E '^v[0-9]+\.' | sort -V | tail -1)" >> "$GITHUB_OUTPUT"
@@ -198,6 +203,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          check-latest: true
       - name: Install cqrs-lint
         run: go install github.com/larsartmann/go-cqrs-lite/cmd/cqrs-lint/v4@v4.21.0
       - name: Lint cqrs module
@@ -272,6 +278,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          check-latest: true
       - name: Check go.mod tidy stability
         run: ./scripts/check-go-tidy-stable.sh
 
@@ -294,6 +301,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: appshell/go.mod
+          check-latest: true
       - name: The templates are formatted (the pinned formatter)
         working-directory: appshell
         run: GOWORK=off go run github.com/a-h/templ/cmd/templ@v0.3.1100 fmt -fail .
@@ -391,6 +399,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          check-latest: true
       - name: Install golangci-lint (pinned)
         run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
       - name: Verify all module configs
@@ -414,6 +423,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          check-latest: true
       - name: Install golangci-lint (pinned to the fleet version)
         run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
       - name: Lint all 12 modules (verify-all, lint-only)
@@ -437,6 +447,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          check-latest: true
       - name: Install art-dupl (pinned to the baseline-verified commit)
         # The binary lives in cmd/art-dupl — the module ROOT carries no Go
         # package, so this bare-module install failed on every runner since
@@ -473,6 +484,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          check-latest: true
       - name: Install go-structure-linter
         run: go install github.com/LarsArtmann/go-structure-linter/cmd/go-structure-linter@latest
       - name: Check structure (config present, zero findings)
@@ -490,5 +502,6 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          check-latest: true
       - name: Smoke all examples (build, boot, probe, graceful stop)
         run: ./scripts/example-smoke.sh
