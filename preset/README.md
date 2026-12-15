@@ -117,7 +117,7 @@ listed.
 ## Build & verify
 
 ```bash
-cd preset && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1
+cd preset && GOWORK=off GOTOOLCHAIN=go1.27.5 go test ./... -race -count=1
 ```
 
 vet/build with the same prefix; lint from this directory
