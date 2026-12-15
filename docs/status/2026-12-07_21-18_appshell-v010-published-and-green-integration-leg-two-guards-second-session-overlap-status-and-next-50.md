@@ -229,32 +229,32 @@ behind; the tree is clean.
 
 ## f) UP TO 50 THINGS TO GET DONE NEXT
 
-1. `TODO_LIST.md`: strike item (4) of the "appshell after the first tag" row with the second
-   session's evidence. Critical, S.
-2. `scripts/check-templ-fresh.sh --self-test`: make leg 3 (the format leg) pass on HEAD
-   `20414d436`; it is red while the check is green. Critical, S.
-3. Read `scripts/wait-for-proxy.sh` (second session) and use it in `scripts/tag-module.sh` so
-   the tag leaves first and master after the proxy answers. High, S.
-4. Push master (13 commits) and read CI back on the pushed commit; expect the designed pair
-   only. High, S.
-5. FEATURES.md: add the appshell E2E to the integration section. Medium, S.
-6. An errata line on the 11:34 report: the tag exists since 13:54 CET. Medium, S.
+1. ~~`TODO_LIST.md`: strike item (4) of the "appshell after the first tag" row with the second~~ done — item (4) templ hygiene of the appshell follow-ups row is struck done 2026-12-07 with the second session's evidence (TODO_LIST.md:57)
+   ~~session's evidence. Critical, S.~~
+2. ~~`scripts/check-templ-fresh.sh --self-test`: make leg 3 (the format leg) pass on HEAD~~ done — the self-test passes all three legs including the format leg (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:78)
+   ~~`20414d436`; it is red while the check is green. Critical, S.~~
+3. ~~Read `scripts/wait-for-proxy.sh` (second session) and use it in `scripts/tag-module.sh` so~~ done — scripts/tag-module.sh sends the tags first, then waits via scripts/wait-for-proxy.sh, master last (TODO_LIST.md:57)
+   ~~the tag leaves first and master after the proxy answers. High, S.~~
+4. ~~Push master (13 commits) and read CI back on the pushed commit; expect the designed pair~~ done — master pushed 11:26:46 as a866507ab and CI read back: 48 success plus the designed pair (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:90)
+   ~~only. High, S.~~
+5. ~~FEATURES.md: add the appshell E2E to the integration section. Medium, S.~~ done — the appshell E2E row sits in the integration section of FEATURES.md (FEATURES.md:470)
+6. ~~An errata line on the 11:34 report: the tag exists since 13:54 CET. Medium, S.~~ done — the 11:34 report carries the appended outcome block recording the tag pushed at 13:54 (2026-12-07_11-34_appshell-release-second-session-owner-word-unexecuted-two-pauses-fix-held-in-a-clone-master-claims-untagged-v0-1-0-status-and-next-32.md:25)
 7. Harvest the open items of report #3 and of this report into TODO_LIST with a pre-flight per
    line. Medium, M.
-8. Owner decision: GitHub Releases, tags only or a page per module tag.
-9. Owner decision: `preset/v0.1.3` now or on the P1 train; when the appshell preset leg starts.
-10. The appshell preset leg (one-call composition with appkit's own contributors). High, M.
-11. The P1 preset route-registry adoption (the re-apply of commits `f3338d2` to `54370ac`).
-    High, M.
-12. The browser-history migration (design note section 8, row 1). High, M.
-13. Extend the claims guard to the AGENTS.md "Latest per module" line, or record why not.
-    Medium, S.
-14. Add a pre-push test to `scripts/install-hooks.sh --self-test` (the stdin protocol test
-    that lives outside the repo now). Medium, S.
-15. CI's `templ-fresh`: print the full patch, not only `--stat`. Low, S.
-16. Make the daemon's format pass generation-aware, or accept the CI step as the net. Medium.
-17. `go-service-template`: inspect commit `0727637`; bump its stamp for appshell v0.1.0 (T23).
-    Medium, S.
+8. ~~Owner decision: GitHub Releases, tags only or a page per module tag.~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-15)
+9. ~~Owner decision: `preset/v0.1.3` now or on the P1 train; when the appshell preset leg starts.~~ **Superseded — 2026-12-09_00-33_SUPERB-ui-ux-onramp.md:520 (the preset tag rides that train as preset/v0.2.0).**
+10. ~~The appshell preset leg (one-call composition with appkit's own contributors). High, M.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:68; judged 2026-12-15)
+11. ~~The P1 preset route-registry adoption (the re-apply of commits `f3338d2` to `54370ac`).~~ routed to TODO_LIST "preset: adopt the core route registry" (TODO_LIST.md:49; judged 2026-12-15)
+    ~~High, M.~~
+12. ~~The browser-history migration (design note section 8, row 1). High, M.~~ routed to ROADMAP "appshell migration train (design note section 8)" (ROADMAP.md:194; judged 2026-12-15)
+13. ~~Extend the claims guard to the AGENTS.md "Latest per module" line, or record why not.~~ done — the pre-push claims guard judges the AGENTS.md Latest per module sentence too (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:44)
+    ~~Medium, S.~~
+14. ~~Add a pre-push test to `scripts/install-hooks.sh --self-test` (the stdin protocol test~~ done — the self-test drives the installed pre-push hook with git's stdin protocol line, green and born-red legs (scripts/install-hooks.sh:248)
+    ~~that lives outside the repo now). Medium, S.~~
+15. ~~CI's `templ-fresh`: print the full patch, not only `--stat`. Low, S.~~ done — CI templ-fresh prints the full patch on a mismatch via git diff --exit-code -- appshell/ (.github/workflows/ci.yml:312)
+16. ~~Make the daemon's format pass generation-aware, or accept the CI step as the net. Medium.~~ done — the CI net branch was taken: CI templ-fresh runs fmt -fail before regenerating and the local twin rides the gate (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:151)
+17. ~~`go-service-template`: inspect commit `0727637`; bump its stamp for appshell v0.1.0 (T23).~~ moot — commit 0727637 touches only the template's .gitignore and appshell is not among the template's pins, so there is no appshell stamp bump to make
+    ~~Medium, S.~~
 18. Full `verify-all.sh` over all sixteen modules on the final tree; record the verdict. Medium.
 19. `scripts/check-structure-linter.sh` locally; record the verdict. Low, S.
 20. `govulncheck` at the released tree, appshell included. Medium, S.

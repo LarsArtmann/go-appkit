@@ -139,7 +139,7 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 20. Make `templ-fresh` print the full patch, not only `--stat`.
 21. Decide on `ci-preflight` so one run can be green (carried).
 22. ~~Run `scripts/check-structure-linter.sh` locally and record the verdict (carried).~~ done — the structure linter ran locally at 0 findings and the verdict is recorded (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:77)
-23. `govulncheck` at the released tree, appshell included (carried).
+23. ~~`govulncheck` at the released tree, appshell included (carried).~~ done — the nightly vulnerability runs of 2026-12-07, 12-08 and 12-09 on the released tree all succeeded (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:34); the red that began on 2026-12-11 is four newer stdlib advisories, fixed in the go1.27.5 toolchain train of 2026-12-15
 24. ~~pkg.go.dev render check for appshell after the tag (carried).~~ done 2026-12-07 — the module page lists v0.1.0 (Dec 7, 2026) with its 10 non-stdlib imports; the documentation is license-gated, as decided on 2026-09-16.
 
 **appshell follow-through (25 to 32)**
@@ -159,19 +159,19 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 34. ~~Fix `scripts/tag-module.sh` (tags before `--tidy-integration`; `--global` insteadOf) (carried).~~ done — scripts/tag-module.sh now creates the tags before the integration tidy and carries insteadOf as GIT_CONFIG env (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:42)
 35. ~~Land the API-diff script as a repo script and wire it into the gate (carried).~~ routed to TODO_LIST "Release ritual step 1: file the" (TODO_LIST.md:55; judged 2026-12-10)
 36. `scripts/purge-module-cache.sh` for the stale-cache repair (carried).
-37. Audit every script for `GOFLAGS=-mod=mod` (carried).
+37. ~~Audit every script for `GOFLAGS=-mod=mod` (carried).~~ done — the scripts carry no mod=mod anywhere (scripts/, .githooks/, .github/) and every script clears GOFLAGS itself (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:34)
 38. ~~A clock step in the release ritual's dating (carried).~~ done 2026-12-07 — step 2 of the release ritual in `AGENTS.md`.
 39. Extend the agent notes' stale-cache gotcha with the local re-cut variant (carried).
 40. A release close-out checklist file (carried).
 41. Make the daemon's go-mod-update step write CHANGELOG lines (carried).
-42. Reconcile Dependabot PR #122 (carried).
+42. ~~Reconcile Dependabot PR #122 (carried).~~ done — Dependabot PR 122 is CLOSED since 2026-12-07, not merged (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:34)
 
 **Template and fleet (43 to 50)**
 
 43. ~~Refresh integration's cqrs-htmx and go-cqrs-lite pins (carried).~~ done — integration re-pinned to cqrs-htmx v4.19.1 (hold lifted 2026-11-29) and go-cqrs-lite query/v4 v4.11.0 + system/v4 v4.20.0 with the integration pins moved in the same step (TODO_LIST.md:88; TODO_LIST.md:189; integration/go.mod:7,29)
 44. ~~`example-smoke` against the new `Endpoints` config (carried).~~ done — the example sets Endpoints with Basic Auth and scripts/example-smoke.sh probes 401 without and 200 with credentials, the eight-example run green (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:316)
 45. A metrics byte-identity assertion for `AggregatesOnly: false` (carried).
-46. Trash the template's `result*` links (the vulnix poison class) (carried).
+46. ~~Trash the template's `result*` links (the vulnix poison class) (carried).~~ done — the three stale build links (result, result-1, result-2) were trashed in the go-service-template checkout (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:36)
 47. ~~Decide the GitHub Releases policy (carried twice; see `g1`).~~ routed to TODO_LIST "appshell after the first tag: the open" (TODO_LIST.md:57; judged 2026-12-10)
 48. Add appshell to the go-service-template tuple once a consumer needs it (the preset leg).
 49. ~~Re-run the adoption census baseline row if the appshell tag changes the count (it should not).~~ moot — The appshell tag adds no consumer app, so the census count cannot change; the baseline re-run is recorded not due before 2027-05 (2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:100)
