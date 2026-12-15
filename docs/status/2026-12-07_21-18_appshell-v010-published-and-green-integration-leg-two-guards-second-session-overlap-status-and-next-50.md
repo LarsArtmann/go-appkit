@@ -239,8 +239,8 @@ behind; the tree is clean.
    ~~only. High, S.~~
 5. ~~FEATURES.md: add the appshell E2E to the integration section. Medium, S.~~ done — the appshell E2E row sits in the integration section of FEATURES.md (FEATURES.md:470)
 6. ~~An errata line on the 11:34 report: the tag exists since 13:54 CET. Medium, S.~~ done — the 11:34 report carries the appended outcome block recording the tag pushed at 13:54 (2026-12-07_11-34_appshell-release-second-session-owner-word-unexecuted-two-pauses-fix-held-in-a-clone-master-claims-untagged-v0-1-0-status-and-next-32.md:25)
-7. Harvest the open items of report #3 and of this report into TODO_LIST with a pre-flight per
-   line. Medium, M.
+7. ~~Harvest the open items of report #3 and of this report into TODO_LIST with a pre-flight per~~ done — harvested: the open items of report #3 and of this report ride the rows of the 2026-12-10 batch and the eleven rows landed today (2026-12-15_07-25_manager-judge-session-142-strikes-harvest-batch-landed-stale-citations-repointed-parallel-manager-owns-the-floor-train-status-and-next-40.md:29)
+   ~~line. Medium, M.~~
 8. ~~Owner decision: GitHub Releases, tags only or a page per module tag.~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-15)
 9. ~~Owner decision: `preset/v0.1.3` now or on the P1 train; when the appshell preset leg starts.~~ **Superseded — 2026-12-09_00-33_SUPERB-ui-ux-onramp.md:520 (the preset tag rides that train as preset/v0.2.0).**
 10. ~~The appshell preset leg (one-call composition with appkit's own contributors). High, M.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:69; judged 2026-12-15)

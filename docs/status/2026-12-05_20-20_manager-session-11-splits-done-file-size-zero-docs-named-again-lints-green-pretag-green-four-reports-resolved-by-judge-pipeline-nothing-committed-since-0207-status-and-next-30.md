@@ -136,17 +136,17 @@ Impact first. None of these is in TODO_LIST.md yet.
 
 10. ~~Write the judge pipeline down as a recipe in the repository (the five tools, the verdict grammar, the gates), so the next session does not rebuild it. Medium, S, Documentation.~~ done — the pipeline recipe is in the repository at docs/agents/status-report-judge-pipeline.md with its AGENTS.md pointer (2026-12-06_18-35_manager-session-12-judge-pipeline-332-verdicts-15-reports-archived-27-rows-harvested-daemon-recovered-and-pushed-status-and-next-46.md:69) <!-- fresh:skip -->
 
-11. File the archive-verb limitation upstream with the probe recipe (repo: docs-gates). Medium, S, Quality. <!-- fresh:skip -->
+11. ~~File the archive-verb limitation upstream with the probe recipe (repo: docs-gates). Medium, S, Quality.~~ routed to TODO_LIST "docs-gates upstream asks (repo: docs-gates)" (TODO_LIST.md:82; judged 2026-12-15) <!-- fresh:skip -->
 
 12. ~~A TODO row with `repo: projects-management-automation` for the daemon's read-only Go cache, with the journal lines as evidence. Medium, S, Infrastructure.~~ moot — the daemon stall was fixed by the 13:46 service restart and the class is already filed upstream as pma#358 by another session, so nothing remains to track <!-- fresh:skip -->
 
 13. `docs/agents/module-details.md` has no httpx section, so `httpx/codec.go` is unnamed. Low, S, Documentation. <!-- fresh:skip -->
 
-14. Add `buildflow -s file-size-check` to `pre-tag-checks.sh` or to CI, so the 350-line gate cannot regress between BuildFlow runs (carried from the 13:05 report, item 27). Medium, S, Quality. <!-- fresh:skip -->
+14. ~~Add `buildflow -s file-size-check` to `pre-tag-checks.sh` or to CI, so the 350-line gate cannot regress between BuildFlow runs (carried from the 13:05 report, item 27). Medium, S, Quality.~~ routed to TODO_LIST "File-size gate between BuildFlow runs" (TODO_LIST.md:176; judged 2026-12-15) <!-- fresh:skip -->
 
 15. One full `scripts/verify-all.sh` run on the committed tree, and a second `todo-check` run. Medium, S, Quality. <!-- fresh:skip -->
 
-16. A random audit of 20 applied verdicts across the resolved reports: read item, cited line and verdict side by side. Medium, S, Documentation. <!-- fresh:skip -->
+16. ~~A random audit of 20 applied verdicts across the resolved reports: read item, cited line and verdict side by side. Medium, S, Documentation.~~ done — twenty struck items were audited at random on 2026-12-15: thirteen citations read true, seven named a moved row, which became the re-pointing tool and its two runs over every struck item (2026-12-15_07-25_manager-judge-session-142-strikes-harvest-batch-landed-stale-citations-repointed-parallel-manager-owns-the-floor-train-status-and-next-40.md:38) <!-- fresh:skip -->
 
 17. ~~Carry items 14 to 30 of the 13:05 report unchanged (the fleet hooks row, the cqrs-htmx self-test, the second tag form of go-cqrs-lite, the stale branches, the carried guards, the key rotation). Medium, M, Quality.~~ **Superseded — docs/agents/status-report-judge-pipeline.md.** <!-- fresh:skip -->
 

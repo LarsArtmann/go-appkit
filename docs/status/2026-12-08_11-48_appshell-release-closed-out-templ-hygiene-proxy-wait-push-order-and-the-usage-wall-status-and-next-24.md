@@ -25,10 +25,10 @@ uncommitted and unpushed at report time.
    "appshell after the first tag" at 22:50 and was documenting my commits in its own words while I
    was still working; I read its claim at 23:55. No line was edited twice, but the bookkeeping was
    done by two sessions.
-2. That a subagent's edit is on master the minute the daemon commits it, long before the subagent
-   reports. Three subagents died on the provider's usage wall after their edits landed, so for
-   about 75 minutes master carried a guard whose self-test was red (daemon commit `401aff224`,
-   fixed at 21:25) and a module-notes file that failed `dprint check` (fixed at 21:33).
+2. ~~That a subagent's edit is on master the minute the daemon commits it, long before the subagent~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-15)
+   ~~reports. Three subagents died on the provider's usage wall after their edits landed, so for~~
+   ~~about 75 minutes master carried a guard whose self-test was red (daemon commit `401aff224`,~~
+   ~~fixed at 21:25) and a module-notes file that failed `dprint check` (fixed at 21:33).~~
 3. The born-red proof of my own sample. I wrote the third self-test leg around a construct I had
    seen the pinned formatter rewrite, without isolating what triggers it; the sample I chose was
    accepted and the leg failed on its first run.

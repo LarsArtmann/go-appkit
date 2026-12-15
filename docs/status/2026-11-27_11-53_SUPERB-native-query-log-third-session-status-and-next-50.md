@@ -207,7 +207,7 @@ Nothing foreign was modified, nothing was force-moved, nothing was pushed by me,
 26. ~~TODO rows: go-appkit (preset pointer to tracking; the `occurred_at` sweep if deferred) and~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-15)
     ~~cqrs-htmx (tag train for the isolation legs; the root-package extraction candidate).~~
 27. ~~Final report ending with `### Modern Web Guidance`.~~ done — the close-out report of the wave was written and ends with the Modern Web Guidance section (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:241)
-28. After owner question 3: keep the shell as is, or add tracking to it behind an identity seam.
+28. ~~After owner question 3: keep the shell as is, or add tracking to it behind an identity seam.~~ routed to ROADMAP "Open question, the identity-external shell of cqrs-htmx" (ROADMAP.md:195; judged 2026-12-15)
 29. ~~Open an issue or add a gotcha for the typed-nil trap of `*errorfamily.Error` (e3).~~ routed to TODO_LIST "Typed-nil trap of" (TODO_LIST.md:177; judged 2026-12-15)
 30. ~~Consider a `docs/guides/client-tracking.md` once the feature is tagged (ROADMAP row now).~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-15)
 

@@ -98,15 +98,16 @@ Ranked. 1 to 3 close what this session opened; nothing here needs a push, a tag 
 12. ~~Re-run `./scripts/check-claims-before-push.sh --self-test` after any change to `AGENTS.md`'s "Latest per module" sentence; it is now a claim surface. Low, S, Habit.~~ routed to AGENTS "Commit hooks live in .githooks/ and run only when wired" (AGENTS.md:101; judged 2026-12-09)
 13. ~~Pin CI's `go-structure-linter` install (ci.yml line 475 is `@latest`) so that `check-structure-linter.sh` has a version to be held to, then give the script the same lib treatment. Low, S, Quality.~~ routed to TODO_LIST "Guard tooling, remaining asks (routed 2026-12-09 from" (TODO_LIST.md:167; judged 2026-12-09)
 14. Give a verdict per BuildFlow tool for this repository, written once in `.buildflow.yml` or the agent notes: `erraudit` (public `error` returns are the modules' contract), `go-auto-upgrade` (the `lo` boundary is hand-curated), `branching-flow` (released config structs), `library-policy` (charm v2 and json v2 are decisions, not omissions). Without it every full run prints the same 284 findings and hides a new one. Medium, S, Process.
-15. The pre-tag gate's `check-golangci-configs.sh` leg under `go run`: confirm the CI job `golangci-config-verify` still passes after item 1 lands (its install step becomes redundant for the script but feeds the build cache). Low, S, Quality.
-~~16. Trash the private clone `~/.cache/go-appkit/fix-ci-2026-12-08/clone` once items 1 and 2 no longer need it; keep the logs. Low, S, Cleanup.~~ done 2026-12-09 — the private clone is trashed, the logs stay.
+15. ~~The pre-tag gate's `check-golangci-configs.sh` leg under `go run`: confirm the CI job `golangci-config-verify` still passes after item 1 lands (its install step becomes redundant for the script but feeds the build cache). Low, S, Quality.~~ done — master was pushed on 2026-12-10 09:30 UTC as d17916217 and CI read back on that tip: 48 jobs success, one failure (ci-preflight, designed red), one skipped (structure-linter, needs the secret), golangci-config-verify among the green (2026-12-10_18-09_superb-ui-ux-onramp-fifth-report-branch-moved-onto-v1-29-0-nine-hours-lost-to-the-provider-limit-ci-green-on-the-pushed-tip-two-subagents-running.md:60)
+
+````16. Trash the private clone `~/.cache/go-appkit/fix-ci-2026-12-08/clone` once items 1 and 2 no longer need it; keep the logs. Low, S, Cleanup.~~ done 2026-12-09 — the private clone is trashed, the logs stay.~~
 17. ~~Next tag of any module: run it through `scripts/tag-module.sh --tidy-integration` and record the log (the previous report's item f 2, now with a repaired flag). High, S, Release; the tag is the owner's act.~~ routed to AGENTS "Release ordering when integration already pins" (AGENTS.md:153; judged 2026-12-09)
 18. ~~Decide whether `--tidy-integration` should refuse when `./scripts/install-hooks.sh --check` exits 1 (its commit would run no pre-commit guard). Low, S, Decision.~~ routed to TODO_LIST "Guard tooling, remaining asks (routed 2026-12-09 from" (TODO_LIST.md:167; judged 2026-12-09)
 19. ~~Add the self-test for `tag-module.sh`'s tag-to-module mapping (`module_path_and_version`: core, satellite, a malformed tag) as `--self-test`, so the mapping is proven without a clone. Medium, S, Quality.~~ routed to TODO_LIST "Guard tooling, remaining asks (routed 2026-12-09 from" (TODO_LIST.md:167; judged 2026-12-09)
 20. ~~Owner decisions carried over unchanged: GitHub Releases policy, preset leg timing, `ci-preflight`, dependabot `#120`/`#126`/`#122`. Decision.~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-09)
 
 ```21. The other session's 10 open section f items of the 21:18 report (carried over). Medium, M, Documentation.~~ duplicate, verified against `docs-gates freshness . --audit-all` on 2026-12-09 — they are the 21:18 report's own items, nine of them still open there.~~
-22. Push master once the daemon has committed this session's five files and read CI back: expect every job green but `ci-preflight`. The push is the owner's act. High, S, Release.
+22. ~~Push master once the daemon has committed this session's five files and read CI back: expect every job green but `ci-preflight`. The push is the owner's act. High, S, Release.~~ done — master was pushed on 2026-12-10 09:30 UTC as d17916217 and CI read back on that tip: 48 jobs success, one failure (ci-preflight, designed red), one skipped (structure-linter, needs the secret) (2026-12-10_18-09_superb-ui-ux-onramp-fifth-report-branch-moved-onto-v1-29-0-nine-hours-lost-to-the-provider-limit-ci-green-on-the-pushed-tip-two-subagents-running.md:60)
 
 ## Follow-up 2026-12-09 (the same session, continued by instruction)
 
@@ -126,6 +127,9 @@ Verified against the tree and the logs under `~/.cache/go-appkit/fix-ci-2026-12-
 ## How this report was produced
 
 Written by the session it reports on, from its own commands and their logs under `~/.cache/go-appkit/fix-ci-2026-12-08/`. Every claim marked "live", "green" or "proven" names the command or log it rests on in section a. Items marked NOT proven are exactly that. No docs-gates command was run for this report; its section f items are unharvested.
+
+```
+```
 
 ```
 ```

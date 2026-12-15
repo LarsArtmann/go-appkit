@@ -94,3 +94,15 @@ path-like token.
 - The archive banner prepends two lines, so `archive_reports.py` shifts every
   `<report>:<line>` citation in the repo by the banner height and re-points
   `docs/status/<name>` references.
+- A prompt's list position is never a table's own number (2026-12-15): the
+  pass generated for "items 15 to 27 of the unstruck list" of a table report
+  was judged as the table's rows 15 to 27, which another pass had struck an
+  hour earlier. The verdict file's first column is the report line; the
+  manager prints each verdict beside the item's text (`verdict_items.py`)
+  before every apply, and a pass whose lines are already struck is discarded.
+- A `<living-doc>:<line>` citation of an applied strike goes stale whenever a
+  row lands above it. The manager's `repoint_strikes.py` (2026-12-15) re-points
+  every struck item from the cited line as it stood on the day of the strike
+  (git history; `TODAY_SNAPSHOT=<dir>` for strikes judged the same day as the
+  landing), and lists what it cannot resolve instead of guessing. It runs
+  after every landing; its first two runs moved 562 citations.

@@ -1,3 +1,5 @@
+> **Live remainder:** archived 2026-12-15 by the cadence ritual, run by hand because the archive verb counts struck items as open. Every section f item carries an inline verdict judged on {JUDGED} against a line that was read: done with evidence, rejected with a source, or routed to the living row that owns it. Owning sections live in the living docs (TODO_LIST.md, ROADMAP.md).
+
 # Status: cqrs-lint hygiene pass — 16 findings → 0 (2026-11-13, 15:40 CET)
 
 **Session scope:** single mandate — resolve the 16 findings from `buildflow -s cqrs-lint
@@ -260,7 +262,7 @@ measured. Honest near-misses that did NOT rise to fucked-up:
     ~~fixture pattern).~~
 35. ~~Confirm the nightly govulncheck leg passes after today's dependency bumps~~ done — the nightly govulncheck leg was green in the run list and the nightly failures root cause GO-2026-6859 was cleared by the same-day 1.27.4 floor train (2026-11-23_17-32_go-127-floor-follow-through-integration-unblock.md:73)
     ~~(ties to 8).~~
-36. ~~`cqrs-lint doctor` from cqrs/ scope (config resolution proof post-edit —~~ done — config resolution was proven via cqrs-lint doctor in the session verified list (section h close-out of this report, line 54)
+36. ~~`cqrs-lint doctor` from cqrs/ scope (config resolution proof post-edit —~~ done — config resolution was proven via cqrs-lint doctor in the session verified list (section h close-out of this report, line 56)
     ~~findings already prove it; one-line belt).~~
 37. ~~Review the integration go.sum diff for hygiene (canonical-verified already;~~ moot — the session go.sum diff was canonical-verified green at close and the file has since been rewritten under the gosum-canonical and go-tidy-stable guards, so nothing remains to eyeball
     ~~eyeball-only step).~~
