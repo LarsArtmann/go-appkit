@@ -1,0 +1,66 @@
+package preset
+
+import (
+	gohealth "github.com/larsartmann/go-health"
+	"github.com/larsartmann/httputil/endpoints"
+)
+
+// statusView is the status page: the verdict as a pill, one sentence on what
+// it is, and the link to the surface that shows the checks: the dashboard
+// with one, core's own health probe without.
+templ statusView(status gohealth.Status, dashboard bool) {
+	<div class="flex flex-col gap-y-3">
+		<p class="flex flex-wrap items-center gap-x-2 text-sm">
+			{ statusLeadText }
+			@healthPill(status)
+		</p>
+		<p class="text-sm">{ statusNoteText }</p>
+		<p class="text-sm">
+			if dashboard {
+				<a class="underline" href={ templ.SafeURL(healthPath) }>{ dashboardLinkText }</a>
+			} else {
+				<a class="underline" href={ templ.SafeURL(healthPath) }>{ probeLinkText }</a>
+			}
+		</p>
+	</div>
+}
+
+// routesView is the route table with the listing's three columns, in the
+// registry's own order; templ escapes every cell, as the listing escapes them.
+templ routesView(routes []endpoints.Route) {
+	<table class="w-full border-collapse text-sm">
+		<thead>
+			<tr>
+				<th scope="col" class="py-1 pe-4 text-left font-medium">Method</th>
+				<th scope="col" class="py-1 pe-4 text-left font-medium">Pattern</th>
+				<th scope="col" class="py-1 text-left font-medium">Summary</th>
+			</tr>
+		</thead>
+		<tbody>
+			for _, route := range routes {
+				<tr>
+					<td class="py-1 pe-4 font-mono">{ routeMethod(route.Method) }</td>
+					<td class="py-1 pe-4 font-mono">{ route.Pattern }</td>
+					<td class="py-1">{ route.Summary }</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+// healthPill is the verdict as a pill, for the status page; the verdict stays
+// the pill's text, so color is never the only signal.
+templ healthPill(status gohealth.Status) {
+	<span class={ pillClass, healthPillTone(status) } title={ statusPillTitle }>{ status }</span>
+}
+
+// healthPillLink is the same pill as a link to the status page, for the
+// header, where the sidebar's row is out of sight on a phone.
+templ healthPillLink(status gohealth.Status) {
+	<a href={ templ.SafeURL(statusHref) } class={ pillClass, healthPillTone(status) } title={ statusPillTitle }>{ status }</a>
+}
+
+// versionPill is the build version as the sidebar footer's pill.
+templ versionPill(version string) {
+	<span class={ pillClass, pillQuietTone } title={ versionPillTitle }>{ version }</span>
+}
