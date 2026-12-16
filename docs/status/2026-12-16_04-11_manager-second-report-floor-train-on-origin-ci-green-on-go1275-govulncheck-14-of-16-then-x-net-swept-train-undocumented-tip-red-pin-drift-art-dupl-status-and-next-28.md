@@ -29,14 +29,17 @@ What I forgot:
    written a day later.
 3. **The tip.** The preset UI lane pushed twice after my last look; the tip has carried two real red jobs since
    02:52 CET. I saw them only because this report forced the probe.
+4. **One belt of the train: `flake.yml`.** Its setup-go step (line 25) has no `check-latest: true`; the weekly
+   flake run still builds on the patch cached in the runner image. Thirteen places were edited, the fourteenth
+   is open.
 
 What was wrong:
 
-4. **The x/net statement of the 05:13 report.** I wrote that GO-2026-7051 in `x/net v0.62.0` is "imported without
+5. **The x/net statement of the 05:13 report.** I wrote that GO-2026-7051 in `x/net v0.62.0` is "imported without
    call paths" and "does not fail the job". That is true for the six modules where the scanner lists it as
    informational and wrong for otel and preset, where it has example traces and fails the job. I generalized one
    job's wording to the matrix. Dated errata added to that report.
-5. **The job count.** "15 of 15 module jobs" was wrong; the nightly matrix has 16 jobs (`.` plus 15 satellites).
+6. **The job count.** "15 of 15 module jobs" was wrong; the nightly matrix has 16 jobs (`.` plus 15 satellites).
 6. **The local govulncheck loop.** My script built the directory name from `date +%H%M` three times; the minute
    flipped during the scanner build and every module wrote into a directory that did not exist. No local proof was
    produced; the CI dispatch is the only proof of the train.
@@ -148,11 +151,11 @@ What to still improve:
 15. The appshell benchmarks under `scripts/quiet-run.sh`.
 16. The mount composition (cqrs-htmx) E2E in integration.
 17. Dispatch items 11 to 16 as six one-file prompts (glm-5.4 for the Go tests and the API-diff script).
-18. x/net in the modules not touched by the 15:28 sweep (appshell and errorpages resolved `v0.59.0` on 12-15):
-   check the resolved versions, bump where the scanner lists the module.
-19. The linter pin: the PATH binary is `2.16.0 built with go1.27.4` since 12-15, the pin is `2.15.0` in `ci.yml`
+18. x/net in the modules the 15:28 sweep did not touch: cqrs, httpx and docs resolve `v0.62.0`, appshell and
+    errorpages `v0.59.0` (below the fixed `v0.64.0`; informational in the dispatched run, those jobs were green).
+19. `check-latest: true` on the setup-go step of `flake.yml` (line 25), the one belt of the train still open.
+20. The linter pin: the PATH binary is `2.16.0 built with go1.27.4` since 12-15, the pin is `2.15.0` in `ci.yml`
    (two `go install` lines) and `scripts/lib/golangci.sh`; decide the bump train.
-20. `check-latest: true` on the `flake` workflow's setup-go, if it has one (it was green on the old toolchain).
 21. The template repository: its stamp (appshell `v0.1.1`, core `v0.14.0`) and its own toolchain belts.
 22. The fleet: every repository on `go1.27.4` belts carries the same six findings; one CI line and one belt per
     repository.
@@ -182,7 +185,8 @@ date                                                   # 2026-12-16 04:11 CET at
 git rev-list --left-right --count origin/master...HEAD # 0 3 (daemon commits of the preset UI lane)
 git tag | wc -l                                        # 94
 grep -n APPKIT_TOOLCHAIN_PATCH scripts/lib/toolchain.sh # 1.27.5
-grep -c 'check-latest: true' .github/workflows/ci.yml .github/workflows/govulncheck.yml # 11 and 2 (steps plus one comment each)
+grep -c 'check-latest: true' .github/workflows/ci.yml .github/workflows/govulncheck.yml .github/workflows/flake.yml
+# 11, 2 and 0 (steps plus one comment each; flake.yml has no check-latest yet)
 grep -n 'go1\.27\.5\|1\.27\.5' AGENTS.md | cut -c1-80  # lines 7, 23, 27, 50, 55, 99, 107, 148
 tail -n 6 ~/.cache/go-appkit/manager-2026-12-08/s65-verify-all-1275.log # 16 PASS, templ-fresh PASS, exit=0
 gh run view 49472223546 --repo LarsArtmann/go-appkit --json jobs --jq '.jobs[] | .conclusion' | sort | uniq -c
@@ -191,6 +195,8 @@ gh run view 49487520974 --repo LarsArtmann/go-appkit --json jobs --jq '.jobs[] |
 # govulncheck ./otel, govulncheck ./preset
 for m in otel preset security health integration; do (cd "$m" && GOWORK=off GOTOOLCHAIN=go1.27.5 go list -m golang.org/x/net); done
 # golang.org/x/net v0.64.0, five times
+for m in cqrs httpx docs appshell errorpages; do (cd "$m" && GOWORK=off GOTOOLCHAIN=go1.27.5 go list -m golang.org/x/net); done
+# v0.62.0 three times, v0.59.0 twice
 gh run view 49696511437 --repo LarsArtmann/go-appkit --json jobs --jq '.jobs[] | select(.conclusion!="success") | [.conclusion, .name] | @tsv'
 # failure pin-drift, failure art-dupl-gate, failure ci-preflight, skipped structure-linter
 ```
