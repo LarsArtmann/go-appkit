@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **`Service.Shutdown` no longer races `Service.Start`'s tail (2026-12-16).**
+  `Start` read `s.serve` back without the mutex after the start hooks ran
+  while `Shutdown` reaps the field under the mutex at the start of its
+  drain — an explicit concurrent `Shutdown` (documented as callable from
+  the moment the listener is bound) tripped the race detector and could
+  nil-deref the read. The `*activeServe` is now captured in a local inside
+  `Start`'s first critical section and the tail reads the local, so the
+  graceful channel stays exactly the one `Shutdown` closes while the
+  access is race-free. Pinned born-red by
+  `TestService_Shutdown_DuringStartTail` (shutdown goroutine spawned
+  before `Start` and firing after the tail read, so no happens-before
+  edge covers the pair); observed as the `-race` failure in
+  company-master-data's drain E2E.
+
 ## [0.14.0] - 2026-12-07
 
 Module changes live in their module CHANGELOGs (the 2026-11-13 split-brain
