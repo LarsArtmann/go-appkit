@@ -155,9 +155,16 @@ func (s *Service) Start() (<-chan error, error) {
 		)
 	}
 
+	// serve is captured in a local before the hooks run: Shutdown reaps
+	// s.serve under the mutex the moment it begins, and Start reads the
+	// graceful channel back after the hooks — reading the local instead of
+	// the field keeps that read race-free against a concurrent Shutdown
+	// while still naming exactly the channel Shutdown closes.
+	serve := &activeServe{srv: delegated, graceful: make(chan struct{})}
+
 	s.mu.Lock()
 	s.ln = listener
-	s.serve = &activeServe{srv: delegated, graceful: make(chan struct{})}
+	s.serve = serve
 	s.mu.Unlock()
 
 	// Start hooks run after the listener is bound (Addr and Running
@@ -183,7 +190,7 @@ func (s *Service) Start() (<-chan error, error) {
 
 	errCh := make(chan error, 1)
 	rawCh := delegated.Start()
-	graceful := s.serve.graceful
+	graceful := serve.graceful
 
 	go func() {
 		// httputil's channel delivers ONLY serve failures (a graceful close
