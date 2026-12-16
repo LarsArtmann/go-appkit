@@ -2,6 +2,16 @@
 
 Run: `date` → 2026-12-15 05:13:24 CET (load average 163 on 32 cores at report time).
 
+> **Errata 2026-12-16 04:11 (verified against the job logs of run 49487520974):** section a item 16 and the index
+> row say the GO-2026-7051 finding in `golang.org/x/net v0.62.0` is "imported without call paths" and "does not
+> fail the job". That holds for the modules where the scanner lists it as informational only, and is wrong for
+> otel and preset, where it has example traces and failed the job: the dispatched proof on `go1.27.5` came back 14
+> of 16 green, not 16 of 16. The nightly matrix has 16 jobs (`.` plus 15 satellites), not 15. The dependency
+> commits of 2026-12-15 15:28 CET moved x/net to `v0.64.0` in otel, preset, security, health and integration; the
+> scan that proves the nightly green is still owed. Record:
+> `docs/status/2026-12-16_04-11_manager-second-report-floor-train-on-origin-ci-green-on-go1275-govulncheck-14-of-16-then-x-net-swept-train-undocumented-tip-red-pin-drift-art-dupl-status-and-next-28.md`.
+> Also open from that train: `flake.yml` has no `check-latest: true` on its setup-go step.
+
 Scope: this manager session only, from the 2026-12-07 21:18 report (appshell v0.1.0 train) through now. The owner's
 instruction came four times ("READ, UNDERSTAND, RESEARCH, REFLECT ... keep going until everything works"); between
 the rounds the session was interrupted three times (2026-12-07 23:2x → 12-08 20:08, 12-08 21:55 → 12-10 06:12,
