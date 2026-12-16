@@ -245,11 +245,14 @@ func TestService_Shutdown_DrainSequence(t *testing.T) {
 }
 
 // TestService_Shutdown_DuringStartTail pins the race-free handoff between
-// Start's tail and a concurrent Shutdown. Shutdown is documented as callable
-// from the moment the listener is bound; a StartHook delay parks Start in
-// exactly that window, so the overlap runs on every execution. Regression
-// for the v0.14.0 -race failure observed in company-master-data's drain E2E:
-// the tail read s.serve back without the mutex while Shutdown reaped it.
+// Start's tail and a concurrent Shutdown — the exact overlap company-master-
+// data's drain E2E hit on v0.14.0: the tail read s.serve back without the
+// mutex while Shutdown reaped it. The shape is load-bearing: the shutdown
+// goroutine spawns BEFORE Start (a later spawn would hang a go-statement
+// happens-before edge over the read and hide the race from the detector),
+// and fires at 150ms, after the 100ms StartHook delay has carried Start's
+// tail read past — reproducing the observed read-then-reap order with no
+// synchronization edge between the two goroutines.
 func TestService_Shutdown_DuringStartTail(t *testing.T) {
 	t.Parallel()
 
@@ -264,16 +267,18 @@ func TestService_Shutdown_DuringStartTail(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
+	shutdownErr := make(chan error, 1)
+
+	go func() {
+		time.Sleep(150 * time.Millisecond)
+
+		shutdownErr <- svc.Shutdown(context.Background())
+	}()
+
 	errCh, err := svc.Start()
 	if err != nil {
 		t.Fatalf("start: %v", err)
 	}
-
-	waitForRunning(t, svc)
-
-	shutdownErr := make(chan error, 1)
-
-	go func() { shutdownErr <- svc.Shutdown(context.Background()) }()
 
 	assertServerStopped(t, errCh)
 
