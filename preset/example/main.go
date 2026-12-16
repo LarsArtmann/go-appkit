@@ -24,16 +24,17 @@ type ui struct{}
 func (ui) Name() string { return "example" }
 
 func (ui) Mount(b *appshell.Builder) {
+	//nolint:exhaustruct_v5 // a demo page carries no description, icon, gate or params — zero values are the point
 	b.Page(appshell.Page{
 		ID:      "hello",
 		Pattern: "GET /hello",
 		Title:   "Hello",
-		Nav:     &appshell.NavEntry{},
+		Nav:     &appshell.NavEntry{}, //nolint:exhaustruct_v5 // ungrouped nav entry at order zero
 		Render: func(_ http.ResponseWriter, _ *http.Request) (templ.Component, error) {
 			return templ.ComponentFunc(func(_ context.Context, w io.Writer) error {
 				_, err := io.WriteString(w, "<p>hello from a preset app</p>")
 
-				return err
+				return err //nolint:wrapcheck // the demo surfaces the write error as-is
 			}), nil
 		},
 	})
@@ -48,7 +49,7 @@ func main() {
 	svc, err := preset.New(preset.Config{ //nolint:exhaustruct_v5 // the minimal demo config — zero values are the point
 		Addr:    addr,
 		Version: "example-0.1.0",
-		UI: &preset.UIConfig{
+		UI: &preset.UIConfig{ //nolint:exhaustruct_v5 // the demo shell keeps the defaults — title, brand and CSRF posture
 			Enabled:      true,
 			Contributors: []appshell.Contributor{ui{}},
 		},
