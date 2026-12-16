@@ -254,7 +254,8 @@ func TestService_Shutdown_DuringStartTail(t *testing.T) {
 	t.Parallel()
 
 	svc, err := NewService(ServiceConfig{
-		Addr: "localhost:0",
+		Addr:       "localhost:0",
+		DrainDelay: NoDrainDelay,
 		StartHooks: []Hook{
 			func(_ context.Context) error { time.Sleep(100 * time.Millisecond); return nil },
 		},
