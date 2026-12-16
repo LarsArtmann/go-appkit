@@ -1,16 +1,43 @@
-// Command preset-example boots a complete service with preset.New and one
-// application route — the entire SUPERB v12 composition story in one main.
+// Command preset-example boots a complete service with preset.New: the
+// always-on spine, one framed UI page through the leg (the shell's sidebar
+// lists it, appkit's status and routes pages close the navigation, the
+// version pill rides in the footer) — the whole composition story in one
+// main.
 package main
 
 import (
 	"context"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
 
-	"github.com/larsartmann/go-appkit/health"
+	"github.com/a-h/templ"
+	"github.com/larsartmann/go-appkit/appshell"
 	"github.com/larsartmann/go-appkit/preset"
 )
+
+// ui is the example's contributor: one page, the way a feature package
+// plugs into the leg.
+type ui struct{}
+
+func (ui) Name() string { return "example" }
+
+func (ui) Mount(b *appshell.Builder) {
+	b.Page(appshell.Page{
+		ID:     "hello",
+		Pattern: "GET /hello",
+		Title:  "Hello",
+		Nav:    &appshell.NavEntry{},
+		Render: func(http.ResponseWriter) (templ.Component, error) {
+			return templ.ComponentFunc(func(_ context.Context, w io.Writer) error {
+				_, err := io.WriteString(w, "<p>hello from a preset app</p>")
+
+				return err
+			}), nil
+		},
+	})
+}
 
 func main() {
 	addr := ":8080"
@@ -21,18 +48,15 @@ func main() {
 	svc, err := preset.New(preset.Config{ //nolint:exhaustruct_v5 // the minimal demo config — zero values are the point
 		Addr:    addr,
 		Version: "example-0.1.0",
-		HealthChecks: map[string]health.CheckFunc{
-			"always": func(context.Context) error { return nil },
+		UI: &preset.UIConfig{
+			Enabled:      true,
+			Contributors: []appshell.Contributor{ui{}},
 		},
 	})
 	if err != nil {
 		slog.Error("boot failed", "error", err)
 		os.Exit(1)
 	}
-
-	svc.Mux.HandleFunc("GET /hello", func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte("hello from a preset app"))
-	})
 
 	if err := svc.Run(context.Background()); err != nil {
 		slog.Error("service ended", "error", err)
