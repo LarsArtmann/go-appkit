@@ -25,11 +25,11 @@ func (ui) Name() string { return "example" }
 
 func (ui) Mount(b *appshell.Builder) {
 	b.Page(appshell.Page{
-		ID:     "hello",
+		ID:      "hello",
 		Pattern: "GET /hello",
-		Title:  "Hello",
-		Nav:    &appshell.NavEntry{},
-		Render: func(http.ResponseWriter) (templ.Component, error) {
+		Title:   "Hello",
+		Nav:     &appshell.NavEntry{},
+		Render: func(_ http.ResponseWriter, _ *http.Request) (templ.Component, error) {
 			return templ.ComponentFunc(func(_ context.Context, w io.Writer) error {
 				_, err := io.WriteString(w, "<p>hello from a preset app</p>")
 
