@@ -23,7 +23,11 @@ All notable changes to this module are documented here. The format follows
 - Framed UI leg (opt-in): `Config.UI` plugs a consumer's pages into the
   `go-appkit/appshell` frame. `UIConfig.Contributors` record their pages on
   an appshell `Builder`, and `Shell.Mount` registers each one through
-  `Service.Handle`, so a page is a served and listed route. The switch is
+  `Service.Handle`, so a page is a served and listed route. Appkit's own
+  contributors ride the same leg: a status page and a header pill reading
+  the probe's cached verdict, a routes page under the listing's own guard,
+  and a version pill in the footer, listed last in a closing Operations
+  section so consumer pages come first. The switch is
   `APPKIT_UI` (`on|off`, absent is off) under the explicit-code-wins
   precedence: nil `Config.UI` lets the switch decide, non-nil decides
   itself through `UIConfig.Enabled`; an invalid value rejects at `New` as
@@ -38,7 +42,8 @@ All notable changes to this module are documented here. The format follows
   named by the `Content-Security-Policy` it sends) ahead of the CSRF guard,
   `none` runs the guard alone; the guard joins under every profile unless
   `UIConfig.NoCSRF` is set. Pinned by the seven `TestUI_*` tests in
-  `ui_test.go`, the `APPKIT_UI` rows in `env_test.go`, and
+  `ui_test.go`, the eight `TestUIContributors_*` tests in
+  `uicontributors_test.go`, the `APPKIT_UI` rows in `env_test.go`, and
   `TestConflictMatrix_UI` (twelve rows: the six-row grammar under the
   dashboard and under `NoDashboard`).
 
