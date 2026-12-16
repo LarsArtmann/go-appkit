@@ -8,15 +8,15 @@ in between.
 
 Pinned heads at report time:
 
-| What                | State                                                                                                                                                                                                                                                                                           |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| origin/master       | `519e51b94` (pushed 12-16 02:52 CET, the preset UI lane)                                                                                                                                                                                                                                        |
-| local master        | `484673d13`, 3 daemon commits ahead of origin (03:47 and 03:56 today: `preset/CHANGELOG.md`, `preset/example/main.go` twice) plus one uncommitted file (`preset/example/main.go`); the other session's lane, untouched by this session                                                               |
-| tags                | 94 local = 94 on origin; newest `appshell/v0.1.1` (2026-12-09); no tag since                                                                                                                                                                                                                     |
-| CI on the tip       | run 49696511437 on `519e51b94`: 46 success, 3 failure, 1 skipped. Designed: `ci-preflight`. Real: `pin-drift` (integration pins cqrs-htmx `v4.19.1`, `v4.20.0` is published) and `art-dupl-gate` (2 new clone groups against the baseline of 19, in the new preset UI files)                      |
-| nightly govulncheck | four red nights on `24cafa72b` (12-12 to 12-15). The dispatched proof on `2b68a7705` at `go1.27.5` (run 49487520974, 12-15 08:23 to 08:26 CET): 14 of 16 jobs green, `./otel` and `./preset` red on GO-2026-7051 in `golang.org/x/net v0.62.0` with example traces                              |
-| x/net today         | resolved at `v0.64.0` (the fixed version) in otel, preset, security, health and integration after the dependency commits of 12-15 15:28 CET; no scan has run on that tree yet (the nightly is due at 04:30 CET, after this report)                                                                 |
-| the floor train     | on origin since 12-15 06:35 CET (a sync pushed it before the local sweep ended); its documentation is still missing: the AGENTS record, the root CHANGELOG entry, the TODO row, the satellite sweep entries                                                                                             |
+| What                | State                                                                                                                                                                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| origin/master       | `519e51b94` (pushed 12-16 02:52 CET, the preset UI lane)                                                                                                                                                                                                                     |
+| local master        | `484673d13`, 3 daemon commits ahead of origin (03:47 and 03:56 today: `preset/CHANGELOG.md`, `preset/example/main.go` twice) plus one uncommitted file (`preset/example/main.go`); the other session's lane, untouched by this session                                       |
+| tags                | 94 local = 94 on origin; newest `appshell/v0.1.1` (2026-12-09); no tag since                                                                                                                                                                                                 |
+| CI on the tip       | run 49696511437 on `519e51b94`: 46 success, 3 failure, 1 skipped. Designed: `ci-preflight`. Real: `pin-drift` (integration pins cqrs-htmx `v4.19.1`, `v4.20.0` is published) and `art-dupl-gate` (2 new clone groups against the baseline of 19, in the new preset UI files) |
+| nightly govulncheck | four red nights on `24cafa72b` (12-12 to 12-15). The dispatched proof on `2b68a7705` at `go1.27.5` (run 49487520974, 12-15 08:23 to 08:26 CET): 14 of 16 jobs green, `./otel` and `./preset` red on GO-2026-7051 in `golang.org/x/net v0.62.0` with example traces           |
+| x/net today         | resolved at `v0.64.0` (the fixed version) in otel, preset, security, health and integration after the dependency commits of 12-15 15:28 CET; no scan has run on that tree yet (the nightly is due at 04:30 CET, after this report)                                           |
+| the floor train     | on origin since 12-15 06:35 CET (a sync pushed it before the local sweep ended); its documentation is still missing: the AGENTS record, the root CHANGELOG entry, the TODO row, the satellite sweep entries                                                                  |
 
 ## Self-review: what I forgot, what could be better, what to still improve
 
@@ -40,10 +40,10 @@ What was wrong:
    informational and wrong for otel and preset, where it has example traces and fails the job. I generalized one
    job's wording to the matrix. Dated errata added to that report.
 6. **The job count.** "15 of 15 module jobs" was wrong; the nightly matrix has 16 jobs (`.` plus 15 satellites).
-6. **The local govulncheck loop.** My script built the directory name from `date +%H%M` three times; the minute
+7. **The local govulncheck loop.** My script built the directory name from `date +%H%M` three times; the minute
    flipped during the scanner build and every module wrote into a directory that did not exist. No local proof was
    produced; the CI dispatch is the only proof of the train.
-7. **No delegation for nine days.** The provider limit reset on 12-12; I still did every item by hand and
+8. **No delegation for nine days.** The provider limit reset on 12-12; I still did every item by hand and
    dispatched no subagent in this session.
 
 What could have been done better:
@@ -113,6 +113,7 @@ What to still improve:
 5. **The train shipped undocumented** a day ago: `AGENTS.md` line 47 still claims "fleet 14/14 CLEAN at the
    2026-11-13 floor train", no CHANGELOG line names the belt, no TODO row records the train.
 6. **Nine days, no subagent,** against the standing rule to dispatch one item per prompt.
+7. **One belt of the train missed:** `flake.yml` still builds on the patch cached in the runner image.
 
 ## e) What we should improve
 
@@ -155,7 +156,7 @@ What to still improve:
     errorpages `v0.59.0` (below the fixed `v0.64.0`; informational in the dispatched run, those jobs were green).
 19. `check-latest: true` on the setup-go step of `flake.yml` (line 25), the one belt of the train still open.
 20. The linter pin: the PATH binary is `2.16.0 built with go1.27.4` since 12-15, the pin is `2.15.0` in `ci.yml`
-   (two `go install` lines) and `scripts/lib/golangci.sh`; decide the bump train.
+    (two `go install` lines) and `scripts/lib/golangci.sh`; decide the bump train.
 21. The template repository: its stamp (appshell `v0.1.1`, core `v0.14.0`) and its own toolchain belts.
 22. The fleet: every repository on `go1.27.4` belts carries the same six findings; one CI line and one belt per
     repository.
