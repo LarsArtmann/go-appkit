@@ -132,6 +132,21 @@ _ = svc.HandleFunc("GET /hello", func(w http.ResponseWriter, _ *http.Request) {
 _ = svc.Run(context.Background())
 ```
 
+Add a UI under the same spine (rides the next preset tag): set `Config.UI`
+and contribute pages — the shell frames them into its sidebar and header,
+and appkit's own status/routes pages close the navigation under an
+`Operations` section:
+
+```go
+svc, err := preset.New(preset.Config{
+    Addr: ":8080",
+    UI: &preset.UIConfig{
+        Enabled:      true,
+        Contributors: []appshell.Contributor{myPages{}},
+    },
+})
+```
+
 **2. The bare core** — the Quick start above, when you want zero composition
 opinion: `appkit.NewService(cfg)` + routes through `svc.HandleFunc` (or
 `svc.Mux`) + `svc.Run(ctx)`.
