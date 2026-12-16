@@ -244,6 +244,43 @@ func TestService_Shutdown_DrainSequence(t *testing.T) {
 	}
 }
 
+// TestService_Shutdown_DuringStartTail pins the race-free handoff between
+// Start's tail and a concurrent Shutdown. Shutdown is documented as callable
+// from the moment the listener is bound; a StartHook delay parks Start in
+// exactly that window, so the overlap runs on every execution. Regression
+// for the v0.14.0 -race failure observed in company-master-data's drain E2E:
+// the tail read s.serve back without the mutex while Shutdown reaped it.
+func TestService_Shutdown_DuringStartTail(t *testing.T) {
+	t.Parallel()
+
+	svc, err := NewService(ServiceConfig{
+		Addr: "localhost:0",
+		StartHooks: []Hook{
+			func(_ context.Context) error { time.Sleep(100 * time.Millisecond); return nil },
+		},
+	})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	errCh, err := svc.Start()
+	if err != nil {
+		t.Fatalf("start: %v", err)
+	}
+
+	waitForRunning(t, svc)
+
+	shutdownErr := make(chan error, 1)
+
+	go func() { shutdownErr <- svc.Shutdown(context.Background()) }()
+
+	assertServerStopped(t, errCh)
+
+	if err := <-shutdownErr; err != nil {
+		t.Fatalf("graceful shutdown: %v", err)
+	}
+}
+
 func TestService_Close_Idempotent(t *testing.T) {
 	t.Parallel()
 
