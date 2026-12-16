@@ -51,7 +51,10 @@ rejects).
 `APPKIT_UI=on` (or `Config.UI` set in code) mounts a framed UI over
 `go-appkit/appshell`: your pages render inside the shell's sidebar and
 header document, each registered through `svc.Handle`, so it is served and
-listed.
+listed. Appkit contributes its own pages onto the same shell: a status page
+and a header pill reading the probe's cached verdict, a routes page under
+the endpoint listing's own guard, and a version pill in the sidebar footer
+— listed last in a closing `Operations` section, so your pages come first.
 
 ```go
 svc, err := preset.New(preset.Config{
