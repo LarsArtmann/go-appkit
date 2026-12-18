@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/a-h/templ v0.3.1118 // held by go-health-dashboard v0.13.3+ (its generated templ code targets v0.3.1100; dashboard v0.12.x predates the rename and does not compile here)
-	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
+	github.com/larsartmann/cqrs-htmx/v4 v4.20.0
 	github.com/larsartmann/go-appkit v0.14.0
 	github.com/larsartmann/go-appkit/appshell v0.1.1
 	github.com/larsartmann/go-appkit/cqrs v0.11.0
@@ -39,9 +39,9 @@ require (
 	github.com/oklog/ulid/v2 v2.1.2
 	github.com/samber/do/v2 v2.1.0
 	github.com/samber/lo v1.53.0
-	go.opentelemetry.io/otel v1.47.0
-	go.opentelemetry.io/otel/sdk v1.47.0
-	go.opentelemetry.io/otel/sdk/metric v1.47.0
+	go.opentelemetry.io/otel v1.48.0
+	go.opentelemetry.io/otel/sdk v1.48.0
+	go.opentelemetry.io/otel/sdk/metric v1.48.0
 )
 
 require (
@@ -108,8 +108,8 @@ require (
 	github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.7.0 // indirect
 	github.com/larsartmann/go-datastar v0.7.0 // indirect
 	github.com/larsartmann/go-datastar/static v0.8.0 // indirect
-	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
-	github.com/larsartmann/go-etag/server v0.6.2 // indirect
+	github.com/larsartmann/go-etag/entitytag v0.7.0 // indirect
+	github.com/larsartmann/go-etag/server v0.7.0 // indirect
 	github.com/larsartmann/go-health-dashboard v0.15.0 // indirect
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect
 	github.com/larsartmann/go-retry v0.9.0 // indirect
@@ -148,15 +148,15 @@ require (
 	github.com/tidwall/sjson v1.2.6 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xo/terminfo v1.3.1 // indirect
-	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
+	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp v1.47.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.47.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.47.0 // indirect
 	go.opentelemetry.io/otel/exporters/stdout/stdouttrace v1.47.0 // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
-	go.opentelemetry.io/otel/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/trace v1.47.0 // indirect
+	go.opentelemetry.io/otel/log v1.48.0 // indirect
+	go.opentelemetry.io/otel/metric v1.48.0 // indirect
+	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.opentelemetry.io/proto/otlp v1.11.1 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
