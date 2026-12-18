@@ -29,6 +29,8 @@
 
 ## d) TOTALLY FUCKED UP!
 
+> Correction 2026-12-16 08:25, verified against `gh run view 49713518166 --log-failed` and the local `check-art-dupl.sh` run (`r12-appkit-dupl.log`): the "Nothing red right now" claim below is WRONG. go-appkit's master tip is red on `art-dupl-gate` — new clone groups in the preset UI lane (2 at the CI run of 02:52, 3 in the 15:2x local scan; the sibling session's index row noticed it first). The 08:25 report supersedes this one.
+
 - **Nothing red right now.** The nearest misses, both caught before landing: (1) my first example draft used the wrong `Page.Render` signature — both the battery and the boot probe caught it (vet error), fixed; (2) two FEATURES.md edits silently failed on a stale read (the daemon's dprint re-aligned the tables) — the first "applied" message did not persist; caught by grep-verification, re-applied against fresh text, verified again.
 - Standing watch item: the BuildFlow tailwind provider (TODO #125) will keep reverting every compiled-css artifact to pretty form on hooked commits — the templ PR's `5e8fe7bc` is green now, but any later hooked commit re-breaks the lane until the provider honors `--minify` (BuildFlow repo task, not this repo's).
 
