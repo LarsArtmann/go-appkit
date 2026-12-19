@@ -132,7 +132,7 @@ _ = svc.HandleFunc("GET /hello", func(w http.ResponseWriter, _ *http.Request) {
 _ = svc.Run(context.Background())
 ```
 
-Add a UI under the same spine (rides the next preset tag): set `Config.UI`
+Add a UI under the same spine: set `Config.UI`
 and contribute pages — the shell frames them into its sidebar and header,
 and appkit's own status/routes pages close the navigation under an
 `Operations` section:
