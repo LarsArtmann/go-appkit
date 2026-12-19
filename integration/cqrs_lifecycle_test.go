@@ -104,7 +104,9 @@ func countHandler(es *cqrs.EventService) http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.MarshalWrite(w, map[string]int{"count": n})
+		if err := json.MarshalWrite(w, map[string]int{"count": n}); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
 	}
 }
 
