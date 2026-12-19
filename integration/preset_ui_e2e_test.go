@@ -46,7 +46,7 @@ func (helloPage) Mount(b *appshell.Builder) {
 func getBody(t *testing.T, url string, headers map[string]string) (int, http.Header, string) {
 	t.Helper()
 
-	req, err := http.NewRequest(http.MethodGet, url, nil)
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil)
 	if err != nil {
 		t.Fatalf("new request: %v", err)
 	}
@@ -58,7 +58,7 @@ func getBody(t *testing.T, url string, headers map[string]string) (int, http.Hea
 	if err != nil {
 		t.Fatalf("get %s: %v", url, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
