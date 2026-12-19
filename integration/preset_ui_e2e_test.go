@@ -108,8 +108,9 @@ func TestPresetUILegThroughPublishedTags(t *testing.T) {
 	}
 }
 
-// TestPresetUIEndpointsPageThroughPublishedTags pins the endpoints page: the
-// listing on renders the routes view through the shell.
+// TestPresetUIEndpointsPageThroughPublishedTags pins the routes page: with
+// the listing on, the shell's routes view (GET /routes) renders under the
+// listing's own guard precedence.
 func TestPresetUIEndpointsPageThroughPublishedTags(t *testing.T) {
 	t.Parallel()
 
@@ -124,9 +125,9 @@ func TestPresetUIEndpointsPageThroughPublishedTags(t *testing.T) {
 	}
 	ts := testkit.Serve(t, svc)
 
-	code, _, doc := getBody(t, ts.FullChainURL+"/endpoints", nil)
+	code, _, doc := getBody(t, ts.FullChainURL+"/routes", nil)
 	if code != http.StatusOK {
-		t.Fatalf("GET /endpoints: %d", code)
+		t.Fatalf("GET /routes: %d", code)
 	}
 	if !strings.Contains(doc, "Method") || !strings.Contains(doc, "Pattern") {
 		t.Errorf("the endpoints page lacks the route table: %.120q", doc)
