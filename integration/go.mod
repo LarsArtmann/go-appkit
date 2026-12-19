@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/a-h/templ v0.3.1118 // held by go-health-dashboard v0.13.3+ (its generated templ code targets v0.3.1100; dashboard v0.12.x predates the rename and does not compile here)
-	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
+	github.com/larsartmann/cqrs-htmx/v4 v4.20.0
 	github.com/larsartmann/go-appkit v0.14.0
 	github.com/larsartmann/go-appkit/appshell v0.1.1
 	github.com/larsartmann/go-appkit/cqrs v0.11.0
@@ -108,8 +108,8 @@ require (
 	github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.7.0 // indirect
 	github.com/larsartmann/go-datastar v0.7.0 // indirect
 	github.com/larsartmann/go-datastar/static v0.8.0 // indirect
-	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
-	github.com/larsartmann/go-etag/server v0.6.2 // indirect
+	github.com/larsartmann/go-etag/entitytag v0.7.0 // indirect
+	github.com/larsartmann/go-etag/server v0.7.0 // indirect
 	github.com/larsartmann/go-health-dashboard v0.15.0 // indirect
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect
 	github.com/larsartmann/go-retry v0.9.0 // indirect
