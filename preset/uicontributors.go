@@ -97,6 +97,16 @@ const (
 	statusPillTitle   = "Status page: the roll-up verdict of the health probe"
 )
 
+// statusLinkText picks the status page's link label: the dashboard's own
+// surface when one is mounted, the probe's when the dashboard is off.
+func statusLinkText(dashboard bool) string {
+	if dashboard {
+		return dashboardLinkText
+	}
+
+	return probeLinkText
+}
+
 // versionPillTitle is the version pill's tooltip.
 const versionPillTitle = "Build version"
 
