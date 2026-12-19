@@ -13,6 +13,8 @@ package integration_test
 
 import (
 	"io"
+	"context"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -30,18 +32,16 @@ type helloPage struct{}
 
 func (helloPage) Name() string { return "integration-hello" }
 
-func (helloPage) Mount(b *appshell.Builder) error {
+func (helloPage) Mount(b *appshell.Builder) {
 	b.Page(appshell.Page{
 		ID:      "hello",
 		Pattern: "GET /hello-ui",
 		Title:   "Hello",
 		Nav:     &appshell.NavEntry{},
 		Render: func(_ http.ResponseWriter, _ *http.Request) (templ.Component, error) {
-			return templ.ComponentFunc(func(_ templ.Context) error { return nil }), nil
+			return templ.ComponentFunc(func(_ context.Context, _ io.Writer) error { return nil }), nil
 		},
 	})
-
-	return nil
 }
 
 func getBody(t *testing.T, url string, headers map[string]string) (int, http.Header, string) {
