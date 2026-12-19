@@ -482,7 +482,7 @@ Reference consumer: **[cqrs-htmx](https://github.com/LarsArtmann/cqrs-htmx)
   bundle's domain chain. Verified equivalences live in their
   `setup/run_appkit_test.go` (SSE header flush through the full stack, drain
   readiness transitions, response parity, hardened adoption benchmark).
-- Consumed version: **`go-appkit v0.12.0`** — verified in the PUBLISHED `setup/v4.19.0` tag (2026-12-19, their go.mod fetched at the tag; the v4.18.1 window had pinned v0.13.0, prior pins v0.12.0 through setup/v4.18.0, v0.10.0 through setup/v4.17.0)
+- Consumed version: **`go-appkit v0.14.0`** — verified in the PUBLISHED `setup/v4.19.0` tag (2026-12-19, resolved through their module graph; their direct require line says v0.12.0 and the v4.18.1 window resolved v0.13.0; prior pins v0.12.0 through setup/v4.18.0, v0.10.0 through setup/v4.17.0)
   (`setup/go.mod`; guard-checked by `scripts/check-consumer-claims.sh`).
   **M4 is SHIPPED in that tag**:
   `Config.Metrics`/`Config.Version` thread into `appkit.ServiceConfig` on the
