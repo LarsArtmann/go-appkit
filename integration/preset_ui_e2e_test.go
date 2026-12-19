@@ -139,8 +139,6 @@ func TestPresetUILegOffGivesErrorpages(t *testing.T) {
 // TestPresetUIInvalidEnvRejects pins the env grammar: an invalid APPKIT_UI
 // value is a Rejection at New, before any listener binds.
 func TestPresetUIInvalidEnvRejects(t *testing.T) {
-	t.Parallel()
-
 	t.Setenv("APPKIT_UI", "perhaps")
 
 	_, err := preset.New(preset.Config{
