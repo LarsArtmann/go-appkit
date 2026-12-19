@@ -2,10 +2,10 @@
 // appshell v0.1.1, core v0.14.0): the framed UI leg through preset.New —
 // the status document carries the shell frame, the stylesheet and the CSP
 // nonce of the standard security profile; an htmx partial of the same page
-// is script-free; the navigation lists appkit's own status page; the
-// endpoints page renders when Config.Endpoints is on; the leg off gives the
-// errorpages 404 for a UI path; an invalid APPKIT_UI value rejects at New.
-// It is the integration leg of T20 (plan
+// is script-free and frame-free; the navigation lists appkit's own status
+// page; the endpoints page renders when Config.Endpoints is on; the leg off
+// gives the errorpages 404 for a UI path; an invalid APPKIT_UI value
+// rejects at New. It is the integration leg of T20 (plan
 // docs/planning/2026-12-09_00-33_SUPERB-ui-ux-onramp.md), held as a draft
 // until this pin existed.
 
@@ -18,30 +18,9 @@ import (
 	"testing"
 
 	appkit "github.com/larsartmann/go-appkit"
-	"github.com/larsartmann/go-appkit/appshell"
 	"github.com/larsartmann/go-appkit/preset"
 	"github.com/larsartmann/go-appkit/testkit"
 )
-
-// helloContributor is one consumer page, the smallest the leg must carry
-// beside appkit's own contributors.
-type helloContributor struct{}
-
-func (helloContributor) Name() string { return "integration-hello" }
-
-func (helloContributor) Mount(b *appshell.Builder) error {
-	b.Page(appshell.Page{
-		ID:      "hello",
-		Pattern: "GET /hello-ui",
-		Title:   "Hello",
-		Nav:     &appshell.NavEntry{},
-		Render: func(_ http.ResponseWriter, _ *http.Request) (templComponent, error) {
-			return templComponentFunc(func(_ *RenderingContext) error { return nil }), nil
-		},
-	})
-
-	return nil
-}
 
 func getBody(t *testing.T, url string, headers map[string]string) (int, http.Header, string) {
 	t.Helper()
@@ -69,18 +48,17 @@ func getBody(t *testing.T, url string, headers map[string]string) (int, http.Hea
 }
 
 // TestPresetUILegThroughPublishedTags pins the leg-on composition: the
-// status document is the framed shell (doctype, stylesheet, CSP nonce), the
-// navigation lists the status page, and an htmx partial of the page is
-// script-free.
+// status document is the framed shell (doctype, stylesheet, the appkit
+// nav row) with the standard profile's CSP nonce, and an htmx partial of
+// the same page is script-free and frame-free.
 func TestPresetUILegThroughPublishedTags(t *testing.T) {
 	t.Parallel()
 
 	svc, err := preset.New(preset.Config{
-		Addr:         "127.0.0.1:0",
-		DrainDelay:   appkit.NoDrainDelay,
-		UI:           &preset.UIConfig{Enabled: true},
-		Endpoints:    &appkit.EndpointsConfig{AllowUnauthenticated: true},
-		HealthChecks: map[string]healthCheckFunc{},
+		Addr:       "127.0.0.1:0",
+		DrainDelay: appkit.NoDrainDelay,
+		UI:         &preset.UIConfig{Enabled: true},
+		Endpoints:  &appkit.EndpointsConfig{AllowUnauthenticated: true},
 	})
 	if err != nil {
 		t.Fatalf("preset.New: %v", err)
@@ -104,7 +82,7 @@ func TestPresetUILegThroughPublishedTags(t *testing.T) {
 	if strings.Contains(partial, "<script") {
 		t.Error("the htmx partial carries a script element")
 	}
-	if strings.Contains(partial, "sidebar") && strings.Contains(partial, "<!doctype html") {
+	if strings.Contains(partial, "<!doctype html") {
 		t.Error("the htmx partial carries the document frame")
 	}
 }
@@ -135,8 +113,8 @@ func TestPresetUIEndpointsPageThroughPublishedTags(t *testing.T) {
 }
 
 // TestPresetUILegOffGivesErrorpages pins the negative control: with the leg
-// off, a UI path falls through to the error-pages catch-all — the pretty
-// classified 404, not the shell.
+// off, a UI path falls through to the error-pages catch-all — the classified
+// 404, not the shell.
 func TestPresetUILegOffGivesErrorpages(t *testing.T) {
 	t.Parallel()
 
@@ -153,8 +131,8 @@ func TestPresetUILegOffGivesErrorpages(t *testing.T) {
 	if code != http.StatusNotFound {
 		t.Fatalf("GET /status with the leg off: %d, want 404", code)
 	}
-	if strings.Contains(doc, "<!doctype html") && strings.Contains(doc, "sidebar") && !strings.Contains(doc, "404") {
-		t.Errorf("the leg-off answer looks like the shell, not the error page: %.120q", doc)
+	if strings.Contains(doc, "sidebar") {
+		t.Errorf("the leg-off answer renders the shell: %.120q", doc)
 	}
 }
 
