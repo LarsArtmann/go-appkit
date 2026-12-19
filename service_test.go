@@ -260,7 +260,11 @@ func TestService_Shutdown_DuringStartTail(t *testing.T) {
 		Addr:       "localhost:0",
 		DrainDelay: NoDrainDelay,
 		StartHooks: []Hook{
-			func(_ context.Context) error { time.Sleep(100 * time.Millisecond); return nil },
+			func(_ context.Context) error {
+				time.Sleep(100 * time.Millisecond)
+
+				return nil
+			},
 		},
 	})
 	if err != nil {
