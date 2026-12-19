@@ -16,11 +16,7 @@ templ statusView(status gohealth.Status, dashboard bool) {
 		</p>
 		<p class="text-sm">{ statusNoteText }</p>
 		<p class="text-sm">
-			if dashboard {
-				<a class="underline" href={ templ.SafeURL(healthPath) }>{ dashboardLinkText }</a>
-			} else {
-				<a class="underline" href={ templ.SafeURL(healthPath) }>{ probeLinkText }</a>
-			}
+			<a class="underline" href={ templ.SafeURL(healthPath) }>{ statusLinkText(dashboard) }</a>
 		</p>
 	</div>
 }
@@ -31,9 +27,9 @@ templ routesView(routes []endpoints.Route) {
 	<table class="w-full border-collapse text-sm">
 		<thead>
 			<tr>
-				<th scope="col" class="py-1 pe-4 text-left font-medium">Method</th>
-				<th scope="col" class="py-1 pe-4 text-left font-medium">Pattern</th>
-				<th scope="col" class="py-1 text-left font-medium">Summary</th>
+				@routeTh("py-1 pe-4 text-left font-medium", "Method")
+				@routeTh("py-1 pe-4 text-left font-medium", "Pattern")
+				@routeTh("py-1 text-left font-medium", "Summary")
 			</tr>
 		</thead>
 		<tbody>
@@ -46,6 +42,12 @@ templ routesView(routes []endpoints.Route) {
 			}
 		</tbody>
 	</table>
+}
+
+// routeTh is one column header of the route table; the class carries the
+// column's padding, so the last column drops it.
+templ routeTh(css string, label string) {
+	<th scope="col" class={ css }>{ label }</th>
 }
 
 // healthPill is the verdict as a pill, for the status page; the verdict stays
