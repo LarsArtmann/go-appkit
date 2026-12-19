@@ -12,7 +12,6 @@
 package integration_test
 
 import (
-	"io"
 	"context"
 	"io"
 	"net/http"
