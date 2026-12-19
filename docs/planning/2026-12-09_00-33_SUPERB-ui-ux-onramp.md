@@ -600,6 +600,88 @@ not forced.
 
 ## 10. Execution log
 
+Verdicts as of 2026-12-19 (the eighth session's close-out; evidence pointers are verifiable artifacts).
+
+| ID  | State       | Evidence                                                                                                                                                                             |
+| --- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T01 | done        | The plan's own sections 2-3 (the survey they record); the 2026-12-04 spikes (note §11).                                                                                              |
+| T02 | done        | appshell/v0.1.0 cut 2026-12-07 (16 source files, 86 tests; the AGENTS release-state bullet).                                                                                          |
+| T03 | done        | appshell/v0.1.1 (2026-12-09): README chapters, class inventory, the skill, the router; AGENTS bullet.                                                                                 |
+| T04 | done        | The skill's five references + link tests (`skill_refs_test.go`); triggering eval open (FEATURES row).                                                                                 |
+| T05 | done        | `stack-selection` drift check passes; the STACK.md wiring recorded in the appshell bullet.                                                                                            |
+| T06 | done        | The host recipe lives in the skill's css-delivery chapter + the preset README; the template recipe shipped with the template repo's ui/ package.                                      |
+| T07 | done        | The demo shell + stylesheet (T10's commit `cac11b28`; the scan exclusion `82d2f0cb`).                                                                                                 |
+| T08 | done        | `references/css-delivery.md` (decision tree, bump procedure, the two caveats); PR 112 carries the companion inventories.                                                              |
+| T09 | done        | The inventory + freshness test shipped in appshell/v0.1.1; the consumer half (`tc css sync`) waits for the templ-components release (Q3).                                              |
+| T10 | done        | Commit `cac11b28` + the demo stylesheet scan exclusion `82d2f0cb` (seventh report; the ritual VERDICT PASS at `82d2f0cb`).                                                             |
+| T11 | done*       | templ-components PR [#112](https://github.com/LarsArtmann/templ-components/pull/112) fully green on `5e8fe7bc` (11 pass / 0 fail); the * is the owner's merge + Q3 release cut.        |
+| T12 | done        | The preset README's five-switch grammar + UI leg section (T18's train); the contributors paragraph added this session.                                                                 |
+| T13 | not started | The template's ui/ package (the seventh + sibling reports' open list).                                                                                                                |
+| T14 | not started | The release itself is the owner's.                                                                                                                                                    |
+| T15 | not started | Same train as T13.                                                                                                                                                                    |
+| T16 | done        | The seventh report's done list.                                                                                                                                                       |
+| T17 | done        | The seventh report's done list.                                                                                                                                                       |
+| T18 | done        | The seventh report §T18 (three test files green, the README grammar, doc.go, CHANGELOG).                                                                                              |
+| T19 | done        | The 798-line test file green (38 RUN/PASS), battery race 31.8s lint 0, the example boots framed (`r12-example-boot.log`).                                                              |
+| T20 | done        | The E2E landed and green through the PUBLISHED tag (`integration/preset_ui_e2e_test.go`, four assertions + two controls), root README recipe, FEATURES/CAPABILITIES claims, the held-test rule satisfied by the T21 re-pin. |
+| T21 | done        | preset/v0.2.0 on origin (proxy-served), master carried the claims in the same push (26 claims green); heads-ups cqrs-htmx#54 + PapDashboard#15; the template stamp + probe green.      |
+| T22 | done        | The canonical ask `docs/feedback/outgoing/2026-12-09_nextd-webui-conformance-ask.md` (line-verified) + the 2026-12-19 addendum (the folded parallel draft; filing is the owner's).     |
+| T23 | done        | Three rows landed in TODO_LIST P3 with land-parity; the confirm-dialog ask routed to this plan's ledger (the `confirm` token sits at the DF bar); the claims + inventory updated.      |
+| T24 | done        | This table; the final status report + index row; the CI verdict on the final pushed commit is on record in the report.                                                                |
+
+## 8. Verification battery
+
+Never pipe a guard's output; write it to a file under the evidence directory and read the file.
+
+| What                   | Command                                                                                                                                                       | Proves   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| The recipe compiles    | `scripts/verify-consumer.sh github.com/larsartmann/go-appkit/appshell@<tag> --allow <modules> scripts/consumer-snippets/appshell.go`                          | SC1      |
+| The stylesheet path    | `GOFLAGS=-mod=mod go run github.com/larsartmann/templ-components/cmd/tc css check` in a scratch consumer                                                      | SC2      |
+| appshell unchanged     | `cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1` and the `go doc -all` diff against v0.1.0                                       | SC6      |
+| The template           | its probe script and the dogfood steps of T15, timed                                                                                                          | SC3, SC4 |
+| The preset leg         | `cd preset && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1`; `cd integration && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1` | the leg  |
+| The skill              | its link test from the module that hosts it                                                                                                                   | SC1      |
+| This plan's references | `./scripts/check-routed-destinations.sh` with this file as an argument; `docs-gates freshness . --pre-flight` for every candidate TODO line                   | the docs |
+
+## 9. Decisions, owner gates, follow-ups
+
+### 9.1 Owner questions
+
+| #  | Question                                                                                                                                                  | Recommendation                                                                                               |
+| -- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Q1 | When does the preset UI leg start (the standing decision of `TODO_LIST.md:57`): after the template dogfood (T15), or after the browser-history migration? | After T15. The template is the proven implementation the leg ports, and it lands weeks before any migration. |
+| Q2 | Do the two outgoing asks (BuildFlow in T16, nextd in T22) get filed by you, or handed to the sessions that own those repositories?                        | Hand them over as written; filing stays your act.                                                            |
+| Q3 | Is `appshell` the right name for the skill, in this repository's `.agents/skills/` with its fan-out link?                                                 | Yes: it is the module's name, and the templ-components and cqrs-htmx skills follow the same rule.            |
+| Q4 | May the appshell v1 gate be written as a trigger now: two migrations shipped on appshell and two consecutive tags without a contract change?              | Write it in the agent notes at T23; decide the tag when the trigger fires.                                   |
+| Q5 | Does anything change for LAN and mobile UIs before the auth-bridge gate (`TODO_LIST.md:169`)?                                                             | No. Loopback-only stays the default; passkeys wait for the gate.                                             |
+
+### 9.2 Follow-ups, deliberately not built
+
+| Follow-up                                                                            | Trigger                                                                          | Owner               |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------- |
+| The migration train: browser-history, CV, bank-sync, dnsblockd, webphone             | The owner's go; its own plan                                                     | go-appkit, each app |
+| The five PROPOSED appshell contract rows                                             | The first migration that cannot work around one (then design note v5 and v0.2.0) | go-appkit           |
+| templ-components issues 108, 105 and 107 (Datastar self-host, htmx move, icon alias) | Upstream; filed                                                                  | templ-components    |
+| A generic confirm-dialog component                                                   | The second project that needs a confirmation that is not a delete                | templ-components    |
+| A templ lockstep policy for library releases; `tc doctor` naming a Tailwind minor    | The next templ bump inside the library                                           | templ-components    |
+| Two servers in one daemon, documented with the READY ordering                        | nextd's UI landing                                                               | go-daemon           |
+| A one-call nonce and CSP chain in `security`                                         | The preset leg's second consumer, or the first non-preset appkit UI              | go-appkit           |
+| A second listener on the core `Service`                                              | An appkit-hosted daemon that needs a socket API beside a browser UI              | go-appkit           |
+| `dashboardui` for state-only daemons                                                 | An owner ask; it cannot mount without an event source (F24)                      | cqrs-htmx           |
+| Passkeys and login for LAN and mobile UIs                                            | The auth-bridge owner gate                                                       | owner               |
+| The cqrs-htmx `adminui` frame seam (issue 50)                                        | Upstream; filed                                                                  | cqrs-htmx           |
+| The 47 repositories that fail `tc css check` today                                   | The BuildFlow step landing; then a conformance pass per repository               | BuildFlow, each app |
+| A live-UX battery beyond recipes (reconnect refetch, a last-updated clock)           | The second live UI                                                               | go-appkit           |
+| appshell v1                                                                          | The criteria of Q4                                                               | owner               |
+
+### 9.3 Landing rule for the rows of T23
+
+One row per follow-up that has no row, each pre-flighted; a pointer row for this plan; nothing lands
+before its evidence exists. If a line cannot be landed without drifting an older report, it is reworded,
+not forced.
+
+## 10. Execution log
+
 | ID  | State       | Evidence |
 | --- | ----------- | -------- |
 | T01 | not started |          |
