@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "threshold": 1,
-  "recordedAt": "2026-12-06T05:58:53.454015731Z",
+  "recordedAt": "2026-12-19T10:46:05.264296768Z",
   "entries": [
     {
       "hash": "046e9eb31c880db3",
@@ -77,6 +77,14 @@
       "tokens": 4
     },
     {
+      "hash": "5055ca4c956f24cd",
+      "files": [
+        "service.go",
+        "service.go"
+      ],
+      "tokens": 6
+    },
+    {
       "hash": "5ccca1191e9c3242",
       "files": [
         "otel/middleware.go",
@@ -95,11 +103,17 @@
     {
       "hash": "8f9b2065b51e6e98",
       "files": [
+        "preset/uicontributors.templ",
+        "preset/uicontributors.templ",
+        "preset/uicontributors.templ",
+        "preset/uicontributors.templ",
+        "preset/uicontributors.templ",
         "appshell/navlist.templ",
+        "preset/uicontributors.templ",
         "appshell/views.templ",
         "appshell/views.templ"
       ],
-      "tokens": 3
+      "tokens": 9
     },
     {
       "hash": "95a5beb7f8e19237",
