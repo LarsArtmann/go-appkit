@@ -56,7 +56,7 @@ func TestPresetUILegThroughPublishedTags(t *testing.T) {
 
 	svc, err := preset.New(preset.Config{
 		Addr:       "127.0.0.1:0",
-		DrainDelay: appkit.NoDrainDelay,
+		Timeouts: preset.TimeoutsConfig{DrainDelay: appkit.NoDrainDelay},
 		UI:         &preset.UIConfig{Enabled: true},
 		Endpoints:  &appkit.EndpointsConfig{AllowUnauthenticated: true},
 	})
@@ -94,7 +94,7 @@ func TestPresetUIEndpointsPageThroughPublishedTags(t *testing.T) {
 
 	svc, err := preset.New(preset.Config{
 		Addr:       "127.0.0.1:0",
-		DrainDelay: appkit.NoDrainDelay,
+		Timeouts: preset.TimeoutsConfig{DrainDelay: appkit.NoDrainDelay},
 		UI:         &preset.UIConfig{Enabled: true},
 		Endpoints:  &appkit.EndpointsConfig{AllowUnauthenticated: true},
 	})
@@ -120,7 +120,7 @@ func TestPresetUILegOffGivesErrorpages(t *testing.T) {
 
 	svc, err := preset.New(preset.Config{
 		Addr:       "127.0.0.1:0",
-		DrainDelay: appkit.NoDrainDelay,
+		Timeouts: preset.TimeoutsConfig{DrainDelay: appkit.NoDrainDelay},
 	})
 	if err != nil {
 		t.Fatalf("preset.New: %v", err)
@@ -145,7 +145,7 @@ func TestPresetUIInvalidEnvRejects(t *testing.T) {
 
 	_, err := preset.New(preset.Config{
 		Addr:       "127.0.0.1:0",
-		DrainDelay: appkit.NoDrainDelay,
+		Timeouts: preset.TimeoutsConfig{DrainDelay: appkit.NoDrainDelay},
 	})
 	if err == nil {
 		t.Fatal("preset.New accepted APPKIT_UI=perhaps")
