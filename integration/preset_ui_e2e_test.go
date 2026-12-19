@@ -17,10 +17,32 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/a-h/templ"
 	appkit "github.com/larsartmann/go-appkit"
+	"github.com/larsartmann/go-appkit/appshell"
 	"github.com/larsartmann/go-appkit/preset"
 	"github.com/larsartmann/go-appkit/testkit"
 )
+
+// helloPage is one consumer page: the smallest the leg must carry beside
+// appkit's own contributors (which New joins on its own).
+type helloPage struct{}
+
+func (helloPage) Name() string { return "integration-hello" }
+
+func (helloPage) Mount(b *appshell.Builder) error {
+	b.Page(appshell.Page{
+		ID:      "hello",
+		Pattern: "GET /hello-ui",
+		Title:   "Hello",
+		Nav:     &appshell.NavEntry{},
+		Render: func(_ http.ResponseWriter, _ *http.Request) (templ.Component, error) {
+			return templ.ComponentFunc(func(_ templ.Context) error { return nil }), nil
+		},
+	})
+
+	return nil
+}
 
 func getBody(t *testing.T, url string, headers map[string]string) (int, http.Header, string) {
 	t.Helper()
@@ -57,7 +79,7 @@ func TestPresetUILegThroughPublishedTags(t *testing.T) {
 	svc, err := preset.New(preset.Config{
 		Addr:       "127.0.0.1:0",
 		Timeouts: preset.TimeoutsConfig{DrainDelay: appkit.NoDrainDelay},
-		UI:         &preset.UIConfig{Enabled: true},
+		UI:         &preset.UIConfig{Enabled: true, Contributors: []appshell.Contributor{helloPage{}}},
 		Endpoints:  &appkit.EndpointsConfig{AllowUnauthenticated: true},
 	})
 	if err != nil {
@@ -95,7 +117,7 @@ func TestPresetUIEndpointsPageThroughPublishedTags(t *testing.T) {
 	svc, err := preset.New(preset.Config{
 		Addr:       "127.0.0.1:0",
 		Timeouts: preset.TimeoutsConfig{DrainDelay: appkit.NoDrainDelay},
-		UI:         &preset.UIConfig{Enabled: true},
+		UI:         &preset.UIConfig{Enabled: true, Contributors: []appshell.Contributor{helloPage{}}},
 		Endpoints:  &appkit.EndpointsConfig{AllowUnauthenticated: true},
 	})
 	if err != nil {
