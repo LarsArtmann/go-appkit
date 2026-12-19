@@ -40,7 +40,7 @@ var documentedPins = map[string]string{
 	"github.com/larsartmann/go-appkit/security":             "v0.3.1",
 	"github.com/larsartmann/go-appkit/systemd":              "v0.2.1",
 
-	"github.com/larsartmann/cqrs-htmx/v4": "v4.19.1",
+	"github.com/larsartmann/cqrs-htmx/v4": "v4.20.0",
 	// The 2026-11-06 hold on cqrs-htmx + go-sse is LIFTED (2026-11-28). Its
 	// recorded unblock trigger is met: catalog v4.15.1 is migrated (requires
 	// a-h/templ v0.3.1100, no templ.ResolveAttributeValue left in its
