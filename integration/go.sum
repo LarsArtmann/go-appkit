@@ -180,8 +180,8 @@ github.com/larsartmann/go-appkit/httpx v0.3.0 h1:ge2s8diq6S/8OQgl7pdxzuGAMjJE6N/
 github.com/larsartmann/go-appkit/httpx v0.3.0/go.mod h1:UVMBp9FhvIZjrqxoQmoBb5r2/PMjz2ueJ/izI+f3Byg=
 github.com/larsartmann/go-appkit/otel v0.4.1 h1:2xUd0WoRN238CSgShr9b1AbNjiEPaItHY8tWJCKjYXs=
 github.com/larsartmann/go-appkit/otel v0.4.1/go.mod h1:Kh1HOO0HtdzhOFMyWvoSnhxM+X+TYMZKYnSiFegtBlQ=
-github.com/larsartmann/go-appkit/preset v0.1.2 h1:JXkadTXKGR20U2srHm8yX8GYiq4EoK4Pc8swm6BTCRg=
-github.com/larsartmann/go-appkit/preset v0.1.2/go.mod h1:B46B1NZfAvd6aj7ZVBmqhu2xBvfoenKgoTF1f2p2mm8=
+github.com/larsartmann/go-appkit/preset v0.2.0 h1:T/MWJPFzxZhVygCR47pkkH3eErcM6CVHjIlntAzAnL4=
+github.com/larsartmann/go-appkit/preset v0.2.0/go.mod h1:fpQHrD5PcI9rRSyuvnuOm80IS7G/7bAcAZjf0p4mkOk=
 github.com/larsartmann/go-appkit/realtime v0.2.1 h1:wgXj9LmlEnJjVxhMluLe6yMJMGoXu4nPxrjbH57vwv0=
 github.com/larsartmann/go-appkit/realtime v0.2.1/go.mod h1:v1vbZ0wi1LZiruet8RXOKQCOjs90+xirVRQG6OC3amk=
 github.com/larsartmann/go-appkit/security v0.3.1 h1:9SxycddxtQkE5BgeuVn5s2qbTv7VJTj0xLOCX8mWKD0=
