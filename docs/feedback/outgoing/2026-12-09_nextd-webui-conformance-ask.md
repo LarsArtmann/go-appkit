@@ -99,3 +99,11 @@ This asks for conformance only and adds no feature; the plan of record for the f
 
 Generated with Crush
 ```
+
+## Addendum 2026-12-19 (the post-release deltas, from the v0.2.0 release session)
+
+Three facts moved since this ask was drafted; fold them at filing time:
+
+1. **Row 1 (stylesheet):** the companion inventories now EXIST on a green, mergeable branch — templ-components PR [#112](https://github.com/LarsArtmann/templ-components/pull/112) (`feat/tc-css-companion-inventories`, checks 11 pass / 0 fail / 0 pending on `5e8fe7bc`, union clone baseline 145 groups); `tc css check` becomes real once the owner merges and cuts the release. appshell ships the consumer-side half already: `appshell-classes.txt` with its freshness test (`TestClassInventoryFreshness`) since appshell v0.1.1.
+2. **Row 2 (guards):** preset v0.2.0 (tagged 2026-12-19, proxy-served) ships the composed batteries as one switch — nonce + CSP named by the header it sends, ahead of the CSRF guard, under `Config.Security{Enabled: true, Profile: standard}` (`preset/config.go` §SecurityConfig, §UIConfig; pinned by `preset/ui_test.go`'s profile table). nextd's conformed posture stays as this ask records it; the preset shape is the reference implementation if nextd ever prefers one switch.
+3. **Row 3 (templ):** the go-appkit incident record this ask cites is now also indexed in `docs/status/2026-12-16_08-25_manager-session-report-t19-done-pr112-green-master-tip-red-on-my-clone-groups-what-i-forgot.md` §f; the `check-templ-fresh.sh --self-test` contract (one green leg, two born-red legs) is unchanged.

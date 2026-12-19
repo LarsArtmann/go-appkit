@@ -2,6 +2,8 @@
 
 **Filed:** 2026-12-19 (from the go-appkit SUPERB ui-ux-onramp session; nextd's tree was read read-only — landing there is nextd's own session's job).
 
+**> Folded 2026-12-19 into `2026-12-09_nextd-webui-conformance-ask.md` (the canonical ask, line-verified at two nextd HEADs by the session that drafted it): this file was drafted in parallel without reading that one — the concurrent-session protocol's miss, caught at close-out. Its three deltas are appended to the canonical file as a dated addendum; this file remains as the drafting record.**
+
 **Three rows, each with its verified evidence:**
 
 1. **The stylesheet layout + `tc css check` in nextd's verify gate.** nextd already renders and self-checks its stylesheet (`scripts/ui-css.sh`: renders `ui/app.css` from `ui/app.css.in` with `__TC__/__APPSHELL__` placeholders resolved via `go list -m -f '{{.Dir}}'`, compiles with Tailwind, diffs against the committed `ui/static/app.css`). The ask: add templ-components' `tc css check` beside it once the templ-components release carrying the companion inventories ships (PR [LarsArtmann/templ-components#112](https://github.com/LarsArtmann/templ-components/pull/112) is open and fully green on `5e8fe7bc`; the release cut is pending), so class drift against the library's own inventory (`appshell-classes.txt`, shipped in appshell/v0.1.1 with its freshness test `TestClassInventoryFreshness`) is caught in the same gate, not just nextd's self-drift. Evidence lines: `scripts/ui-css.sh` lines 1-28 (the render+compile+diff contract); `appshell/appshell-classes.txt` + `classinventory_test.go` (the inventory and its test); PR #112's checks 11 pass / 0 fail / 0 pending.
