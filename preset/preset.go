@@ -291,7 +291,7 @@ func mountRealtime(svc *appkit.Service, cfg *Config) (*realtime.Hub, error) {
 		mountOpts = cfg.Realtime.Options
 	}
 
-	stream := realtime.Handler(hub, mountOpts...)
+	stream := exemptStream(realtime.Handler(hub, mountOpts...))
 
 	err := svc.Handle(pattern, stream, realtimeRouteSummary)
 	if err != nil {
