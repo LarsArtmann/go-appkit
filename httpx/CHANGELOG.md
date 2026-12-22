@@ -4,6 +4,24 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the module follows
 semantic versioning.
 
+## [Unreleased]
+
+### Fixed
+
+- **`ResultHandler` success responses carry `Content-Type: application/json` again (go-appkit#107).**
+  `writeResult` called `WriteHeader` before setting the header, so every
+  2xx answer the battery serialized went out with a sniffed
+  `text/plain; charset=utf-8` (net/http ignores headers set after the
+  status commits; failures were unaffected, `WriteError` sets its headers
+  first). The regression rode the `WithStatus` seam in v0.3.0; v0.2.0 set
+  the header first. The header is set before the status again. The old
+  tests read the recorder's live header map, which still shows a late
+  `Set`; they read `Result().Header` (the snapshot at the first write),
+  and `TestResultHandler_SuccessCarriesJSONContentType` (200, 201 and
+  202, each through a real `httptest.NewServer`) plus
+  `TestResultHandler_NoContentCarriesNoContentType` (204 carries no type)
+  pin the client-visible header; restoring the old order fails them.
+
 ## [0.3.0] - 2026-12-07
 
 ### Added
