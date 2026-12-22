@@ -29,6 +29,7 @@ func TestHealthOptions_ReachEveryReadinessSurface(t *testing.T) {
 	}{
 		{
 			name:            "dashboard, critical service fails: readyz is 503",
+			critical:        true,
 			wantReadyz:      http.StatusServiceUnavailable,
 			wantHealthReady: http.StatusOK,
 		},
@@ -72,9 +73,7 @@ func TestHealthOptions_ReachEveryReadinessSurface(t *testing.T) {
 
 			ts := testkit.Serve(t, svc)
 
-			status, readyzBody := getURL(t, ts.FullChainURL+"/readyz")
-			t.Logf("DEBUG readyz body: %s", readyzBody)
-			if status != tc.wantReadyz {
+			if status, _ := getURL(t, ts.FullChainURL+"/readyz"); status != tc.wantReadyz {
 				t.Errorf("/readyz = %d, want %d", status, tc.wantReadyz)
 			}
 
