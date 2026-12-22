@@ -269,9 +269,7 @@ func uiContribAssertStatusPage(t *testing.T, body string, verdict gohealth.Statu
 		`href="` + healthPath + `">` + link + "</a>",
 	}
 
-	misses := make([]string, 0, len(wants))
-
-	misses = lo.Filter(wants, func(want string, _ int) bool { return !strings.Contains(body, want) })
+	misses := lo.Filter(wants, func(want string, _ int) bool { return !strings.Contains(body, want) })
 
 	if len(misses) > 0 {
 		t.Errorf("the status document lacks %q; body: %s", misses, body)
