@@ -123,16 +123,15 @@ func consumerMiddleware(opts []dashboard.Option) func(http.Handler) http.Handler
 }
 
 // exempt serves next untouched on every route but the SSE one, which runs
-// as an exempt stream.
+// as an exempt stream. The path is read per request: the dashboard
+// registers its routes inside the mount, before New has learned the
+// resolved path, so the check must not happen at wrap time. An empty path
+// exempts nothing.
 func (s *dashboardStream) exempt(next http.Handler) http.Handler {
-	if s.path == "" {
-		return next
-	}
-
 	stream := exemptStream(next)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == s.path {
+		if s.path != "" && r.URL.Path == s.path {
 			stream.ServeHTTP(w, r)
 
 			return
