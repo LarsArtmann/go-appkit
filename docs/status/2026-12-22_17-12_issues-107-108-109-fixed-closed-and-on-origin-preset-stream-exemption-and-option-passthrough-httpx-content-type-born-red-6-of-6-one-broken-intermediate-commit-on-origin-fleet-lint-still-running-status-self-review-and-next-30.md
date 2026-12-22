@@ -217,51 +217,51 @@ maximum of two concurrent agents produced no rework beyond lint.
 
 ## e) WHAT WE SHOULD IMPROVE!
 
-| # | What is suboptimal | Impact | Suggested fix |
-| --- | --- | --- | --- |
-| e1 | Mutation proofs run in the live tree, where the daemon commits them | One broken commit on origin today | A harness that copies the module to a scratch directory first (`scripts/mutation-proof.sh`); rule: never mutate the watched tree |
-| e2 | Fix first, pin later | A design bug lived three commits; only an agent's initiative caught it | Dispatch the pin-test task before or beside the fix, with "show it red against the unfixed code" in the prompt |
-| e3 | `releaseWriteDeadline` logs through the global `slog` default, not the service logger | A wiring bug would land in the wrong log stream | Build the outer chain after `NewService` so it can use `svc.Logger`, or pass the logger into the capture |
-| e4 | Per-module depth accumulates in `AGENTS.md` bullets (the preset bullet is several kilobytes on one line) | Hard to read; the 220-line cap measures the wrong thing | Add preset, httpx and security sections to `docs/agents/module-details.md` and move the detail there |
-| e5 | The daemon's commits reach a red tip unnoticed for hours | Three hours of red `fleet-lint` today | A red-tip notification (the `next-queue` daemon or a hook), or a lint gate inside the daemon's pre-commit |
-| e6 | Reports pile up faster than the archive ritual drains them | 50 live reports, the oldest from 2026-11-26 | A dedicated archive session (f22) |
-| e7 | Subagent prompts carried a mutation that could not compile | One wasted run | Check that every mutation compiles before dispatching it |
-| e8 | The cost of the new always-on middleware is unmeasured | Unknown per-request overhead on every preset service | One benchmark row in the `AGENTS.md` performance baselines |
+| #  | What is suboptimal                                                                                       | Impact                                                                 | Suggested fix                                                                                                                    |
+| -- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| e1 | Mutation proofs run in the live tree, where the daemon commits them                                      | One broken commit on origin today                                      | A harness that copies the module to a scratch directory first (`scripts/mutation-proof.sh`); rule: never mutate the watched tree |
+| e2 | Fix first, pin later                                                                                     | A design bug lived three commits; only an agent's initiative caught it | Dispatch the pin-test task before or beside the fix, with "show it red against the unfixed code" in the prompt                   |
+| e3 | `releaseWriteDeadline` logs through the global `slog` default, not the service logger                    | A wiring bug would land in the wrong log stream                        | Build the outer chain after `NewService` so it can use `svc.Logger`, or pass the logger into the capture                         |
+| e4 | Per-module depth accumulates in `AGENTS.md` bullets (the preset bullet is several kilobytes on one line) | Hard to read; the 220-line cap measures the wrong thing                | Add preset, httpx and security sections to `docs/agents/module-details.md` and move the detail there                             |
+| e5 | The daemon's commits reach a red tip unnoticed for hours                                                 | Three hours of red `fleet-lint` today                                  | A red-tip notification (the `next-queue` daemon or a hook), or a lint gate inside the daemon's pre-commit                        |
+| e6 | Reports pile up faster than the archive ritual drains them                                               | 50 live reports, the oldest from 2026-11-26                            | A dedicated archive session (f22)                                                                                                |
+| e7 | Subagent prompts carried a mutation that could not compile                                               | One wasted run                                                         | Check that every mutation compiles before dispatching it                                                                         |
+| e8 | The cost of the new always-on middleware is unmeasured                                                   | Unknown per-request overhead on every preset service                   | One benchmark row in the `AGENTS.md` performance baselines                                                                       |
 
 ## f) Next things (30, ranked by impact)
 
-| # | Task | Impact | Effort | Category |
-| --- | --- | --- | --- | --- |
-| f1 | Re-read CI run `51104635986` to completion (`fleet-lint`) and rerun it on any timing ghost | Critical | S | Quality |
-| f2 | Cut httpx v0.3.1: date `httpx/CHANGELOG.md`, `scripts/pre-tag-checks.sh`, push the tag, wait for the proxy, push master | High | S | Release |
-| f3 | Cut preset v0.3.0 after the `go doc -all` API diff against v0.2.0 (expected: exactly two added config fields) | High | M | Release |
-| f4 | Re-pin `integration/` to httpx v0.3.1 and preset v0.3.0: `documentedPins`, tidy, the gosum-canonical pass | High | S | Release |
-| f5 | Integration E2E: a preset stream outlives `WriteTimeout` through the published tags | Medium | M | Quality |
-| f6 | Same-train claims: `AGENTS.md` Release State and "Latest per module", the `FEATURES.md` "Shipped" intros, `docs/MODULE_INVENTORY.md` regenerated | High | S | Documentation |
-| f7 | go-service-template: pin the new tags, adopt `HealthOptions` for critical services and `DashboardOptions` for the embedded Datastar SDK, bump its stamp, run the full dogfood probe (boot and graceful stop) | High | M | Feature |
-| f8 | Harvest this section into `TODO_LIST.md` with the docs-health pre-flight | High | M | Documentation |
-| f9 | Decide and build env switches for critical services and dashboard options, or record why not | Medium | M | Feature |
-| f10 | Decide whether `APPKIT_SECURITY=strict` embeds the Datastar SDK by default (CSP-safe) | Medium | S | Feature |
-| f11 | Decide: `DashboardOptions` under `NoDashboard` stays inert or becomes a boot rejection | Low | S | Design |
-| f12 | Decide: stream exemption becomes a core seam (for consumers without the preset) or stays preset-local | Medium | L | Design |
-| f13 | Evaluate the overlap with httpx B7 `WriteDeadline` (one mechanism for a route that outlives the write timeout) | Low | M | Design |
-| f14 | Route `releaseWriteDeadline` failures to the service logger | Low | S | Quality |
-| f15 | Benchmark the capture middleware per request; record the number in the `AGENTS.md` performance baselines | Low | S | Quality |
-| f16 | Document or cap the `WithShutdownDrain` wait inside the drain hook | Low | S | Documentation |
-| f17 | Runnable godoc Example for `HealthOptions` and `DashboardOptions`, compile-checked | Medium | S | Documentation |
-| f18 | `docs/DOMAIN_LANGUAGE.md`: rows for "stream exemption" and the health options | Low | S | Documentation |
-| f19 | `docs/CAPABILITIES.md` rows for the passthrough and the stream exemption, with the release | Low | S | Documentation |
-| f20 | Add `git bisect skip 11425b562` to the bisect notes in `AGENTS.md` (the commit is on origin to stay) | Low | S | Documentation |
-| f21 | Add a non-zero assertion to `TestProbeLoop_StopsAtShutdown` (it proves the count stops, not that it started) | Low | S | Quality |
-| f22 | Archive sweep: 50 live status reports, the oldest from 2026-11-26 (thresholds: 15 reports, 21 days) | Medium | L | Cleanup |
-| f23 | `docs/agents/module-details.md`: add preset, httpx and security sections; move the long-bullet detail out of `AGENTS.md` | Medium | M | Documentation |
-| f24 | `scripts/mutation-proof.sh`: a born-red harness that works on a scratch copy | Medium | S | Tooling |
-| f25 | Establish which tool rewrote `preset/uicontributors_test.go` at 12:15 with a dead `make` and a non-tidy go.mod; correct the "never auto-applies lo" claim or file upstream | Low | M | Quality |
-| f26 | A red-tip alarm for master (three hours of red `fleet-lint` unnoticed today) | Medium | M | Tooling |
-| f27 | The stale LSP warnings (about twenty phantom `unused` and `golines` findings on current files): find the stale config the language server reads | Low | S | Tooling |
-| f28 | Search the family's tests for header assertions through `ResponseRecorder.Header()` after a write; point them at `Result().Header` | Medium | M | Quality |
-| f29 | `httpxtest`: a helper that asserts a header on the recorder's snapshot, so f28 cannot recur | Low | S | Feature |
-| f30 | Record in the manager playbook (crush-config lessons): "pin-test task before the fix; mutations outside the watched tree" | Low | S | Documentation |
+| #   | Task                                                                                                                                                                                                         | Impact   | Effort | Category      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ------ | ------------- |
+| f1  | Re-read CI run `51104635986` to completion (`fleet-lint`) and rerun it on any timing ghost                                                                                                                   | Critical | S      | Quality       |
+| f2  | Cut httpx v0.3.1: date `httpx/CHANGELOG.md`, `scripts/pre-tag-checks.sh`, push the tag, wait for the proxy, push master                                                                                      | High     | S      | Release       |
+| f3  | Cut preset v0.3.0 after the `go doc -all` API diff against v0.2.0 (expected: exactly two added config fields)                                                                                                | High     | M      | Release       |
+| f4  | Re-pin `integration/` to httpx v0.3.1 and preset v0.3.0: `documentedPins`, tidy, the gosum-canonical pass                                                                                                    | High     | S      | Release       |
+| f5  | Integration E2E: a preset stream outlives `WriteTimeout` through the published tags                                                                                                                          | Medium   | M      | Quality       |
+| f6  | Same-train claims: `AGENTS.md` Release State and "Latest per module", the `FEATURES.md` "Shipped" intros, `docs/MODULE_INVENTORY.md` regenerated                                                             | High     | S      | Documentation |
+| f7  | go-service-template: pin the new tags, adopt `HealthOptions` for critical services and `DashboardOptions` for the embedded Datastar SDK, bump its stamp, run the full dogfood probe (boot and graceful stop) | High     | M      | Feature       |
+| f8  | Harvest this section into `TODO_LIST.md` with the docs-health pre-flight                                                                                                                                     | High     | M      | Documentation |
+| f9  | Decide and build env switches for critical services and dashboard options, or record why not                                                                                                                 | Medium   | M      | Feature       |
+| f10 | Decide whether `APPKIT_SECURITY=strict` embeds the Datastar SDK by default (CSP-safe)                                                                                                                        | Medium   | S      | Feature       |
+| f11 | Decide: `DashboardOptions` under `NoDashboard` stays inert or becomes a boot rejection                                                                                                                       | Low      | S      | Design        |
+| f12 | Decide: stream exemption becomes a core seam (for consumers without the preset) or stays preset-local                                                                                                        | Medium   | L      | Design        |
+| f13 | Evaluate the overlap with httpx B7 `WriteDeadline` (one mechanism for a route that outlives the write timeout)                                                                                               | Low      | M      | Design        |
+| f14 | Route `releaseWriteDeadline` failures to the service logger                                                                                                                                                  | Low      | S      | Quality       |
+| f15 | Benchmark the capture middleware per request; record the number in the `AGENTS.md` performance baselines                                                                                                     | Low      | S      | Quality       |
+| f16 | Document or cap the `WithShutdownDrain` wait inside the drain hook                                                                                                                                           | Low      | S      | Documentation |
+| f17 | Runnable godoc Example for `HealthOptions` and `DashboardOptions`, compile-checked                                                                                                                           | Medium   | S      | Documentation |
+| f18 | `docs/DOMAIN_LANGUAGE.md`: rows for "stream exemption" and the health options                                                                                                                                | Low      | S      | Documentation |
+| f19 | `docs/CAPABILITIES.md` rows for the passthrough and the stream exemption, with the release                                                                                                                   | Low      | S      | Documentation |
+| f20 | Add `git bisect skip 11425b562` to the bisect notes in `AGENTS.md` (the commit is on origin to stay)                                                                                                         | Low      | S      | Documentation |
+| f21 | Add a non-zero assertion to `TestProbeLoop_StopsAtShutdown` (it proves the count stops, not that it started)                                                                                                 | Low      | S      | Quality       |
+| f22 | Archive sweep: 50 live status reports, the oldest from 2026-11-26 (thresholds: 15 reports, 21 days)                                                                                                          | Medium   | L      | Cleanup       |
+| f23 | `docs/agents/module-details.md`: add preset, httpx and security sections; move the long-bullet detail out of `AGENTS.md`                                                                                     | Medium   | M      | Documentation |
+| f24 | `scripts/mutation-proof.sh`: a born-red harness that works on a scratch copy                                                                                                                                 | Medium   | S      | Tooling       |
+| f25 | Establish which tool rewrote `preset/uicontributors_test.go` at 12:15 with a dead `make` and a non-tidy go.mod; correct the "never auto-applies lo" claim or file upstream                                   | Low      | M      | Quality       |
+| f26 | A red-tip alarm for master (three hours of red `fleet-lint` unnoticed today)                                                                                                                                 | Medium   | M      | Tooling       |
+| f27 | The stale LSP warnings (about twenty phantom `unused` and `golines` findings on current files): find the stale config the language server reads                                                              | Low      | S      | Tooling       |
+| f28 | Search the family's tests for header assertions through `ResponseRecorder.Header()` after a write; point them at `Result().Header`                                                                           | Medium   | M      | Quality       |
+| f29 | `httpxtest`: a helper that asserts a header on the recorder's snapshot, so f28 cannot recur                                                                                                                  | Low      | S      | Feature       |
+| f30 | Record in the manager playbook (crush-config lessons): "pin-test task before the fix; mutations outside the watched tree"                                                                                    | Low      | S      | Documentation |
 
 ## g) Questions I cannot answer myself
 
