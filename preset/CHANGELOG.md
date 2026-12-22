@@ -4,6 +4,64 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Health and dashboard option passthrough (go-appkit#108).**
+  `Config.HealthOptions` (`go-health` options) reach the probe after the
+  preset's own version stamp, so a consumer option wins where they overlap;
+  `Config.DashboardOptions` (`go-health-dashboard` options) reach the
+  dashboard when it is mounted and are inert under `NoDashboard` (kept for
+  the day the dashboard is turned back on). `gohealth.WithCriticalServices`
+  now reaches a preset service, and its verdict lands on every readiness
+  surface: under `NoDashboard` core's `/health/ready` ANDs the consumer's
+  `ReadyCheck` with the probe's `Ready()` (before, only `/readyz` could
+  fail). A `dashboard.WithMiddleware` among the options is composed with
+  the preset's own dashboard guard, never replaced by it (the dashboard's
+  option is last-wins, so the preset recovers the consumer's middleware
+  from a throwaway `dashboard.Config` and wraps around it).
+  `go-health-dashboard` becomes a direct require. Pinned by
+  `TestHealthOptions_ReachEveryReadinessSurface` (four rows),
+  `TestHealthOptions_UnknownCriticalServiceFailsStart`,
+  `TestDashboardOptions_ReachTheDashboard` and
+  `TestDashboardOptions_AreInertWithoutDashboard` in
+  `healthoptions_test.go`.
+
+### Fixed
+
+- **The SSE streams the preset mounts are no longer cut at WriteTimeout
+  (go-appkit#109).** Two mechanisms cut the dashboard's `/health/sse` and
+  the realtime `/events` at `Timeouts.WriteTimeout` (30s by default): the
+  connection's write deadline and the context deadline of core's
+  default-stack timeout middleware. The preset now captures the server's
+  own writer and request context in its outermost middleware
+  (`captureStreamExemption`; the otel middleware, when on, sits inside it)
+  and serves both streams through `exemptStream`: the write deadline is
+  released through the captured writer (the default stack's Logging
+  recorder hides the connection from inside) and the handler sees a
+  context without the timeout's deadline that still ends when the client
+  goes away. Every other route keeps the deadline. The dashboard's SSE
+  route is exempted by its resolved path (learned after the mount, so a
+  base path or custom routes work); the realtime handler is wrapped
+  directly. Pinned by `TestStreams_OutliveWriteTimeout` (both streams
+  deliver an event after three write timeouts),
+  `TestWriteTimeout_StillCutsPlainRoutes` and
+  `TestDashboardStream_ConsumerMiddlewareIsComposed` in `stream_test.go`.
+
+- **Graceful shutdown ends the dashboard's streams and stops the probe
+  loop (found while fixing go-appkit#109).** Nothing stopped the
+  dashboard's pusher at drain, so a graceful shutdown with an open
+  dashboard stream waited out the whole `ShutdownTimeout` and failed with
+  `server.shutdown_failed`; and `Mounted.Shutdown` was never wired, so the
+  probe's refresh loop (StartHooks receive `context.Background()`)
+  outlived every shut-down service. The drain phase now calls
+  `Dashboard.Shutdown()` (the live streams end; the probe's loop keeps
+  running through the drain window) and the ShutdownHooks run
+  `Mounted.Shutdown`. Pinned by `TestDashboardStream_EndsAtDrain` (shutdown
+  with an open stream: a few milliseconds against a 3s budget) and
+  `TestProbeLoop_StopsAtShutdown` in `streamlifecycle_test.go`.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added
