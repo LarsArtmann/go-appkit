@@ -109,7 +109,7 @@ func TestHealthOptions_UnknownCriticalServiceFailsStart(t *testing.T) {
 	}
 
 	if !errors.Is(startErr, gohealth.ErrUnknownCriticalService) {
-		t.Fatalf("Start error %q does not match gohealth.ErrUnknownCriticalService: full chain: %#v", startErr, startErr)
+		t.Fatalf("Start error does not match gohealth.ErrUnknownCriticalService: %v", startErr)
 	}
 }
 
