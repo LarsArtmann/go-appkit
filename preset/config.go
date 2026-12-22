@@ -9,6 +9,8 @@ import (
 	"github.com/larsartmann/go-appkit/health"
 	appkitotel "github.com/larsartmann/go-appkit/otel"
 	"github.com/larsartmann/go-appkit/realtime"
+	gohealth "github.com/larsartmann/go-health"
+	dashboard "github.com/larsartmann/go-health-dashboard"
 	"github.com/larsartmann/httputil"
 )
 
@@ -18,10 +20,14 @@ import (
 type TimeoutsConfig struct {
 	ReadTimeout       time.Duration
 	ReadHeaderTimeout time.Duration
-	WriteTimeout      time.Duration
-	IdleTimeout       time.Duration
-	ShutdownTimeout   time.Duration
-	DrainDelay        time.Duration
+	// WriteTimeout bounds every response the service writes, except the
+	// streams the preset mounts itself (the dashboard's SSE route and the
+	// realtime stream): they are exempt from it and run until the client
+	// goes away or the service drains.
+	WriteTimeout    time.Duration
+	IdleTimeout     time.Duration
+	ShutdownTimeout time.Duration
+	DrainDelay      time.Duration
 }
 
 // Config assembles a service from the always-on spine plus opt-in legs.
@@ -65,9 +71,24 @@ type Config struct {
 	// later by the health module's own API).
 	HealthChecks map[string]health.CheckFunc
 
+	// HealthOptions pass to the probe after the preset's own version
+	// stamp (gohealth.WithVersion), so a consumer option wins where the
+	// two overlap. gohealth.WithCriticalServices is the one that turns a
+	// failing dependency into a 503 on every readiness surface of the
+	// service. Nil passes nothing.
+	HealthOptions []gohealth.Option
+
 	// NoDashboard omits the health module's real-time dashboard
 	// (healthz/readyz/startupz still mount).
 	NoDashboard bool
+
+	// DashboardOptions pass to the dashboard when it is mounted: every
+	// dashboard.With* option (title, embedded Datastar SDK, base path,
+	// a middleware, ...). Under NoDashboard they are inert; the preset
+	// keeps them for the day the dashboard is turned back on. A
+	// dashboard.WithMiddleware among them is composed with the preset's
+	// own dashboard middleware, never replaced by it.
+	DashboardOptions []dashboard.Option
 
 	// Lifecycle hooks pass through to the core ServiceConfig. Consumer
 	// hooks run FIRST in every phase; the preset's spine closures (health
