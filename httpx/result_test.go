@@ -2,6 +2,7 @@ package httpx_test
 
 import (
 	"encoding/json/v2"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -30,7 +31,7 @@ func TestResultHandler_HappyPath(t *testing.T) {
 		t.Fatalf("status = %d, want 200", rec.Code)
 	}
 
-	if got := rec.Header().Get("Content-Type"); got != "application/json" {
+	if got := rec.Result().Header.Get("Content-Type"); got != "application/json" {
 		t.Errorf("Content-Type = %q, want application/json", got)
 	}
 
@@ -190,7 +191,7 @@ func TestResultHandler_WithStatus(t *testing.T) {
 				t.Errorf("body = %s, want %s", got, tc.wantBody)
 			}
 
-			if got := rec.Header().Get("Content-Type"); got != "application/json" {
+			if got := rec.Result().Header.Get("Content-Type"); got != "application/json" {
 				t.Errorf("Content-Type = %q, want application/json", got)
 			}
 		})
@@ -215,5 +216,99 @@ func TestResultHandler_WithStatusRejectsNon2xx(t *testing.T) {
 
 	if strings.Contains(rec.Body.String(), "404") {
 		t.Errorf("body %q echoes the payload of an invalid success status", rec.Body.String())
+	}
+}
+
+// TestResultHandler_SuccessCarriesJSONContentType pins the issue #107 fix:
+// every success response carries Content-Type application/json on the wire
+// and in the recorder's first-write snapshot, for 200 and for WithStatus.
+func TestResultHandler_SuccessCarriesJSONContentType(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		handler  http.Handler
+		wantCode int
+	}{
+		{
+			name: "200",
+			handler: httpx.ResultHandler(func(_ *httpx.Context) (*thing, error) {
+				return &thing{ID: "42", Name: "answer"}, nil
+			}),
+			wantCode: http.StatusOK,
+		},
+		{
+			name: "201 via WithStatus",
+			handler: httpx.ResultHandler(func(_ *httpx.Context) (httpx.Status[*thing], error) {
+				return httpx.WithStatus(http.StatusCreated, &thing{ID: "9"}), nil
+			}),
+			wantCode: http.StatusCreated,
+		},
+		{
+			name: "202 via WithStatus",
+			handler: httpx.ResultHandler(func(_ *httpx.Context) (httpx.Status[*thing], error) {
+				return httpx.WithStatus(http.StatusAccepted, &thing{ID: "7"}), nil
+			}),
+			wantCode: http.StatusAccepted,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			server := httptest.NewServer(tc.handler)
+			t.Cleanup(server.Close)
+
+			req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.URL+"/", nil)
+			if err != nil {
+				t.Fatalf("build request: %v", err)
+			}
+
+			resp, err := server.Client().Do(req)
+			if err != nil {
+				t.Fatalf("GET /: %v", err)
+			}
+			defer func() { _ = resp.Body.Close() }()
+
+			_, _ = io.Copy(io.Discard, resp.Body)
+
+			if resp.StatusCode != tc.wantCode {
+				t.Errorf("status = %d, want %d", resp.StatusCode, tc.wantCode)
+			}
+
+			if got := resp.Header.Get("Content-Type"); got != "application/json" {
+				t.Errorf("wire Content-Type = %q, want application/json", got)
+			}
+
+			rec := httptest.NewRecorder()
+			tc.handler.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil))
+
+			if got := rec.Result().Header.Get("Content-Type"); got != "application/json" {
+				t.Errorf("Content-Type = %q, want application/json", got)
+			}
+		})
+	}
+}
+
+// TestResultHandler_NoContentCarriesNoContentType pins the 204 path: a nil
+// pointer payload answers with an empty body and no Content-Type header at
+// all, because there is nothing to type.
+func TestResultHandler_NoContentCarriesNoContentType(t *testing.T) {
+	t.Parallel()
+
+	handler := httpx.ResultHandler(func(_ *httpx.Context) (*thing, error) {
+		return (*thing)(nil), nil
+	})
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/things/none", nil))
+
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("status = %d, want 204", rec.Code)
+	}
+
+	if got := rec.Result().Header.Get("Content-Type"); got != "" {
+		t.Errorf("Content-Type = %q, want none under 204", got)
 	}
 }
