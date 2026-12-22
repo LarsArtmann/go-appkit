@@ -2,7 +2,6 @@ package preset_test
 
 import (
 	"io"
-	"net/http"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -12,30 +11,6 @@ import (
 	gohealth "github.com/larsartmann/go-health"
 	"github.com/larsartmann/go-sse/ssetest"
 )
-
-// openDashboardStream subscribes to the dashboard's SSE route and returns
-// the live response; the caller closes the body, which is the disconnect.
-func openDashboardStream(t *testing.T, url string) *http.Response {
-	t.Helper()
-
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, url, nil)
-	if err != nil {
-		t.Fatalf("build subscribe request: %v", err)
-	}
-
-	resp, err := (&http.Client{Timeout: httpTimeout}).Do(req)
-	if err != nil {
-		t.Fatalf("subscribe %s: %v", url, err)
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		_ = resp.Body.Close()
-
-		t.Fatalf("GET %s = %d, want 200 streaming", url, resp.StatusCode)
-	}
-
-	return resp
-}
 
 // TestDashboardStream_EndsAtDrain pins the drain-phase half of the
 // lifecycle fix (go-appkit#109): a graceful shutdown with an open dashboard
@@ -53,7 +28,7 @@ func TestDashboardStream_EndsAtDrain(t *testing.T) {
 
 	ts := testkit.Serve(t, svc)
 
-	resp := openDashboardStream(t, ts.FullChainURL+"/health/sse")
+	resp := openStream(t, ts.FullChainURL+"/health/sse")
 	defer func() { _ = resp.Body.Close() }() // respdrain:ignore SSE stream — Close IS the disconnect
 
 	// The initial state patch proves the server-side stream handler runs.
