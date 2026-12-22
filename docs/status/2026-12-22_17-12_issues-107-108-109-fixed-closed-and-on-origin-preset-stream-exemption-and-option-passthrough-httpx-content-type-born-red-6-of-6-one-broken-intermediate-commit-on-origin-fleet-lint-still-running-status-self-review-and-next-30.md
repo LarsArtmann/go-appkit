@@ -283,3 +283,9 @@ Written at 17:12 CET, before the report file existed. Run `51104635986` on
 `0156d07b0`: all jobs green except the designed `ci-preflight` red;
 `fleet-lint` still in progress; `art-dupl-gate`, `test (./integration)` and
 `test (./cqrs)` finished green in the minutes before this line.
+
+**Re-read at 17:18 CET, before this file was committed.** Run `51104635986`
+completed at 16:12:28 UTC with 50 jobs: 48 success, `fleet-lint` among them;
+one failure, the designed `ci-preflight` red; one skip, `structure-linter`
+by design. The code-bearing tip `0156d07b0` is therefore green on every job
+that can be green. Item f1 is closed by this line; b3 is closed with it.
