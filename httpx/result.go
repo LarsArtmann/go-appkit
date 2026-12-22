@@ -123,8 +123,8 @@ func writeResult(ctx *Context, result any) {
 		return
 	}
 
-	ctx.ResponseWriter.WriteHeader(status)
 	ctx.ResponseWriter.Header().Set("Content-Type", "application/json")
+	ctx.ResponseWriter.WriteHeader(status)
 
 	// Serialization of an in-memory value cannot fail on valid input; a
 	// failure means the client is gone or the connection broke mid-write.
