@@ -33,6 +33,10 @@ const realtimeRouteSummary = "Server-sent events: the realtime hub's live event 
 // svc.Mux (specific patterns win over the error-pages catch-all per stdlib
 // ServeMux precedence) and calls svc.Run.
 //
+// The SSE streams the preset mounts itself (the dashboard's SSE route and
+// the realtime stream) are exempt from Timeouts.WriteTimeout: each runs
+// until the client goes away or the service drains.
+//
 // Fail-fast contract: invalid env values reject BEFORE any listener binds.
 func New(cfg Config) (*appkit.Service, error) {
 	legs, err := resolveLegs(cfg)
@@ -53,14 +57,21 @@ func New(cfg Config) (*appkit.Service, error) {
 		hub     *realtime.Hub
 	)
 
+	// The dashboard's SSE route is learned once the dashboard is mounted
+	// (below); the stream guard reads it per request, long after New
+	// assigned it.
+	dashStream := &dashboardStream{}
+
 	svcConfig := appkit.ServiceConfig{ //nolint:exhaustruct_v5 // maps only the preset-owned fields; core defaults carry the rest
-		Addr:              cfg.Addr,
-		LogLevel:          cfg.LogLevel,
-		LogFormat:         cfg.LogFormat,
-		Version:           cfg.Version,
-		Metrics:           cfg.Metrics,
-		Endpoints:         cfg.Endpoints,
-		ReadyCheck:        cfg.ReadyCheck,
+		Addr:      cfg.Addr,
+		LogLevel:  cfg.LogLevel,
+		LogFormat: cfg.LogFormat,
+		Version:   cfg.Version,
+		Metrics:   cfg.Metrics,
+		Endpoints: cfg.Endpoints,
+		ReadyCheck: func() bool {
+			return spineReadyCheck(cfg.ReadyCheck, mounted)
+		},
 		ReadTimeout:       cfg.Timeouts.ReadTimeout,
 		ReadHeaderTimeout: cfg.Timeouts.ReadHeaderTimeout,
 		WriteTimeout:      cfg.Timeouts.WriteTimeout,
@@ -72,7 +83,7 @@ func New(cfg Config) (*appkit.Service, error) {
 		// run after, so otel spans (flushed last) cover app shutdown work.
 		//
 		// Nil-guard closures: the pointed-to values are assigned after
-		// NewService (below) — hooks only run at Start/Run or Shutdown,
+		// NewService (below) — hooks and the ready check only run at Start/Run or Shutdown,
 		// long after assignment, so the closures are safe.
 		StartHooks: append(slices.Clone(cfg.StartHooks), func(ctx context.Context) error {
 			return startMounted(ctx, mounted)
@@ -83,6 +94,8 @@ func New(cfg Config) (*appkit.Service, error) {
 			return drainHub(ctx, hub)
 		}),
 		ShutdownHooks: append(slices.Clone(cfg.ShutdownHooks), func(ctx context.Context) error {
+			return shutdownMounted(ctx, mounted)
+		}, func(ctx context.Context) error {
 			return shutdownProvider(ctx, provider)
 		}),
 	}
@@ -93,8 +106,13 @@ func New(cfg Config) (*appkit.Service, error) {
 	registerHealth := cfg.NoDashboard
 	svcConfig.RegisterHealth = &registerHealth
 
+	// The stream capture sits outermost: it needs the server's own writer
+	// and request context, before any middleware wraps either. The otel
+	// middleware follows it.
+	svcConfig.OuterMiddlewares = []httputil.Middleware{captureStreamExemption}
+
 	if provider != nil {
-		svcConfig.OuterMiddlewares = []httputil.Middleware{appkitotel.Middleware()}
+		svcConfig.OuterMiddlewares = append(svcConfig.OuterMiddlewares, appkitotel.Middleware())
 	}
 
 	if legs.hasSecurity {
@@ -116,11 +134,20 @@ func New(cfg Config) (*appkit.Service, error) {
 	// The spine's version stamp reaches the probe: go-health >= v0.9 serves
 	// the build version from it on every probe surface and the dashboard's
 	// version card.
-	probe := health.NewProbe(cfg.HealthChecks, gohealth.WithVersion(cfg.Version))
+	// The consumer's options follow the version stamp, so they win where
+	// they overlap.
+	probeOpts := append([]gohealth.Option{gohealth.WithVersion(cfg.Version)}, cfg.HealthOptions...)
+	probe := health.NewProbe(cfg.HealthChecks, probeOpts...)
 
-	mounted, err = health.Mount(svc.Mux, probe, dashboardOpts(cfg.NoDashboard)...)
+	mounted, err = health.Mount(svc.Mux, probe, dashboardOpts(cfg, dashStream)...)
 	if err != nil {
 		return nil, bootFail(provider, err)
+	}
+
+	// The dashboard resolves its SSE route from its options (base path,
+	// custom routes); the stream guard exempts exactly that path.
+	if dash := mounted.Dashboard(); dash != nil {
+		dashStream.path = dash.Routes().SSE
 	}
 
 	if legs.errorPages {
@@ -151,13 +178,46 @@ func startMounted(ctx context.Context, mounted *health.Mounted) error {
 	return mounted.Start(ctx) //nolint:wrapcheck // health module classifies its own start errors
 }
 
-// drainMounted flips the dashboard to draining when mounted.
+// drainMounted flips the dashboard to draining when mounted and ends its
+// live SSE streams: the pusher stops and the broadcaster closes, so
+// server.Shutdown sees idle connections instead of waiting out its budget
+// on open streams (drainHub follows the same contract for the realtime
+// hub). The probe's refresh loop keeps running through the drain window.
 func drainMounted(mounted *health.Mounted) {
 	if mounted == nil {
 		return
 	}
 
 	mounted.Drain()
+
+	if dash := mounted.Dashboard(); dash != nil {
+		dash.Shutdown()
+	}
+}
+
+// shutdownMounted stops the probe's refresh loop once the server released
+// its connections (Mounted.Shutdown's documented phase). StartHooks
+// receive context.Background, so without this call the loop outlived every
+// shut-down service.
+func shutdownMounted(ctx context.Context, mounted *health.Mounted) error {
+	if mounted == nil {
+		return nil
+	}
+
+	return mounted.Shutdown(ctx) //nolint:wrapcheck // the health module owns its shutdown errors
+}
+
+// spineReadyCheck ANDs the consumer's ReadyCheck with the probe's verdict.
+// Under NoDashboard core serves /health/ready itself; without the probe's
+// half, a critical-service failure (gohealth.WithCriticalServices) would
+// fail /readyz and leave /health/ready at 200. mounted is assigned after
+// NewService; the check only runs once the service serves.
+func spineReadyCheck(consumer func() bool, mounted *health.Mounted) bool {
+	if consumer != nil && !consumer() {
+		return false
+	}
+
+	return mounted == nil || mounted.Ready()
 }
 
 // drainHub drains the realtime hub while the server still serves: Hub.Shutdown
@@ -223,7 +283,9 @@ func mountRealtime(svc *appkit.Service, cfg *Config) (*realtime.Hub, error) {
 		mountOpts = cfg.Realtime.Options
 	}
 
-	err := svc.Handle(pattern, realtime.Handler(hub, mountOpts...), realtimeRouteSummary)
+	stream := exemptStream(realtime.Handler(hub, mountOpts...))
+
+	err := svc.Handle(pattern, stream, realtimeRouteSummary)
 	if err != nil {
 		return nil, errorfamily.WrapRejectionf(
 			err, "preset.realtime_mount_failed", "mount the realtime stream at %q", pattern)
@@ -277,17 +339,18 @@ func applyUIGuards(svcConfig *appkit.ServiceConfig, cfg *Config, legs resolvedLe
 	svcConfig.ExtraMiddlewares = append(slices.Clone(svcConfig.ExtraMiddlewares), guards...)
 }
 
-// dashboardOpts mounts the real-time dashboard unless opted out. Without it
-// the probe routes are requested by name: go-health's DefaultRoutes adds a
-// build-version endpoint that collides with the spine's own GET /version on a
-// stamped probe, and panics at registration on an unstamped one (go-health
-// >= v0.9).
-func dashboardOpts(noDashboard bool) []health.MountOption {
-	if noDashboard {
+// dashboardOpts mounts the real-time dashboard unless opted out, carrying
+// the consumer's DashboardOptions and the preset's stream guard (see
+// dashboardOptions). Without the dashboard the probe routes are requested
+// by name: go-health's DefaultRoutes adds a build-version endpoint that
+// collides with the spine's own GET /version on a stamped probe, and
+// panics at registration on an unstamped one (go-health >= v0.9).
+func dashboardOpts(cfg Config, stream *dashboardStream) []health.MountOption {
+	if cfg.NoDashboard {
 		return []health.MountOption{health.WithProbeRoutes(probeRoutesWithoutVersion())}
 	}
 
-	return []health.MountOption{health.WithDashboard()}
+	return []health.MountOption{health.WithDashboard(dashboardOptions(cfg.DashboardOptions, stream)...)}
 }
 
 // probeRoutesWithoutVersion is go-health's conventional probe set minus the

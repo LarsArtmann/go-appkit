@@ -25,6 +25,12 @@
 // like any other route), and places the nonce, policy and CSRF guard chain,
 // whose posture follows the security profile.
 //
+// The SSE streams the preset mounts itself (the dashboard's SSE route and
+// the realtime stream) are exempt from Timeouts.WriteTimeout: each runs
+// until the client goes away or the service drains. The health module's
+// own options reach the probe and the dashboard through
+// Config.HealthOptions and Config.DashboardOptions.
+//
 // A nil leg field in Config means the env switch decides; a non-nil leg
 // decides itself via its Enabled field and the env var's value is ignored
 // for that leg (an invalid one still rejects). Invalid values fail fast at

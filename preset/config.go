@@ -113,8 +113,9 @@ type Config struct {
 
 // OTELConfig controls the OpenTelemetry leg. Enabled=true boots otel.Setup
 // with WithService (when ServiceName/ServiceVersion are set) and mounts
-// otel.Middleware outermost; the provider's Shutdown joins ShutdownHooks so
-// spans cover the final in-flight requests.
+// otel.Middleware at the outer edge of the chain, inside the preset's
+// stream capture; the provider's Shutdown joins ShutdownHooks so spans
+// cover the final in-flight requests.
 type OTELConfig struct {
 	Enabled bool
 

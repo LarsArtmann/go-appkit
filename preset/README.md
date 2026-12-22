@@ -20,6 +20,14 @@ spine closures in every phase (health Mounted start/drain, realtime hub
 drain, otel provider flush), so consumer shutdown work is still covered by
 traces.
 
+**Streams the preset mounts outlive `Timeouts.WriteTimeout`:** the dashboard's
+SSE route and the realtime stream are exempt from the service's write timeout
+(both the connection deadline and the timeout middleware's context deadline),
+so each runs until the client goes away or the service drains; every other
+route keeps the deadline. Drain ends them before the server waits on
+connections: the dashboard's pusher stops and the realtime hub closes its
+subscribers.
+
 **Legs (env-driven, code overridable):** see the grammar table below.
 
 ## Env grammar (frozen)
@@ -74,6 +82,33 @@ svc, err := preset.New(preset.Config{
   (one nonce per request, named by the `Content-Security-Policy` it sends)
   ahead of a CSRF guard (token-less mutations are 403); `none` runs the
   guard alone. `UIConfig.NoCSRF` drops the guard.
+
+## Health probe and dashboard options
+
+The health module's own options pass through in code:
+
+- `Config.HealthOptions` (`github.com/larsartmann/go-health` options) reach
+  the probe after the preset's version stamp.
+  `gohealth.WithCriticalServices("db")` is the one that turns a failing
+  dependency into a 503 on every readiness surface of the service (`/readyz`,
+  and `/health/ready` under `NoDashboard`); every other failing check is
+  warn-only and stays 200.
+- `Config.DashboardOptions` (`github.com/larsartmann/go-health-dashboard`
+  options) reach the dashboard when it is mounted: `WithEmbeddedDatastarSDK`
+  (a same-origin SDK, no CDN and no CSP exception), `WithTitle`, `WithBasePath`,
+  `WithMiddleware`, ... Under `NoDashboard` they are inert. A `WithMiddleware`
+  among them is composed with the preset's own dashboard guard, never replaced.
+
+```go
+svc, err := preset.New(preset.Config{
+	Addr: ":8080",
+	HealthChecks: map[string]health.CheckFunc{
+		"db": db.Ping, // func(context.Context) error
+	},
+	HealthOptions:    []gohealth.Option{gohealth.WithCriticalServices("db")},
+	DashboardOptions: []dashboard.Option{dashboard.WithEmbeddedDatastarSDK()},
+})
+```
 
 ## Quick start
 
