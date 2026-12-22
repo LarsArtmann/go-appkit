@@ -17,6 +17,7 @@ import (
 	"github.com/larsartmann/go-appkit/health"
 	gohealth "github.com/larsartmann/go-health"
 	"github.com/larsartmann/httputil/endpoints"
+	"github.com/samber/lo"
 )
 
 // The tests of appkit's own UI contributors (design note section 5): each
@@ -270,11 +271,7 @@ func uiContribAssertStatusPage(t *testing.T, body string, verdict gohealth.Statu
 
 	misses := make([]string, 0, len(wants))
 
-	for _, want := range wants {
-		if !strings.Contains(body, want) {
-			misses = append(misses, want)
-		}
-	}
+	misses = lo.Filter(wants, func(want string, _ int) bool { return !strings.Contains(body, want) })
 
 	if len(misses) > 0 {
 		t.Errorf("the status document lacks %q; body: %s", misses, body)
