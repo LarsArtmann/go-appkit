@@ -358,6 +358,7 @@ classification-parity oracle vs errorpages).
 | B5 content negotiation on go-codec (`Negotiate`, `RequestCodec` 415, `ResponseCodec`)                                                             | FULLY_FUNCTIONAL                      | `negotiate.go`, `codec.go`, `negotiate_test.go`                                                                       |
 | B7 `WriteDeadline(extension, prefixes...)` per-route deadline extension (loud failure on opaque chains)                                           | FULLY_FUNCTIONAL                      | `writedeadline.go`, `writedeadline_test.go` (real-server E2E)                                                         |
 | B1 add-on `WithStatus[T](code, body)` + `httpx.Status[T]` (202-Accepted lanes; non-2xx fails closed as `httpx.success_status_invalid`; v0.3.0)    | FULLY_FUNCTIONAL                      | `result.go`, `TestResultHandler_WithStatus`, `TestResultHandler_WithStatusRejectsNon2xx`                              |
+| B1 fix: `ResultHandler` success responses carry `Content-Type: application/json` on the wire (go-appkit#107: the header is set before the status commits; the tests read the recorder's `Result().Header` snapshot and a real `httptest.NewServer`; unreleased) | FULLY_FUNCTIONAL | `result.go`, `TestResultHandler_SuccessCarriesJSONContentType`, `TestResultHandler_NoContentCarriesNoContentType` |
 
 ## config (`github.com/larsartmann/go-appkit/config`)
 
@@ -384,7 +385,11 @@ on origin, pushed 06:59):
 
 ## preset (`github.com/larsartmann/go-appkit/preset`)
 
-Shipped as **preset v0.1.2** (2026-12-07: two boot bugs fixed, the
+Shipped as **preset v0.2.0** (2026-12-19: the framed UI leg over appshell
+(`Config.UI`, appkit's own status, routes and version contributors), the
+`Config.Endpoints` passthrough and the realtime stream mounted through
+`svc.Handle`; additions-only API diff). Prior cut: **v0.1.2** (2026-12-07:
+two boot bugs fixed, the
 dashboard-less mode no longer panics on go-health >= v0.9 (go-appkit#85) and
 `APPKIT_SECURITY=strict` through the env grammar now reaches the builder
 instead of silently booting the standard profile (go-appkit#84), plus a
@@ -392,7 +397,7 @@ dependency sweep; zero API delta). Prior cuts: **v0.1.0** (2026-11-06, SUPERB
 v12/v13 P-train, the one-call composition module); **v0.1.1** (2026-11-13)
 moves the realtime hub drain to
 `DrainHooks` — graceful shutdown with an open SSE stream no longer times out
-(zero API delta, `TestRealtime_StreamsEvents` pins the ~2ms drain):
+(zero API delta, `TestRealtime_StreamsEvents` pins the ~2ms drain). On master, unreleased: the health and dashboard option passthrough (go-appkit#108) and the stream exemption with its shutdown fixes (go-appkit#109), the last three rows:
 
 | Feature                                                                                                                                                                                                                            | Status           | Evidence                                                                                                                                                                                     |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -409,6 +414,9 @@ moves the realtime hub drain to
 | Metrics passthrough verbatim (never invents credentials)                                                                                                                                                                           | FULLY_FUNCTIONAL | `metrics_test.go`                                                                                                                                                                            |
 | Endpoints passthrough verbatim (code-only, no env switch; the realtime leg mounted through `svc.Handle`, so the listing carries core routes, the realtime stream and consumer routes)                                              | FULLY_FUNCTIONAL | `preset/endpoints_test.go` (`TestEndpoints_*`, four tests: not-mounted-by-default, the listing carries core+realtime+consumer routes, Basic-Auth passthrough, the unauthenticated Rejection) |
 | 35-LOC example app (acceptance: full production posture)                                                                                                                                                                           | FULLY_FUNCTIONAL | `example/main.go`, example-smoke green                                                                                                                                                       |
+| Health and dashboard option passthrough: `Config.HealthOptions` (go-health, after the version stamp) and `Config.DashboardOptions` (go-health-dashboard, when the dashboard mounts; inert under NoDashboard); a critical-service failure fails every readiness surface (`/readyz`, and `/health/ready` under NoDashboard through the spine ReadyCheck); a consumer `WithMiddleware` is composed, never replaced (go-appkit#108; unreleased) | FULLY_FUNCTIONAL | `config.go`, `preset.go`, `stream.go`, `preset/healthoptions_test.go` (`TestHealthOptions_*`, `TestDashboardOptions_*`) |
+| Stream exemption: the dashboard SSE route and the realtime stream outlive `Timeouts.WriteTimeout` (connection deadline released, timeout-middleware deadline lifted, a client disconnect still ends them); every other route keeps the deadline (go-appkit#109; unreleased) | FULLY_FUNCTIONAL | `stream.go`, `preset/stream_test.go` (`TestStreams_OutliveWriteTimeout`, `TestWriteTimeout_StillCutsPlainRoutes`, `TestDashboardStream_ConsumerMiddlewareIsComposed`) |
+| Drain ends the dashboard's live streams and the ShutdownHooks stop the probe's refresh loop (an open dashboard stream no longer fails graceful shutdown; found with go-appkit#109; unreleased) | FULLY_FUNCTIONAL | `preset.go`, `preset/streamlifecycle_test.go` (`TestDashboardStream_EndsAtDrain`, `TestProbeLoop_StopsAtShutdown`) |
 
 ## appshell (`github.com/larsartmann/go-appkit/appshell` — v0.1.1)
 
