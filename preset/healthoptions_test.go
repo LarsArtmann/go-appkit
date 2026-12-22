@@ -72,7 +72,9 @@ func TestHealthOptions_ReachEveryReadinessSurface(t *testing.T) {
 
 			ts := testkit.Serve(t, svc)
 
-			if status, _ := getURL(t, ts.FullChainURL+"/readyz"); status != tc.wantReadyz {
+			status, readyzBody := getURL(t, ts.FullChainURL+"/readyz")
+			t.Logf("DEBUG readyz body: %s", readyzBody)
+			if status != tc.wantReadyz {
 				t.Errorf("/readyz = %d, want %d", status, tc.wantReadyz)
 			}
 

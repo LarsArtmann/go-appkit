@@ -19,16 +19,26 @@ import (
 // streams the preset mounts itself, the dashboard's GET /health/sse and the
 // realtime GET /events, keep delivering events after Timeouts.WriteTimeout
 // has passed, where the connection's write deadline and the timeout
-// middleware's context deadline used to cut them.
+// middleware's context deadline used to cut them. Once the wait is over the
+// dashboard subtest reads maxBeforeDeadline events: that is one more than
+// the pusher can have sent after the initial patch and before the deadline
+// passed (one tick per push interval that fits in the write timeout, plus
+// one for a tick the scheduler delayed), so the last of them was written
+// after the deadline.
 func TestStreams_OutliveWriteTimeout(t *testing.T) {
-	const writeTimeout = 200 * time.Millisecond
+	const (
+		writeTimeout = 200 * time.Millisecond
+		pushInterval = 100 * time.Millisecond
+
+		maxBeforeDeadline = 1 + int(writeTimeout/pushInterval) + 1
+	)
 
 	t.Run("dashboard sse", func(t *testing.T) {
 		cfg := testConfig()
 		cfg.Timeouts.WriteTimeout = writeTimeout
 		cfg.DashboardOptions = []dashboard.Option{
 			dashboard.WithPushMode(dashboard.PushAlways),
-			dashboard.WithPushInterval(100 * time.Millisecond),
+			dashboard.WithPushInterval(pushInterval),
 		}
 
 		svc, err := preset.New(cfg)
@@ -45,9 +55,7 @@ func TestStreams_OutliveWriteTimeout(t *testing.T) {
 
 		letWriteTimeoutPass(t, writeTimeout)
 
-		if _, err := ssetest.ReadNEvents(resp.Body, 1); err != nil {
-			t.Fatalf("dashboard stream did not survive the write timeout: %v", err)
-		}
+		requireStreamEvents(t, resp.Body, maxBeforeDeadline, "dashboard stream")
 	})
 
 	t.Run("realtime", func(t *testing.T) {
@@ -80,10 +88,7 @@ func TestStreams_OutliveWriteTimeout(t *testing.T) {
 
 		hub.Broadcast(sse.Event{Event: "preset", Data: `{"after":"write-timeout"}`})
 
-		events, err := ssetest.ReadNEvents(resp.Body, 1)
-		if err != nil {
-			t.Fatalf("realtime stream did not survive the write timeout: %v", err)
-		}
+		events := requireStreamEvents(t, resp.Body, 1, "realtime stream")
 
 		ssetest.RequireEventType(t, events[0], "preset")
 	})
@@ -149,12 +154,17 @@ func TestWriteTimeout_StillCutsPlainRoutes(t *testing.T) {
 // dashboard stream exemption is composed with a consumer's
 // dashboard.WithMiddleware option instead of replacing it: without the
 // token the consumer's middleware still forbids both the dashboard page and
-// its SSE route, and with the token the SSE route streams past the write
-// timeout.
+// its SSE route, and with the token the SSE route delivers more events than
+// the pusher could have sent before the write timeout passed, as in
+// TestStreams_OutliveWriteTimeout.
 func TestDashboardStream_ConsumerMiddlewareIsComposed(t *testing.T) {
 	const (
 		writeTimeout = 200 * time.Millisecond
-		token        = "preset-test-token"
+		pushInterval = 100 * time.Millisecond
+
+		maxBeforeDeadline = 1 + int(writeTimeout/pushInterval) + 1
+
+		token = "preset-test-token"
 	)
 
 	cfg := testConfig()
@@ -172,7 +182,7 @@ func TestDashboardStream_ConsumerMiddlewareIsComposed(t *testing.T) {
 			})
 		}),
 		dashboard.WithPushMode(dashboard.PushAlways),
-		dashboard.WithPushInterval(100 * time.Millisecond),
+		dashboard.WithPushInterval(pushInterval),
 	}
 
 	svc, err := preset.New(cfg)
@@ -203,9 +213,7 @@ func TestDashboardStream_ConsumerMiddlewareIsComposed(t *testing.T) {
 
 	letWriteTimeoutPass(t, writeTimeout)
 
-	if _, err := ssetest.ReadNEvents(resp.Body, 1); err != nil {
-		t.Fatalf("dashboard stream behind the consumer's middleware did not survive the write timeout: %v", err)
-	}
+	requireStreamEvents(t, resp.Body, maxBeforeDeadline, "dashboard stream behind the consumer's middleware")
 }
 
 // openStream subscribes to the SSE route at url and returns the live
@@ -269,6 +277,25 @@ func getWithToken(t *testing.T, url, token string) int {
 	_ = resp.Body.Close()
 
 	return resp.StatusCode
+}
+
+// requireStreamEvents reads exactly count events from the open stream body
+// and fails the test otherwise, naming the stream in the message. It is the
+// survival proof: ReadNEvents reports a stream that was cut as the few
+// events it delivered and no error, so the count is what fails.
+func requireStreamEvents(t *testing.T, body io.Reader, count int, stream string) []ssetest.Event {
+	t.Helper()
+
+	events, err := ssetest.ReadNEvents(body, count)
+	if err != nil {
+		t.Fatalf("%s did not survive the write timeout: %v", stream, err)
+	}
+
+	if len(events) != count {
+		t.Fatalf("%s did not survive the write timeout: %d of %d events arrived", stream, len(events), count)
+	}
+
+	return events
 }
 
 // letWriteTimeoutPass waits past the service's write timeout, so the event
