@@ -14,10 +14,12 @@ require (
 	github.com/larsartmann/go-appkit/systemd v0.2.1
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-health v0.11.0
+	github.com/larsartmann/go-health-dashboard v0.15.0
 	github.com/larsartmann/go-sse v0.7.0
 	github.com/larsartmann/go-sse/ssetest v0.5.0
 	github.com/larsartmann/httputil v1.9.1
 	github.com/larsartmann/httputil/endpoints v0.2.0
+	github.com/samber/lo v1.53.0
 	go.opentelemetry.io/otel/sdk v1.47.0
 )
 
@@ -53,7 +55,6 @@ require (
 	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
 	github.com/larsartmann/go-etag/server v0.6.2 // indirect
 	github.com/larsartmann/go-flightrecorder v0.2.2 // indirect
-	github.com/larsartmann/go-health-dashboard v0.15.0 // indirect
 	github.com/larsartmann/go-sse/sseparse v0.2.1 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
 	github.com/larsartmann/templ-components v1.28.0 // indirect
@@ -70,7 +71,6 @@ require (
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/samber/do/v2 v2.1.0 // indirect
 	github.com/samber/go-type-to-string v1.8.0 // indirect
-	github.com/samber/lo v1.53.0 // indirect
 	github.com/xo/terminfo v1.3.1 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 // indirect
