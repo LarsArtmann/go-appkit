@@ -60,7 +60,7 @@ func New(cfg Config) (*appkit.Service, error) {
 	// The dashboard's SSE route is learned once the dashboard is mounted
 	// (below); the stream guard reads it per request, long after New
 	// assigned it.
-	dashStream := &dashboardStream{}
+	dashStream := &dashboardStream{path: ""}
 
 	svcConfig := appkit.ServiceConfig{ //nolint:exhaustruct_v5 // maps only the preset-owned fields; core defaults carry the rest
 		Addr:      cfg.Addr,
@@ -106,14 +106,7 @@ func New(cfg Config) (*appkit.Service, error) {
 	registerHealth := cfg.NoDashboard
 	svcConfig.RegisterHealth = &registerHealth
 
-	// The stream capture sits outermost: it needs the server's own writer
-	// and request context, before any middleware wraps either. The otel
-	// middleware follows it.
-	svcConfig.OuterMiddlewares = []httputil.Middleware{captureStreamExemption}
-
-	if provider != nil {
-		svcConfig.OuterMiddlewares = append(svcConfig.OuterMiddlewares, appkitotel.Middleware())
-	}
+	svcConfig.OuterMiddlewares = outerMiddlewares(provider)
 
 	if legs.hasSecurity {
 		if err := applySecurity(&svcConfig, cfg.Security, legs.security); err != nil {
@@ -134,6 +127,7 @@ func New(cfg Config) (*appkit.Service, error) {
 	// The spine's version stamp reaches the probe: go-health >= v0.9 serves
 	// the build version from it on every probe surface and the dashboard's
 	// version card.
+	//
 	// The consumer's options follow the version stamp, so they win where
 	// they overlap.
 	probeOpts := append([]gohealth.Option{gohealth.WithVersion(cfg.Version)}, cfg.HealthOptions...)
@@ -166,6 +160,20 @@ func New(cfg Config) (*appkit.Service, error) {
 	}
 
 	return svc, nil
+}
+
+// outerMiddlewares is the chain outside the core default stack: the stream
+// capture sits outermost (it needs the server's own writer and request
+// context, before any middleware wraps either), the otel middleware
+// follows when the leg is on.
+func outerMiddlewares(provider *appkitotel.Provider) []httputil.Middleware {
+	chain := []httputil.Middleware{captureStreamExemption}
+
+	if provider != nil {
+		chain = append(chain, appkitotel.Middleware())
+	}
+
+	return chain
 }
 
 // startMounted starts the health dashboard when mounted (nil until New

@@ -23,40 +23,6 @@ type streamExemption struct {
 // exemption from the outermost middleware to the stream handlers.
 type streamExemptionKey struct{}
 
-// streamContext is the request context of an exempt stream: the timeout
-// middleware's deadline is gone, every value of the request context stays
-// reachable, and the stream ends exactly when the connection does.
-type streamContext struct {
-	lookup     func(key any) any
-	disconnect <-chan struct{}
-}
-
-// Deadline reports none: a stream has no fixed lifetime.
-func (c *streamContext) Deadline() (time.Time, bool) {
-	return time.Time{}, false
-}
-
-// Done is the connection's own lifetime, closed when the client goes away
-// or the request ends.
-func (c *streamContext) Done() <-chan struct{} {
-	return c.disconnect
-}
-
-// Err reports the connection's end; it is nil while the stream is open.
-func (c *streamContext) Err() error {
-	select {
-	case <-c.disconnect:
-		return context.Canceled
-	default:
-		return nil
-	}
-}
-
-// Value keeps every value of the request context reachable.
-func (c *streamContext) Value(key any) any {
-	return c.lookup(key)
-}
-
 // captureStreamExemption is the OUTERMOST middleware of the preset's
 // chain: it records the server's own ResponseWriter and the connection's
 // own request context in the request, before the default stack's Logging
@@ -86,9 +52,24 @@ func exemptStream(next http.Handler) http.Handler {
 
 		exemption.releaseWriteDeadline(r)
 
-		ctx := &streamContext{lookup: r.Context().Value, disconnect: exemption.disconnect}
+		ctx, cancel := context.WithCancel(context.WithoutCancel(r.Context()))
+		defer cancel()
+
+		go endWithConnection(ctx, exemption.disconnect, cancel)
+
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
+}
+
+// endWithConnection cancels the stream context when the connection's own
+// lifetime ends (the client went away), and returns as soon as the stream
+// ends on its own.
+func endWithConnection(ctx context.Context, disconnect <-chan struct{}, cancel context.CancelFunc) {
+	select {
+	case <-disconnect:
+		cancel()
+	case <-ctx.Done():
+	}
 }
 
 // releaseWriteDeadline removes the server's WriteTimeout from the
