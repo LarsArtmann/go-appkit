@@ -11,7 +11,7 @@ import "net/http"
 // actual byte stream, so a client cannot stream an unbounded body past a
 // forged or absent Content-Length.
 //
-// Classification: call the core module's appkit.RegisterClassifications()
+// Classification: call the lifecycle module's appkit.RegisterClassifications()
 // once at boot — it maps *http.MaxBytesError → Rejection, so the typed 413
 // surfaces through error-family consumers (HTTPHandler, errorpages) instead
 // of a generic 500.
