@@ -5,7 +5,7 @@
 // dashboard with SSE updates, trend history, Prometheus exposition, and
 // webhooks.
 //
-// The module has NO dependency on go-appkit core: Mount works on any
+// The module has NO dependency on the lifecycle module: Mount works on any
 // *http.ServeMux, and the lifecycle handles wire into ServiceConfig.DrainHooks
 // and ServiceConfig.ShutdownHooks as plain functions. Consumers alias the
 // import (appkithealth is the convention) when they also import the SDK.

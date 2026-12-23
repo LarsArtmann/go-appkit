@@ -303,7 +303,7 @@ func (m *Mounted) Dashboard() *dashboard.Dashboard {
 // is extracted with nonceFn (pair it with a nonce-carrying Content-Security-
 // Policy — build the policy with the security module's BuildCSP and serve it
 // from a middleware OUTSIDE this module: rate limiting belongs in the chain
-// in front of the mux, by decision, because the health module is core-free).
+// in front of the mux, by decision, because the health module is lifecycle-free).
 //
 // Usage:
 //

@@ -177,7 +177,7 @@ func main() {
 // hardenedCSP mints a per-request nonce, exposes it through the security
 // module's context contract, and sets the matching strict policy header —
 // the middleware a real operator runs in front of the mux (never inside the
-// health module: it is core-free and security-free by design).
+// health module: it is lifecycle-free and security-free by design).
 func hardenedCSP(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		nonce, err := appkitsecurity.GenerateNonce()
