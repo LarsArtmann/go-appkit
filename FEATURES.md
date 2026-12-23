@@ -507,7 +507,7 @@ Reference consumer: **[cqrs-htmx](https://github.com/LarsArtmann/cqrs-htmx)
 All released modules verified as fresh proxy consumers (blank-import smoke
 modules in clean dirs, `go build` green): the 2026-09-04 waves, cqrs v0.5.0
 (2026-09-07), the 2026-09-16 train (lifecycle v0.4.0, realtime v0.1.1, security
-v0.1.0, health v0.1.1, frh v0.1.2, docs v0.3.0, otel v0.1.1), and core
+v0.1.0, health v0.1.1, frh v0.1.2, docs v0.3.0, otel v0.1.1), and lifecycle
 v0.5.0 (2026-09-17, full behavior check: `/version`, `/metrics` auth 401/200,
 shutdown phase logs). The historical docs-ghost (`docs/v0.2.0` unfetchable)
 was FIXED 2026-09-16 by the path-A repath — `docs/v0.3.0` is the first
