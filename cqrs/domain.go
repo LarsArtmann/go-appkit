@@ -109,8 +109,8 @@ func mergeDomain(
 }
 
 // concatCommandMiddleware concatenates middleware groups into a fresh slice,
-// so no caller-owned backing array is ever written through (mirrors the core
-// module's concatMiddlewares invariant; lo.Flatten allocates a fresh slice).
+// so no caller-owned backing array is ever written through (mirrors the
+// lifecycle module's concatMiddlewares invariant; lo.Flatten allocates a fresh slice).
 func concatCommandMiddleware(groups ...[]command.Middleware) []command.Middleware {
 	return lo.Flatten(groups)
 }
