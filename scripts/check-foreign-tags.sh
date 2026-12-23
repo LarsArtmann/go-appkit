@@ -8,14 +8,14 @@
 # made from it, so the state is a guard, not a habit.
 #
 # This repo's tag grammar is exactly two shapes:
-#     v<X>.<Y>.<Z>          core (the root module)
+#     v<X>.<Y>.<Z>          lifecycle (the root module)
 #     <dir>/v<X>.<Y>.<Z>    a satellite, <dir> = a go.work member directory
 # Legs:
 #   1. GRAMMAR (offline, definite): any other name FAILS.
 #   2. ORPHAN (needs origin): a grammar-shaped tag that is neither on origin
 #      nor reachable from a local branch head FAILS. A sibling repo that
 #      shares this repo's early history can leave root tags like `v4.0.0`
-#      here as objects; the name alone cannot tell them from core tags.
+#      here as objects; the name alone cannot tell them from lifecycle tags.
 #   3. RELEASE WINDOW: a grammar-shaped tag that is not on origin but sits on
 #      a local branch is the normal tag-to-push window (loud NOTE, the same
 #      posture as check-pin-drift.sh).
@@ -124,7 +124,7 @@ fi
 note() { echo "NOTE: $*"; }
 
 # --- tag grammar from go.work ------------------------------------------------
-# Core (".") plus every member directory except integration (never released by
+# Lifecycle (".") plus every member directory except integration (never released by
 # charter, so it has no tag shape). MUST stay in lockstep with tag_pattern()
 # in scripts/check-pin-drift.sh.
 sat_re="$(awk '/^use \(/{f=1; next} /^\)/{f=0} f && NF && $1 !~ /^\/\// {print $1}' go.work | sed -e 's#^\./##' -e '/^\.$/d' -e '/^integration$/d' | paste -sd'|' -)"

@@ -7,13 +7,13 @@
 # SIGTERM it, and require the graceful-shutdown line in its log.
 #
 #   ./scripts/example-smoke.sh            # all examples
-#   ./scripts/example-smoke.sh otel core  # just these
+#   ./scripts/example-smoke.sh otel lifecycle  # just these
 #
 # Logs and binaries land under /tmp/example-smoke-<name>*; read a failure
 # log before anything can sweep /tmp.
 #
 # Probes are path:status pairs, or path:status:user:pass for a Basic Auth
-# surface (the listing of the core example); readiness is the FIRST probe
+# surface (the listing of the lifecycle example); readiness is the FIRST probe
 # retried for up to 10s. user:pass holds no whitespace. A service that fails to start, answers wrong, or does not
 # shut down gracefully fails its leg.
 
@@ -134,7 +134,7 @@ smoke() {
 }
 
 targets_all=(
-	"core|.|API_KEY= ENDPOINTS_PASS=smoke-pass|/health/ready:200 /:200 /endpoints:401 /endpoints:200:ops:smoke-pass"
+	"lifecycle|.|API_KEY= ENDPOINTS_PASS=smoke-pass|/health/ready:200 /:200 /endpoints:401 /endpoints:200:ops:smoke-pass"
 	"security|security|API_KEY=smoke-key|/health/live:200 /api/data:401"
 	"health|health|API_KEY=|/health/ready:200 /hello:200"
 	"otel|otel|API_KEY=|/health:200 /users/42:200"

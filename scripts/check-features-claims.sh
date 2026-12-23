@@ -27,7 +27,7 @@ claims=0
 
 tag_pattern() {
 	case "$1" in
-	core | lifecycle) echo "v*" ;;
+	lifecycle) echo "v*" ;;
 	cqrs | otel | flightrecorder | health | realtime | docs | errorpages | security | systemd | config | preset | httpx | appshell) echo "$1/v*" ;;
 	frh) echo "flightrecorderhealth/v*" ;;
 	*) return 1 ;;

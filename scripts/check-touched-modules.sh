@@ -7,7 +7,7 @@
 # landed and CI caught them a push later).
 #
 # Mapping: a staged path under <dir>/ touches module <dir>; a repo-root path
-# (not under any go.work member dir) touches core ("."). In staged mode a
+# (not under any go.work member dir) touches the lifecycle module ("."). In staged mode a
 # module with NO Go payload among its touched files (.go/.mod/.sum) is
 # skipped — doc/config-only commits do not pay a build. Named paths and
 # --all verify the named modules regardless of payload. Integration is
@@ -110,13 +110,13 @@ skipped=0
 for m in "${!pending[@]}"; do
 	if [[ "$verify_all" == false && ${#paths[@]} -eq 0 && -z "${payload[$m]:-}" ]]; then
 		label="$m"
-		[[ "$label" == "." ]] && label="core"
+		[[ "$label" == "." ]] && label="lifecycle"
 		echo "SKIP: $label touched without Go payload (doc/config-only)"
 		skipped=$((skipped + 1))
 		continue
 	fi
 	label="$m"
-	[[ "$label" == "." ]] && label="core"
+	[[ "$label" == "." ]] && label="lifecycle"
 	echo "== $label (build+vet$([[ "$run_tests" == true ]] && echo '+test -race')) =="
 	if (cd "$m" &&
 		GOWORK=off GOTOOLCHAIN="$toolchain" go build ./... &&

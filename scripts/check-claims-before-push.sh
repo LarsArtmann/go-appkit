@@ -164,7 +164,7 @@ self_test() {
 	fi
 
 	# The first claim's version, read with the claim guard's own expression,
-	# removed in both tag shapes (core: vX.Y.Z, satellite: <module>/vX.Y.Z).
+	# removed in both tag shapes (lifecycle: vX.Y.Z, satellite: <module>/vX.Y.Z).
 	version="$(sed -n 's/^Shipped through [a-z]* \*\*v\([0-9][0-9.]*\)\*\*.*/\1/p' "$scratch/FEATURES.md" | head -n1)"
 	escaped="${version//./\\.}"
 	grep -v -E "(^|/)v${escaped}\$" "$scratch/origin.txt" >"$scratch/minus.txt" || true
@@ -218,8 +218,8 @@ self_test() {
 			return 1
 		fi
 	}
-	parser_leg "a pair that is not <name> vX.Y.Z" "Latest per module: core v0.14.0, cqrs soon" &&
-		parser_leg "a pre-release version" "Latest per module: core v0.14.0, cqrs v0.11.0-rc.1" &&
+	parser_leg "a pair that is not <name> vX.Y.Z" "Latest per module: lifecycle v0.14.0, cqrs soon" &&
+		parser_leg "a pre-release version" "Latest per module: lifecycle v0.14.0, cqrs v0.11.0-rc.1" &&
 		parser_leg "a sentence without a version" "Latest per module: see the module table" || return 1
 }
 

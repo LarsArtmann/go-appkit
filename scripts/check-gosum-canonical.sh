@@ -103,7 +103,7 @@ local_only_family_pin() {
 
 for mod in "${modules[@]}"; do
 	label="${mod#./}"
-	if [[ -z "$label" ]]; then label="core"; fi
+	if [[ -z "$label" ]]; then label="lifecycle"; fi
 	if [[ ! -f "$mod/go.mod" || ! -f "$mod/go.sum" ]]; then
 		echo "FAIL: $label has no go.mod/go.sum pair"
 		status=1

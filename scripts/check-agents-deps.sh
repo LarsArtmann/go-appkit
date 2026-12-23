@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 status=0
-table_lines=$(sed -n '/^## \(Core\|Lifecycle\) Dependencies/,/^## /p' AGENTS.md | grep '^| `github' || true)
+table_lines=$(sed -n '/^## Lifecycle Dependencies/,/^## /p' AGENTS.md | grep '^| `github' || true)
 if [[ -z "$table_lines" ]]; then
 	echo "FAIL: no dependency rows found in the AGENTS.md Lifecycle Dependencies table"
 	exit 1

@@ -315,7 +315,7 @@ go 1.27.2
 require (
 	github.com/larsartmann/go-cqrs-lite/system v4.13.0
 	github.com/larsartmann/go-cqrs-lite/cmd v1.2.3 // indirect
-	github.com/larsartmann/go-appkit/core v1.0.0
+	github.com/larsartmann/go-appkit/preset v1.0.0
 )
 EOF
 	pins="$(go_cqrs_lite_direct_pins "$scratch/go.mod")"
@@ -393,9 +393,9 @@ tag_state() {
 }
 
 # 1) AGENTS release line vs git tags.
-core_version="$(sed -n 's/.*ON ORIGIN through \*\*\(core\|lifecycle\) \(v[0-9][0-9.]*\)\*\*.*/\2/p' AGENTS.md | head -n1)"
+core_version="$(sed -n 's/.*ON ORIGIN through \*\*lifecycle \(v[0-9][0-9.]*\)\*\*.*/\1/p' AGENTS.md | head -n1)"
 if [[ -z "$core_version" ]]; then
-	core_version="$(sed -n 's/.*Latest per module: \(core\|lifecycle\) \(v[0-9][0-9.]*\),.*/\2/p' AGENTS.md | head -n1)"
+	core_version="$(sed -n 's/.*Latest per module: lifecycle \(v[0-9][0-9.]*\),.*/\1/p' AGENTS.md | head -n1)"
 fi
 if [[ -z "$core_version" ]]; then
 	fail "AGENTS.md has no 'ON ORIGIN through **lifecycle vX.Y.Z**' or 'Latest per module: lifecycle vX.Y.Z' release line"
@@ -420,7 +420,7 @@ fi
 #     same-train release-state rule (Release Ritual step 3) as code.
 tag_pattern() {
 	case "$1" in
-	core | lifecycle) echo "v*" ;;
+	lifecycle) echo "v*" ;;
 	cqrs | otel | flightrecorder | health | realtime | docs | errorpages | security | systemd | config | preset | httpx | appshell) echo "$1/v*" ;;
 	frh) echo "flightrecorderhealth/v*" ;;
 	*) return 1 ;;

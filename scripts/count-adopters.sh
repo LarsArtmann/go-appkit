@@ -86,7 +86,7 @@ for module in "${modules[@]}"; do
 		direct_hit=0
 		while IFS= read -r gomod; do
 			# Per-LINE indirect check: a module can appear BOTH ways in one
-			# go.mod (papdashboard: direct core + indirect security sibling) —
+			# go.mod (papdashboard: direct lifecycle + indirect security sibling) —
 			# the old per-FILE check let any `// indirect` sibling line poison
 			# the direct verdict (2026-11-06, undercounted direct 7→6).
 			while IFS= read -r line; do

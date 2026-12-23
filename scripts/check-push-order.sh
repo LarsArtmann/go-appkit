@@ -56,7 +56,7 @@ origin_tags="$(git ls-remote --tags origin 2>/dev/null | sed -n 's|.*[[:space:]]
 on_origin() { grep -qxF -- "$1" <<<"$origin_tags"; }
 
 # pinned_tags <commit>: the go-appkit family tags that the commit's
-# integration/go.mod requires DIRECTLY, one per line (core: v0.13.1, a
+# integration/go.mod requires DIRECTLY, one per line (lifecycle: v0.13.1, a
 # satellite: cqrs/v0.11.0). An indirect require carries a trailing comment and
 # does not match, so it can never hold a release hostage.
 pinned_tags() {
@@ -114,14 +114,14 @@ if ((self_test)); then
 	git -C "$repo" switch --quiet -c selftest
 	ident=(-c user.name=self-test -c user.email=self-test@example.invalid -c commit.gpgSign=false -c tag.gpgSign=false)
 
-	# Fixture versions no real release will ever carry. The core pin is the
+	# Fixture versions no real release will ever carry. The lifecycle pin is the
 	# empty-sub-path shape that the first version of pinned_tags read wrong.
 	published_core=v0.0.42424242
 	published_cqrs=v0.0.42424243
 	absent=v0.0.42424244
 	never=v0.0.42424245
 
-	pin_fixture() { # pin_fixture <core-version> <cqrs-version>
+	pin_fixture() { # pin_fixture <lifecycle-version> <cqrs-version>
 		cat >"$repo/integration/go.mod" <<EOF
 module github.com/larsartmann/go-appkit/integration
 
@@ -134,7 +134,7 @@ require (
 	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1
 )
 EOF
-		git -C "$repo" "${ident[@]}" commit --quiet -am "self-test: pin core $1 and cqrs $2"
+		git -C "$repo" "${ident[@]}" commit --quiet -am "self-test: pin lifecycle $1 and cqrs $2"
 	}
 
 	verdict() { # verdict <label> <want-exit> <needle or empty> <guard args...>
@@ -159,18 +159,18 @@ EOF
 		git -C "$repo" push --quiet origin "refs/tags/$tag"
 	done
 	pin_fixture "$published_core" "$published_cqrs"
-	verdict "a core and a satellite pin, both on origin" 0 "2 pin(s)" HEAD
+	verdict "a lifecycle and a satellite pin, both on origin" 0 "2 pin(s)" HEAD
 
 	pin_fixture "$absent" "$published_cqrs"
 	verdict "a pin to a tag that exists nowhere" 1 "$absent does not exist" HEAD
 	verdict "...still red when that tag is named in the push" 1 "$absent does not exist" HEAD "$absent"
 	out="$(bash "$guard" HEAD 2>&1)" || true
 	if grep -qF -- "$absent/" <<<"$out"; then
-		echo "self-test FAIL: the core tag is read with a trailing slash" >&2
+		echo "self-test FAIL: the lifecycle tag is read with a trailing slash" >&2
 		printf '%s\n' "$out" >&2
 		exit 1
 	fi
-	echo "self-test ok: the core pin carries no trailing slash"
+	echo "self-test ok: the lifecycle pin carries no trailing slash"
 
 	git -C "$repo" "${ident[@]}" tag "$absent" HEAD
 	verdict "a pin to a local-only tag" 1 "$absent is LOCAL-ONLY" HEAD
@@ -182,7 +182,7 @@ EOF
 
 	pin_fixture "$absent" "v0.0.42424246"
 	verdict "a satellite pin to a tag that exists nowhere" 1 "cqrs/v0.0.42424246 does not exist" HEAD
-	verdict "...still red when a bare core tag is named instead" 1 "cqrs/v0.0.42424246 does not exist" HEAD "$published_core"
+	verdict "...still red when a bare lifecycle tag is named instead" 1 "cqrs/v0.0.42424246 does not exist" HEAD "$published_core"
 
 	verdict "a commit that does not exist" 2 "is not a commit" 0000000
 	verdict "no arguments" 2 "usage:"
