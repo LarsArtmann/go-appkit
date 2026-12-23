@@ -16,8 +16,8 @@ binary runs unchanged in development and under the service manager.
 go get github.com/larsartmann/go-appkit/systemd
 ```
 
-Requires a go-appkit core tag carrying `ServiceConfig.StartHooks`
-(v0.8.0+ — shipped; the module pins core v0.10.0).
+Requires a lifecycle tag carrying `ServiceConfig.StartHooks`
+(v0.8.0+ — shipped; the module pins lifecycle v0.14.0).
 
 ## Quick start
 
@@ -114,7 +114,7 @@ serialized via a package mutex — the environment is process-global.
 ## Release state
 
 **Released: systemd v0.1.0** (tagged 2026-10-07, on origin + pkg.go.dev).
-The module requires core v0.10.0's published `ServiceConfig.StartHooks`
+The module requires lifecycle v0.10.0's published `ServiceConfig.StartHooks`
 seam — no filesystem `replace`. Consumer setup: `go get` the module and
 call `Install` before `NewService`. After your first install, the
 integration module can pin it via the `documentedPins` ritual.
@@ -129,7 +129,7 @@ cd systemd && GOWORK=off GOTOOLCHAIN=go1.27.5 go test ./... -race -count=1
 
 (vet/build with the same prefix). Lint from inside the module:
 `cd systemd && golangci-lint run ./...` — never from the workspace root
-(the root config's depguard allowlist covers only core + family deps),
+(the root config's depguard allowlist covers only the lifecycle module + family deps),
 never concurrently with other modules' lint runs.
 
 ## Dependencies
