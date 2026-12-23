@@ -483,7 +483,7 @@ else
 	# go.work use entries — the charter guard keeps that list honest).
 	while read -r use_entry; do
 		case "$use_entry" in
-		".") dir_name="core" ;;
+		".") dir_name="lifecycle" ;;
 		./integration) continue ;;
 		.*) dir_name="${use_entry#./}" ;;
 		*) continue ;;
