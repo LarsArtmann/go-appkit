@@ -57,8 +57,8 @@ The module path is `github.com/larsartmann/go-appkit/appshell`, released as `v0.
 `go get github.com/larsartmann/go-appkit/appshell@v0.1.0`.
 
 The module depends on no other module of go-appkit. `Router` has one method, `Handle(pattern, handler, summary) error`,
-the shape of core's `Service.Handle` since core v0.14.0, so `shell.Mount(svc)` mounts straight onto a core-hosted app;
-for an older core, or any other mux, `MuxRouter` adapts a `*http.ServeMux`: `shell.Mount(appshell.MuxRouter(svc.Mux))`.
+the shape of the lifecycle module's `Service.Handle` since v0.14.0, so `shell.Mount(svc)` mounts straight onto an app it hosts;
+for an older lifecycle version, or any other mux, `MuxRouter` adapts a `*http.ServeMux`: `shell.Mount(appshell.MuxRouter(svc.Mux))`.
 
 ## Two ways to use a shell
 
@@ -396,9 +396,9 @@ Datastar has no embedded copy to inline, so the document loads it by URL only. T
 the serving side: `datastar.ScriptHandler()` returns an `http.Handler` that serves the embedded client with
 `Content-Type`, `ETag` and `Cache-Control` headers and answers `405` to every method but `GET` and `HEAD`.
 
-On an app hosted on go-appkit core you register that handler with `Service.Handle`, the method for an
+On an app hosted on the lifecycle module you register that handler with `Service.Handle`, the method for an
 `http.Handler` that also records the route for the endpoint listing; `HandleFunc` is the same call for a bare
-handler function. The block needs `github.com/larsartmann/go-datastar` (package `datastar`), the core module
+handler function. The block needs `github.com/larsartmann/go-datastar` (package `datastar`), the lifecycle module
 `github.com/larsartmann/go-appkit` (package `appkit`) and `github.com/larsartmann/go-appkit/appshell`:
 
 ```go
@@ -438,8 +438,8 @@ shows how the file is built.
 ## Nonce, CSP and CSRF
 
 The design note counts five CSRF wirings across the fleet's five apps. This chapter turns the wiring of the
-three guards into one recipe and one test, for an app hosted on go-appkit core (`appkit.NewService`),
-because the [security](../security/README.md) module needs core (see the end). The shell owns none of it:
+three guards into one recipe and one test, for an app hosted on the lifecycle module (`appkit.NewService`),
+because the [security](../security/README.md) module needs the lifecycle module (see the end). The shell owns none of it:
 it validates no CSRF and sets no policy header, and it carries into the document what your middleware put
 into the request through two hooks of `Config`, `Nonce` and `CSRFHeaders`.
 
@@ -571,9 +571,9 @@ func TestMutationNeedsCSRFToken(t *testing.T) {
 security headers and a per-request nonce with a policy of its own, read with `httputil.NonceFromRequest`,
 which has the signature the `Nonce` hook takes. It leaves CSRF to you; `httputil.CSRFMiddleware` takes an
 `httputil.CSRFConfig` directly, and `security.CSRF` only strips a `*` from `TrustedOrigins` with a warning.
-The caveat stands: the security module's go.mod requires core. The command
-`go get github.com/larsartmann/go-appkit/security` brings core into your module graph, although the
-`security` package itself imports nothing from core.
+The caveat stands: the security module's go.mod requires the lifecycle module. The command
+`go get github.com/larsartmann/go-appkit/security` brings the lifecycle module into your module graph, although the
+`security` package itself imports nothing from it.
 
 ## Testing your shell
 
@@ -604,7 +604,7 @@ combination, plus curated full documents; regenerate them with `go test -run Tes
 freeze test pins every exported symbol to the design note: a new exported symbol fails it until the design note is
 revised.
 
-For a shell mounted on a core `appkit.Service` through published tags, the reference is the integration module's
+For a shell mounted on a lifecycle `appkit.Service` through published tags, the reference is the integration module's
 `integration/appshell_e2e_test.go` (`TestAppshellMountsOnCoreServiceThroughPublishedTags`): a document with the
 service's `Server-Timing` header, an htmx partial, a locked page with its lock view and banner, a member page, and the
 script-free partial check, all against the released module.
