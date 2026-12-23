@@ -162,7 +162,7 @@ How I work, concretely:
 **Hygiene**
 
 30. ~~`git worktree prune` in cqrs-htmx (three prunable entries).~~ done — The three stale /tmp worktree entries in cqrs-htmx were pruned during the close-out, and a dry run of git worktree prune in that checkout today reports nothing prunable — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:46
-31. ~~Trash the scratch files under `/tmp` (`ch-*`, `gcl-t13-*`, `snippet-check`).~~ moot — The ch-*, gcl-t13-* and snippet-check scratch files no longer exist under /tmp (verified empty today), so there is nothing left to trash; the session's verification logs were preserved off /tmp instead
+31. ~~Trash the scratch files under `/tmp` (`ch-*`, `gcl-t13-*`, `snippet-check`).~~ moot — The ch-_, gcl-t13-_ and snippet-check scratch files no longer exist under /tmp (verified empty today), so there is nothing left to trash; the session's verification logs were preserved off /tmp instead
 32. ~~One AGENTS line per repo about the pre-tag window class (which checks go red, what heals them).~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
 33. ~~Re-run the go-cqrs-lite snippet check after its rebase (the scratch workspace was rebuilt today).~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
 34. ~~Index and tail-budget check for this report and the previous one.~~ done — Both reports are indexed in the status index (fifth at :90, fourth at :91) — docs/status/README.md:90

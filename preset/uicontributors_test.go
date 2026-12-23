@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+
 	"github.com/larsartmann/go-appkit"
 	"github.com/larsartmann/go-appkit/appshell"
 	"github.com/larsartmann/go-appkit/health"
@@ -85,7 +86,6 @@ type uiContribConsumer struct {
 	section appshell.Section
 	pages   []appshell.Page
 }
-
 
 // Name is the owner Build attributes the records to.
 func (c uiContribConsumer) Name() string { return "ui-contrib" }

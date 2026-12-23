@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status: native query log and client tracking, full status and self-review
 
 **As of:** 2026-11-26 23:42 CET.
@@ -284,13 +289,13 @@ Not mine, but true and relevant to "is master green":
     ~~consumer decision? Decide and document.~~
 37. ~~go-appkit integration E2E: "a query dispatched through the fleet-default~~ done — integration E2E shipped as TestCQRSQueryLogPerUserThroughPublishedPins: one record per dispatched query, read back per user with request and correlation IDs through the published pins (2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:35)
     ~~stack is recorded with user and device", once cqrs-htmx re-pins.~~
-38. AGENTS.md memory for all three repos: audit wiring and the retention limit
-    (go-appkit), tracking posture (cqrs-htmx), the dated-envelope rule and the
-    ratchet-driven shapes (go-cqrs-lite).
-39. `docs/DOMAIN_LANGUAGE.md`: audit record, device key, client signal,
-    signals journal.
-40. Lessons for `references/lessons.md`: private branch first, gates before
-    design, CI after every daemon push.
+38. ~~AGENTS.md memory for all three repos: audit wiring and the retention limit~~ done — The audit-train memory stands in go-appkit's AGENTS.md (default-on command and query audit trail plus the TrimQueryLogBefore/TrimCommandLogBefore retention knobs) and cqrs-htmx's AGENTS.md carries the client-tracking posture entry — AGENTS.md:33
+    ~~(go-appkit), tracking posture (cqrs-htmx), the dated-envelope rule and the~~
+    ~~ratchet-driven shapes (go-cqrs-lite).~~
+39. ~~`docs/DOMAIN_LANGUAGE.md`: audit record, device key, client signal,~~ superseded — the four terms shipped in their real homes instead of a repo-wide glossary: audit records and the device key in cqrs/README.md's audit section, the client-signal endpoint in the consumer repo's domain language, and go-appkit's docs/DOMAIN_LANGUAGE.md stays framework-scoped (cqrs/README.md:600)
+    ~~signals journal.~~
+40. ~~Lessons for `references/lessons.md`: private branch first, gates before~~ not-do — no lessons.md exists in go-appkit or go-cqrs-lite and the fleet lessons file carries none of the three (verified 2026-12-22); they stand as this report's own section-e items — declined on record 2026-12-22 (docs/status/2026-11-26_23-42_SUPERB-native-query-log-full-status-and-self-review.md:171)
+    ~~design, CI after every daemon push.~~
 41. ~~go-appkit `cqrs` release train (owner) once T07.3 and the lint state are~~ done — the cqrs release train shipped as cqrs/v0.11.0: tag on origin and proxy-served, commit 193eb053d (2026-12-04_01-15_foreign-tags-blocked-tag-push-cqrs-v0.11.0-published-release-claims-owed-status-and-next-50.md:21)
     ~~clean.~~
 42. ~~Run the docs-gates freshness pre-flight before landing this report and the~~ done — the docs-gates freshness check ran FRESH with 0 unharvested on the plan close-out commit 636d319 before its push (2026-11-29_10-31_SUPERB-native-query-log-seventh-pass-tracker-endpoint-and-plan-close-out-status-and-next-25.md:25)

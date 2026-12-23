@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # go-appkit: foreign tags blocked the release push, cqrs v0.11.0 is published, CI stays red on stale release claims: status and next 50
 
 - **Written:** 2026-12-04 01:15 CET (owner stop instruction: status now, then wait)
@@ -153,7 +158,7 @@ Impact first. Items 1 to 9 are the release close-out of this session; none is in
 
 22. ~~`todo-check`: run `buildflow -s todo-check --format finding`, read `httpx/httpxtest/assert_test.go` lines 13 and 48, fix the text or file a BuildFlow issue if the excerpt is a tool defect. High, S, Quality.~~ done — todo-check is at 0 findings after renaming buggyEmbeddingWrapper and rewording two comments in httpx/httpxtest/assert_test.go (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:21) <!-- fresh:skip -->
 
-23. `docs-gates`: run `docs-gates freshness . --audit-all`, `docs-gates cadence .` and `docs-gates freshness .`, then clear the three red gates with a docs-health pass. High, M, Documentation. <!-- fresh:skip -->
+23. ~~`docs-gates`: run `docs-gates freshness . --audit-all`, `docs-gates cadence .` and `docs-gates freshness .`, then clear the three red gates with a docs-health pass. High, M, Documentation. <!-- fresh:skip -->~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
 
 24. ~~`file-size-check`: decide split or configure (question 2), then do it. High, L, Quality.~~ done — the split was chosen and done: 13 production and 17 test files split, buildflow file-size-check from 11 findings to 0 with exit 0 (2026-12-05_20-20_manager-session-11-splits-done-file-size-zero-docs-named-again-lints-green-pretag-green-four-reports-resolved-by-judge-pipeline-nothing-committed-since-0207-status-and-next-30.md:54) <!-- fresh:skip -->
 

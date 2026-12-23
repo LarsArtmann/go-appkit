@@ -134,7 +134,6 @@ type healthContributor struct {
 	section *appkitSection
 }
 
-
 // versionContributor contributes the build version as a pill in the sidebar
 // footer when Config.Version is set.
 type versionContributor struct {

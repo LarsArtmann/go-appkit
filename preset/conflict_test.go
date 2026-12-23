@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
 	"github.com/larsartmann/go-appkit/preset"
 	"github.com/larsartmann/go-appkit/realtime"
 )

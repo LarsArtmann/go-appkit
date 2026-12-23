@@ -7,12 +7,13 @@ import (
 	"strings"
 	"testing"
 	"time"
+
 	"github.com/a-h/templ"
 	"github.com/larsartmann/go-appkit"
 	"github.com/larsartmann/go-appkit/appshell"
+	"github.com/larsartmann/go-appkit/testkit"
 	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/httputil"
-	"github.com/larsartmann/go-appkit/testkit"
 )
 
 // The UI leg's unit tests (design note section 5): the Rejections New answers

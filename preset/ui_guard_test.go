@@ -5,10 +5,11 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
 	"github.com/larsartmann/go-appkit/appshell"
+	"github.com/larsartmann/go-appkit/security"
 	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/httputil"
-	"github.com/larsartmann/go-appkit/security"
 )
 
 // uiProbe is what the innermost handler of a probed guard chain saw.

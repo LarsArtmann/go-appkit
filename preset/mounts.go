@@ -6,10 +6,10 @@ import (
 
 	"github.com/larsartmann/go-appkit"
 	"github.com/larsartmann/go-appkit/errorpages"
-	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/go-appkit/health"
-	gohealth "github.com/larsartmann/go-health"
 	"github.com/larsartmann/go-appkit/realtime"
+	errorfamily "github.com/larsartmann/go-error-family"
+	gohealth "github.com/larsartmann/go-health"
 )
 
 // defaultBodyLimitBytes is the standard-profile body limit (1 MiB).

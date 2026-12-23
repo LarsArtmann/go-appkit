@@ -92,7 +92,6 @@ func TestNewService_RegisterHealthFalse(t *testing.T) {
 	assertServerStopped(t, errCh)
 }
 
-
 func TestService_Start_Addr_Running(t *testing.T) {
 	t.Parallel()
 

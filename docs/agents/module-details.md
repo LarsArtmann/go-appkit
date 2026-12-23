@@ -4,6 +4,7 @@ Per-module deep context extracted verbatim from `AGENTS.md` on 2026-10-12 to sat
 go-structure-linter / BuildFlow-preflight 220-line AGENTS.md cap. This file is AI-session
 context, NOT user documentation — each module's user-facing docs live in its own README.md.
 `AGENTS.md` points here; read a module's section before changing that module.
+Integration E2Es use `testkit.Serve` plus the published `HTTPGet*` helpers (`testkit.FreeAddr`, `HTTPGetURL`, `HTTPGetContext` — core v0.10.0+), never hand-rolled request helpers; the in-package-only exception is pinned in the AGENTS clone-posture bullet.
 
 ## core (`/`) — Code Organization
 

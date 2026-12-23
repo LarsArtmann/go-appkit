@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status 2026-12-04 14:23: the pre-tag gate itself pushed tags, the hooks are rewired in this checkout, both tag guards are live, the full gate is green and CI is down to its one designed red
 
 - **Written:** 2026-12-04 14:23 CET, completed 14:51 CET (owner stop instruction: status now, then wait)
@@ -125,13 +130,13 @@ Impact first. Items 1 to 3 finish this session's work; none is in TODO_LIST.md y
 
 4. ~~Hermetic integration suite (`GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1` in `integration/`), the integration lint under a quiet box, and the fresh-`GOMODCACHE` `go get` of `github.com/larsartmann/go-appkit/cqrs@v0.11.0`. High, M, Quality.~~ done — the hermetic integration suite (-race), integration vet and lint and the fresh-GOMODCACHE go get of cqrs@v0.11.0 are green (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:57) <!-- fresh:skip -->
 
-5. The original request: run `buildflow`, then drain the error findings: `todo-check` (2), `file-size-check` (24 files over 350 lines, question 2), `docs-gates` (`audit-all` 100 unharvested items, `cadence` 40 unarchived reports). High, L, Quality. <!-- fresh:skip -->
+5. ~~The original request: run `buildflow`, then drain the error findings: `todo-check` (2), `file-size-check` (24 files over 350 lines, question 2), `docs-gates` (`audit-all` 100 unharvested items, `cadence` 40 unarchived reports). High, L, Quality. <!-- fresh:skip -->~~ done — The BuildFlow error findings were drained: todo-check to 0 (struck in this report's item 6), file-size-check from 11 findings to exit 0 at 18:36 on 2026-12-05, and the docs-gates audit-all replays 193 reports with 0 unharvested open items (re-run read-only by the judge today) — 2026-12-05_20-20_manager-session-11-splits-done-file-size-zero-docs-named-again-lints-green-pretag-green-four-reports-resolved-by-judge-pipeline-nothing-committed-since-0207-status-and-next-30.md:16
 
 6. ~~`buildflow -s todo-check --format finding`; read the two flagged lines in `httpx/httpxtest/assert_test.go`; fix the text or file a BuildFlow issue when the excerpt is a tool defect. High, S, Quality.~~ done — todo-check is at 0 findings after renaming buggyEmbeddingWrapper to plainEmbeddingWrapper and rewording two comments in httpx/httpxtest/assert_test.go (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:21) <!-- fresh:skip -->
 
-7. Harvest section f of the 01:15, the 05:15 and this report into TODO_LIST.md, deduped against the appshell rows, every line pre-flighted. High, M, Documentation. <!-- fresh:skip -->
+7. ~~Harvest section f of the 01:15, the 05:15 and this report into TODO_LIST.md, deduped against the appshell rows, every line pre-flighted. High, M, Documentation. <!-- fresh:skip -->~~ done — The three 2026-12-04 reports' section-f items are dispositioned in TODO_LIST rows naming their source reports (the claims-venue row cites the 01:15 report, the machine-wide hooks row cites the 05:15 report) while this report's own items were struck done or routed in the 2026-12-05 13:05 follow-up — TODO_LIST.md:51
 
-8. Hooks decision (question 1): keep the trampolines, or switch to `core.hooksPath` per checkout or machine-wide; a TODO row with `repo: SystemNix` for the machine-wide setting. High, S, Infrastructure. <!-- fresh:skip -->
+8. ~~Hooks decision (question 1): keep the trampolines, or switch to `core.hooksPath` per checkout or machine-wide; a TODO row with `repo: SystemNix` for the machine-wide setting. High, S, Infrastructure. <!-- fresh:skip -->~~ routed to TODO_LIST "Machine-wide commit-hook wiring for the fleet" (TODO_LIST.md:65; judged 2026-12-22)
 
 9. ~~Make the "no mutating git command inside a substitution" sweep a standing guard in `scripts/pre-tag-checks.sh` and a CI job. High, S, Feature.~~ done — scripts/check-git-mutation-in-substitution.sh is wired as the first entry of the scripts/pre-tag-checks.sh guard loop, as CI job git-substitution-guard, and into the pre-commit hook (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:60) <!-- fresh:skip -->
 
@@ -151,7 +156,7 @@ Impact first. Items 1 to 3 finish this session's work; none is in TODO_LIST.md y
 
 17. ~~The upstream ask: foreign tags and push order as BuildFlow steps. Medium, S, Feature.~~ done — the ask is filed upstream as LarsArtmann/BuildFlow#140, covering foreign tags and push order (2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:34) <!-- fresh:skip -->
 
-18. A daily venue for `check-features-claims.sh` and the newest-published leg of `check-consumer-claims.sh`, so a claim cannot rot for ten days. Medium, M, Quality. <!-- fresh:skip -->
+18. ~~A daily venue for `check-features-claims.sh` and the newest-published leg of `check-consumer-claims.sh`, so a claim cannot rot for ten days. Medium, M, Quality. <!-- fresh:skip -->~~ routed to TODO_LIST "Claims guards: a same-day venue for the offline legs" (TODO_LIST.md:51; judged 2026-12-22)
 
 19. ~~Delete or keep the two stale local branches and their git-town parent entry. Low, S, Cleanup.~~ routed to TODO_LIST "Two stale local branches: chore/otel-go-floor and chore/otel-go-floor-2" (TODO_LIST.md:134; judged 2026-12-10) <!-- fresh:skip -->
 

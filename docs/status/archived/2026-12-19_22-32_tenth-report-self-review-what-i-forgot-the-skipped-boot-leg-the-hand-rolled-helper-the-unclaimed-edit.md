@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Tenth report: the self-review the owner asked for — what I forgot, what was done badly, what improves; the ninth report's facts stand, this one digs at them
 
 **Scope.** This report covers the same execution stretch as the ninth report (2026-12-19, the "resume" → "keep going" → close-out arc, ending ~22:20 CET) and answers the owner's three questions directly: what did I forget, what could I have done better, what can I still improve. VERIFIED here: only the new findings below (the template-probe ritual gap re-checked against the ritual text; the testkit helper inventory; the land-parity output quoted verbatim). Everything else cites the ninth report rather than re-claiming it. NOT verified: nothing new was run beyond those checks — this is a review, not a re-execution. Pinned: the tip is unchanged since the ninth report (`709574012` + the daemon's sweep of the ninth report itself).
@@ -34,13 +39,13 @@ Stands as the ninth report records (the two tip reds fixed, preset v0.2.0 shippe
 
 ## f) Up to 50 things to get done next (delta on the ninth report; the standing items there remain)
 
-1. **Run the template's boot + graceful-stop probe** (the skipped ritual half) and record it — one command, closes the overstated claim.
-2. **Swap the E2E's `getBody` for the testkit helpers** (`HTTPGetURL`/`HTTPGetContext`) at the next touch of `integration/preset_ui_e2e_test.go` — or consciously accept it with an art-dupl accept note if the helper's header-map shape does not fit.
-3. **Re-run `--land-parity` and read the full output** to settle whether all three TODO rows are parity-pinned or only one (the "1 recorded line(s)" question).
+1. ~~**Run the template's boot + graceful-stop probe** (the skipped ritual half) and record it — one command, closes the overstated claim.~~ routed to TODO_LIST "Scaffold decision + template" (TODO_LIST.md:102; judged 2026-12-22)
+2. ~~**Swap the E2E's `getBody` for the testkit helpers** (`HTTPGetURL`/`HTTPGetContext`) at the next touch of `integration/preset_ui_e2e_test.go` — or consciously accept it with an art-dupl accept note if the helper's header-map shape does not fit.~~ moot — Dormant conditional: integration/preset_ui_e2e_test.go has not been touched since 2026-12-19 (before this report), so getBody still stands and nothing is owed until the file's next touch, where the swap or an art-dupl accept note is the ask
+3. ~~**Re-run `--land-parity` and read the full output** to settle whether all three TODO rows are parity-pinned or only one (the "1 recorded line(s)" question).~~ done — Settled by re-run: land-parity is OK with the SAFE batch's rows all landed verbatim — TODO_LIST.md:189
 4. ~~**`scripts/dogfood-template.sh`** (the ritual as a script; item e2).~~ routed to TODO_LIST "Scaffold decision + template" (TODO_LIST.md:102; judged 2026-12-22)
-5. **The integration README's two-line pre-push checklist** (item e1).
-6. Add the **testkit-helper sentence** to the right doc home (item e5).
-7. The ninth report's f1-f15 stand unchanged (PR 112 + Q3, the SSH secret, the nextd ask's landing, tonight's nightly, the archive cadence).
+5. ~~**The integration README's two-line pre-push checklist** (item e1).~~ done — The two-line pre-push checklist comment now sits at the top of integration/README.md (hermetic suite, hermetic lint, then push) — integration/README.md:3
+6. ~~Add the **testkit-helper sentence** to the right doc home (item e5).~~ done — The testkit-helper sentence now sits in the module-details intro (testkit.Serve plus the published HTTPGet helpers, never hand-rolled request helpers; the in-package-only exception pinned in the AGENTS clone-posture bullet) — docs/agents/module-details.md:6
+7. ~~The ninth report's f1-f15 stand unchanged (PR 112 + Q3, the SSH secret, the nextd ask's landing, tonight's nightly, the archive cadence).~~ moot — Cross-reference, not work: the five named asks are the ninth report's own section-f items, which stand and are judged in 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md
 
 ## g) Up to 3 questions
 
