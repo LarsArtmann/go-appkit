@@ -7,8 +7,8 @@ into one coherent service lifecycle.
 > **The fleet default.** A NEW fleet service starts on go-appkit — owner
 > ruling, 2026-11-21. The `preset` module is the one-call base; the
 > [go-service-template](https://github.com/LarsArtmann/go-service-template)
-> repo scaffolds everything around it. The "Start here" section below is the
-> front door.
+> repo scaffolds everything around it. The Quick start below is the front
+> door.
 
 ### Verify these claims
 
@@ -32,27 +32,25 @@ import (
 	"net/http"
 	"os"
 
-	appkit "github.com/larsartmann/go-appkit"
-	errorfamily "github.com/larsartmann/go-error-family"
+	"github.com/larsartmann/go-appkit/preset"
 )
 
 func main() {
-	svc, err := appkit.NewService(appkit.ServiceConfig{
-		Addr:     ":8080",
-		LogLevel: appkit.LogLevelInfo,
+	svc, err := preset.New(preset.Config{
+		Addr:    ":8080",
+		Version: "1.2.3",
 	})
 	if err != nil {
 		panic(err)
 	}
 	defer svc.Close()
 
-	svc.Mux.HandleFunc("GET /", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
+	_ = svc.HandleFunc("GET /hello", func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("hello"))
-	})
+	}, "Say hello")
 
 	if err := svc.Run(context.Background()); err != nil {
-		os.Exit(errorfamily.HandleError(err))
+		os.Exit(1)
 	}
 }
 ```
@@ -61,31 +59,33 @@ That gives you:
 
 - HTTP server with graceful drain + shutdown on SIGINT/SIGTERM
 - Middleware: ServerTiming → Recovery → RequestID → Logging → Timeout → SecurityHeaders (W3C `Server-Timing` header via the family's [httputil/server_timing](https://github.com/LarsArtmann/httputil) — every appkit service exposes request timings to DevTools/APMs out of the box; replace `Middlewares` to drop it)
-- Health endpoints: `GET /health`, `GET /health/live`, `GET /health/ready`
-- A route registry: register through `svc.HandleFunc` / `svc.Handle` instead of
-  `svc.Mux` and `GET /endpoints` can list every route (see "Endpoint listing")
+- Health: a go-health probe plus the real-time dashboard (`/health`, `/healthz`, `/readyz`, `/startupz`)
+- sd_notify for systemd `Type=notify` units: READY after the listener binds, STOPPING at drain start, watchdog keepalive
+- Pretty classified error pages and the fleet error classification registry
+- `GET /version` (with `Version` set) and a route registry: register through `svc.HandleFunc` / `svc.Handle` and `GET /endpoints` can list every route (see "Endpoint listing")
 - Pretty structured logging via charmbracelet/log
-- Error classification via go-error-family
+- Opt-in legs behind `APPKIT_*` env switches: OpenTelemetry, the realtime SSE hub, a security profile, a framed UI ([preset](preset/README.md))
 
 ## Install
 
 ```bash
-go get github.com/larsartmann/go-appkit
+go get github.com/larsartmann/go-appkit/preset # the one-call base (Quick start)
+go get github.com/larsartmann/go-appkit        # the lifecycle module alone, package `appkit`
 ```
 
-Requires Go 1.27 or later (the core module declares the `go 1.27` floor;
-satellite modules declare their dependency-forced `go mod tidy` minimums
+Requires Go 1.27 or later (the lifecycle module declares the `go 1.27` floor;
+the satellite modules declare their dependency-forced `go mod tidy` minimums
 between `go 1.27.2` and `go 1.27.4` — `go get` demands the highest directive
 in the chain until the family re-tags at the floor; the repo builds and tests
 on the patched `go1.27.5` toolchain).
 
 ## Modules in this repository
 
-Each module is independently versioned and usable on its own (the capability map, with each module's dependency surface and first tag, is [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md)):
+Start with [preset](preset/README.md) unless you are composing by hand; the lifecycle module (this README) is the base it builds on. Each module is independently versioned and usable on its own (the capability map, with each module's dependency surface and first tag, is [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md)):
 
 | Module                                        | Import path                                             | What it adds                                                                                                                                                                         |
 | --------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [core](README.md) (this module)               | `github.com/larsartmann/go-appkit`                      | Service lifecycle, middleware, health, logging                                                                                                                                       |
+| [lifecycle](README.md) (this module, package `appkit`) | `github.com/larsartmann/go-appkit`                      | Service lifecycle, middleware, health, logging                                                                                                                                       |
 | [cqrs](cqrs/README.md)                        | `github.com/larsartmann/go-appkit/cqrs`                 | CQRS/event-sourcing over go-cqrs-lite's `system` engine — event store, projections, DLQ, command/query facade, metrics                                                               |
 | [docs](docs/)                                 | `github.com/larsartmann/go-appkit/docs`                 | Auto-generated OpenAPI/AsyncAPI/D2 docs from Go types                                                                                                                                |
 | [errorpages](errorpages/README.md)            | `github.com/larsartmann/go-appkit/errorpages`           | Pretty classified error pages (HTML) and contracts (JSON)                                                                                                                            |
@@ -98,10 +98,10 @@ Each module is independently versioned and usable on its own (the capability map
 | [systemd](systemd/)                           | `github.com/larsartmann/go-appkit/systemd`              | sd_notify for `Type=notify` units: READY=1 post-listen, STOPPING=1 at drain start, `WatchdogSec/2` keepalive                                                                         |
 | [httpx](httpx/README.md)                      | `github.com/larsartmann/go-appkit/httpx`                | Handler DX: `ResultHandler` return-(T, error), bind + validation, no-leak errors, conditional GET, content negotiation, write deadlines                                              |
 | [config](config/README.md)                    | `github.com/larsartmann/go-appkit/config`               | Env-first struct-tag configuration: `Load[T]`, precedence flag > env > file > default, strict YAML/JSON file layer                                                                   |
-| [preset](preset/README.md)                    | `github.com/larsartmann/go-appkit/preset`               | One-call composition: production spine (core + systemd + health dashboard + errorpages) plus env-switched otel/security/realtime legs                                                |
+| [preset](preset/README.md)                    | `github.com/larsartmann/go-appkit/preset`               | One-call composition, the recommended entry for apps: production spine (lifecycle + systemd + health dashboard + errorpages) plus env-switched otel/security/realtime/UI legs                                                |
 | [appshell](appshell/README.md)                | `github.com/larsartmann/go-appkit/appshell`             | UI composition shell over templ-components: pages, links, sections, gates and slots declared once and projected into every navigation surface; document and partial answers (v0.1.0) |
 
-> The `security` module is fully opt-in: NOTHING from it sits in core's
+> The `security` module is fully opt-in: NOTHING from it sits in the lifecycle module's
 > default middleware stack — batteries compose explicitly via
 > `ServiceConfig.OuterMiddlewares`/`ExtraMiddlewares` when you want them.
 
@@ -117,20 +117,11 @@ Three ways in, fastest first. All three get the full lifecycle: graceful
 drain, the default middleware stack, health endpoints, and the classified
 error contract.
 
-**1. The one-call spine — `preset` (recommended default):**
-
-```go
-svc, err := preset.New(preset.Config{
-    Addr:    ":8080",
-    Version: "1.2.3",
-})
-// spine: core Service + systemd sd_notify + health dashboard + pretty error
-// pages + fleet error classifications; legs via APPKIT_* env switches.
-_ = svc.HandleFunc("GET /hello", func(w http.ResponseWriter, _ *http.Request) {
-    _, _ = w.Write([]byte("hello"))
-}, "Say hello")
-_ = svc.Run(context.Background())
-```
+**1. The one-call spine — `preset` (recommended default):** the Quick start
+above. `preset.New` assembles the always-on spine (the lifecycle module's
+`appkit.Service`, systemd sd_notify, health dashboard, pretty error pages,
+fleet error classifications, version stamp) plus opt-in legs behind
+`APPKIT_*` env switches — see [preset](preset/README.md).
 
 Add a UI under the same spine: set `Config.UI`
 and contribute pages — the shell frames them into its sidebar and header,
@@ -147,9 +138,46 @@ svc, err := preset.New(preset.Config{
 })
 ```
 
-**2. The bare core** — the Quick start above, when you want zero composition
-opinion: `appkit.NewService(cfg)` + routes through `svc.HandleFunc` (or
-`svc.Mux`) + `svc.Run(ctx)`.
+**2. The bare lifecycle module — `appkit.NewService(cfg)`**, when you want zero
+composition opinion and pick every piece yourself:
+
+```go
+package main
+
+import (
+	"context"
+	"net/http"
+	"os"
+
+	appkit "github.com/larsartmann/go-appkit"
+	errorfamily "github.com/larsartmann/go-error-family"
+)
+
+func main() {
+	svc, err := appkit.NewService(appkit.ServiceConfig{
+		Addr:     ":8080",
+		LogLevel: appkit.LogLevelInfo,
+	})
+	if err != nil {
+		panic(err)
+	}
+	defer svc.Close()
+
+	_ = svc.HandleFunc("GET /", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("hello"))
+	}, "Say hello")
+
+	if err := svc.Run(context.Background()); err != nil {
+		os.Exit(errorfamily.HandleError(err))
+	}
+}
+```
+
+The bare module gives you the HTTP server with graceful drain, the default
+middleware stack, `/health`, `/health/live`, `/health/ready`, structured
+logging and the classified error contract; everything else (sd_notify, the
+health dashboard, error pages, tracing) is yours to add.
 
 **3. Scaffolding — the [go-service-template](https://github.com/LarsArtmann/go-service-template)
 repo**: preset spine + `cmd/<name>` + internal layers + flake/CI/systemd
@@ -297,8 +325,8 @@ the two.
 ### Endpoint listing (opt-in route registry)
 
 `http.ServeMux` cannot enumerate the patterns registered on it, so a route
-table is usually a second, hand-maintained list that drifts. The core
-service carries a route registry instead
+table is usually a second, hand-maintained list that drifts. The lifecycle
+module's `Service` carries a route registry instead
 ([httputil/endpoints](https://github.com/LarsArtmann/httputil/tree/master/endpoints),
 stdlib-only): register routes through the service and the mount and the
 listing entry are one declaration:
@@ -567,7 +595,7 @@ it:
 
 ## Development
 
-Go >= 1.27 (the core module declares the `go 1.27` floor; satellite go.mods
+Go >= 1.27 (the lifecycle module declares the `go 1.27` floor; satellite go.mods
 carry dependency-forced minimums up to `go 1.27.4`; the commands below pin
 `GOTOOLCHAIN=go1.27.5`, the patched toolchain this repo tests with):
 
