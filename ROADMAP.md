@@ -4,7 +4,7 @@
 > Bounded, short-to-mid-term work lives in [TODO_LIST.md](TODO_LIST.md).
 > Point-in-time plans and research live in `docs/planning/`.
 
-**Updated:** 2026-12-23 (front door re-fronted — the root README now leads with `preset`; the root module is the **lifecycle module** in every living doc, "core" is retired as its name; a CONSIDERATION on moving the module to `go-appkit/<name>` opened below) — prior 2026-11-21 (SUPERB v17 T12 — divergence stances for the four nsfw-classifier blockers ruled; T6/T7 shipped the listener + log-handler seams the same day) — prior 2026-11-21 (docs-health verify pass — Raw ideas de-staled: the shipped `httpx` and `config`/F1 rows reworded to SHIPPED facts; only the B8 route-seam idea and F4 hot-reload remain as ideas) — prior: 2026-11-13 (docs-health pass — module-bay list current at 14 released modules; httpx shipped B1-B9 minus the H8-gated pair; W3 complete, W4-W5 routed) — prior: 2026-11-02 (httputil#41 `NewServerListener` SHIPPED upstream — composition + lifecycle TLS unblocked; see the v1.0.0 section)
+**Updated:** 2026-12-23 (front door re-fronted — the root README now leads with `preset`; the root module is the **lifecycle module** in every living doc, "core" is retired as its name; an open owner decision on moving the module to `go-appkit/<name>` opened below) — prior 2026-11-21 (SUPERB v17 T12 — divergence stances for the four nsfw-classifier blockers ruled; T6/T7 shipped the listener + log-handler seams the same day) — prior 2026-11-21 (docs-health verify pass — Raw ideas de-staled: the shipped `httpx` and `config`/F1 rows reworded to SHIPPED facts; only the B8 route-seam idea and F4 hot-reload remain as ideas) — prior: 2026-11-13 (docs-health pass — module-bay list current at 14 released modules; httpx shipped B1-B9 minus the H8-gated pair; W3 complete, W4-W5 routed) — prior: 2026-11-02 (httputil#41 `NewServerListener` SHIPPED upstream — composition + lifecycle TLS unblocked; see the v1.0.0 section)
 
 ## North star
 
@@ -110,14 +110,14 @@ calcified keep-out:
    DEFAULT lane flip follows the census trigger in
    `docs/planning/2026-11-21_fleet-log-lane-owner-memo.md`.
 
-## Considerations (to weigh before a deadline; not decided)
+## Undecided (to weigh before a decide-by date; nothing committed)
 
-### CONSIDERATION — move the lifecycle module out of the bare import path (opened 2026-12-23)
+### OWNER DECISION, open since 2026-12-23 — move the lifecycle module out of the bare import path
 
 **The idea.** Today the root module owns the framework's own import path:
 `github.com/larsartmann/go-appkit` is the lifecycle module (package `appkit`,
 bare `vX.Y.Z` tags) and every other module sits under it (`go-appkit/preset`,
-`go-appkit/cqrs`, ...). The consideration: move the lifecycle module to
+`go-appkit/cqrs`, ...). The idea on the table: move the lifecycle module to
 `github.com/larsartmann/go-appkit/<name>` like its siblings, and leave the bare
 path to a final tag that carries a deprecation pointer.
 
@@ -130,28 +130,28 @@ together", 2026-11-03) lives one level up. pkg.go.dev shows the lifecycle
 module as the framework's landing page.
 
 **What the adoption data says (2026-12-22, `project-dependency-graph who-uses
-"go-appkit*"`).** The path alone does not suppress submodule use. Of the 47
+"go-appkit*"`).** The path by itself does not suppress submodule use. Of the 47
 consumers of the root module (18 direct, 29 indirect), 13 of the 18 direct also
 import a submodule; 19 repos import a submodule directly, 6 of them without the
 root; 23 apps get the root only through cqrs-htmx `setup`, and only
 summit-planner among them imports a submodule directly. The direct consumers
 that stop at the root are Rolls-Royce-mtuGoHelpCenter-golang, bimi-lens,
-cqrs-htmx, google-domain-detector and legal-graph-ai-system. A move changes
+cqrs-htmx, google-domain-detector and legal-graph-ai-system. A move alters
 the signal, not an observed habit.
 
-**What it would cost.** An import-line edit in the 18 direct repos (a type
-alias keeps every identifier, so no call site changes) and new tags; a new tag
-shape `<name>/vX.Y.Z` for the module those repos pin; and a new home for every
-rule that treats the root go.mod as special: its `go` directive is the
+**What it would cost.** An import-line edit in the 18 direct repos (a `type X =
+Y` line keeps every identifier, so no call site changes) and new tags; a new
+tag shape `<name>/vX.Y.Z` for the module those repos pin; and a new home for
+every rule that treats the root go.mod as special: its `go` directive is the
 published floor by charter (`scripts/check-go-directives.sh`), the tag grammar
-and the module maps of the guards (`check-pin-drift.sh`, `check-features-claims.sh`,
-`check-push-order.sh`, `check-foreign-tags.sh`, `check-workspace-charter.sh`,
-`module-inventory.sh`) map `.` to the bare tag shape, and
-`.go-structure-linter.yaml` plus the root `.golangci.yml` depguard allowlist
-name the root package. In this repository only `preset` and `systemd` import
-the lifecycle package outside examples and tests.
+and module maps of the guards (pin-drift, features-claims, push-order,
+foreign-tags, workspace-charter, module-inventory) map `.` to the bare tag
+shape, and the lint configs that name the root package
+(`.go-structure-linter.yaml`'s root-package exclusion, the root golangci
+config's depguard allowlist). In this repository only `preset` and `systemd`
+import the lifecycle package outside examples and tests.
 
-**Name candidates.** `lifecycle` (the term the prose uses since 2026-12-23; it
+**Name options.** `lifecycle` (the term the prose uses since 2026-12-23; it
 reads without a stutter: `lifecycle.NewService`, `lifecycle.Hook`) over
 `service` (collides with the generic word every doc already uses).
 
@@ -159,8 +159,8 @@ reads without a stutter: `lifecycle.NewService`, `lifecycle.Hook`) over
 spine under `go-appkit`): it hijacks the version stream 18 repos pin and
 breaks the rule that no module requires an unreleased sibling.
 
-**Deadline.** Decide before the lifecycle module's v1.0.0: until then the move
-is one import-line edit per consumer, after it a breaking change.
+**Decide by.** Before the lifecycle module's v1.0.0: until then the move is
+one import-line edit per consumer, after it a breaking change.
 
 ## Raw ideas (unrefined, no commitment)
 
