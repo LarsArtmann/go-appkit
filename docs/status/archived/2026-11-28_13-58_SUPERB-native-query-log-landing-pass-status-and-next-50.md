@@ -144,13 +144,15 @@
     ~~recipe 2.53.~~
 11. ~~Part 1 again (five race suites, API golden, lockstep, doc-check, recipes, changelog symbols~~ done — Part 1 ran all green again on the landed tip 9d5d3014c: five race suites, mirror lockstep, doc-check, recipes, changelog symbols and coverage, scoped lint — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:49
     ~~and coverage, scoped lint).~~
-    ~~~~12. Part 2 again; expect the two older reds only (error-taxonomy-tests, lint-config).~~ done 2026-11-28: part 2 is 9 of 13 green, the four reds are identical on the master before (report 2026-11-28_19-17, section a item 16)~~
+    ```12. Part 2 again; expect the two older reds only (error-taxonomy-tests, lint-config).~~ done 2026-11-28: part 2 is 9 of 13 green, the four reds are identical on the master before (report 2026-11-28_19-17, section a item 16)~~
+    ```
 12. ~~`#check-gosec`, `#check-test-runtime`, `#verify` (the serial variant on a loud box).~~ moot — The pre-landing gate ask dissolved when the branch landed 2026-11-28: gosec ran green before the push and the landing rode CI, while #verify and #check-test-runtime were never run on the branch and remain queued on go-cqrs-lite's own master verification lists
 13. ~~Master baseline for `#erraudit`: the same command in a detached worktree at master; diff the~~ done — The erraudit master baseline was measured in a detached worktree: the 106-module finding table is byte-identical between branch and master, so nothing new in this branch's files — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:51
     ~~finding sets; fix anything new in the 25 files of this branch.~~
 14. ~~Land in one daemon cycle: fast-forward master in the main checkout (their four uncommitted~~ done — go-cqrs-lite landed in one scripted cycle: pure fast-forward push to origin master at 16:58 with the three-way merges simulated clean, then CI read — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:53
     ~~files must not overlap), push, read CI.~~
-    ~~~~16. Delete the two backup branches and the worktree.~~ done 2026-11-28: both backup branches and the baseline worktree are gone (report 2026-11-28_19-17, section a)~~
+    ```16. Delete the two backup branches and the worktree.~~ done 2026-11-28: both backup branches and the baseline worktree are gone (report 2026-11-28_19-17, section a)~~
+    ```
 15. ~~Foreign, under five minutes each: add `go-atomic-write` and `go-health` to the depguard allow~~ won't implement — the two projectionhost dlq_corrupt_* naming tests were deliberately baselined as untested debt by go-cqrs-lite instead of written; the depguard half did land there (docs/status/2026-11-28_13-58_SUPERB-native-query-log-landing-pass-status-and-next-50.md:150)
     ~~list and refresh the config hash golden; give the two projectionhost `dlq_corrupt_*` codes a~~
     ~~test.~~
@@ -171,7 +173,9 @@
 
 22. ~~Look at the two indirect requires the flightrecorder sweep brought into 16 cqrs-htmx modules~~ done — The two indirect requires were traced and licensed: go-atomic-write v0.7.0 first-party MIT and gofrs/flock v0.13.1 BSD-3-Clause across 20 cqrs-htmx go.mod files, no license gate applying there and govulncheck green — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:47
     ~~(license, provenance).~~
-    ~~~~23. `TrackerScriptTag(path)` cannot express `data-track-url`: an API gap for the TODO list.~~ done 2026-11-29: `TrackerScriptTag(path, endpoint)` on cqrs-htmx master, commit `0b6a172c`~~
+    ```23. `TrackerScriptTag(path)` cannot express `data-track-url`: an API gap for the TODO list.~~ done 2026-11-29: `TrackerScriptTag(path, endpoint)` on cqrs-htmx master, commit `0b6a172c`~~
+    ```
+    ```
 23. ~~The device-key block duplicated between `tracker.js` and `sync-client.js`: a Node parity test.~~ done — The parity ask shipped as the drift test TestTrackerDeviceKeyMatchesSyncClient pinning the device-key block that tracker.js duplicates from sync-client.js — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:170
 24. ~~One AGENTS line per repo on the pre-tag window (which six checks go red, what heals them) and~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
     ~~one on logs under `/tmp`.~~

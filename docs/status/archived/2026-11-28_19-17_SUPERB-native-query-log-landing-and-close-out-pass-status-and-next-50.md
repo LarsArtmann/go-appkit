@@ -177,7 +177,8 @@ the close-out remainder).
 ~~115 of 115). <!-- fresh:skip -->~~
 17. ~~Fast-forward master, `nix run .#push-and-watch`, read CI. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
 18. ~~Setup's own tag; close the stage-2 TODO row. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
-~~~~19. `TrackerScriptTag`: an endpoint argument, used by setup for a non-default path (TODO row~~ done 2026-11-29 on cqrs-htmx master: `TrackerScriptTag(path, endpoint...)` (`807ce003`, `930e5d73`) and `Bundle.TrackerScriptTag()` on the stage-2 branch (`3864c612`)~~
+
+```19. `TrackerScriptTag`: an endpoint argument, used by setup for a non-default path (TODO row~~ done 2026-11-29 on cqrs-htmx master: `TrackerScriptTag(path, endpoint...)` (`807ce003`, `930e5d73`) and `Bundle.TrackerScriptTag()` on the stage-2 branch (`3864c612`)~~
 ~~`a307540c`). <!-- fresh:skip -->~~
 20. ~~A real-engine sweep test for aged `signals` rows (after the go-cqrs-lite tags). <!-- fresh:skip -->~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
 21. ~~A Node parity test for the device-key block shared by `tracker.js` and `sync-client.js`. <!-- fresh:skip -->~~ done — the parity ask shipped as TestTrackerDeviceKeyMatchesSyncClient pinning the device-key block the tracker duplicates from the sync client (cqrs-htmx checkout, tracking_test.go line 853), recorded in the eleventh pass report — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:170
@@ -247,3 +248,6 @@ the close-out remainder).
 
 No client-side JavaScript, HTML or CSS was written in this pass; the skill was not consulted and
 there is no guide-backed change to credit.
+
+```
+```
