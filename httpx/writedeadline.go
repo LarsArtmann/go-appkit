@@ -10,7 +10,7 @@ import (
 
 // WriteDeadline returns a middleware that extends the connection's write
 // deadline by d, but only for requests whose path matches one of the
-// prefixes — the scalpel next to core's NoTimeout sledgehammer:
+// prefixes — the scalpel next to appkit's NoTimeout sledgehammer:
 //
 //	mux := http.NewServeMux()
 //	mux.Handle("POST /api/agent/", slowLLMHandler)

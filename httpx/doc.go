@@ -53,7 +53,7 @@
 //   - [Negotiate] / [RequestCodec] / [ResponseCodec] — content
 //     negotiation (B5), the encode seam built on the family go-codec.
 //   - [WriteDeadline] — per-route write-deadline extension (B7), the
-//     scalpel next to core's NoTimeout sledgehammer.
+//     scalpel next to appkit's NoTimeout sledgehammer.
 //
 // All batteries are opt-in: registering a httpx handler changes nothing
 // about the default middleware stack or any other route.
