@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # "Fix it all" on a green tree: the release flag repaired live, the claims guard widened, the pin audit half proven — status and next 22
 
 - **Date:** 2026-12-08 19:35 CET (session 14:25 to 19:35 CET)

@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status 2026-12-05 20:20: manager session with read-only judge subagents: all 11 test files are split and the file-size gate is at zero, the docs name the new files again, 11 module lints are green, the pre-tag gate is green, four old reports are resolved item by item, and nothing has been committed since 02:07
 
 - **Written:** 2026-12-05 20:20 CET, on the owner's instruction (status now, then wait for instructions).

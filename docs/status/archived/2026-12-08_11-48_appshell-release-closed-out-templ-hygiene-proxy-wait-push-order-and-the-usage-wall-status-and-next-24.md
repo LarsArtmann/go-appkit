@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status 2026-12-08 11:48 CET: the appshell release closed out, and what it took
 
 **Session:** the manager session of the 11:34 report (the second appshell release session). Active
