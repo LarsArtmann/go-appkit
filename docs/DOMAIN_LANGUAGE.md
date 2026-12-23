@@ -11,7 +11,8 @@ If a word means something different to a developer than to a customer, define it
 | Term                        | Definition                                                                                                                                                                                                       | Context                                               |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | **appkit**                  | This framework: a production-ready HTTP service lifecycle composing httputil, charmbracelet/log, and go-error-family                                                                                             | The product                                           |
-| **Service**                 | The core type owning the HTTP server, listener, mux, and logger; the consumer's single entry point                                                                                                               | `appkit.NewService(cfg)`                              |
+| **Lifecycle module** | The root module: import path `github.com/larsartmann/go-appkit`, package `appkit`, bare `vX.Y.Z` tags; service lifecycle, default middleware stack, health endpoints, logging, metrics, route registry. Prose says "the lifecycle module"; records dated before 2026-12-23 say "core" | `appkit.NewService(cfg)`, bare `vX.Y.Z` tags |
+| **Service**                 | The type owning the HTTP server, listener, mux, and logger; the consumer's single entry point                                                                                                               | `appkit.NewService(cfg)`                              |
 | **Drain**                   | The graceful-shutdown window after the readiness probe flips to 503 but before connections close                                                                                                                 | Load balancers stop sending traffic during drain      |
 | **Drain hook**              | Consumer callback run at drain start, while traffic is still served (e.g. health-surface 503 flips)                                                                                                              | `ServiceConfig.DrainHooks`                            |
 | **Shutdown hook**           | Consumer callback run after connections are released (e.g. telemetry flush)                                                                                                                                      | `ServiceConfig.ShutdownHooks`                         |
@@ -21,7 +22,7 @@ If a word means something different to a developer than to a customer, define it
 | **Ready check**             | A consumer-supplied gate ANDed with the ready probe (e.g. projection catch-up)                                                                                                                                   | `ServiceConfig.ReadyCheck`                            |
 | **Listener seam**           | `ServiceConfig.Listener`: a pre-bound listener (unix socket, socket activation) served instead of the TCP bind; ownership transfers at `Start`                                                                   | `service.go`, listener design note                    |
 | **Log handler seam**        | `ServiceConfig.LogHandler`: any `slog.Handler` replaces the built-in logger; the shutdown-line contract holds for every handler                                                                                  | `logger.go`, fleet log-lane memo                      |
-| **Module**                  | An independently versioned Go module in this repo (core + satellites); never a subpackage of core                                                                                                                | Repository layout                                     |
+| **Module**                  | An independently versioned Go module in this repo (the lifecycle module + satellites); never a subpackage of it                                                                                                                | Repository layout                                     |
 | **Battery**                 | A consumer-demanded capability shipped as an opt-in module, ported from a proven in-family implementation                                                                                                        | Battery program, `docs/feedback/processed/`           |
 | **Module bay**              | The established slot pattern a new battery fills (go.mod, LICENSE, .golangci.yml, doc.go, README, CHANGELOG)                                                                                                     | Adding a satellite module                             |
 | **Default stack**           | ServerTiming → Recovery → RequestID → Logging → Timeout → SecurityHeaders, replaceable via `Middlewares`                                                                                                         | Middleware                                            |
@@ -71,7 +72,7 @@ Objects with identity and lifecycle.
 
 | Term           | Definition                                                                                               | Context                             |
 | -------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `Service`      | Created via config, started, drained, shut down; idempotent shutdown                                     | Core lifecycle                      |
+| `Service`      | Created via config, started, drained, shut down; idempotent shutdown                                     | Lifecycle module                      |
 | `Hub`          | Created with options, broadcasts, drains before the server stops                                         | realtime lifecycle                  |
 | `Recorder`     | Started once per process, captures snapshots, reset between captures                                     | flightrecorder once-latch semantics |
 | `EventService` | Constructed from `EventConfig`, projections started, drained on shutdown                                 | cqrs lifecycle                      |
@@ -103,13 +104,13 @@ Things that happen in the domain.
 
 | Term                          | Definition                                                                                                | Context                       |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Shutdown phase complete       | The grep-able per-phase log line contract (`ready_flip`, …)                                               | Core shutdown logging         |
+| Shutdown phase complete       | The grep-able per-phase log line contract (`ready_flip`, …)                                               | Lifecycle shutdown logging         |
 | WorkerFailed                  | Terminal projection-worker failure; the DLQ/flight-recorder hook point                                    | cqrs / projectionhost         |
 | Health-check batch            | One round of all probe checks; the flightrecorderhealth intercept point                                   | health / flightrecorderhealth |
-| `server.drain_hook_failed`    | Error code on a failing `DrainHooks` error (via `errorfamily.Code`) — consumer-matchable contract         | Core drain                    |
-| `server.shutdown_hook_failed` | Error code on a failing `ShutdownHooks` error (via `errorfamily.Code`) — consumer-matchable contract      | Core shutdown                 |
-| `server.shutdown_failed`      | Error code when the listener/server close itself fails                                                    | Core shutdown                 |
-| `server.listen_failed`        | Synchronous classified error from `Start` when the port cannot bind                                       | Core startup                  |
+| `server.drain_hook_failed`    | Error code on a failing `DrainHooks` error (via `errorfamily.Code`) — consumer-matchable contract         | Lifecycle drain                    |
+| `server.shutdown_hook_failed` | Error code on a failing `ShutdownHooks` error (via `errorfamily.Code`) — consumer-matchable contract      | Lifecycle shutdown                 |
+| `server.shutdown_failed`      | Error code when the listener/server close itself fails                                                    | Lifecycle shutdown                 |
+| `server.listen_failed`        | Synchronous classified error from `Start` when the port cannot bind                                       | Lifecycle startup                  |
 | `appshell.invalid`            | Error code of the Rejection `Build` returns when it found problems in the records or the `Config`         | appshell build                |
 | `appshell.route_rejected`     | Error code when `Mount` or `MuxRouter` got a pattern the router refused; routes registered before it stay | appshell mounting             |
 | `appshell.partial_script`     | Error code when a partial answer carrying a script element was refused and took the error path            | appshell partials             |
@@ -132,7 +133,7 @@ Actions the system performs.
 
 | Context                   | Description                                                                                                                 |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Core (HTTP lifecycle)     | Server, middleware, drain, health endpoints, logging                                                                        |
+| Lifecycle (HTTP service)     | Server, middleware, drain, health endpoints, logging                                                                        |
 | CQRS                      | Events, commands, queries, projections, engines, checkpoints                                                                |
 | Realtime                  | SSE transport: hubs, streams, replay, heartbeats                                                                            |
 | Telemetry                 | otel providers/spans/metrics, flight recorder snapshots, trace-correlated logs                                              |

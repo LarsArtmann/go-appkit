@@ -10,12 +10,12 @@ index, not a plan.
 
 | Line / message                          | Level | Source                         | Fields                                                            | Notes                                                                                                                                                                                             |
 | --------------------------------------- | ----- | ------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shutdown phase complete`               | INFO  | core `Service.Shutdown`        | `phase`, `duration`                                               | Grep-able contract, pinned by `shutdownlog_test.go`. Phases: `ready_flip`, `drain_hooks`, `drain_wait`, `listener_close`, `shutdown_hooks`                                                        |
-| `shutdown phase skipped`                | INFO  | core, with `NoDrainDelay`      | `phase=drain_wait`                                                | Level decision 2026-09-16: stays INFO (rationale in root README "Log volume")                                                                                                                     |
-| `graceful shutdown complete`            | INFO  | core, end of shutdown          | `total`, `result` (`ok`/`error`)                                  | The deploy-diagnosis line                                                                                                                                                                         |
-| `draining traffic`                      | INFO  | core, before the drain wait    | `delay`                                                           |                                                                                                                                                                                                   |
+| `shutdown phase complete`               | INFO  | lifecycle `Service.Shutdown`        | `phase`, `duration`                                               | Grep-able contract, pinned by `shutdownlog_test.go`. Phases: `ready_flip`, `drain_hooks`, `drain_wait`, `listener_close`, `shutdown_hooks`                                                        |
+| `shutdown phase skipped`                | INFO  | lifecycle, with `NoDrainDelay`      | `phase=drain_wait`                                                | Level decision 2026-09-16: stays INFO (rationale in root README "Log volume")                                                                                                                     |
+| `graceful shutdown complete`            | INFO  | lifecycle, end of shutdown          | `total`, `result` (`ok`/`error`)                                  | The deploy-diagnosis line                                                                                                                                                                         |
+| `draining traffic`                      | INFO  | lifecycle, before the drain wait    | `delay`                                                           |                                                                                                                                                                                                   |
 | `request method=… duration=…`           | INFO  | httputil `Logging`             | `method`, `path`, `status`, `duration`, `client_ip`, `request_id` | The only per-request line. NOT context-correlated upstream (see §4 recipe); suppressed for free at `LogLevel: Warn`                                                                               |
-| `context cancelled, shutting down`      | INFO  | core `Service.Run`             | —                                                                 |                                                                                                                                                                                                   |
+| `context cancelled, shutting down`      | INFO  | lifecycle `Service.Run`             | —                                                                 |                                                                                                                                                                                                   |
 | `realtime: replay store read failed…`   | ERROR | realtime                       | `last_event_id`, `err`                                            | Followed by the SSE `event: error` (see §3)                                                                                                                                                       |
 | `security.OriginCheck: origin rejected` | WARN  | security module                | `origin`, `path`                                                  |                                                                                                                                                                                                   |
 | `httputil: CSRF validation failed`      | WARN  | httputil (via security module) | `method`, `path`, `reason`                                        |                                                                                                                                                                                                   |
@@ -28,7 +28,7 @@ high-throughput services).
 
 ## 2. Metric catalogue (names are contracts)
 
-Core `ServiceConfig.Metrics` surface (dependency-free Prometheus text):
+The lifecycle module's `ServiceConfig.Metrics` surface (dependency-free Prometheus text):
 
 | Metric                                 | Type      | Labels                      |
 | -------------------------------------- | --------- | --------------------------- |
@@ -54,7 +54,7 @@ cqrs surface (via `NewOTelProjectionMetrics`):
 `cqrs.projection.checkpoint.lag`.
 
 **The `_ratio` trap:** OTEL's Prometheus exporter appends `_ratio` to unit-1
-metrics — names on the OTel path do NOT match the core surface's names.
+metrics — names on the OTel path do NOT match the lifecycle module's surface names.
 Diff on migration; never assume 1:1.
 
 ## 3. Backpressure semantics (lossy vs blocking, per sink)

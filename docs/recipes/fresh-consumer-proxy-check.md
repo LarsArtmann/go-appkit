@@ -27,7 +27,7 @@ the exact version through proxy.golang.org (the proxy is forced, the host's
 does not serve yet FAILS even on a machine that could clone it from git),
 blank-imports it, and runs `go build` with `GOWORK=off`.
 
-## Full path (manual, includes a behavioral check for core)
+## Full path (manual, includes a behavioral check for the lifecycle module)
 
 1. **Scratch module outside the repo** (no workspace interference):
 
@@ -104,7 +104,7 @@ blank-imports it, and runs `go build` with `GOWORK=off`.
 
 4. **Behavioral probe (Go, never curl):** run the binary above in the
    background, then from a second scratch file (or `go run`) issue
-   `http.Get("http://" + addr + "/health/ready")` (core registers
+   `http.Get("http://" + addr + "/health/ready")` (the lifecycle module registers
    `/health`, `/health/live`, `/health/ready` by default) and one
    authenticated `/metrics` request when the tag carries Metrics config;
    expect 200s and the `appkit_build_info` metric line. Send SIGTERM to
@@ -125,6 +125,6 @@ blank-imports it, and runs `go build` with `GOWORK=off`.
 ## History
 
 Hand-rolled three times (2026-09-04 waves, 2026-09-16 train, 2026-09-17
-core v0.5.0) before being committed as this recipe + script (2026-09-17,
+lifecycle v0.5.0) before being committed as this recipe + script (2026-09-17,
 SUPERB plan v3 task C4). Submodule pages need module-root LICENSE files
 to index at all (landed 2026-09-04).
