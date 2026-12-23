@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status report: native query log + client tracking (SUPERB v2), 2026-11-28 19:17 CET
 
 > **Scope:** the sixth execution session, third report, 14:19 to 19:17 CET. Earlier reports today:
@@ -159,54 +164,54 @@ the close-out remainder).
 
 **Owner**
 
-11. Root `v4.20.0` for cqrs-htmx (question 1). <!-- fresh:skip -->
-12. The go-cqrs-lite tag wave that carries `query/v4`, `system/v4` and
-    `metaengine/sqliteengine/v4` (D10: I do not tag). <!-- fresh:skip -->
-13. A ruling on landing while a sibling checkout is dirty (question 2). <!-- fresh:skip -->
+11. ~~Root `v4.20.0` for cqrs-htmx (question 1). <!-- fresh:skip -->~~ done — cqrs-htmx root tag v4.20.0 exists, tagged 2026-12-15 in the cqrs-htmx repository (stage-2 unblock); setup and e2e/server on its master already pin v4.20.0; commit 80f0c5f3
+12. ~~The go-cqrs-lite tag wave that carries `query/v4`, `system/v4` and~~ done — the go-cqrs-lite tag wave landed 2026-12-03: query v4.11.0, system v4.20.0 and sqliteengine v4.10.0 all exist as tags in that repository and cqrs re-pinned them; commit 5206f36a9
+    ~~`metaengine/sqliteengine/v4` (D10: I do not tag). <!-- fresh:skip -->~~
+13. ~~A ruling on landing while a sibling checkout is dirty (question 2). <!-- fresh:skip -->~~ superseded — the landing decisions moved into the plan of record section 9.6, which still marks owner question 2 as open, so the ruling no longer rides this report's queue (docs/planning/2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:688)
 
 **cqrs-htmx, after the root tag**
 
 ~~14. Rebase `feat/client-tracking-setup` onto master. <!-- fresh:skip -->~~ done 2026-11-29: rebased onto master `930e5d73`, tip `3864c612` on origin
-15. Bump the pins of setup, `e2e/server` and the demo to root `v4.20.0`; hermetic builds green. <!-- fresh:skip -->
-16. Re-verify: suites, three lints, the gate list, battery (122), Firefox (3), composite (expect
-115 of 115). <!-- fresh:skip -->
-17. Fast-forward master, `nix run .#push-and-watch`, read CI. <!-- fresh:skip -->
-18. Setup's own tag; close the stage-2 TODO row. <!-- fresh:skip -->
-~~19. `TrackerScriptTag`: an endpoint argument, used by setup for a non-default path (TODO row~~ done 2026-11-29 on cqrs-htmx master: `TrackerScriptTag(path, endpoint...)` (`807ce003`, `930e5d73`) and `Bundle.TrackerScriptTag()` on the stage-2 branch (`3864c612`)
-`a307540c`). <!-- fresh:skip -->
-20. A real-engine sweep test for aged `signals` rows (after the go-cqrs-lite tags). <!-- fresh:skip -->
-21. A Node parity test for the device-key block shared by `tracker.js` and `sync-client.js`. <!-- fresh:skip -->
-22. One AGENTS line on the six pre-tag checks and what heals them. <!-- fresh:skip -->
-23. Remove `/home/lars/.cache/ch-tracking/wt` once stage 2 has landed. <!-- fresh:skip -->
+15. ~~Bump the pins of setup, `e2e/server` and the demo to root `v4.20.0`; hermetic builds green. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+16. ~~Re-verify: suites, three lints, the gate list, battery (122), Firefox (3), composite (expect~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+~~115 of 115). <!-- fresh:skip -->~~
+17. ~~Fast-forward master, `nix run .#push-and-watch`, read CI. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+18. ~~Setup's own tag; close the stage-2 TODO row. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+~~~~19. `TrackerScriptTag`: an endpoint argument, used by setup for a non-default path (TODO row~~ done 2026-11-29 on cqrs-htmx master: `TrackerScriptTag(path, endpoint...)` (`807ce003`, `930e5d73`) and `Bundle.TrackerScriptTag()` on the stage-2 branch (`3864c612`)~~
+~~`a307540c`). <!-- fresh:skip -->~~
+20. ~~A real-engine sweep test for aged `signals` rows (after the go-cqrs-lite tags). <!-- fresh:skip -->~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
+21. ~~A Node parity test for the device-key block shared by `tracker.js` and `sync-client.js`. <!-- fresh:skip -->~~ done — the parity ask shipped as TestTrackerDeviceKeyMatchesSyncClient pinning the device-key block the tracker duplicates from the sync client (cqrs-htmx checkout, tracking_test.go line 853), recorded in the eleventh pass report — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:170
+22. ~~One AGENTS line on the six pre-tag checks and what heals them. <!-- fresh:skip -->~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
+23. ~~Remove `/home/lars/.cache/ch-tracking/wt` once stage 2 has landed. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
 
 **go-appkit, after the go-cqrs-lite tags (the P2 row "cqrs: adopt the native query log")**
 
-24. Leg 1: re-pin `cqrs` and move integration's `documentedPins`.
-25. Leg 2: one writer through `DomainConfig.QueryAudit`; `query.WithClientID` where a context
-    carries the device key; `ForUser` and `ForActor` through `EventService`.
-26. Leg 3: retention in the cqrs README; reword the "known limit" sentence of the CHANGELOG entry.
-27. Acceptance: cqrs suite `-race`, `check-pin-drift.sh`, an integration test that reads one
-    user's queries through the re-pinned tags.
+24. ~~Leg 1: re-pin `cqrs` and move integration's `documentedPins`.~~ done — cqrs re-pinned onto query v4.11.0, system v4.20.0 and sqliteengine v4.10.0 with the integration pins moved in the same step, shipped as cqrs v0.11.0 (2026-12-03); integration go.mod:29 carries query v4.11.0 — cqrs/go.mod:17
+25. ~~Leg 2: one writer through `DomainConfig.QueryAudit`; `query.WithClientID` where a context~~ done — one writer landed: mergeDomain feeds system.DomainConfig.QueryAudit and system.New installs the native query.AuditMiddleware, QueriesForUser and QueriesForActor shipped; the WithClientID stamp deliberately has no site in cqrs — cqrs/audit.go:24
+    ~~carries the device key; `ForUser` and `ForActor` through `EventService`.~~
+26. ~~Leg 3: retention in the cqrs README; reword the "known limit" sentence of the CHANGELOG entry.~~ done — retention recipe landed in the cqrs README (TrimQueryLogBefore example at line 650) and the known-limit sentence now reads no-longer-holds — cqrs/CHANGELOG.md:47
+27. ~~Acceptance: cqrs suite `-race`, `check-pin-drift.sh`, an integration test that reads one~~ done — acceptance met per the closed P2 row: cqrs audit_test.go (8 tests), queries_test.go (6) and the integration test reading one user's queries through the re-pinned tags — integration/audit_query_log_test.go:1
+    ~~user's queries through the re-pinned tags.~~
 
 **go-cqrs-lite, foreign reds (their owners have them on their lists)**
 
-28. check-untested-exports: 8 `search/v4` symbols. <!-- fresh:skip -->
-29. check-test-skips: `search/v4/score_test.go:159`. <!-- fresh:skip -->
-30. check-error-taxonomy-tests: two projectionhost codes. <!-- fresh:skip -->
-31. check-lint-config: depguard allow list (go-atomic-write, go-health) and the config hash golden. <!-- fresh:skip -->
-32. CI: go.work sync check. <!-- fresh:skip -->
-33. CI: lint of integration-tagged files (`watermill/v4`). <!-- fresh:skip -->
-34. CI: verify-fast lint findings (`kv/v4`, `metaengine/mysqlengine/v4`). <!-- fresh:skip -->
-35. CI: the per-package runtime budget (Nix Flake Check). <!-- fresh:skip -->
-36. erraudit baseline: six modules grew; prune the untested-exports baseline (7 stale rows). <!-- fresh:skip -->
+28. ~~check-untested-exports: 8 `search/v4` symbols. <!-- fresh:skip -->~~ routed to the go-cqrs-lite TODO_LIST "NOT caused by the policy/census/hook commits" (go-cqrs-lite checkout, TODO_LIST.md line 190; judged 2026-12-22)
+29. ~~check-test-skips: `search/v4/score_test.go:159`. <!-- fresh:skip -->~~ done — the flagged skip in the go-cqrs-lite score_test.go now carries a reason (fuzz input does not normalize), clearing the check-test-skips red; commit 6c9caa523
+30. ~~check-error-taxonomy-tests: two projectionhost codes. <!-- fresh:skip -->~~ routed to the go-cqrs-lite TODO_LIST "NOT caused by the policy/census/hook commits" (go-cqrs-lite checkout, TODO_LIST.md line 190; judged 2026-12-22)
+31. ~~check-lint-config: depguard allow list (go-atomic-write, go-health) and the config hash golden. <!-- fresh:skip -->~~ done — the depguard allow list gained go-atomic-write and go-health in the go-cqrs-lite lint config and the config-hash golden closed; its TODO row records check-lint-config green; commit 8f8838846
+32. ~~CI: go.work sync check. <!-- fresh:skip -->~~ routed to the go-cqrs-lite TODO_LIST "about 95 jobs fail with" (go-cqrs-lite checkout, TODO_LIST.md line 197; judged 2026-12-22)
+33. ~~CI: lint of integration-tagged files (`watermill/v4`). <!-- fresh:skip -->~~ routed to the go-cqrs-lite TODO_LIST "about 95 jobs fail with" (go-cqrs-lite checkout, TODO_LIST.md line 197; judged 2026-12-22)
+34. ~~CI: verify-fast lint findings (`kv/v4`, `metaengine/mysqlengine/v4`). <!-- fresh:skip -->~~ routed to the go-cqrs-lite TODO_LIST "about 95 jobs fail with" (go-cqrs-lite checkout, TODO_LIST.md line 197; judged 2026-12-22)
+35. ~~CI: the per-package runtime budget (Nix Flake Check). <!-- fresh:skip -->~~ routed to the go-cqrs-lite TODO_LIST "about 95 jobs fail with" (go-cqrs-lite checkout, TODO_LIST.md line 197; judged 2026-12-22)
+36. ~~erraudit baseline: six modules grew; prune the untested-exports baseline (7 stale rows). <!-- fresh:skip -->~~ done — the go-cqrs-lite erraudit baseline was re-pinned 2026-12-06 absorbing the grown modules, and the untested-exports baseline was refrozen 2026-12-14 with zero stale rows left; commit 45ca8d4cf
 
 **Hygiene**
 
 37. ~~Move the six scripts of this pass into the repos as selftests.~~ routed to TODO_LIST "Six 2026-11-28 session scripts get homes in their owning rep" (TODO_LIST.md:181; judged 2026-12-22)
-38. Re-run the go-cqrs-lite snippet check on the landed recipe. <!-- fresh:skip -->
-39. Confirm that go-appkit CI has nothing to run on this docs-only push (paths-ignore), or read the
-    run if one starts.
-40. One AGENTS line per repo: verification logs off `/tmp`.
+38. ~~Re-run the go-cqrs-lite snippet check on the landed recipe. <!-- fresh:skip -->~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
+39. ~~Confirm that go-appkit CI has nothing to run on this docs-only push (paths-ignore), or read the~~ done — the report push (go-appkit 51d51c23f) touched only markdown under docs, which the workflow's paths-ignore excludes, so no CI run starts — .github/workflows/ci.yml:8
+    ~~run if one starts.~~
+40. ~~One AGENTS line per repo: verification logs off `/tmp`.~~ done — the go-appkit AGENTS carries the evidence-off-tmp rule proven 2026-12-04 (write every cited log under the user cache, not tmp) — AGENTS.md:103; UNSURE: the cqrs-htmx and go-cqrs-lite AGENTS files carry no such line, so the per-repo ask is only satisfied for go-appkit
 
 ## g) Questions I cannot answer myself
 

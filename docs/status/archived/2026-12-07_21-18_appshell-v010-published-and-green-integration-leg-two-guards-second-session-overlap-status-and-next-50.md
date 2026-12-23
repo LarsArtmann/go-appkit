@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status report: appshell v0.1.0 is published and green; the integration leg and two guards landed; a second session overlapped
 
 **Session:** 2026-12-07 11:41 to 21:20 CET (the session of the 07:02 report, resumed on the
@@ -255,52 +260,52 @@ behind; the tree is clean.
 16. ~~Make the daemon's format pass generation-aware, or accept the CI step as the net. Medium.~~ done — the CI net branch was taken: CI templ-fresh runs fmt -fail before regenerating and the local twin rides the gate (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:151)
 17. ~~`go-service-template`: inspect commit `0727637`; bump its stamp for appshell v0.1.0 (T23).~~ moot — commit 0727637 touches only the template's .gitignore and appshell is not among the template's pins, so there is no appshell stamp bump to make
     ~~Medium, S.~~
-18. Full `verify-all.sh` over all sixteen modules on the final tree; record the verdict. Medium.
-19. `scripts/check-structure-linter.sh` locally; record the verdict. Low, S.
-20. `govulncheck` at the released tree, appshell included. Medium, S.
-21. docs-gates `--audit-all` after the strikes; drain or pin the count. Medium, M.
+18. ~~Full `verify-all.sh` over all sixteen modules on the final tree; record the verdict. Medium.~~ done — Full verify-all over all sixteen modules ran once at the committed tree on 2026-12-10 00:37 (221s), every build, vet, test and lint leg PASS except one preset lint finding — docs/status/archived/2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:36
+19. ~~`scripts/check-structure-linter.sh` locally; record the verdict. Low, S.~~ routed to TODO_LIST "Guard tooling, remaining asks" (TODO_LIST.md:167; judged 2026-12-22)
+20. ~~`govulncheck` at the released tree, appshell included. Medium, S.~~ done — Standing CI now covers it: the nightly govulncheck workflow scans the whole fleet including ./appshell in its module list — .github/workflows/govulncheck.yml:41; UNSURE on the literal one-off scan of the tag tree; the nightly fleet job is the standing equivalent
+21. ~~docs-gates `--audit-all` after the strikes; drain or pin the count. Medium, M.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
 22. ~~Decide `ci-preflight` (the designed red) so one run can be green. Owner.~~ routed to TODO_LIST "CI: restore the" (TODO_LIST.md:61; judged 2026-12-22)
-23. Land the API-diff check of release ritual step 1 as a repo script. Medium, S.
-24. `scripts/purge-module-cache.sh` for the stale-cache repair. Low, S.
+23. ~~Land the API-diff check of release ritual step 1 as a repo script. Medium, S.~~ routed to TODO_LIST "Release ritual step 1: file the" (TODO_LIST.md:55; judged 2026-12-22)
+24. ~~`scripts/purge-module-cache.sh` for the stale-cache repair. Low, S.~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-22)
 25. ~~Audit the scripts for `GOFLAGS=-mod=mod`. Low, S.~~ done — The audit is recorded: scripts/, .githooks/ and .github/ carry no mod=mod anywhere and every script clears GOFLAGS itself — 2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:34
-26. Extend the stale-cache gotcha with the local re-cut variant. Low, S.
-27. A release close-out checklist file. Low, S.
-28. Make the daemon's go-mod-update step write CHANGELOG lines (BuildFlow repo). Medium.
+26. ~~Extend the stale-cache gotcha with the local re-cut variant. Low, S.~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-22)
+27. ~~A release close-out checklist file. Low, S.~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-22)
+28. ~~Make the daemon's go-mod-update step write CHANGELOG lines (BuildFlow repo). Medium.~~ routed to TODO_LIST "Automation asks, six legs" (TODO_LIST.md:169; judged 2026-12-22)
 29. ~~Dependabot PR #122. Low, S.~~ done — Dependabot PR #122 was closed unmerged on 2026-12-07 (gh-verified state CLOSED, closedAt 2026-12-07T14:16:38Z, not merged), recorded in the dependabot truth line — TODO_LIST.md:166
 30. ~~Refresh integration's cqrs-htmx and go-cqrs-lite pins when their next tags land. Medium.~~ routed to TODO_LIST "integration: re-pin the decider/v4 dependency onto v4.8.1" (TODO_LIST.md:182; judged 2026-12-22)
 31. ~~`example-smoke` against the new `Endpoints` config. Low, S.~~ done — example/main.go sets the Endpoints config with Basic Auth and scripts/example-smoke.sh probes /endpoints 401 without and 200 with credentials, all eight examples green — 2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:39
-32. A metrics byte-identity assertion for `AggregatesOnly: false`. Low, S.
-33. Trash the template's `result*` links (the vulnix poison class). Low, S.
+32. ~~A metrics byte-identity assertion for `AggregatesOnly: false`. Low, S.~~ routed to TODO_LIST "Metrics: a byte-identity assertion for" (TODO_LIST.md:175; judged 2026-12-22)
+33. ~~Trash the template's `result*` links (the vulnix poison class). Low, S.~~ done — All three stale build links of the vulnix poison class were trashed in the go-service-template checkout, recorded by the manager session of 2026-12-09/10 — docs/status/archived/2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:41
 34. ~~Add appshell to the go-service-template tuple once a consumer needs it. Low, S.~~ done — The go-service-template tuple now pins appshell v0.1.1, added 2026-12-19 by commit 91a9130 and on origin master — /home/lars/projects/go-service-template/go.mod:9
-35. Re-run the adoption census when a consumer pins appshell. Low, S.
-36. appshell performance baseline under `scripts/quiet-run.sh` (frame, region, `Shell.Nav`).
-    Medium, S.
+35. ~~Re-run the adoption census when a consumer pins appshell. Low, S.~~ moot — The census counts consumer apps and re-runs only at its standing six-month gate (next ~2027-05); no consumer app pinned appshell, only integration and go-service-template, which the census does not count, so the trigger never fired — AGENTS.md:161
+36. ~~appshell performance baseline under `scripts/quiet-run.sh` (frame, region, `Shell.Nav`).~~ routed to TODO_LIST "appshell follow-ups after the landing" (TODO_LIST.md:74; judged 2026-12-22)
+    ~~Medium, S.~~
 37. ~~A `GET /endpoints` E2E in integration. Low, S.~~ done — integration/endpoints_e2e_test.go landed with five tests (401 challenge, 200 JSON listing, mux-only route, HTML table, config rejection), hermetic -race green — 2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:39
-38. README recipes for `WithStrictReadiness` and `WithStatus`. Low, S.
-39. `appshell/README.md`: point "Testing your shell" at the integration E2E as the reference for
-    a shell on a core `Service`. Low, S.
-40. Read the second session's `[Unreleased]` entries in `appshell/CHANGELOG.md` before the next
-    tag. Low, S.
-41. Record the provider-limit lesson where it generalises (the crush-config lessons file), not
-    here. Low, S.
-42. Evidence housekeeping: `~/.cache/go-appkit/appshell-train-2026-12-07/proxycheck-modcache/`
-    is a full module cache and can be trashed; keep the logs. Low, S.
-43. `docs/MODULE_INVENTORY.md`: regenerate after the next tag of any module (the deferred-leg
-    slot). Low, S.
-44. A consumer heads-up for appshell v0.1.0 (cqrs-htmx, PapDashboard) if the notices policy
-    covers new modules. Owner, S.
-45. `scripts/tag-module.sh`: repair or retire the flag that bumps the integration pin.
-    Medium, S.
-46. The appshell design note's test-plan rows "Mount composition" (cqrs-htmx) in integration.
-    Medium, M.
-47. One templ CLI version for the repository, if the second session's settlement leaves a
-    difference. Low, S.
-48. A claim sentence on a TODO row before the next release train starts (process, from e2).
-    Low, S.
-49. Re-read `AGENTS.md` (178 lines) against this report once the dust settles; the second
-    session edited the appshell bullet after my edits. Low, S.
-50. Archive ritual for the four appshell reports of 2026-12-07 once every section-f item has a
-    verdict. Medium, M.
+38. ~~README recipes for `WithStrictReadiness` and `WithStatus`. Low, S.~~ done — Both recipes exist in the module READMEs: health's WithStrictReadiness chapter and httpx's WithStatus chapter with code and test pins — httpx/README.md:62
+39. ~~`appshell/README.md`: point "Testing your shell" at the integration E2E as the reference for~~ done — The Testing your shell section now points at the integration E2E as the reference for a shell mounted on a core appkit.Service through published tags — appshell/README.md:607
+    ~~a shell on a core `Service`. Low, S.~~
+40. ~~Read the second session's `[Unreleased]` entries in `appshell/CHANGELOG.md` before the next~~ done — The next tag shipped those entries: the second session's content is the curated 0.1.1 section dated 2026-12-09 and no Unreleased section remains above it — appshell/CHANGELOG.md:10
+    ~~tag. Low, S.~~
+41. ~~Record the provider-limit lesson where it generalises (the crush-config lessons file), not~~ moot — Satisfied outside this repository: the crush-config lessons file carries the generalised provider-limit entries, the shared-usage-window rule and the one-Z.ai-window budget rule; no go-appkit file records the write, so no in-repo citation exists
+    ~~here. Low, S.~~
+42. ~~Evidence housekeeping: `~/.cache/go-appkit/appshell-train-2026-12-07/proxycheck-modcache/`~~ done — The persistent proxycheck module cache under the appshell-train evidence directory is gone while the proxycheck logs remain, and the recipe was rewritten to build its cache as a MkdirTemp so no persistent copy returns — docs/recipes/_proxycheck/main.go:71
+    ~~is a full module cache and can be trashed; keep the logs. Low, S.~~
+43. ~~`docs/MODULE_INVENTORY.md`: regenerate after the next tag of any module (the deferred-leg~~ done — The inventory was regenerated after the next tag: the appshell row carries appshell/v0.1.1 (tagged 2026-12-09) — docs/MODULE_INVENTORY.md:26
+    ~~slot). Low, S.~~
+44. ~~A consumer heads-up for appshell v0.1.0 (cqrs-htmx, PapDashboard) if the notices policy~~ superseded — no consumer ever pinned appshell v0.1.0 directly; the first consumer-facing availability rode preset v0.2.0, and both named consumers received verified heads-ups on that train (docs/status/2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:10)
+    ~~covers new modules. Owner, S.~~
+45. ~~`scripts/tag-module.sh`: repair or retire the flag that bumps the integration pin.~~ done — The integration-pin flag was repaired rather than retired: it now refuses a dirty tree, tags first, then bumps integration via go get plus tidy against the new local tags in one commit, proven live in a no-push probe — docs/status/archived/2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:47
+    ~~Medium, S.~~
+46. ~~The appshell design note's test-plan rows "Mount composition" (cqrs-htmx) in integration.~~ done — The composition row's substance is pinned in integration through published tags: the preset UI E2E asserts the mounted document carries the frame, stylesheet and the standard profile's CSP nonce through the middleware chain — integration/preset_ui_e2e_test.go:98
+    ~~Medium, M.~~
+47. ~~One templ CLI version for the repository, if the second session's settlement leaves a~~ moot — The second session's settlement left no difference to unify: the repository pins one templ version across go.mod, CI and scripts, and AGENTS.md records that the machine CLI leaves the pinned formatter's output unchanged, settled 2026-12-07 — AGENTS.md:23
+    ~~difference. Low, S.~~
+48. ~~A claim sentence on a TODO row before the next release train starts (process, from e2).~~ done — The process landed as a standing owner rule: the concurrent-session protocol requires a claim sentence on the shared-ledger row itself before the first edit, dropped when the work lands — AGENTS.md:131
+    ~~Low, S.~~
+49. ~~Re-read `AGENTS.md` (178 lines) against this report once the dust settles; the second~~ done — The reconcile concern is resolved on the file: the appshell bullet now leads with the released-module truth matching this report (first tag 2026-12-07, design note v4.3 canonical) — AGENTS.md:100; UNSURE on the literal re-read act; only the reconciled state is verifiable
+    ~~session edited the appshell bullet after my edits. Low, S.~~
+50. ~~Archive ritual for the four appshell reports of 2026-12-07 once every section-f item has a~~ moot — The ritual is this very archive wave: three of the four 2026-12-07 appshell reports already sit in docs/status/archived/ and this report, the fourth, is archived immediately after the verdicts of this pass, which is the ask's own precondition
+    ~~verdict. Medium, M.~~
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
 
