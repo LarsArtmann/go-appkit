@@ -1,4 +1,4 @@
-// Command example is the short tour of go-appkit's core: the default
+// Command example is the short tour of the lifecycle module: the default
 // middleware stack, the route listing, the v0.4.0 lifecycle hooks (OuterMiddlewares, DrainHooks,
 // ShutdownHooks), and graceful drain — all in one runnable file.
 //
