@@ -121,9 +121,9 @@ bare `vX.Y.Z` tags) and every other module sits under it (`go-appkit/preset`,
 `github.com/larsartmann/go-appkit/<name>` like its siblings, and leave the bare
 path to a final tag that carries a deprecation pointer.
 
-**Why it is on the table (owner, 2026-12-22).** "It do not like the name
-'core', but I am also not sure I like a root import, I feel like that makes
-people not use the submodules." The part borrows the whole's name: the lowest
+**Why it is on the table (owner, 2026-12-22).** The owner dislikes the name
+"core" and is unsure about the root import: "I feel like that makes people not
+use the submodules." The part borrows the whole's name: the lowest
 layer reads as THE framework, although `preset` is the recommended entry and
 the composition mission ("make it easy for my apps to smartly use all my libs
 together", 2026-11-03) lives one level up. pkg.go.dev shows the lifecycle
