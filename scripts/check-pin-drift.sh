@@ -393,9 +393,9 @@ tag_state() {
 }
 
 # 1) AGENTS release line vs git tags.
-core_version="$(sed -n 's/.*ON ORIGIN through \*\*\(core\|lifecycle\) \(v[0-9][0-9.]*\)\*\*.*/\1/p' AGENTS.md | head -n1)"
+core_version="$(sed -n 's/.*ON ORIGIN through \*\*\(core\|lifecycle\) \(v[0-9][0-9.]*\)\*\*.*/\2/p' AGENTS.md | head -n1)"
 if [[ -z "$core_version" ]]; then
-	core_version="$(sed -n 's/.*Latest per module: \(core\|lifecycle\) \(v[0-9][0-9.]*\),.*/\1/p' AGENTS.md | head -n1)"
+	core_version="$(sed -n 's/.*Latest per module: \(core\|lifecycle\) \(v[0-9][0-9.]*\),.*/\2/p' AGENTS.md | head -n1)"
 fi
 if [[ -z "$core_version" ]]; then
 	fail "AGENTS.md has no 'ON ORIGIN through **lifecycle vX.Y.Z**' or 'Latest per module: lifecycle vX.Y.Z' release line"

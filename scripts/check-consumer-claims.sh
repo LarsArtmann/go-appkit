@@ -43,7 +43,7 @@ consumer_dir="${CQRS_HTMX_DIR:-$root/../cqrs-htmx}"
 consumer_url="https://github.com/LarsArtmann/cqrs-htmx.git"
 
 # --- 1) Parse the claim anchors ----------------------------------------------
-agents_pair="$(sed -n 's/.*setup\/\(v[0-9][0-9.]*\) ([0-9][0-9-]*, published-tag verified) pins \(core\|lifecycle\) \(v[0-9][0-9.]*\).*/\1 \2/p' AGENTS.md | head -n1)"
+agents_pair="$(sed -n 's/.*setup\/\(v[0-9][0-9.]*\) ([0-9][0-9-]*, published-tag verified) pins \(core\|lifecycle\) \(v[0-9][0-9.]*\).*/\1 \3/p' AGENTS.md | head -n1)"
 if [[ -z "$agents_pair" ]]; then
 	fail "AGENTS.md consumer line has no parseable 'setup/vX.Y.Z (date, published-tag verified) pins lifecycle vX.Y.Z' anchor (format drift — teach the regex)"
 else
@@ -61,7 +61,7 @@ if [[ -z "$features_tag" ]]; then
 	fail "FEATURES.md Consumers block has no parseable 'PUBLISHED \`setup/vX.Y.Z\` tag' anchor"
 fi
 
-security_pin="$(sed -n 's/.*tracks the latest \(core it needs\|lifecycle version it needs\) (pinned \(v[0-9][0-9.]*\).*/\1/p' FEATURES.md | head -n1)"
+security_pin="$(sed -n 's/.*tracks the latest \(core it needs\|lifecycle version it needs\) (pinned \(v[0-9][0-9.]*\).*/\2/p' FEATURES.md | head -n1)"
 if [[ -z "$security_pin" ]]; then
 	fail "FEATURES.md security section has no parseable '(pinned vX.Y.Z' anchor"
 fi
