@@ -66,7 +66,7 @@ jobs:
           echo "ssh_key_present=true" >> "$GITHUB_OUTPUT"
 
   # Per-module build + vet + test + race, mirroring the documented local
-  # commands in AGENTS.md ("Sub-module Build Commands"). The root core module
+  # commands in AGENTS.md ("Sub-module Build Commands"). The root module
   # has no go.work-safe standalone build issue; each module builds standalone
   # so published-tag drift is caught before tagging.
   #
@@ -312,7 +312,7 @@ jobs:
         run: git diff --exit-code -- appshell/
 
   # AGENTS deps-table drift guard (found twice 2026-11-03; script 530d71a,
-  # pre-tag-wired same day): every Core Dependencies table row must equal the
+  # pre-tag-wired same day): every Lifecycle Dependencies table row must equal the
   # root go.mod require. Offline grep guard — the table hand-drifted v1.4.0
   # vs go.mod v1.7.0 twice in one day before this existed.
   agents-deps:
