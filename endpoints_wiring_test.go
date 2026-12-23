@@ -192,7 +192,7 @@ func TestService_HandleRejectsEmptyPattern(t *testing.T) {
 }
 
 // rawMuxRegistration matches a direct registration on a ServeMux value
-// (mux.Handle, svc.Mux.HandleFunc, ...). The core module owns exactly one
+// (mux.Handle, svc.Mux.HandleFunc, ...). The lifecycle module owns exactly one
 // place that may talk to the service mux: the registry seam in routes.go.
 var rawMuxRegistration = regexp.MustCompile(`\b(?:[A-Za-z_]\w*\.)*(?:m|mux|\w*[mM]ux)\.(?:Handle|HandleFunc)\(`)
 

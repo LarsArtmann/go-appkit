@@ -110,7 +110,7 @@ func NewService(cfg ServiceConfig) (*Service, error) {
 // carries the SAME config field that Shutdown uses for its context deadline
 // so the effective drain deadline has exactly one source of truth.
 func (s *Service) serverConfig(addr string) httputil.ServerConfig {
-	return httputil.ServerConfig{ //nolint:exhaustruct_v5 // TLSConfig stays nil until the Core TLS option (G1) ships on this seam
+	return httputil.ServerConfig{ //nolint:exhaustruct_v5 // TLSConfig stays nil until the lifecycle TLS option (G1) ships on this seam
 		Addr:              addr,
 		ReadTimeout:       serverTimeout(s.cfg.ReadTimeout),
 		ReadHeaderTimeout: s.cfg.ReadHeaderTimeout,
