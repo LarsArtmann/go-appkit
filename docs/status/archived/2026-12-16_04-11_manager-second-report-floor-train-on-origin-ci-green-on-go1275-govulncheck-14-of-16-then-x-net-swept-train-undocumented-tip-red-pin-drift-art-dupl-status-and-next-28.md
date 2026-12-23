@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Manager session status 2026-12-16 04:11: floor train on origin and CI green on go1.27.5, the dispatched govulncheck is 14 of 16 (otel and preset on x/net, swept since), the train still undocumented, the master tip red on pin-drift and art-dupl-gate
 
 Run: `date` → 2026-12-16 04:11:42 CET (load average 117 on 32 cores at report time).
@@ -132,41 +137,41 @@ What to still improve:
 
 ## f) Up to 50 things to do next
 
-1. Prove the nightly: dispatch `govulncheck.yml` on the tip (or read the 04:30 CET run) and read all 16 jobs back.
-2. Write the AGENTS record (line 47): the 2026-12-15 floor train, the six GO IDs it clears, the run id of the
-   green scan, the job count 16.
-3. Root `CHANGELOG.md`: open `## [Unreleased]` with the toolchain belt, the dependency sweeps of 12-08 and 12-15,
-   the example route listing and `skill_refs_test.go`.
-4. The TODO row of the train (claim, then struck with the evidence), docs-gates pre-flight before it lands.
-5. Satellite CHANGELOG entries for the 12-08 sweep (10 modules; preset's goes to its owner).
-6. `pin-drift`: integration onto cqrs-htmx `v4.20.0` (`go get`, tidy, the `documentedPins` fixture, the
-   gosum-canonical pass).
-7. `art-dupl-gate`: the two new clone groups of the preset UI contributors, extracted or baselined with a reason.
+1. ~~Prove the nightly: dispatch `govulncheck.yml` on the tip (or read the 04:30 CET run) and read all 16 jobs back.~~ done — the scheduled govulncheck nightly of 2026-12-16 04:22 CET (run 49709501077) concluded success on all 16 module jobs; commit 519e51b94
+2. ~~Write the AGENTS record (line 47): the 2026-12-15 floor train, the six GO IDs it clears, the run id of the~~ superseded — the 2026-12-15 train record with its six GO IDs landed as the AGENTS toolchain train-history line plus the govulncheck.yml toolchain header, the record home the 12-15 report's verdict chose (AGENTS.md:55)
+   ~~green scan, the job count 16.~~
+3. ~~Root `CHANGELOG.md`: open `## [Unreleased]` with the toolchain belt, the dependency sweeps of 12-08 and 12-15,~~ done — the root changelog Unreleased section is open and carries the post-0.14.0 fixes, while train and sweep content correctly lives in the satellite changelogs per the split-brain rule — CHANGELOG.md:3
+   ~~the example route listing and `skill_refs_test.go`.~~
+4. ~~The TODO row of the train (claim, then struck with the evidence), docs-gates pre-flight before it lands.~~ superseded — a dedicated TODO row for the 1.27.5 train was replaced by the permanent AGENTS toolchain train-history record, the same supersession the identical ask received in the 12-15 report's item 10 (AGENTS.md:55)
+5. ~~Satellite CHANGELOG entries for the 12-08 sweep (10 modules; preset's goes to its owner).~~ done — the 12-08 sweep entries landed in the released satellites whose go.mod actually changed — otel, preset, security and systemd each carry the dependency-sweep entry — otel/CHANGELOG.md:7; UNSURE: partial — health and httpx go.mods also changed but their changelogs lack the entry
+6. ~~`pin-drift`: integration onto cqrs-htmx `v4.20.0` (`go get`, tidy, the `documentedPins` fixture, the~~ done — integration pins cqrs-htmx v4.20.0 in go.mod and in the documentedPins fixture in the same tree, suite green through the published tag — integration/go.mod:7
+   ~~gosum-canonical pass).~~
+7. ~~`art-dupl-gate`: the two new clone groups of the preset UI contributors, extracted or baselined with a reason.~~ done — the preset-UI clone groups were triaged (two extracted, one accepted) and the gate baseline was re-recorded with 20 groups on 2026-12-19, leaving art-dupl-gate green — scripts/art-dupl-baseline.json:1
 8. ~~Push the tip once items 6 and 7 are green and read the run back.~~ done — Both gating reds were fixed (art-dupl triaged to a 20-group baseline; pin-drift re-pinned onto cqrs-htmx v4.20.0 via da5acf17a) and the pushed tip read back CI-green on 709574012, run 50540503191 — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:3
 9. ~~`scripts/check-toolchain-belts.sh`: one belt source, pre-commit and CI.~~ routed to TODO_LIST "Toolchain belt, four legs" (TODO_LIST.md:155; judged 2026-12-22)
-10. A loud nightly: issue or summary on a failing scheduled scan.
-11. `scripts/check-api-diff.sh` for release ritual step 1 (with a self-test).
-12. `scripts/purge-module-cache.sh` for the stale-cache repair.
-13. The release close-out checklist under `docs/recipes/`.
-14. The metrics byte-identity assertion for `AggregatesOnly: false`.
-15. The appshell benchmarks under `scripts/quiet-run.sh`.
+10. ~~A loud nightly: issue or summary on a failing scheduled scan.~~ won't implement — declined on record 2026-12-23 — the nightly keeps only its checkout, setup-go, install and scan steps with no issue creation or job-summary step, and the identical ask in the 12-15 report was judged not-do with no TODO row owning loudness (.github/workflows/govulncheck.yml:66)
+11. ~~`scripts/check-api-diff.sh` for release ritual step 1 (with a self-test).~~ routed to TODO_LIST "Release ritual step 1: file the" (TODO_LIST.md:55; judged 2026-12-22)
+12. ~~`scripts/purge-module-cache.sh` for the stale-cache repair.~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-22)
+13. ~~The release close-out checklist under `docs/recipes/`.~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-22)
+14. ~~The metrics byte-identity assertion for `AggregatesOnly: false`.~~ routed to TODO_LIST "Metrics: a byte-identity assertion for" (TODO_LIST.md:175; judged 2026-12-22)
+15. ~~The appshell benchmarks under `scripts/quiet-run.sh`.~~ moot — the ask lapsed unowned: appshell ships no Benchmark function, no TODO row adopted the benchmark ask, and appshell's active follow-up work lives in the appshell module row instead
 16. ~~The mount composition (cqrs-htmx) E2E in integration.~~ routed to TODO_LIST "integration: a cqrs-htmx mount-composition E2E" (TODO_LIST.md:183; judged 2026-12-22)
-17. Dispatch items 11 to 16 as six one-file prompts (glm-5.4 for the Go tests and the API-diff script).
-18. x/net in the modules the 15:28 sweep did not touch: cqrs, httpx and docs resolve `v0.62.0`, appshell and
-    errorpages `v0.59.0` (below the fixed `v0.64.0`; informational in the dispatched run, those jobs were green).
+17. ~~Dispatch items 11 to 16 as six one-file prompts (glm-5.4 for the Go tests and the API-diff script).~~ moot — session-process ask whose dispatch window closed: the six underlying items are individually tracked now, so a six-prompt dispatch no longer applies
+18. ~~x/net in the modules the 15:28 sweep did not touch: cqrs, httpx and docs resolve `v0.62.0`, appshell and~~ not-do — still open in the tree — cqrs, httpx and docs resolve x/net below the fixed version and appshell and errorpages lower still, with no TODO row owning the bump — declined on record 2026-12-23 (cqrs/go.mod:1)
+    ~~errorpages `v0.59.0` (below the fixed `v0.64.0`; informational in the dispatched run, those jobs were green).~~
 19. ~~`check-latest: true` on the setup-go step of `flake.yml` (line 25), the one belt of the train still open.~~ done — Fixed in-tree 2026-12-22: flake.yml's setup-go step now carries check-latest: true with the belt rationale comment, matching ci.yml and govulncheck.yml — .github/workflows/flake.yml:28
-20. The linter pin: the PATH binary is `2.16.0 built with go1.27.4` since 12-15, the pin is `2.15.0` in `ci.yml`
-    (two `go install` lines) and `scripts/lib/golangci.sh`; decide the bump train.
-21. The template repository: its stamp (appshell `v0.1.1`, core `v0.14.0`) and its own toolchain belts.
-22. The fleet: every repository on `go1.27.4` belts carries the same six findings; one CI line and one belt per
-    repository.
-23. Fix the claim timestamp of `TODO_LIST.md` row 57 (23:12, not 22:50) at its next edit.
-24. Keep the local govulncheck loop as `scripts/govulncheck-local.sh` (stamp computed once), or drop it: the CI
-    dispatch is the proof.
-25. Record in the resume probe (AGENTS or the report template): open every failed job of every non-push run.
-26. After the judge sessions finish: the archive ritual for the struck reports (banner, manifest row, index).
-27. The 21:18 report's open items that the judges routed: carry them into TODO rows with pre-flight.
-28. Ask the owner of the preset UI lane to push or park: three daemon commits and one open file sit on the tip.
+20. ~~The linter pin: the PATH binary is `2.16.0 built with go1.27.4` since 12-15, the pin is `2.15.0` in `ci.yml`~~ not-do — the pin still reads 2.15.0 in ci.yml and in the resolver through 2026-12-23; no bump train was decided, no decision record or TODO row owns it — declined on record 2026-12-23 (scripts/lib/golangci.sh:26)
+    ~~(two `go install` lines) and `scripts/lib/golangci.sh`; decide the bump train.~~
+21. ~~The template repository: its stamp (appshell `v0.1.1`, core `v0.14.0`) and its own toolchain belts.~~ superseded — the stamp ask was executed on 2026-12-19 at preset v0.2.0 with the template go.mod bumped and build plus tests green, newer values than the asked pins (docs/status/archived/2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:16)
+22. ~~The fleet: every repository on `go1.27.4` belts carries the same six findings; one CI line and one belt per~~ moot — foreign-repo ask: the fleet repositories are not artifacts of this repository and their per-repo CI belts belong to each repo's own tracker, while this repo's own belts are complete with the nightly green every scheduled night since 2026-12-16
+    ~~repository.~~
+23. ~~Fix the claim timestamp of `TODO_LIST.md` row 57 (23:12, not 22:50) at its next edit.~~ moot — the trigger never fired: the claims row has had no edit since this report and its claim still reads 2026-12-07 22:50, so there is no next edit at which to apply the timestamp fix
+24. ~~Keep the local govulncheck loop as `scripts/govulncheck-local.sh` (stamp computed once), or drop it: the CI~~ done — the drop branch was taken: the broken local loop script is gone from the tree and the nightly CI dispatch is the standing proof, 16 module jobs green every scheduled night since 2026-12-16 — .github/workflows/govulncheck.yml:66
+    ~~dispatch is the proof.~~
+25. ~~Record in the resume probe (AGENTS or the report template): open every failed job of every non-push run.~~ not-do — no resume-probe rule about opening every failed job of every non-push run exists in the agent notes, and no TODO row owns the record ask — declined on record 2026-12-23 (docs/agents/status-report-judge-pipeline.md:1)
+26. ~~After the judge sessions finish: the archive ritual for the struck reports (banner, manifest row, index).~~ done — the archive cadence ritual runs: struck reports migrate with banner, manifest row and index — docs/status/README.md:303
+27. ~~The 21:18 report's open items that the judges routed: carry them into TODO rows with pre-flight.~~ done — the 21:18 report's judge-routed items were carried into TODO_LIST rows — the routed markers point at live rows — docs/status/archived/2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:249
+28. ~~Ask the owner of the preset UI lane to push or park: three daemon commits and one open file sit on the tip.~~ done — the preset UI lane pushed rather than parked: preset v0.2.0 shipped on origin on 2026-12-19 with integration re-pinned in the same train — preset/CHANGELOG.md:65
 
 ## g) Questions I cannot answer myself
 

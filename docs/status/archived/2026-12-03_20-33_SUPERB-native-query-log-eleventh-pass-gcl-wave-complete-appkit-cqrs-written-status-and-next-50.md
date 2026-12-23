@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Native query log and client tracking (SUPERB v2): eleventh pass, go-cqrs-lite wave complete, go-appkit cqrs adoption written, status and next 50
 
 - **Written:** 2026-12-03 20:33 CET (owner stop instruction: status now, then wait)
