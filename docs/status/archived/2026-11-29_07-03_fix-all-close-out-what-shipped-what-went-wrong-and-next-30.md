@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Fix-all close-out: what shipped, what I got wrong, and the next 30
 
 **2026-11-29 07:03 CET · Executor: Crush (fix-all session, 2026-11-28 19:15 → 2026-11-29 07:03) ·
@@ -91,41 +96,41 @@ CI on `9c7ac95`: 44 jobs green; the single red is the designed `ci-preflight` SS
 
 **P1: ship it**
 
-1. Rule on push authority (question 1); write it into AGENTS.md.
-2. Cut the tag wave: health, httpx, preset, core (+ cqrs) — CHANGELOG dating FIRST, tag LAST; run `pre-tag-checks.sh` with every tag of the wave.
-3. Run `check-gosum-canonical.sh` + `check-consumer-claims.sh` before that wave (never ran this session).
-4. Close the FEATURES.md preset "Endpoints passthrough" row question (b-6): confirm whether the parked adoption is on master.
-5. After the core tag: re-apply the parked preset adoption (`f3338d2`..`54370ac`), drop the `//art-dupl:accept` mirror in `preset/preset.go` in favour of `health.ProbeOnlyRoutes()` (export it).
-6. go-service-template: bump the version stamp + dogfood probe (preset + core changed).
+1. ~~Rule on push authority (question 1); write it into AGENTS.md.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+2. ~~Cut the tag wave: health, httpx, preset, core (+ cqrs) — CHANGELOG dating FIRST, tag LAST; run `pre-tag-checks.sh` with every tag of the wave.~~ done — the thirteen-tag wave (core v0.14.0, health v0.4.0, httpx v0.3.0, preset v0.1.2 plus nine dependency-sweep patches) was cut and pushed on 2026-12-07 with every wave tag pointing at this commit; commit 60c0c1b96
+3. ~~Run `check-gosum-canonical.sh` + `check-consumer-claims.sh` before that wave (never ran this session).~~ done — Both guards ran in the 2026-12-07 wave window: the pre-tag gate ran green and check-gosum-canonical caught and repaired the 24 stale first-cut go.sum hashes — 2026-12-07_00-55_thirteen-tag-release-wave-verified-and-stale-hash-repaired-status-and-next-50.md:187
+4. ~~Close the FEATURES.md preset "Endpoints passthrough" row question (b-6): confirm whether the parked adoption is on master.~~ done — The question closed: the parked adoption was not on master and re-applied as preset v0.2.0 on 2026-12-19 with the Config.Endpoints passthrough, and the FEATURES preset row now reads shipped — preset/CHANGELOG.md:69
+5. ~~After the core tag: re-apply the parked preset adoption (`f3338d2`..`54370ac`), drop the `//art-dupl:accept` mirror in `preset/preset.go` in favour of `health.ProbeOnlyRoutes()` (export it).~~ not-do — mirror kept deliberately — preset pins the PUBLISHED health tag and health.probeOnlyRoutes was never exported (still unexported at health/mount.go:60); the adoption half DID ship: preset v0.2.0 re-applied the endpoints passthrough — declined on record 2026-12-23 (preset/mounts.go:115)
+6. ~~go-service-template: bump the version stamp + dogfood probe (preset + core changed).~~ done — The go-service-template stamp and dogfood probe executed during the wave: new tuple stamped, dogfood probe clean, nix build green, stamp and CHANGELOG entry landed — 2026-12-07_00-55_thirteen-tag-release-wave-verified-and-stale-hash-repaired-status-and-next-50.md:63
 
 **P2: harden what this session built**
-8. Workflow-level test or guard asserting `structure-linter` keeps the `ssh_key_present` guard (c-4).
-9. Restore the `ci-preflight` SSH secret, or decide the leg's fate (question 3).
-10. Fix or isolate the `TestMiddleware_CaptureIsNonBlocking` deadline (flaked once at load ~100).
-11. Add an E2E in `integration` for `WithStrictReadiness` once health tags.
-12. Add an E2E for `APPKIT_SECURITY=strict` boot-reject once preset tags.
-13. Document `WithStatus` + 202 pattern in `httpx/README.md` cookbook section (CHANGELOG only today).
-14. Document `AggregatesOnly` in the root README metrics section.
-15. Add a benchmark for the audit middleware path in cqrs (the #83 "race" ask is covered by `-race`; a cost number is not).
-16. `strictReadinessHandler` buffers the whole probe body to inspect it; add a size cap / comment on why that is bounded.
+8. ~~Workflow-level test or guard asserting `structure-linter` keeps the `ssh_key_present` guard (c-4).~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+9. ~~Restore the `ci-preflight` SSH secret, or decide the leg's fate (question 3).~~ routed to TODO_LIST "restore the `SSH_PRIVATE_KEY` Actions secret" (TODO_LIST.md:61; judged 2026-12-22)
+10. ~~Fix or isolate the `TestMiddleware_CaptureIsNonBlocking` deadline (flaked once at load ~100).~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+11. ~~Add an E2E in `integration` for `WithStrictReadiness` once health tags.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+12. ~~Add an E2E for `APPKIT_SECURITY=strict` boot-reject once preset tags.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+13. ~~Document `WithStatus` + 202 pattern in `httpx/README.md` cookbook section (CHANGELOG only today).~~ done — The WithStatus cookbook chapter exists with the 201/202 examples and the test pins — httpx/README.md:62
+14. ~~Document `AggregatesOnly` in the root README metrics section.~~ done — AggregatesOnly is documented in the root README metrics section with the status_class folding — README.md:287
+15. ~~Add a benchmark for the audit middleware path in cqrs (the #83 "race" ask is covered by `-race`; a cost number is not).~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+16. ~~`strictReadinessHandler` buffers the whole probe body to inspect it; add a size cap / comment on why that is bounded.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
 
 **P3: hygiene**
-17. AGENTS.md: add the four gotchas from e-3.
-18. AGENTS.md: record the hold-expiry rule (e-5).
-19. Annotate the two `2026-11-28` native-query-log status reports if they are done (another session's work; I did not touch them).
-20. `docs-gates freshness --pre-flight` over TODO_LIST/FEATURES.
-21. Re-baseline art-dupl only if the preset mirror is removed (item 6).
-22. Add `check-pr-bumps.py` (the comparison script) under `scripts/` with a loud empty-result failure.
-23. Make `verify-all` refuse to run above a load threshold unless `--force` (or wrap it in `quiet-run` by default).
-24. Update the `scripts/verify-all.sh` log tail to print the failing test NAME in the summary line.
-25. Record the per-request cost of `statusClass()` bucketing (one map lookup) in the perf baselines.
+17. ~~AGENTS.md: add the four gotchas from e-3.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+18. ~~AGENTS.md: record the hold-expiry rule (e-5).~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+19. ~~Annotate the two `2026-11-28` native-query-log status reports if they are done (another session's work; I did not touch them).~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+20. ~~`docs-gates freshness --pre-flight` over TODO_LIST/FEATURES.~~ moot — The one-off pre-flight expired with its subject — those TODO_LIST/FEATURES lines were superseded by later trains, and pre-flighting every candidate line is now standing doctrine exercised on every harvest batch — AGENTS.md:136
+21. ~~Re-baseline art-dupl only if the preset mirror is removed (item 6).~~ moot — The condition never fired — the art-dupl accept mirror is still in the tree, so no re-baseline was due — preset/mounts.go:115
+22. ~~Add `check-pr-bumps.py` (the comparison script) under `scripts/` with a loud empty-result failure.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+23. ~~Make `verify-all` refuse to run above a load threshold unless `--force` (or wrap it in `quiet-run` by default).~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+24. ~~Update the `scripts/verify-all.sh` log tail to print the failing test NAME in the summary line.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+25. ~~Record the per-request cost of `statusClass()` bucketing (one map lookup) in the perf baselines.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
 
 **P3: larger, demand-gated**
-26. Core TLS option (Deferred Register; PapDashboard trigger).
-27. Preset: make the version route opt-in symmetry explicit in `doc.go` (now: dashboard-less has `/version` from the spine, dashboard has go-health's).
-28. Health: generalize `WithStrictReadiness` into a `ReadinessPolicy` if a third variant appears (YAGNI today).
-29. httpx: `WithStatus` for streaming/206 responses (not possible through `ResultHandler` today).
-30. Release-train automation: `scripts/tag-module.sh` exists; document a one-command wave recipe in the Release Ritual.
+26. ~~Core TLS option (Deferred Register; PapDashboard trigger).~~ moot — Deliberately deferred with its trigger recorded in the AGENTS.md Deferred Register; the PapDashboard TLS trigger has not fired — AGENTS.md:174
+27. ~~Preset: make the version route opt-in symmetry explicit in `doc.go` (now: dashboard-less has `/version` from the spine, dashboard has go-health's).~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+28. ~~Health: generalize `WithStrictReadiness` into a `ReadinessPolicy` if a third variant appears (YAGNI today).~~ moot — YAGNI stands — no third readiness variant appeared and no ReadinessPolicy symbol exists anywhere in the tree
+29. ~~httpx: `WithStatus` for streaming/206 responses (not possible through `ResultHandler` today).~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
+30. ~~Release-train automation: `scripts/tag-module.sh` exists; document a one-command wave recipe in the Release Ritual.~~ done — The Release Ritual documents the wave recipe — scripts/tag-module.sh runs the release dance as one command and step 5 spells out multi-tag waves — AGENTS.md:152; UNSURE: a wave-level helper remains an open consideration row
 
 ## g) Three questions I cannot answer myself
 
