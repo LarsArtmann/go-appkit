@@ -19,7 +19,7 @@ go.opentelemetry.io/otel):
 import appkitotel "github.com/larsartmann/go-appkit/otel"
 ```
 
-The library code has no go-appkit core dependency — every piece works on
+The library code has no dependency on the go-appkit lifecycle module — every piece works on
 plain `net/http`. The module's `example/` wires it into an appkit service.
 
 ## Quick Start
@@ -63,7 +63,7 @@ swaps the metric pipeline.
 ### Correlating the request-completion line
 
 `TraceHandler` correlates every log that carries the request context — except
-one: the `Logging` middleware inside core's default stack emits its
+one: the `Logging` middleware inside the lifecycle module's default stack emits its
 completion line without the request context. Since httputil v1.6.0,
 `LoggingFromContext` fixes it. `cfg.Middlewares` replaces the default stack
 wholesale, so the recipe mirrors that stack (ServerTiming → Recovery →
