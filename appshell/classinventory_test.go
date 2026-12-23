@@ -12,7 +12,7 @@ import (
 const (
 	classInventoryDir        = "."
 	classInventoryFile       = "appshell-classes.txt"
-	classInventoryFileMode   = 0o644
+	classInventoryFileMode   = 0o600
 	classInventoryRegenerate = "cd appshell && GOWORK=off GOTOOLCHAIN=go1.27.5 go test -run TestClassInventoryFreshness -count=1 -update ."
 
 	classInventoryTemplSuffix     = ".templ"
