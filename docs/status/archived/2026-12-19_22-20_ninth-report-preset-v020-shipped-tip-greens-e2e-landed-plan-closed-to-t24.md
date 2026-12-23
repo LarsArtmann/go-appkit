@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Ninth report: the tip reds fixed, preset v0.2.0 shipped through four train attempts, the E2E landed green through the published tag, the plan closed to T24
 
 **Scope.** This report covers the "keep going until everything works" execution stretch of 2026-12-19 (roughly 16:00 to 22:20 CET). VERIFIED: master's tip CI **green on `709574012`** (run 50540503191; the only failed job is `ci-preflight`, the designed SSH-secret watchdog red); the integration suite green under `-race` with the E2E's four assertions + two negative controls passing **through the published `preset/v0.2.0` tag** (`r12-e2e-final.log`); integration lint **0 issues** hermetically (`r12-int-lint.log`); the release train's gate battery green through `PUSHED: preset/v0.2.0, then master after the proxy served them` (`r12-t21-train4.log`); the tidy-stable guard green fleet-wide after the seven-module sweep; consumer claims green against `setup/v4.19.0`'s published graph; the go-service-template probe green on preset v0.2.0 (`r12-template-probe.log`). NOT verified: the templ-components PR 112 merge and the Q3 release (owner's); nextd's landing of the conformance ask (theirs); the nightly govulncheck run for tonight. Pinned: `709574012` at push time; the daemon continues sweeping.
@@ -41,21 +46,21 @@
 
 ## f) Up to 50 things to get done next (the honest list, impact order)
 
-1. **Owner: merge PR 112** (`5e8fe7bc`) and cut the templ-components release (Q3) — three rows across TODO_LIST, the nextd ask, and the inventory consumer follow-ups unblock on it.
-2. **Owner: restore the SSH secret** — `ci-preflight` is the one designed red on an otherwise green tip.
-3. **Owner/nextd's session: land the conformance ask** (`docs/feedback/outgoing/2026-12-09_nextd-webui-conformance-ask.md` + the 2026-12-19 addendum) in nextd's tree.
-4. After Q3: the consumer repos adopt `tc css check` beside their stylesheet gates (the landed TODO row; nextd first).
-5. T13-T15 (the template's ui/ package) — the sibling session's open list; coordinate per the concurrent-session protocol before starting.
-6. The browser-history migration (the appshell leg (3)) — the owner's standing gates already closed; the first migration proves one policy surface.
-7. Tonight's govulncheck nightly: confirm the sweep state stays clean (x/net v0.64.0 across the five modules).
-8. The `tag-module.sh` self-clean on gate failure (small, the four-attempt train's one mechanical lesson).
-9. The confirm-dialog ask: file to the components library's watchlist when the second non-delete confirmation demand appears (the plan's ledger owns the trigger).
-10. The templ lockstep ask (`tc doctor` naming the Tailwind minor): file at the library's next templ bump.
-11. The two-servers doc ask: go-daemon's docs when nextd's UI lands.
-12. Watch the nightly jobs for two more nights to confirm the tip's green state holds (the 2026-11-02 close-out pattern).
-13. The adoption census re-run at the ~2027-05 gate (standing).
-14. The go-sse watch rows (the unreleased breaking `ssetest` signature + `DefaultSubscriberBuffer`) at the next realtime re-pin (standing).
-15. Archive the superseded status reports per the docs-gates cadence (the live-report count was at 15 on 2026-12-13; three more have landed since).
+1. ~~**Owner: merge PR 112** (`5e8fe7bc`) and cut the templ-components release (Q3) — three rows across TODO_LIST, the nextd ask, and the inventory consumer follow-ups unblock on it.~~ routed to TODO_LIST "UI stylesheet inventory adoption across the consumer fleet" (TODO_LIST.md:189; judged 2026-12-22)
+2. ~~**Owner: restore the SSH secret** — `ci-preflight` is the one designed red on an otherwise green tip.~~ routed to TODO_LIST "CI: restore the `SSH_PRIVATE_KEY` Actions secret" (TODO_LIST.md:61; judged 2026-12-22)
+3. ~~**Owner/nextd's session: land the conformance ask** (`docs/feedback/outgoing/2026-12-09_nextd-webui-conformance-ask.md` + the 2026-12-19 addendum) in nextd's tree.~~ routed to TODO_LIST "UI stylesheet inventory adoption across the consumer fleet" (TODO_LIST.md:189; judged 2026-12-22)
+4. ~~After Q3: the consumer repos adopt `tc css check` beside their stylesheet gates (the landed TODO row; nextd first).~~ routed to TODO_LIST "UI stylesheet inventory adoption across the consumer fleet" (TODO_LIST.md:189; judged 2026-12-22)
+5. ~~T13-T15 (the template's ui/ package) — the sibling session's open list; coordinate per the concurrent-session protocol before starting.~~ moot — T13-T15 remain owned by the sibling session's open list and the onramp plan's execution log still marks them not started (docs/planning/2026-12-09_00-33_SUPERB-ui-ux-onramp.md:619), so no go-appkit action is owed
+6. ~~The browser-history migration (the appshell leg (3)) — the owner's standing gates already closed; the first migration proves one policy surface.~~ routed to TODO_LIST "appshell module: the UI composition shell" (TODO_LIST.md:69; judged 2026-12-22)
+7. ~~Tonight's govulncheck nightly: confirm the sweep state stays clean (x/net v0.64.0 across the five modules).~~ done — The nightly stayed clean: every scheduled govulncheck run from 2026-12-16 through 2026-12-23 concluded success, covering the night after the report — .github/workflows/govulncheck.yml:1
+8. ~~The `tag-module.sh` self-clean on gate failure (small, the four-attempt train's one mechanical lesson).~~ not-do — the exactly-once tag guard already fails a surviving tag loudly, the report itself graded the self-clean not urgent, and no TODO row owns it or later wave landed it — declined on record 2026-12-23 (scripts/tag-module.sh:107)
+9. ~~The confirm-dialog ask: file to the components library's watchlist when the second non-delete confirmation demand appears (the plan's ledger owns the trigger).~~ moot — the trigger (a second non-delete confirmation demand) is owned by the onramp plan's section-9.2 ledger row (docs/planning/2026-12-09_00-33_SUPERB-ui-ux-onramp.md:583) and has not fired, so there is nothing to file yet
+10. ~~The templ lockstep ask (`tc doctor` naming the Tailwind minor): file at the library's next templ bump.~~ routed to TODO_LIST "The templ lockstep policy plus a `tc doctor` row" (TODO_LIST.md:190; judged 2026-12-22)
+11. ~~The two-servers doc ask: go-daemon's docs when nextd's UI lands.~~ routed to TODO_LIST "Two servers in one daemon, documented with the READY orderin" (TODO_LIST.md:191; judged 2026-12-22)
+12. ~~Watch the nightly jobs for two more nights to confirm the tip's green state holds (the 2026-11-02 close-out pattern).~~ done — The two nights after the report held green: the scheduled nightly runs of 2026-12-20 and 2026-12-21 both concluded success for the govulncheck and flake legs — .github/workflows/govulncheck.yml:1
+13. ~~The adoption census re-run at the ~2027-05 gate (standing).~~ routed to TODO_LIST "SUPERB v12 preset spine" (TODO_LIST.md:101; judged 2026-12-22)
+14. ~~The go-sse watch rows (the unreleased breaking `ssetest` signature + `DefaultSubscriberBuffer`) at the next realtime re-pin (standing).~~ routed to TODO_LIST "Upstream watchlist (consolidated 2026-11-03, sources: the fl" (TODO_LIST.md:192; judged 2026-12-22)
+15. ~~Archive the superseded status reports per the docs-gates cadence (the live-report count was at 15 on 2026-12-13; three more have landed since).~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
 
 ## g) Up to 3 questions
 
