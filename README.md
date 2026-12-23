@@ -101,8 +101,8 @@ Start with [preset](preset/README.md) unless you are composing by hand; the life
 | [preset](preset/README.md)                    | `github.com/larsartmann/go-appkit/preset`               | One-call composition, the recommended entry for apps: production spine (lifecycle + systemd + health dashboard + errorpages) plus env-switched otel/security/realtime/UI legs                                                |
 | [appshell](appshell/README.md)                | `github.com/larsartmann/go-appkit/appshell`             | UI composition shell over templ-components: pages, links, sections, gates and slots declared once and projected into every navigation surface; document and partial answers (v0.1.0) |
 
-> The `security` module is fully opt-in: NOTHING from it sits in the lifecycle module's
-> default middleware stack — batteries compose explicitly via
+> The `security` module is fully opt-in: NOTHING from it sits in the lifecycle
+> module's default middleware stack — batteries compose explicitly via
 > `ServiceConfig.OuterMiddlewares`/`ExtraMiddlewares` when you want them.
 
 > **JSON v2 requirement:** the dependency stack (go-cqrs-lite,
