@@ -270,8 +270,8 @@ Ranked by impact. Items 1 and 2 close this train; 3 and 4 are decisions only the
 1. ~~Push master (2 commits plus the two files once the daemon commits them) and read CI back:~~ done — master pushed and even with origin at e0166c836, newest CI run 48068519299 green except designed-red ci-preflight (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:6)
    ~~expect `templ-fresh`, `art-dupl-gate` and the status jobs green, only `ci-preflight` red.~~
    ~~Critical, S, Release.~~
-2. Run the next tag of any module through `scripts/tag-module.sh` and record its log (tags,
-   proxy wait, proxy-resolution pass, master). High, S, Quality.
+2. ~~Run the next tag of any module through `scripts/tag-module.sh` and record its log (tags,~~ done — The next tag, preset/v0.2.0 on 2026-12-19, went through the tag-module.sh release train on its fourth attempt with its log recorded and master pushed after the proxy served the tag, matching the ask's tags-proxy-wait-master order — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:8
+   ~~proxy wait, proxy-resolution pass, master). High, S, Quality.~~
 3. ~~Decide the GitHub Releases policy: tag-only, or one page per module tag from its CHANGELOG~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-08)
    ~~section. High, S, Decision. **→ TODO P2 — appshell after the first tag**~~
 4. ~~Decide when the preset leg starts: now, or after the browser-history migration. High, S,~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-08)
@@ -308,8 +308,8 @@ Ranked by impact. Items 1 and 2 close this train; 3 and 4 are decisions only the
     ~~CI job's named version, a regeneration). Low, S, Documentation.~~
 20. ~~Re-run `docs-gates freshness . --audit-all` after the other session's harvest and compare~~ done — audit-all was re-run on 2026-12-10 after the other session's harvest and compared: 80 unharvested items down to 71 (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:17)
     ~~the count with its 21:18 record. Low, S, Documentation.~~
-21. Run `./scripts/verify-all.sh` over all modules once on the pushed master (CI covers it; the
-    local record of this train covers appshell only). Low, M, Quality.
+21. ~~Run `./scripts/verify-all.sh` over all modules once on the pushed master (CI covers it; the~~ done — verify-all ran over all modules on the pushed master through CI's fleet-lint job and CI read 16 of 16 PASS verify-all ALL GREEN on the pushed tip on 2026-12-16 — 2026-12-16_04-11_manager-second-report-floor-train-on-origin-ci-green-on-go1275-govulncheck-14-of-16-then-x-net-swept-train-undocumented-tip-red-pin-drift-art-dupl-status-and-next-28.md:73
+    ~~local record of this train covers appshell only). Low, M, Quality.~~
 22. ~~The browser-history migration on appshell (leg 3 of the module row), after decision 4.~~ routed to ROADMAP "appshell migration train (design note section 8)" (ROADMAP.md:194; judged 2026-12-08)
     ~~High, L, Feature.~~
     ~~23. A `GET /endpoints` E2E in integration (the other session's open item). Low, S, Feature.~~ done 2026-12-09 — `integration/endpoints_e2e_test.go`, five tests, hermetic race run green.

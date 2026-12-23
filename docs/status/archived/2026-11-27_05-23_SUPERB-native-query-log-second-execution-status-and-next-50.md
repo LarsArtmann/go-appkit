@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status report: native query log + client tracking (SUPERB v2), 2026-11-27 05:23 CET
 
 > **Scope:** the execution session of 2026-11-27 01:00 to 05:23 CET, the second execution

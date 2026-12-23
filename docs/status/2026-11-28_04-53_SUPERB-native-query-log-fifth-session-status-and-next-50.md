@@ -135,31 +135,31 @@ How I work, concretely:
 15. ~~Smoke `examples/tracking-demo` (boot, probe, graceful stop, port 8094).~~ done — the tracking-demo smoke ran on port 8094 from ebd71bbe: health, tracker tag on /, tracker.js, /signals listing and filtering, SIGTERM exit 0 (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:44)
 16. ~~Push `feat/client-tracking-setup` to origin as a branch, after stage 1 is on master.~~ done — origin/feat/client-tracking-setup = ebd71bbe, pushed 15:39 with the pre-push gates green (2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:45)
 17. ~~Owner: cut root `v4.20.0` per the release playbook (train-preflight, `verify-tag.sh`), then setup `v4.20.0` with its pin bump.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 220; judged 2026-12-15)
-18. After the tag is on the proxy: rebase stage 2, bump the setup, e2e and example pins with `bump-dep.sh`, `check-module-isolation.sh --examples` green, fast-forward, push-and-watch.
-19. Delete `feat/client-tracking` and `feat/client-tracking-setup`; remove the second worktree; trash the scratch files.
+18. ~~After the tag is on the proxy: rebase stage 2, bump the setup, e2e and example pins with `bump-dep.sh`, `check-module-isolation.sh --examples` green, fast-forward, push-and-watch.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+19. ~~Delete `feat/client-tracking` and `feat/client-tracking-setup`; remove the second worktree; trash the scratch files.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
 
 **go-cqrs-lite**
 
-20. Heavy gates on `41fd3a0d1`: `#verify-fast`, `#check-coverage`, `#erraudit`, `#check-gosec`, `#check-test-runtime`, `#verify` (serial, exclusive).
-21. Rebase if master moved; re-run the 25 checks of parts 1 and 2.
+20. ~~Heavy gates on `41fd3a0d1`: `#verify-fast`, `#check-coverage`, `#erraudit`, `#check-gosec`, `#check-test-runtime`, `#verify` (serial, exclusive).~~ superseded — the landing branch was rebased twice, so hash 41fd3a0d1 ceased to be the landing tip; the heavy-gate legs ran on the rebased stack and CI ran its own legs green on the landed tip (docs/status/2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:54)
+21. ~~Rebase if master moved; re-run the 25 checks of parts 1 and 2.~~ done — Master had moved, so the branch was rebased twice (onto 1e5aeef60, then 9e1c62d7f) and the part checks re-run: part 1 all green on the rebased tip, part 2 nine of thirteen green with four reds proven foreign — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:50
 22. ~~Fast-forward master, push, read CI (T13.8).~~ done — go-cqrs-lite T13.8 landed: pure fast-forward push 9e1c62d7f..9d5d3014c to origin master, CI read job by job — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:53
-23. Delete both backup branches and the worktree.
-24. Foreign, your call (question 3): add `go-atomic-write` and `go-health` to the depguard allow list and refresh the config hash golden.
-25. Foreign, your call: give `projectionhost.dlq_corrupt_failed_at` and `projectionhost.dlq_corrupt_event_id` a test, or a baseline row.
+23. ~~Delete both backup branches and the worktree.~~ done — Three go-cqrs-lite backup branches were deleted with provenance checks and the T13 baseline worktree was removed during the same-day close-out — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:55
+24. ~~Foreign, your call (question 3): add `go-atomic-write` and `go-health` to the depguard allow list and refresh the config hash golden.~~ done — go-cqrs-lite's depguard allow list now carries go-atomic-write and go-health and the config hash golden exists in that repository's scripts; commit a6165f42c
+25. ~~Foreign, your call: give `projectionhost.dlq_corrupt_failed_at` and `projectionhost.dlq_corrupt_event_id` a test, or a baseline row.~~ routed to the go-cqrs-lite TODO_LIST "Pre-existing red window at `062b5de89`" (go-cqrs-lite checkout, TODO_LIST.md line 192; judged 2026-12-22)
 
 **go-appkit**
 
-26. T23: plan section 10 rows T01 to T23, section 8 table, section 9 deviations (D11, the T10 field, T11, T12 deferred, T15.4, T15.6, the T17 list), header status line.
-27. TODO rows in go-appkit: re-pin onto the go-cqrs-lite tags; a real-engine sweep test for signals.
-28. TODO row in cqrs-htmx: land the setup stage after root `v4.20.0`.
-29. Confirm go-appkit CI on the final pushed commit; the preset reds belong to the other session.
+26. ~~T23: plan section 10 rows T01 to T23, section 8 table, section 9 deviations (D11, the T10 field, T11, T12 deferred, T15.4, T15.6, the T17 list), header status line.~~ done — The plan of record was closed out on 2026-11-29: the header status line says EXECUTED, sections 8 and 9 filled and the section 10 execution log has one row per task through T23 marked done — docs/planning/2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:730
+27. ~~TODO rows in go-appkit: re-pin onto the go-cqrs-lite tags; a real-engine sweep test for signals.~~ done — The go-appkit TODO row was filed at commit 8c1e679 with the re-pin, one-writer and retention legs, and the row is now struck done (2026-12-03, cqrs v0.11.0 shipped the adoption and the re-pin) — TODO_LIST.md:89
+28. ~~TODO row in cqrs-htmx: land the setup stage after root `v4.20.0`.~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+29. ~~Confirm go-appkit CI on the final pushed commit; the preset reds belong to the other session.~~ superseded — the tip moved on within hours, so the 2026-11-28 tip was never separately CI-confirmed; the successor close-out verified CI green on the newer pushed master tip and root-caused the preset red as the go-sse templ pin, later fixed as preset v0.1.2 (docs/status/2026-11-29_05-30_fix-all-prs-and-issues-status-and-next-50.md:3)
 
 **Hygiene**
 
-30. `git worktree prune` in cqrs-htmx (three prunable entries).
-31. Trash the scratch files under `/tmp` (`ch-*`, `gcl-t13-*`, `snippet-check`).
-32. One AGENTS line per repo about the pre-tag window class (which checks go red, what heals them).
-33. Re-run the go-cqrs-lite snippet check after its rebase (the scratch workspace was rebuilt today).
+30. ~~`git worktree prune` in cqrs-htmx (three prunable entries).~~ done — The three stale /tmp worktree entries in cqrs-htmx were pruned during the close-out, and a dry run of git worktree prune in that checkout today reports nothing prunable — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:46
+31. ~~Trash the scratch files under `/tmp` (`ch-*`, `gcl-t13-*`, `snippet-check`).~~ moot — The ch-*, gcl-t13-* and snippet-check scratch files no longer exist under /tmp (verified empty today), so there is nothing left to trash; the session's verification logs were preserved off /tmp instead
+32. ~~One AGENTS line per repo about the pre-tag window class (which checks go red, what heals them).~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
+33. ~~Re-run the go-cqrs-lite snippet check after its rebase (the scratch workspace was rebuilt today).~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
 34. ~~Index and tail-budget check for this report and the previous one.~~ done — Both reports are indexed in the status index (fifth at :90, fourth at :91) — docs/status/README.md:90
 
 ## g) Questions I cannot answer myself

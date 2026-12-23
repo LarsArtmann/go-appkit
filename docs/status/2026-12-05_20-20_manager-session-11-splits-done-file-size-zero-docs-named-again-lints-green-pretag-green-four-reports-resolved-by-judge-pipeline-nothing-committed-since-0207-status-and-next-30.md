@@ -140,11 +140,11 @@ Impact first. None of these is in TODO_LIST.md yet.
 
 12. ~~A TODO row with `repo: projects-management-automation` for the daemon's read-only Go cache, with the journal lines as evidence. Medium, S, Infrastructure.~~ moot — the daemon stall was fixed by the 13:46 service restart and the class is already filed upstream as pma#358 by another session, so nothing remains to track <!-- fresh:skip -->
 
-13. `docs/agents/module-details.md` has no httpx section, so `httpx/codec.go` is unnamed. Low, S, Documentation. <!-- fresh:skip -->
+13. ~~`docs/agents/module-details.md` has no httpx section, so `httpx/codec.go` is unnamed. Low, S, Documentation. <!-- fresh:skip -->~~ superseded — the newest judge session re-owned the ask verbatim as its item 10 and holds it in its b-table as a worker task pending the owner's word; the gap is real today (no httpx section in docs/agents/module-details.md) but no TODO_LIST row owns it (docs/status/2026-12-15_07-48_full-status-judge-session-147-strikes-harvest-batch-landed-562-citations-repaired-self-review-and-next-34.md:132)
 
 14. ~~Add `buildflow -s file-size-check` to `pre-tag-checks.sh` or to CI, so the 350-line gate cannot regress between BuildFlow runs (carried from the 13:05 report, item 27). Medium, S, Quality.~~ routed to TODO_LIST "File-size gate between BuildFlow runs" (TODO_LIST.md:176; judged 2026-12-15) <!-- fresh:skip -->
 
-15. One full `scripts/verify-all.sh` run on the committed tree, and a second `todo-check` run. Medium, S, Quality. <!-- fresh:skip -->
+15. ~~One full `scripts/verify-all.sh` run on the committed tree, and a second `todo-check` run. Medium, S, Quality. <!-- fresh:skip -->~~ done — The full verify-all ran at the committed tree on 2026-12-10 (16 modules, every build, vet, test and lint leg PASS except one preset lint finding) and the second todo-check ran with zero findings on 2026-12-07 — 2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:31
 
 16. ~~A random audit of 20 applied verdicts across the resolved reports: read item, cited line and verdict side by side. Medium, S, Documentation.~~ done — twenty struck items were audited at random on 2026-12-15: thirteen citations read true, seven named a moved row, which became the re-pointing tool and its two runs over every struck item (2026-12-15_07-25_manager-judge-session-142-strikes-harvest-batch-landed-stale-citations-repointed-parallel-manager-owns-the-floor-train-status-and-next-40.md:38) <!-- fresh:skip -->
 

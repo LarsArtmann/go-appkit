@@ -203,19 +203,19 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-32. go-appkit: `docs/agents/module-details.md` dependency table still lists older versions for rows I did not touch (command v4.14.1 versus go.mod v4.14.2, id v4.7.5 versus v4.7.6, event v4.15.2 versus v4.15.3, projectionhost v4.7.1 versus v4.7.2, systemscenario v4.3.0 versus v4.3.1); trued from `cqrs/go.mod` in one pass.
+32. ~~go-appkit: `docs/agents/module-details.md` dependency table still lists older versions for rows I did not touch (command v4.14.1 versus go.mod v4.14.2, id v4.7.5 versus v4.7.6, event v4.15.2 versus v4.15.3, projectionhost v4.7.1 versus v4.7.2, systemscenario v4.3.0 versus v4.3.1); trued from `cqrs/go.mod` in one pass.~~ routed to TODO_LIST "docs/agents/module-details.md: true the cqrs dependency tabl" (TODO_LIST.md:248; judged 2026-12-22)
 
 <!-- fresh:skip -->
 
-33. go-appkit: add a runnable godoc Example for `QueriesForUser` beside `ExampleNewEventService_queryAudit`.
+33. ~~go-appkit: add a runnable godoc Example for `QueriesForUser` beside `ExampleNewEventService_queryAudit`.~~ routed to TODO_LIST "cqrs: a QueriesForUser runnable example" (TODO_LIST.md:249; judged 2026-12-22)
 
 <!-- fresh:skip -->
 
-34. go-appkit: `cqrs/README.md` retention recipe could name a concrete schedule (for example a daily shutdown-hook trim); decide whether the module should offer it.
+34. ~~go-appkit: `cqrs/README.md` retention recipe could name a concrete schedule (for example a daily shutdown-hook trim); decide whether the module should offer it.~~ routed to TODO_LIST "Native query-log plan: two open legs" (TODO_LIST.md:149; judged 2026-12-22)
 
 <!-- fresh:skip -->
 
-35. go-appkit: integration test for the trim on a SQLite DSN through the published tags (today only the unit test covers it).
+35. ~~go-appkit: integration test for the trim on a SQLite DSN through the published tags (today only the unit test covers it).~~ routed to TODO_LIST "integration: prove the audit-log trim through published tags" (TODO_LIST.md:250; judged 2026-12-22)
 
 <!-- fresh:skip -->
 
@@ -223,47 +223,47 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-37. go-appkit: trash `/home/lars/.cache/appkit-apidiff` (old and new `go doc` dumps of this pass).
+37. ~~go-appkit: trash `/home/lars/.cache/appkit-apidiff` (old and new `go doc` dumps of this pass).~~ done — The dumps are gone: ~/.cache/appkit-apidiff was trashed 2026-12-22 during the sweep, so nothing is left to clean
 
 <!-- fresh:skip -->
 
-38. cqrs-htmx: the tag window race rule from go-appkit AGENTS (tag pushed, then docs) applies to `verify-tag.sh --push` too: date first, tag last.
+38. ~~cqrs-htmx: the tag window race rule from go-appkit AGENTS (tag pushed, then docs) applies to `verify-tag.sh --push` too: date first, tag last.~~ moot — The cqrs-htmx release mechanics were rebuilt after this pass (their release-checklist gate now requires a CHANGELOG version section before any release and a wave-tag flow orders guards, push, tag, sweep and carriers) and their root v4.20.0 release completed, so the verify-tag push race-rule transplant has no remaining target
 
 <!-- fresh:skip -->
 
-39. go-appkit: after the release, `docs-gates freshness .` and `bash scripts/check-routed-destinations.sh` on the two living docs I will edit.
+39. ~~go-appkit: after the release, `docs-gates freshness .` and `bash scripts/check-routed-destinations.sh` on the two living docs I will edit.~~ done — The release close-out ran the docs gates green over the edited living docs: annotate CLEAN with freshness and routing PASS — 2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:71
 
 <!-- fresh:skip -->
 
-40. Fleet: write the "one `go get` per module in a multi-module checkout" lesson into the release ritual text.
+40. ~~Fleet: write the "one `go get` per module in a multi-module checkout" lesson into the release ritual text.~~ superseded — the ritual no longer runs the hand-driven multi-argument go get the lesson guarded: the integration pin bump is mechanized by scripts/tag-module.sh --tidy-integration under GOWORK=off with the insteadOf rewrite, repaired and proven live 2026-12-08 (AGENTS.md:153)
 
 <!-- fresh:skip -->
 
-41. Fleet: write the "commit the integration pin and its test together, after the local tag" ordering into the release ritual text.
+41. ~~Fleet: write the "commit the integration pin and its test together, after the local tag" ordering into the release ritual text.~~ done — The release ritual step 6 now orders the pin bump after the tags exist: go get, tidy, the fixture row and ONE commit through scripts/tag-module.sh (AGENTS.md:153); the 2026-12-08 repair and live proof are recorded in the same step
 
 <!-- fresh:skip -->
 
-42. Fleet: quiet-run gate in front of every lint run; document the ceiling problem.
+42. ~~Fleet: quiet-run gate in front of every lint run; document the ceiling problem.~~ routed to TODO_LIST "quiet-run ceiling: decide a time-boxed pinned run" (TODO_LIST.md:144; judged 2026-12-22)
 
 <!-- fresh:skip -->
 
-43. cqrs-htmx: confirm on origin that `setup/v4.19.0` and root `v4.20.0` still do not exist before cutting (they did not at 17:10).
+43. ~~cqrs-htmx: confirm on origin that `setup/v4.19.0` and root `v4.20.0` still do not exist before cutting (they did not at 17:10).~~ moot — Both tags the pre-cut confirmation guards now exist and were consumed — the cqrs-htmx root v4.20.0 and setup/v4.19.0 tags are cut and go-appkit integration pins the root at v4.20.0 — so there is no pre-cut moment left to confirm; integration/go.mod:7
 
 <!-- fresh:skip -->
 
-44. cqrs-htmx: after the root tag, sweep the consumers that pin the root module (the carrier sweep) and record the commit.
+44. ~~cqrs-htmx: after the root tag, sweep the consumers that pin the root module (the carrier sweep) and record the commit.~~ done — The carrier sweep's receipt is on this side: integration pins the cqrs-htmx root module at v4.20.0 — integration/go.mod:7
 
 <!-- fresh:skip -->
 
-45. go-appkit: consumer heads-up to cqrs-htmx once `cqrs/v0.11.0` is public (their `setup` can read one user's queries through `QueriesForUser`).
+45. ~~go-appkit: consumer heads-up to cqrs-htmx once `cqrs/v0.11.0` is public (their `setup` can read one user's queries through `QueriesForUser`).~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
 
 <!-- fresh:skip -->
 
-46. go-appkit: re-read `cqrs/audit.go` top comment and `eventservice.go` build-system comment after the daemon commits, to confirm the wording matches the shipped behavior (I wrote them before the trim methods existed).
+46. ~~go-appkit: re-read `cqrs/audit.go` top comment and `eventservice.go` build-system comment after the daemon commits, to confirm the wording matches the shipped behavior (I wrote them before the trim methods existed).~~ done — The re-read confirms both comments match shipped behavior: the audit.go top comment names the native query writer installed by system.New through DomainConfig.QueryAudit plus the local commandAuditor, and the eventservice.go header still truthfully describes the system.New composition — cqrs/audit.go:23
 
 <!-- fresh:skip -->
 
-47. go-appkit: `integration/README.md` documented pins table, if it lists `cqrs v0.10.0`.
+47. ~~go-appkit: `integration/README.md` documented pins table, if it lists `cqrs v0.10.0`.~~ moot — The conditional ask has no target: integration/README.md carries no documented pins table at all — it points at the pin contract in doc.go and the documentedPins fixture checked by pin_drift_test.go — so it never listed cqrs v0.10.0 and there is nothing to update
 
 <!-- fresh:skip -->
 
@@ -271,11 +271,11 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-49. Monitoring: a standing check that prints load and refuses lint and bench runs outside the gate, so this failure class cannot repeat silently.
+49. ~~Monitoring: a standing check that prints load and refuses lint and bench runs outside the gate, so this failure class cannot repeat silently.~~ routed to TODO_LIST "quiet-run ceiling: decide a time-boxed pinned run" (TODO_LIST.md:144; judged 2026-12-22)
 
 <!-- fresh:skip -->
 
-50. Session close: status report for the release completion, indexed, guards green, pushed on the final code-bearing commit.
+50. ~~Session close: status report for the release completion, indexed, guards green, pushed on the final code-bearing commit.~~ done — The release-completion session-close report exists and is indexed with its receipts: the published cqrs/v0.11.0, the pushed master, CI green but for the designed ci-preflight and the docs guards green — docs/status/README.md:74
 
 ## g) Questions I can not answer myself
 
