@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # SUPERB native query log: seventh pass, the tracker endpoint argument, the plan close-out, and what is next
 
 > **Created:** 2026-11-29 10:31 CET · Crush session (glm-5.4), executor of the plan of record · basis: this session's run, 2026-11-28 20:26 to 2026-11-29 10:30 CET (with a host restart at about 20:50; work resumed 04:42)
@@ -68,35 +73,35 @@
 
 **Owner**
 
-1. Root `v4.20.0` for cqrs-htmx: cut it from master `930e5d73` or later. Stage 2 needs nothing else. <!-- fresh:skip -->
-2. The go-cqrs-lite tag wave for `query/v4`, `system/v4`, `metaengine/sqliteengine/v4` and `core/v5` (D10). <!-- fresh:skip -->
-3. Ruling on T12: raise the `system/v4` package-surface ratchet for `TrimQueryLogBefore`/`TrimCommandLogBefore`, or keep the recipe. <!-- fresh:skip -->
-4. Keep the six pass scripts in `~/.cache/superb-query-log/` (not moved into the repos: they wrap commands the repos document) or move them as selftests. <!-- fresh:skip -->
-5. A ruling on landing while a sibling checkout is behind or dirty (unchanged). <!-- fresh:skip -->
+1. ~~Root `v4.20.0` for cqrs-htmx: cut it from master `930e5d73` or later. Stage 2 needs nothing else. <!-- fresh:skip -->~~ done — the asked cqrs-htmx root tag v4.20.0 exists and sits on master, peeling to commit 80f0c5f3, a descendant of the named 930e5d73 (cut 2026-12-15 in the December release train); commit 80f0c5f3
+2. ~~The go-cqrs-lite tag wave for `query/v4`, `system/v4`, `metaengine/sqliteengine/v4` and `core/v5` (D10). <!-- fresh:skip -->~~ done — the go-cqrs-lite wave published metaengine v4.27.0, sqliteengine v4.10.0, query v4.11.0 and system v4.20.0 (final tag commit 5629e7801, 2026-12-03); the ask's fourth leg core/v5 was an ask error corrected in the eighth pass; commit 5629e7801
+3. ~~Ruling on T12: raise the `system/v4` package-surface ratchet for `TrimQueryLogBefore`/`TrimCommandLogBefore`, or keep the recipe. <!-- fresh:skip -->~~ done — the T12 ruling went the raise route: go-cqrs-lite commit 434ceef39 added System.TrimQueryLogBefore/TrimCommandLogBefore with race tests, shipped in system v4.20.0; commit 434ceef39
+4. ~~Keep the six pass scripts in `~/.cache/superb-query-log/` (not moved into the repos: they wrap commands the repos document) or move them as selftests. <!-- fresh:skip -->~~ routed to TODO_LIST "Six 2026-11-28 session scripts get homes in their owning rep" (TODO_LIST.md:181; judged 2026-12-22)
+5. ~~A ruling on landing while a sibling checkout is behind or dirty (unchanged). <!-- fresh:skip -->~~ moot — No ruling was ever issued: later passes dropped the ask, the ninth pass recorded the working practice instead (own worktree, never touch the sibling checkout, rebase onto origin immediately) as a section-e improvement, and the native-query-log chain then closed
 
 **cqrs-htmx, after the root tag (repo: cqrs-htmx)**
 
-6. Bump the pins of setup, `e2e/server` and tracking-demo to root `v4.20.0` on `feat/client-tracking-setup`. <!-- fresh:skip -->
-7. Re-verify on that tip: suites, three lints, gates, composite (expect 115 of 115), one clean Chromium battery at low load, Firefox 3. <!-- fresh:skip -->
-8. Fast-forward master, push, read CI; then setup's own tag; close the stage-2 TODO row. <!-- fresh:skip -->
-9. Remove `~/.cache/ch-tracking/root` and `~/.cache/ch-tracking/wt`; delete the merged branch `feat/tracker-script-tag-endpoint`. <!-- fresh:skip -->
-10. Node parity test for the device-key block of `tracker.js` and `sync-client.js`. <!-- fresh:skip -->
-11. Real-engine sweep test for aged `signals` rows (after the go-cqrs-lite tags). <!-- fresh:skip -->
-12. One AGENTS line on the six pre-tag hermetic checks and the pin bump that heals them. <!-- fresh:skip -->
-13. `tests/sync.spec.ts` "offline reads serve cached events via getEvents" failed 1 of 30 at load 180 and 1 of 3 in a re-run at load 190 (30 s predicate). Foreign to tracking; worth a look by its owner. <!-- fresh:skip -->
+6. ~~Bump the pins of setup, `e2e/server` and tracking-demo to root `v4.20.0` on `feat/client-tracking-setup`. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+7. ~~Re-verify on that tip: suites, three lints, gates, composite (expect 115 of 115), one clean Chromium battery at low load, Firefox 3. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+8. ~~Fast-forward master, push, read CI; then setup's own tag; close the stage-2 TODO row. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+9. ~~Remove `~/.cache/ch-tracking/root` and `~/.cache/ch-tracking/wt`; delete the merged branch `feat/tracker-script-tag-endpoint`. <!-- fresh:skip -->~~ superseded — the named branch feat/tracker-script-tag-endpoint is deleted in the cqrs-htmx checkout, but the worktree-removal half was overtaken by the stage-2 parking decision: both tracking worktrees are retained (TODO_LIST.md:168)
+10. ~~Node parity test for the device-key block of `tracker.js` and `sync-client.js`. <!-- fresh:skip -->~~ done — the device-key parity is pinned: cqrs-htmx gained TestTrackerDeviceKeyMatchesSyncClient in the 2026-12-02 tracker-hardening wave, beside the Node-side same-storage-key assertion; commit 23d4e06f
+11. ~~Real-engine sweep test for aged `signals` rows (after the go-cqrs-lite tags). <!-- fresh:skip -->~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
+12. ~~One AGENTS line on the six pre-tag hermetic checks and the pin bump that heals them. <!-- fresh:skip -->~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
+13. ~~`tests/sync.spec.ts` "offline reads serve cached events via getEvents" failed 1 of 30 at load 180 and 1 of 3 in a re-run at load 190 (30 s predicate). Foreign to tracking; worth a look by its owner. <!-- fresh:skip -->~~ moot — The flake was a transient load failure foreign to tracking; the offline-reads spec still exists in the cqrs-htmx checkout and no owner action is recorded anywhere, so no closure can be verified
 
 **go-appkit**
 
-14. The TODO row "cqrs: adopt the native query log": re-pin, one writer through `DomainConfig.QueryAudit`, `WithClientID`, `ForUser`/`ForActor`, retention docs (after the go-cqrs-lite tags).
-15. T12 stays in that row's retention leg until the ruling (item 3).
-16. Re-run the go-cqrs-lite snippet check on the landed recipe 2.53 (`cmd/doc-check`, `check-md-go`) in a clean worktree of master.
-17. AGENTS line: verification logs off `/tmp` (the T01 probe module there is gone; this pass wrote to `~/.cache/superb-query-log/logs-2026-11-29/`).
+14. ~~The TODO row "cqrs: adopt the native query log": re-pin, one writer through `DomainConfig.QueryAudit`, `WithClientID`, `ForUser`/`ForActor`, retention docs (after the go-cqrs-lite tags).~~ done — The owning TODO row closed 2026-12-03 as cqrs v0.11.0: re-pinned onto the wave tags, one writer through DomainConfig.QueryAudit, QueriesForUser/QueriesForActor accessors and the README retention recipe — cqrs/go.mod:17
+15. ~~T12 stays in that row's retention leg until the ruling (item 3).~~ moot — The T12 ruling arrived: the ratchet was raised and the trim accessors shipped in system v4.20.0, so the hold dissolved and the retention leg landed in cqrs v0.11.0 pointing at the real methods — cqrs/README.md:653
+16. ~~Re-run the go-cqrs-lite snippet check on the landed recipe 2.53 (`cmd/doc-check`, `check-md-go`) in a clean worktree of master.~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
+17. ~~AGENTS line: verification logs off `/tmp` (the T01 probe module there is gone; this pass wrote to `~/.cache/superb-query-log/logs-2026-11-29/`).~~ done — The AGENTS line landed: write every log a report cites under the user cache after the cited /tmp session logs vanished overnight (proven 2026-12-04) — AGENTS.md:103
 
 **Foreign, named for their owners (no action from this chain)**
 
-18. cqrs-htmx main checkout: local master 6 behind origin, one uncommitted sibling file `scripts/selftests/test-verify-tag.sh`. <!-- fresh:skip -->
-19. go-cqrs-lite CI: the four reds of run `46162638784` (Nix runtime budget, verify-fast lint, go.work sync, integration-tagged lint). <!-- fresh:skip -->
-20. go-appkit run `46177145597`: `pin-drift` red once on `b9c2fdb`, green on the two later runs of the same commit (the tag-visibility race class). <!-- fresh:skip -->
+18. ~~cqrs-htmx main checkout: local master 6 behind origin, one uncommitted sibling file `scripts/selftests/test-verify-tag.sh`. <!-- fresh:skip -->~~ moot — The named state is gone: cqrs-htmx master is now 0 behind origin/master with a clean main checkout (it carries unpushed local commits from later waves instead)
+19. ~~go-cqrs-lite CI: the four reds of run `46162638784` (Nix runtime budget, verify-fast lint, go.work sync, integration-tagged lint). <!-- fresh:skip -->~~ moot — The named run sits many go-cqrs-lite master-generations back; that repository later re-triaged its CI reds wholesale and repaired the Benchmarks workflow per the eleventh pass's struck adjudications
+20. ~~go-appkit run `46177145597`: `pin-drift` red once on `b9c2fdb`, green on the two later runs of the same commit (the tag-visibility race class). <!-- fresh:skip -->~~ moot — The observation is the already-documented tag-push vs tip-CI visibility race whose prescribed fix is a rerun of the same commit — exactly what happened (green on the two later runs); the class is documented with diagnosis and prevention at AGENTS.md:128
 
 ## g) Questions I cannot answer myself
 
