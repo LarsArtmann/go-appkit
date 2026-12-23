@@ -27,7 +27,7 @@ realtime.Mount(svc.Mux, "GET /events", hub)
 hub.Broadcast(sse.Event{Event: "update", Data: `{"count": 42}`})
 ```
 
-`Mount` works on any `*http.ServeMux` — no appkit core dependency.
+`Mount` works on any `*http.ServeMux` — no dependency on the go-appkit lifecycle module.
 
 ## Reconnection replay
 
