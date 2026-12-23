@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Manager session status 2026-12-15 07:25: 142 strikes, the harvest batch landed (11 rows, 6 extensions), 562 stale citations re-pointed, one report archived, the floor train owned by the parallel manager
 
 Run: `date` → 2026-12-15 07:25 CET (load average 92 at report time; 160 to 240 through the session).
@@ -89,14 +94,14 @@ section g are still unanswered, the go-ahead reads as "proceed autonomously")
 
 ## f) Next steps
 
-1. At 14:08 CET resume the z.ai judges: `agent_send` to boris-judge3-2033-c (20-33 items at lines 165 to 195), then one fresh pass over the 13 bare table rows of `2026-11-27_22-53` at lines 141 to 153.
-2. Continue the oldest-first judge sweep: `2026-11-28_04-53` rows 18 to 34, then `2026-11-28_09-05` (33 bare), `2026-11-28_13-58` (23), `2026-11-28_19-17` (28).
-3. Strike the items that this report is the evidence of: `TODO_LIST.md:177` for item 28 of `2026-11-27_11-53` (the ROADMAP line landed at `ROADMAP.md:195`), then the meta-harvest items `2026-12-04_05-15` item 11, `2026-12-07_02-55` line 179, `2026-12-07_21-18` line 242, `2026-12-08_11-48` item 10, `2026-12-05_20-20` item 16.
-4. Call `tools/repoint_strikes.py` at the tail of `tools/land-harvest.sh`, and run it once after the daemon commits this landing with `TODAY_SNAPSHOT=snapshots/1215b` only for strikes judged before that landing.
-5. Triage the 120 unresolved citations of `work/resume-2026-12-15/repoint2-dry.txt` (KEEP lines): reword each to the row title, or mark it a stale citation.
-6. One clean `scripts/verify-all.sh` on the committed tip once the floor train is committed (today's run: all PASS but one load flake, item a5).
-7. Archive the next fully struck report; the cadence gate stands at 43 unarchived.
-8. Write the failure mode of item d1 into `docs/agents/status-report-judge-pipeline.md`: a prompt's list position is never a table's own number; the verdict's first column is the line, and `verdict_items.py` runs before every apply.
+1. ~~At 14:08 CET resume the z.ai judges: `agent_send` to boris-judge3-2033-c (20-33 items at lines 165 to 195), then one fresh pass over the 13 bare table rows of `2026-11-27_22-53` at lines 141 to 153.~~ done — both dispatch targets are fully struck: all eight items of the 20-33 report and all 13 table rows of the 22-53 report carry strikes, and the 22-53 report is archived — docs/status/archived/2026-11-27_22-53_SUPERB-native-query-log-fourth-session-status-and-next-50.md:141
+2. ~~Continue the oldest-first judge sweep: `2026-11-28_04-53` rows 18 to 34, then `2026-11-28_09-05` (33 bare), `2026-11-28_13-58` (23), `2026-11-28_19-17` (28).~~ superseded — the same-day 07-48 session re-planned the queue with this sweep as its item 5, under which several targets landed fully struck and archived (docs/status/2026-12-15_07-48_full-status-judge-session-147-strikes-harvest-batch-landed-562-citations-repaired-self-review-and-next-34.md:127)
+3. ~~Strike the items that this report is the evidence of: `TODO_LIST.md:177` for item 28 of `2026-11-27_11-53` (the ROADMAP line landed at `ROADMAP.md:195`), then the meta-harvest items `2026-12-04_05-15` item 11, `2026-12-07_02-55` line 179, `2026-12-07_21-18` line 242, `2026-12-08_11-48` item 10, `2026-12-05_20-20` item 16.~~ done — all six named strikes landed: item 28 of the 11-53 report is struck and routed to the ROADMAP open question, and the five meta-harvest items sit struck in the archive — ROADMAP.md:195
+4. ~~Call `tools/repoint_strikes.py` at the tail of `tools/land-harvest.sh`, and run it once after the daemon commits this landing with `TODAY_SNAPSHOT=snapshots/1215b` only for strikes judged before that landing.~~ done — the re-point is wired at the tail of the harvest script with a dated comment and the 07-48 session confirms it now runs at the tail of every landing — ~/.cache/go-appkit/manager-2026-12-05/tools/land-harvest.sh:78
+5. ~~Triage the 120 unresolved citations of `work/resume-2026-12-15/repoint2-dry.txt` (KEEP lines): reword each to the row title, or mark it a stale citation.~~ superseded — the triage was re-listed verbatim as the 07-48 session's item 7 after the repoint left the 120 unresolved, and no later report records it done (docs/status/2026-12-15_07-48_full-status-judge-session-147-strikes-harvest-batch-landed-562-citations-repaired-self-review-and-next-34.md:129)
+6. ~~One clean `scripts/verify-all.sh` on the committed tip once the floor train is committed (today's run: all PASS but one load flake, item a5).~~ done — the floor-train manager recorded a clean 16-module verify-all (16 PASS, templ-fresh PASS, exit 0) on the go1.27.5 tree after the train landed on origin — 2026-12-16_04-11_manager-second-report-floor-train-on-origin-ci-green-on-go1275-govulncheck-14-of-16-then-x-net-swept-train-undocumented-tip-red-pin-drift-art-dupl-status-and-next-28.md:69; UNSURE on the committed-tip timing: the recorded run used --skip-lint, fleet-lint 16 of 16 PASS reported separately
+7. ~~Archive the next fully struck report; the cadence gate stands at 43 unarchived.~~ done — 2026-11-13_15-40 was archived the same morning with all 50 items struck, and the live floor has since dropped further — docs/status/archived/2026-11-13_15-40_cqrs-lint-hygiene-pass-zero-findings.md:1
+8. ~~Write the failure mode of item d1 into `docs/agents/status-report-judge-pipeline.md`: a prompt's list position is never a table's own number; the verdict's first column is the line, and `verdict_items.py` runs before every apply.~~ done — the failure mode is written: a prompt's list position is never a table's own number (dated 2026-12-15) with the verdict_items.py guard described beside it — docs/agents/status-report-judge-pipeline.md:97
 
 ## g) Owner questions (unchanged; none new)
 

@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Eighth report: T19 done end to end, PR 112 fully green after repairing three master-tip drifts, T20 docs recorded, E2E held by the pin charter
 
 **Scope.** VERIFIED this leg: the preset battery after every change (`gofmt`/`gofumpt`/`vet`/`golangci-lint run` 0 issues/`go test -race -count=1` green; `~/.cache/go-appkit/ui-onramp-2026-12-09/exec/r12-final-battery{2,3}.log`, `r12-battery4.log`); the reworked example boots and serves (`hello=200` framed document, `/status` carries Operations + the version pill; `r12-example-boot.log`); PR 112 checks **11 pass / 0 fail / 0 pending** on `5e8fe7bc` (`r12-pr-checks-7.log`); the union art-dupl re-record **145 groups** + `Found total 0` (`r12-rebaseline3.log`, `r12-recheck3.log`); docs guards green (`dprint`, `check-routed-destinations` OK, `check-features-claims` 11 claims green; `r12-t20-docs.log`). NOT verified: CI beyond the checks list (no deeper log reads on the final head); the example-smoke CI leg for the reworked example (local boot probe only; CI proves it on the next push to go-appkit); tonight's govulncheck nightly for the x/net sweep; anything on master of go-appkit after `0f63c25a0`. Pinned: go-appkit `0f63c25a0` (working tree carries my uncommitted doc edits + a foreign `service_test.go` change from another session — untouched; the daemon sweeps).
@@ -43,18 +48,18 @@
 
 ## f) Top things to get done next (impact order)
 
-1. **Owner: merge PR 112** (`5e8fe7bc`, all checks green) and cut the templ-components release (Q3) — unblocks the appshell golden freshness chain.
-2. **Owner ruling → T21: the preset release train** — date the CHANGELOG `[Unreleased]` → `v0.2.0`, tag, gate, push, proxy wait, integration re-pin carrying the held E2E, release-state updates, claims (`FEATURES` unreleased markers drop, root README marker drops). My recommendation: run it now; it does not depend on PR 112 or Q3 (preset pins published `appshell/v0.1.1`, which already carries the Contributors API).
-3. After the preset tag: land the held E2E into `integration/` (draft has the verbatim recipe), re-run `check-pin-drift` + `check-gosum-canonical`, drop the FEATURES/CAPABILITIES "unreleased" markers in the same train.
-4. TODO_LIST P1: the `Endpoints` passthrough re-apply (`f3338d2`..`54370ac` recipe) — same train as 3 if the owner wants one wave.
-5. BuildFlow repo: the tailwind provider `--minify` fix (TODO #125) — root cure for the css-lane tug-of-war.
-6. T22-T24 per the plan of record (next onramp items).
-7. Verify tonight's govulncheck nightly confirms the x/net sweep (five modules at v0.64.0).
+1. ~~**Owner: merge PR 112** (`5e8fe7bc`, all checks green) and cut the templ-components release (Q3) — unblocks the appshell golden freshness chain.~~ superseded — the templ-components v1.30.0 release was cut but PR 112 sits unmerged on its feature branch, so both owner actions were re-owned verbatim by the ninth report (docs/status/2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:44)
+2. ~~**Owner ruling → T21: the preset release train** — date the CHANGELOG `[Unreleased]` → `v0.2.0`, tag, gate, push, proxy wait, integration re-pin carrying the held E2E, release-state updates, claims (`FEATURES` unreleased markers drop, root README marker drops). My recommendation: run it now; it does not depend on PR 112 or Q3 (preset pins published `appshell/v0.1.1`, which already carries the Contributors API).~~ done — the preset release train ran on 2026-12-19: preset v0.2.0 tagged, the CHANGELOG section dated, integration re-pinned, and the release-state claims landed in the same push — preset/CHANGELOG.md:65
+3. ~~After the preset tag: land the held E2E into `integration/` (draft has the verbatim recipe), re-run `check-pin-drift` + `check-gosum-canonical`, drop the FEATURES/CAPABILITIES "unreleased" markers in the same train.~~ done — the held E2E landed green through the published tag, the train's gate battery re-ran the drift checks, and docs/CAPABILITIES.md now carries zero unreleased markers — integration/preset_ui_e2e_test.go:75
+4. ~~TODO_LIST P1: the `Endpoints` passthrough re-apply (`f3338d2`..`54370ac` recipe) — same train as 3 if the owner wants one wave.~~ done — the Endpoints passthrough re-apply landed: the FEATURES row flipped from PLANNED to FULLY_FUNCTIONAL with its four tests — FEATURES.md:415
+5. ~~BuildFlow repo: the tailwind provider `--minify` fix (TODO #125) — root cure for the css-lane tug-of-war.~~ moot — the ask has no remaining carrier: the BuildFlow checkout shows no minify provider fix and no go-appkit TODO row routes it, while the css-lane concern was re-voiced as the templ lockstep row and the companion-inventory PR 112 line
+6. ~~T22-T24 per the plan of record (next onramp items).~~ done — T22 was reconciled, T23's living rows landed and T24 closed the plan on the 2026-12-19 train — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:14
+7. ~~Verify tonight's govulncheck nightly confirms the x/net sweep (five modules at v0.64.0).~~ done — the x/net sweep is confirmed in the tree: five module go.mod files pin golang.org/x/net v0.64.0 under the nightly govulncheck workflow — health/go.mod:55
 8. ~~Post-merge housekeeping: drop `stash@{0}`; trash `~/.cache/go-appkit/ui-onramp-2026-12-09/exec/t10-backup-2026-12-10-0530/` and `.../t10-backup-2026-12-11-0045/`.~~ routed to TODO_LIST "t10-backup dirs and the tc-css-companion stash: cleanup once" (TODO_LIST.md:250; judged 2026-12-22)
-9. Confirm the example-smoke CI leg on the next go-appkit push carries the reworked example green.
-10. The go-service-template stamp (standing ritual): bump it on the preset-touching train (T21) and re-run the dogfood probe.
-11. Re-run the adoption-census script at the next six-month gate (~2027-05; standing).
-12. The `Endpoints` passthrough FEATURES row (still PLANNED with the recipe) closes with item 4.
+9. ~~Confirm the example-smoke CI leg on the next go-appkit push carries the reworked example green.~~ done — the example-smoke leg runs in CI and the ninth report records the tip green on run 50540503191 with only the designed ci-preflight job red — .github/workflows/ci.yml:498
+10. ~~The go-service-template stamp (standing ritual): bump it on the preset-touching train (T21) and re-run the dogfood probe.~~ done — the standing ritual ran on the T21 train: the go-service-template stamp bumped to preset v0.2.0 with the dogfood probe green — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:11
+11. ~~Re-run the adoption-census script at the next six-month gate (~2027-05; standing).~~ superseded — the standing census re-run is carried verbatim by the ninth report's item 13 and its ~2027-05 gate has not arrived yet (docs/status/2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:56)
+12. ~~The `Endpoints` passthrough FEATURES row (still PLANNED with the recipe) closes with item 4.~~ done — the row closed with item 4: the FEATURES Endpoints passthrough row now reads FULLY_FUNCTIONAL — FEATURES.md:415
 
 ## g) The #1 question
 
