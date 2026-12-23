@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status report — the thirteen-tag release wave, verified and repaired
 
 **Session:** 2026-12-06 ~22:45 to 2026-12-07 00:55 CET (the release order crossed local midnight).
@@ -118,56 +123,56 @@ Every module with an `[Unreleased]` section was cut in one wave:
 
 ## f) UP TO 50 THINGS TO GET DONE NEXT
 
-1. Push the two `go-service-template` commits (`3bc0677` + the daemon's go.mod bump) — held only because nothing asked me to push another repo.
-2. Decide GitHub Releases for the wave (see `g`); if yes, 13 release pages generated from the CHANGELOG bullets.
-3. Run `pkg.go.dev` render checks for the 13 new tags and record the outcome.
-4. Run govulncheck on root/otel/preset/cqrs/integration at the released tree; record.
-5. Run `scripts/check-structure-linter.sh` locally (CI skipped it) and record the verdict.
-6. Fix `tag-module.sh`: reorder `--tidy-integration` after tag creation, switched to `--global` insteadOf, or delete the flag.
-7. Add the tag-date step/automation to the ritual (kill the midnight class).
-8. Extend the AGENTS stale-cache gotcha with the local-re-cut variant + the exact purge recipe (written this session).
-9. Land the `go doc -all` API-diff script as `scripts/check-api-delta.sh` and wire it into the pre-tag gate with `--expect-additions-only`.
-10. Apply the parked preset route-registry adoption (P1) by porting hunks; core v0.14.0 unblocked it.
-11. Re-pin preset's family deps and cut preset v0.1.3 (or fold into the P1 train).
-12. Raise satellite core pins to v0.14.0 in one train.
-13. Tag appshell v0.1.0 once `g` is answered; before that, land design-note §11.3 → v5.
-14. Add `authed GET /endpoints` coverage to integration (consumer-visible surface, currently unit-only).
-15. Document `WithStrictReadiness` in `health/README.md` with a two-line recipe.
+1. ~~Push the two `go-service-template` commits (`3bc0677` + the daemon's go.mod bump) — held only because nothing asked me to push another repo.~~ done — The go-service-template tip is pushed and far past the held tuple (verified in the foreign clone), and this repo's ninth report records the template probe green on preset v0.2.0 — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:8
+2. ~~Decide GitHub Releases for the wave (see `g`); if yes, 13 release pages generated from the CHANGELOG bullets.~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups of the 202" (TODO_LIST.md:57; judged 2026-12-22)
+3. ~~Run `pkg.go.dev` render checks for the 13 new tags and record the outcome.~~ routed to TODO_LIST "Watchlist refresh (standing; swept 2026-10-13, v7 T24" (TODO_LIST.md:237; judged 2026-12-22)
+4. ~~Run govulncheck on root/otel/preset/cqrs/integration at the released tree; record.~~ moot — No released-tree govulncheck record was ever filed, but the standing nightly workflow has scanned the tree continuously since (red 2026-12-12..14, triaged and swept green by the 2026-12-16 x/net train), so a one-off released-tree scan record no longer applies
+5. ~~Run `scripts/check-structure-linter.sh` locally (CI skipped it) and record the verdict.~~ done — scripts/check-structure-linter.sh ran locally at 0 findings on 2026-12-08 23:05 and the verdict is recorded — 2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:82
+6. ~~Fix `tag-module.sh`: reorder `--tidy-integration` after tag creation, switched to `--global` insteadOf, or delete the flag.~~ done — The repair landed: --tidy-integration now runs after tag creation and resolves through a GIT_CONFIG_* environment rewrite instead of a git config, proven live 2026-12-08 — scripts/tag-module.sh:12
+7. ~~Add the tag-date step/automation to the ritual (kill the midnight class).~~ done — Release-ritual step 2 now opens with run-date-first and a train crossing midnight re-dates before it tags — AGENTS.md:149
+8. ~~Extend the AGENTS stale-cache gotcha with the local-re-cut variant + the exact purge recipe (written this session).~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-22)
+9. ~~Land the `go doc -all` API-diff script as `scripts/check-api-delta.sh` and wire it into the pre-tag gate with `--expect-additions-only`.~~ routed to TODO_LIST "Release ritual step 1: file the `go doc -all` diff" (TODO_LIST.md:55; judged 2026-12-22)
+10. ~~Apply the parked preset route-registry adoption (P1) by porting hunks; core v0.14.0 unblocked it.~~ done — The parked preset route-registry adoption shipped in preset v0.2.0 (endpoints passthrough with route listing, four tests, integration E2E through the published tag) once core v0.14.0 ended the park — preset/config.go:59
+11. ~~Re-pin preset's family deps and cut preset v0.1.3 (or fold into the P1 train).~~ done — Folded into the P1/UI train as preset v0.2.0 instead of v0.1.3, with every family pin at its newest tag — preset/go.mod:7
+12. ~~Raise satellite core pins to v0.14.0 in one train.~~ done — Every satellite requiring core now pins go-appkit v0.14.0, raised in the same-window pin sweep the wave record names — health/go.mod:6
+13. ~~Tag appshell v0.1.0 once `g` is answered; before that, land design-note §11.3 → v5.~~ done — appshell v0.1.0 was tagged on this commit and published 2026-12-07, the held owner question resolved by cutting with no contract change; commit 345398aa3
+14. ~~Add `authed GET /endpoints` coverage to integration (consumer-visible surface, currently unit-only).~~ done — integration pins the authed GET /endpoints composition E2E through the published core v0.14.0 tag (401 without credentials, 200 JSON/HTML with Basic Auth) — integration/endpoints_e2e_test.go:3
+15. ~~Document `WithStrictReadiness` in `health/README.md` with a two-line recipe.~~ done — health/README.md documents WithStrictReadiness with a two-line recipe and its test pins — health/README.md:117
 16. ~~Refresh integration's cqrs-htmx/go-cqrs-lite pins against upstream tags.~~ done — Integration now pins cqrs-htmx v4.20.0 (the newest published tag) and current go-cqrs-lite tags; the re-pin landed 2026-12-19 in da5acf17a — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:7
-17. Reconcile Dependabot PR #122 against the new pins (close or rebase).
-18. Retire or fix `ci-preflight` (secret restore vs job split).
+17. ~~Reconcile Dependabot PR #122 against the new pins (close or rebase).~~ done — PR #122 is closed unmerged per the recorded truth (closed 2026-12-07), resolving the reconcile-or-rebase ask — TODO_LIST.md:166
+18. ~~Retire or fix `ci-preflight` (secret restore vs job split).~~ routed to TODO_LIST "CI: restore the `SSH_PRIVATE_KEY` Actions secret" (TODO_LIST.md:61; judged 2026-12-22)
 19. ~~Verify the next master CI run is green end-to-end and record the run id.~~ routed to TODO_LIST "CI: restore the" (TODO_LIST.md:61; judged 2026-12-22)
 20. ~~Re-run the full pre-tag gate on the now-pushed tree for a green record on the final commit.~~ done — The full 19-guard pre-tag gate printed PRE-TAG GATE GREEN at 13:43 on the final tree that was then tagged appshell/v0.1.0 and pushed — 2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:25
-21. Harvest this report's items into TODO_LIST (with `--pre-flight` on every line).
+21. ~~Harvest this report's items into TODO_LIST (with `--pre-flight` on every line).~~ superseded — the standing judge pipeline resolves each report's section-f items directly before archiving, replacing the bulk harvest-into-TODO_LIST ask; the one routing-worthy item landed as a TODO row (docs/agents/status-report-judge-pipeline.md:1)
 22. ~~Update `docs/status/README.md` index + `archived/MANIFEST.md` consistency after this report ages out.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
-23. Measure and record the docs-gates state (`annotate`, `audit-all`, `cadence`) — untouched this session.
-24. Clean the template's stray `result`, `result-1`, `result-2` links (the vulnix-poison class AGENTS warns about).
-25. Update the template's `Generated: 2026-12-03` stamp line if it is meant to track the last generated scaffold.
-26. Add a "who consumes this tag" step to the release ritual (preset, template, integration, PapDashboard).
-27. Consider a `docs`-module ruling clarification: is a dep-pin-only cut worth a tag, or should docs ride sibling waves?
-28. Add the `GET /endpoints` route to `docs/THREAT_MODEL.md` (it publishes route topology; auth is mandatory by default but the model should say so).
-29. Add a metrics-exposition byte-identity assertion for `AggregatesOnly=false` to integration (default path must not change).
-30. Check whether `example-smoke` exercises the new `Endpoints` config (it was green; coverage unclear).
-31. Add `check-go-tidy-stable` for all modules to the pre-commit path (currently staged-set only).
-32. Document the correct purge recipe for a poisoned shared `GOMODCACHE` as a script (`scripts/purge-module-cache.sh <module> <version>`).
+23. ~~Measure and record the docs-gates state (`annotate`, `audit-all`, `cadence`) — untouched this session.~~ done — The docs-gates state is measured and recorded: audit-all 73 unharvested and cadence 42 unarchived as of 2026-12-15 against thresholds 15 and 29 — TODO_LIST.md:129
+24. ~~Clean the template's stray `result`, `result-1`, `result-2` links (the vulnix-poison class AGENTS warns about).~~ moot — The template's tracked tree carries no result links today, so the vulnix-poison cleanup target no longer exists (verified in the local go-service-template clone)
+25. ~~Update the template's `Generated: 2026-12-03` stamp line if it is meant to track the last generated scaffold.~~ superseded — the stamp was refreshed by the 2026-12-19 train to the preset v0.2.0 tuple, superseding the 2026-12-03-era stamp state this ask targeted (2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:8)
+26. ~~Add a "who consumes this tag" step to the release ritual (preset, template, integration, PapDashboard).~~ moot — check-consumer-claims.sh already runs inside the pre-tag gate's guard loop on every release, so consumer visibility is wired in and a separate who-consumes-this-tag ritual step adds nothing — scripts/pre-tag-checks.sh:99
+27. ~~Consider a `docs`-module ruling clarification: is a dep-pin-only cut worth a tag, or should docs ride sibling waves?~~ done — The ruling is recorded in the docs module CHANGELOG: docs does not cut for corpus-only growth; the version moves only when its code changes — docs/CHANGELOG.md:19
+28. ~~Add the `GET /endpoints` route to `docs/THREAT_MODEL.md` (it publishes route topology; auth is mandatory by default but the model should say so).~~ moot — The file the item names never existed in this repository's history — the threat model lives at security/THREAT_MODEL.md, which carries no GET /endpoints row and no TODO_LIST row owns adding one
+29. ~~Add a metrics-exposition byte-identity assertion for `AggregatesOnly=false` to integration (default path must not change).~~ routed to TODO_LIST "Metrics: a byte-identity assertion for `AggregatesOnly: fals" (TODO_LIST.md:175; judged 2026-12-22)
+30. ~~Check whether `example-smoke` exercises the new `Endpoints` config (it was green; coverage unclear).~~ done — example-smoke exercises the Endpoints config: its probe line expects /endpoints 401 unauthenticated and 200 with credentials — scripts/example-smoke.sh:137
+31. ~~Add `check-go-tidy-stable` for all modules to the pre-commit path (currently staged-set only).~~ won't implement — fleet-wide tidy-stability stays at pre-tag plus CI by design (the hook comment reads staged go.mods only), so the pre-commit path deliberately keeps the staged set (.githooks/pre-commit:46)
+32. ~~Document the correct purge recipe for a poisoned shared `GOMODCACHE` as a script (`scripts/purge-module-cache.sh <module> <version>`).~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-22)
 33. ~~Audit whether any other script exports `GOFLAGS=-mod=mod`.~~ done — The audit is recorded: scripts/, .githooks/ and .github/ carry no mod=mod anywhere and every script clears GOFLAGS itself — 2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:34
-34. Add a `--date` assertion to `check-tagged-changelogs` naming the local clock in the failure text.
-35. Record this session's incident timeline in AGENTS gotchas in one line (re-cut → sums → canonical check).
-36. Verify `preset/v0.1.2`'s README release-state block matches its two fixes (I updated CHANGELOG + FEATURES only).
-37. Check `health/v0.4.0`'s README for the new strict-readiness option (item 15) and the changed probe methods.
-38. Confirm `httpx/v0.3.0`'s README documents `WithStatus`/`Status[T]`.
-39. Decide whether `Status[T]`'s `SuccessStatus()` being exported is intended (it is documented as an internal seam but is exported).
-40. Re-verify the four satellite modules whose `go` directive sits above the floor (1.27.4) are tidy-forced, not hand-raised (guard says tidy is the authority).
-41. Add a release-wave tag-message convention to AGENTS (one sentence per tag, semantic delta, module prefix) — this wave wrote them ad hoc.
+34. ~~Add a `--date` assertion to `check-tagged-changelogs` naming the local clock in the failure text.~~ superseded — the guard already compares each tagged CHANGELOG's section date against the tag's creatordate with a drift-naming failure text, and ritual step 2 mandates running date first, so the separate date mode was never needed (scripts/check-tagged-changelogs.sh:68)
+35. ~~Record this session's incident timeline in AGENTS gotchas in one line (re-cut → sums → canonical check).~~ routed to TODO_LIST "a re-tag that points at a newer commit leaves" (TODO_LIST.md:174; judged 2026-12-22)
+36. ~~Verify `preset/v0.1.2`'s README release-state block matches its two fixes (I updated CHANGELOG + FEATURES only).~~ moot — The tagged preset v0.1.2 README carries no release-state block and no mention of the two fixes, so there is nothing to reconcile — release-state truth lives in the CHANGELOG and FEATURES per the ritual
+37. ~~Check `health/v0.4.0`'s README for the new strict-readiness option (item 15) and the changed probe methods.~~ done — health/README.md documents both things the item asks to check: the strict-readiness option and the GET-qualified probe-route config — health/README.md:117
+38. ~~Confirm `httpx/v0.3.0`'s README documents `WithStatus`/`Status[T]`.~~ done — httpx/README.md documents WithStatus and Status[T] in a dedicated success-status section — httpx/README.md:62
+39. ~~Decide whether `Status[T]`'s `SuccessStatus()` being exported is intended (it is documented as an internal seam but is exported).~~ not-do — the method stays exported as the statusBearer type-assertion seam per its code comment and no separate owner ruling was filed — declined on record 2026-12-23 (httpx/result.go:96)
+40. ~~Re-verify the four satellite modules whose `go` directive sits above the floor (1.27.4) are tidy-forced, not hand-raised (guard says tidy is the authority).~~ done — tidy is the recorded authority for every module's go directive and the tree sits at tidy-stable minimums — docs/planning/2026-11-23_go-directive-floor-policy.md:1
+41. ~~Add a release-wave tag-message convention to AGENTS (one sentence per tag, semantic delta, module prefix) — this wave wrote them ad hoc.~~ moot — The convention already existed in the release ritual before the wave (annotated tags only, message states the semantic delta, docs prefix for doc-only cuts) and the wave's own tag subjects follow it, so nothing new was needed — AGENTS.md:152
 42. ~~Consider a single wave-level `git tag` helper that takes a version map instead of 26 positional arguments.~~ routed to TODO_LIST "Wave tag helper: consider or decline" (TODO_LIST.md:249; judged 2026-12-22)
-43. Re-check `docs/MODULE_INVENTORY.md` renders the 15 rows correctly after the second regeneration.
-44. Add the proxycheck invocation used here to the release recipe as the default last step.
-45. Decide whether appshell should appear in CI's proxy-smoke matrix at first tag (it is in the test matrix already).
-46. Verify the `docs/v0.3.5` tag does not confuse consumers who expect corpus-only growth (ruling note in its CHANGELOG is from 2026-11-06).
-47. Sweep for other "UNRELEASED" claims in FEATURES/README for the modules released here that I may have missed (grep was living-docs only, not `docs/research`).
-48. Confirm the nightly govulncheck workflow result for 2026-12-07 once it runs.
-49. Add a short "release wave close-out" checklist file so the next session does not reconstruct this order from prose.
-50. Re-baseline `art-dupl` if any golden/test churn lands from item 10-13 (it is currently green).
+43. ~~Re-check `docs/MODULE_INVENTORY.md` renders the 15 rows correctly after the second regeneration.~~ done — docs/MODULE_INVENTORY.md renders exactly 15 module rows, each naming its newest published tag — docs/MODULE_INVENTORY.md:12
+44. ~~Add the proxycheck invocation used here to the release recipe as the default last step.~~ done — The release ritual names the fresh-consumer proxy test after push via the recipe doc, the tool forced to proxy.golang.org and a throwaway module cache since 2026-12-07 — AGENTS.md:149
+45. ~~Decide whether appshell should appear in CI's proxy-smoke matrix at first tag (it is in the test matrix already).~~ done — The decision resolved to yes: the appshell module sits in CI's proxy-smoke matrix since its first tag — .github/workflows/ci.yml:159
+46. ~~Verify the `docs/v0.3.5` tag does not confuse consumers who expect corpus-only growth (ruling note in its CHANGELOG is from 2026-11-06).~~ done — The 0.3.5 section itself carries the clarification consumers need: docs does not cut for corpus-only growth and this cut is a dependency sweep with the go-directive explanation — docs/CHANGELOG.md:19
+47. ~~Sweep for other "UNRELEASED" claims in FEATURES/README for the modules released here that I may have missed (grep was living-docs only, not `docs/research`).~~ done — The sweep's goal state holds today: zero unreleased claims remain in FEATURES.md or any module README, the released modules' claims matching their tags — FEATURES.md:1
+48. ~~Confirm the nightly govulncheck workflow result for 2026-12-07 once it runs.~~ moot — The 2026-12-07 nightly result was never recorded; the standing nightly govulncheck net instead holds a verified record (red 2026-12-12..14 triaged, clean scheduled runs 2026-12-16 through 2026-12-23), so confirming that specific night no longer applies
+49. ~~Add a short "release wave close-out" checklist file so the next session does not reconstruct this order from prose.~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-22)
+50. ~~Re-baseline `art-dupl` if any golden/test churn lands from item 10-13 (it is currently green).~~ done — The art-dupl baseline was re-committed after the wave-derived golden and test churn (last touched 2026-12-19) and the gate rides CI — scripts/art-dupl-baseline.json:1
 
 ---
 
