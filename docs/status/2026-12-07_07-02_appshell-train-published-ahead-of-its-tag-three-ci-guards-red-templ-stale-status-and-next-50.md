@@ -125,7 +125,7 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 **Close-out (11 to 18)**
 
 11. ~~Record the run id and the job matrix in the closing block of this report.~~ done 2026-12-07 — in the repair close-out block of this report.
-12. Harvest this report's §f into `TODO_LIST.md` with a `--pre-flight` per line and a scratch-worktree audit diff.
+12. ~~Harvest this report's §f into `TODO_LIST.md` with a `--pre-flight` per line and a scratch-worktree audit diff.~~ done — The report's §f asks were harvested into TODO_LIST rows explicitly marked routed from this report (the appshell follow-ups row, the docs-gates leg d, the release-tooling row and the metrics row); TODO_LIST.md:57
 13. ~~Add the two claim guards to `.githooks/pre-push` for master pushes.~~ done 2026-12-07 — `scripts/check-claims-before-push.sh` and the new pre-push leg judge the FEATURES claims of the PUSHED commit against origin's tags plus the tags of the push (green and born-red legs proven by feeding the hook its stdin protocol); the agent notes' version claims stay with the tag gate and CI (TODO_LIST row).
 14. ~~Add the templ freshness leg to `verify-all.sh` and a `.templ`-changed leg to the pre-commit hook.~~ done 2026-12-07 for `verify-all.sh` and the pre-tag gate — `scripts/check-templ-fresh.sh` (self-test: a green and a born-red leg; on the pre-regeneration commit it names `appshell/frame_templ.go`); the pre-commit leg was not added on purpose, because the daemon commits unhooked.
 15. ~~Write the first-tag runbook under `docs/agents/` (the tag-first order of `e1`).~~ won't be a separate file, decided 2026-12-07 — the tag-first order lives in the AGENTS.md gotcha "Claims before tag under a live daemon" and in the release ritual; a second copy would drift.
@@ -135,9 +135,9 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 
 **Templ and CI hygiene (19 to 24)**
 
-19. Identify the tool that reformatted `frame.templ` and make it generation-aware.
-20. Make `templ-fresh` print the full patch, not only `--stat`.
-21. Decide on `ci-preflight` so one run can be green (carried).
+19. ~~Identify the tool that reformatted `frame.templ` and make it generation-aware.~~ routed to TODO_LIST "Automation asks, six legs (repo: BuildFlow and projects-mana" (TODO_LIST.md:169; judged 2026-12-22)
+20. ~~Make `templ-fresh` print the full patch, not only `--stat`.~~ done — CI's templ-fresh job now prints the full patch of a stale regeneration via git diff --exit-code -- appshell/ instead of only a stat, as its step name and the job comment state; .github/workflows/ci.yml:312
+21. ~~Decide on `ci-preflight` so one run can be green (carried).~~ routed to TODO_LIST "CI: restore the `SSH_PRIVATE_KEY` Actions secret" (TODO_LIST.md:61; judged 2026-12-22)
 22. ~~Run `scripts/check-structure-linter.sh` locally and record the verdict (carried).~~ done — the structure linter ran locally at 0 findings and the verdict is recorded (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:77)
 23. ~~`govulncheck` at the released tree, appshell included (carried).~~ done — the nightly vulnerability runs of 2026-12-07, 12-08 and 12-09 on the released tree all succeeded (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:34); the red that began on 2026-12-11 is four newer stdlib advisories, fixed in the go1.27.5 toolchain train of 2026-12-15
 24. ~~pkg.go.dev render check for appshell after the tag (carried).~~ done 2026-12-07 — the module page lists v0.1.0 (Dec 7, 2026) with its 10 non-stdlib imports; the documentation is license-gated, as decided on 2026-09-16.
@@ -158,22 +158,22 @@ Every one of items 5 to 15 is on origin, in daemon commits `a67b6378c` (12 files
 33. ~~docs-gates `--audit-all`: 89 unharvested open items across 168 reports, pre-existing and unchanged by this window; drain them or pin the count.~~ routed to TODO_LIST "Docs-gates hygiene pair (docs-health audit 2026-11-21)" (TODO_LIST.md:129; judged 2026-12-15)
 34. ~~Fix `scripts/tag-module.sh` (tags before `--tidy-integration`; `--global` insteadOf) (carried).~~ done — scripts/tag-module.sh now creates the tags before the integration tidy and carries insteadOf as GIT_CONFIG env (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:42)
 35. ~~Land the API-diff script as a repo script and wire it into the gate (carried).~~ routed to TODO_LIST "Release ritual step 1: file the" (TODO_LIST.md:55; judged 2026-12-10)
-36. `scripts/purge-module-cache.sh` for the stale-cache repair (carried).
+36. ~~`scripts/purge-module-cache.sh` for the stale-cache repair (carried).~~ routed to TODO_LIST "Release tooling, four remainders (routed 2026-12-10 from" (TODO_LIST.md:174; judged 2026-12-22)
 37. ~~Audit every script for `GOFLAGS=-mod=mod` (carried).~~ done — the scripts carry no mod=mod anywhere (scripts/, .githooks/, .github/) and every script clears GOFLAGS itself (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:34)
 38. ~~A clock step in the release ritual's dating (carried).~~ done 2026-12-07 — step 2 of the release ritual in `AGENTS.md`.
-39. Extend the agent notes' stale-cache gotcha with the local re-cut variant (carried).
-40. A release close-out checklist file (carried).
-41. Make the daemon's go-mod-update step write CHANGELOG lines (carried).
+39. ~~Extend the agent notes' stale-cache gotcha with the local re-cut variant (carried).~~ routed to TODO_LIST "Release tooling, four remainders (routed 2026-12-10 from" (TODO_LIST.md:174; judged 2026-12-22)
+40. ~~A release close-out checklist file (carried).~~ routed to TODO_LIST "Release tooling, four remainders (routed 2026-12-10 from" (TODO_LIST.md:174; judged 2026-12-22)
+41. ~~Make the daemon's go-mod-update step write CHANGELOG lines (carried).~~ routed to TODO_LIST "Automation asks, six legs (repo: BuildFlow and projects-mana" (TODO_LIST.md:169; judged 2026-12-22)
 42. ~~Reconcile Dependabot PR #122 (carried).~~ done — Dependabot PR 122 is CLOSED since 2026-12-07, not merged (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:34)
 
 **Template and fleet (43 to 50)**
 
 43. ~~Refresh integration's cqrs-htmx and go-cqrs-lite pins (carried).~~ done — integration re-pinned to cqrs-htmx v4.19.1 (hold lifted 2026-11-29) and go-cqrs-lite query/v4 v4.11.0 + system/v4 v4.20.0 with the integration pins moved in the same step (TODO_LIST.md:89; TODO_LIST.md:200; integration/go.mod:7,29)
 44. ~~`example-smoke` against the new `Endpoints` config (carried).~~ done — the example sets Endpoints with Basic Auth and scripts/example-smoke.sh probes 401 without and 200 with credentials, the eight-example run green (2026-12-08_11-48_appshell-release-closed-out-templ-hygiene-proxy-wait-push-order-and-the-usage-wall-status-and-next-24.md:316)
-45. A metrics byte-identity assertion for `AggregatesOnly: false` (carried).
+45. ~~A metrics byte-identity assertion for `AggregatesOnly: false` (carried).~~ routed to TODO_LIST "Metrics: a byte-identity assertion for" (TODO_LIST.md:175; judged 2026-12-22)
 46. ~~Trash the template's `result*` links (the vulnix poison class) (carried).~~ done — the three stale build links (result, result-1, result-2) were trashed in the go-service-template checkout (2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:36)
 47. ~~Decide the GitHub Releases policy (carried twice; see `g1`).~~ routed to TODO_LIST "appshell after the first tag: the open" (TODO_LIST.md:57; judged 2026-12-10)
-48. Add appshell to the go-service-template tuple once a consumer needs it (the preset leg).
+48. ~~Add appshell to the go-service-template tuple once a consumer needs it (the preset leg).~~ routed to TODO_LIST "the service scaffold on appshell with its gate legs" (TODO_LIST.md:75; judged 2026-12-22)
 49. ~~Re-run the adoption census baseline row if the appshell tag changes the count (it should not).~~ moot — The appshell tag adds no consumer app, so the census count cannot change; the baseline re-run is recorded not due before 2027-05 (2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:100)
 50. ~~Re-baseline `art-dupl` if the templ regeneration moves clone groups (only if item 5 says so).~~ done 2026-12-07 — nothing to re-baseline: `scripts/check-art-dupl.sh` reports no new clone group after the regeneration and the new integration test.
 
