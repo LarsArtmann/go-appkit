@@ -50,6 +50,7 @@ func WriteError(w http.ResponseWriter, r *http.Request, err error) {
 	}
 
 	var buf bytes.Buffer
+
 	encodeErr := json.MarshalWrite(&buf, resp)
 
 	w.Header().Set("Content-Type", "application/json")
