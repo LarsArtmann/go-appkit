@@ -15,7 +15,7 @@ import (
 )
 
 // TestNew_ZeroAppCodeBoots pins the v12 thesis: an EMPTY Config, no env —
-// the whole spine comes up on its own. The dashboard owns /health (core's
+// the whole spine comes up on its own. The dashboard owns /health (appkit's
 // default /health family is opted out to avoid the mux panic), the K8s
 // probe endpoints serve, and teardown is a graceful shutdown.
 func TestNew_ZeroAppCodeBoots(t *testing.T) {
@@ -135,7 +135,7 @@ func TestNew_VersionPassthrough(t *testing.T) {
 	}
 }
 
-// TestNew_NoDashboard keeps core's own /health family: the probe endpoints
+// TestNew_NoDashboard keeps appkit's own /health family: the probe endpoints
 // still mount and coexist (no pattern collision). The spine's version stamp
 // also reaches the probe — go-health >= v0.9 refuses to register a
 // build-version route on an unstamped probe, and this boot path panicked
@@ -160,7 +160,7 @@ func TestNew_NoDashboard(t *testing.T) {
 		}
 	}
 
-	// /version stays core's route: the dashboard-less health mount leaves
+	// /version stays appkit's route: the dashboard-less health mount leaves
 	// go-health's version endpoint unmounted, so the two never collide.
 	status, body := getURL(t, ts.FullChainURL+"/version")
 	if status != http.StatusOK || !strings.Contains(body, version) {

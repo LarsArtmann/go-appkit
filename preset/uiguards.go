@@ -25,7 +25,7 @@ type patternCell struct {
 // uiGuardChain composes the UI leg's request path from shipped batteries
 // only: the preset adds no capability of its own. The slice runs outer to
 // inner and belongs in ServiceConfig.ExtraMiddlewares after the profile's
-// middlewares, where core runs it before the mux.
+// middlewares, where appkit runs it before the mux.
 //
 //	standard, strict: uiNonceAndPolicy, then uiCSRFGuard
 //	none:             uiCSRFGuard alone

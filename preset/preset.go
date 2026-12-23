@@ -15,7 +15,7 @@ import (
 	"github.com/larsartmann/httputil"
 )
 
-// New assembles the service: the always-on spine (core Service, sd_notify,
+// New assembles the service: the always-on spine (lifecycle Service, sd_notify,
 // health probe + dashboard, error classification, version stamp) plus every
 // leg the grammar resolves to on. The consumer registers routes on
 // svc.Mux (specific patterns win over the error-pages catch-all per stdlib
@@ -34,7 +34,7 @@ func New(cfg Config) (*appkit.Service, error) {
 
 	// The otel provider exists before the service does; its Shutdown joins
 	// ShutdownHooks via a closure, and startup-error paths below flush it
-	// (the core never runs hooks for a service that never started).
+	// (appkit never runs hooks for a service that never started).
 	provider, setupErr := setupProvider(cfg, legs.otel)
 	if setupErr != nil {
 		return nil, setupErr
@@ -50,7 +50,7 @@ func New(cfg Config) (*appkit.Service, error) {
 	// assigned it.
 	dashStream := &dashboardStream{path: ""}
 
-	svcConfig := appkit.ServiceConfig{ //nolint:exhaustruct_v5 // maps only the preset-owned fields; core defaults carry the rest
+	svcConfig := appkit.ServiceConfig{ //nolint:exhaustruct_v5 // maps only the preset-owned fields; appkit defaults carry the rest
 		Addr:      cfg.Addr,
 		LogLevel:  cfg.LogLevel,
 		LogFormat: cfg.LogFormat,
@@ -89,8 +89,8 @@ func New(cfg Config) (*appkit.Service, error) {
 	}
 
 	// The dashboard owns /health (the health module's documented contract):
-	// core's default /health family would collide and panic the mux. Without
-	// the dashboard, core's family registers normally.
+	// appkit's default /health family would collide and panic the mux. Without
+	// the dashboard, appkit's family registers normally.
 	registerHealth := cfg.NoDashboard
 	svcConfig.RegisterHealth = &registerHealth
 
@@ -150,7 +150,7 @@ func New(cfg Config) (*appkit.Service, error) {
 	return svc, nil
 }
 
-// outerMiddlewares is the chain outside the core default stack: the stream
+// outerMiddlewares is the chain outside the appkit default stack: the stream
 // capture sits outermost (it needs the server's own writer and request
 // context, before any middleware wraps either), the otel middleware
 // follows when the leg is on.
@@ -204,7 +204,7 @@ func shutdownMounted(ctx context.Context, mounted *health.Mounted) error {
 }
 
 // spineReadyCheck ANDs the consumer's ReadyCheck with the probe's verdict.
-// Under NoDashboard core serves /health/ready itself; without the probe's
+// Under NoDashboard appkit serves /health/ready itself; without the probe's
 // half, a critical-service failure (gohealth.WithCriticalServices) would
 // fail /readyz and leave /health/ready at 200. mounted is assigned after
 // NewService; the check only runs once the service serves.
@@ -222,7 +222,7 @@ func spineReadyCheck(consumer func() bool, mounted *health.Mounted) bool {
 // contract: run BEFORE the HTTP server stops, so browsers auto-reconnect to
 // another instance). The ShutdownHooks placement deadlocked every graceful
 // drain with an open stream: the bounded server wait expired before the hub
-// ever ran, since core runs ShutdownHooks only after the server released its
+// ever ran, since appkit runs ShutdownHooks only after the server released its
 // connections.
 func drainHub(ctx context.Context, hub *realtime.Hub) error {
 	if hub == nil {
@@ -236,7 +236,7 @@ func drainHub(ctx context.Context, hub *realtime.Hub) error {
 	return nil
 }
 
-// shutdownProvider flushes the otel provider last (core runs ShutdownHooks
+// shutdownProvider flushes the otel provider last (appkit runs ShutdownHooks
 // after the server released its connections, so spans cover the final
 // in-flight requests).
 func shutdownProvider(ctx context.Context, provider *appkitotel.Provider) error {
@@ -244,7 +244,7 @@ func shutdownProvider(ctx context.Context, provider *appkitotel.Provider) error 
 		return nil
 	}
 
-	return provider.Shutdown(ctx) //nolint:wrapcheck // flush errors propagate to core's classified join
+	return provider.Shutdown(ctx) //nolint:wrapcheck // flush errors propagate to appkit's classified join
 }
 
 // setupProvider builds and starts the otel provider when the leg resolved
@@ -263,7 +263,7 @@ func setupProvider(cfg Config, enabled bool) (*appkitotel.Provider, error) {
 }
 
 // bootFail is the shared startup-error exit: flush the partially-initialized
-// otel provider (the core never runs ShutdownHooks for a service that never
+// otel provider (the appkit never runs ShutdownHooks for a service that never
 // started), then propagate the cause untouched.
 func bootFail(provider *appkitotel.Provider, err error) error {
 	flushProvider(provider)
@@ -272,7 +272,7 @@ func bootFail(provider *appkitotel.Provider, err error) error {
 }
 
 // flushProvider shuts the otel provider down on startup-error paths — the
-// core never runs ShutdownHooks for a service that never started.
+// appkit never runs ShutdownHooks for a service that never started.
 func flushProvider(provider *appkitotel.Provider) {
 	if provider == nil {
 		return

@@ -61,7 +61,7 @@ const (
 )
 
 // healthPath is where the status page links to: the dashboard with one, and
-// core's own health probe without.
+// appkit's own health probe without.
 const healthPath = "/health"
 
 // noStoreCacheControl is the listing's own cache policy: a route table is
@@ -128,7 +128,7 @@ type healthContributor struct {
 	// status is the probe's cached roll-up verdict.
 	status func() gohealth.Status
 	// dashboard reports that the dashboard serves healthPath; without it,
-	// core's own health probe does.
+	// appkit's own health probe does.
 	dashboard bool
 	// section is the closing navigation section the page is listed in.
 	section *appkitSection
@@ -143,7 +143,7 @@ type versionContributor struct {
 
 // metricsContributor contributes the metrics pill, a quiet pill in the sidebar
 // footer that says the Prometheus metrics surface is on. It joins when
-// Config.Metrics is set and shows no value: the collector is core's own and
+// Config.Metrics is set and shows no value: the collector is appkit's own and
 // has no accessor here.
 type metricsContributor struct{}
 

@@ -139,7 +139,7 @@ func TestEndpoints_BasicAuthPassesThrough(t *testing.T) {
 }
 
 // TestEndpoints_RejectsUnauthenticatedConfig: an Endpoints config without
-// protection fails the boot before any listener binds, with core's code.
+// protection fails the boot before any listener binds, with appkit's code.
 func TestEndpoints_RejectsUnauthenticatedConfig(t *testing.T) {
 	cfg := testConfig()
 	cfg.Endpoints = &appkit.EndpointsConfig{}

@@ -14,7 +14,7 @@ import (
 	"github.com/larsartmann/httputil"
 )
 
-// TimeoutsConfig passes the core timeout knobs through to the ServiceConfig
+// TimeoutsConfig passes the appkit timeout knobs through to the ServiceConfig
 // verbatim; zero values keep appkit's defaults (and the NoTimeout /
 // NoDrainDelay sentinels flow through unchanged).
 type TimeoutsConfig struct {
@@ -39,7 +39,7 @@ type Config struct {
 	// Addr is the listen address (appkit.ServiceConfig.Addr).
 	Addr string
 
-	// LogLevel / LogFormat pass through to the core logger.
+	// LogLevel / LogFormat pass through to the appkit logger.
 	LogLevel  appkit.LogLevel
 	LogFormat appkit.LogFormat
 
@@ -56,14 +56,14 @@ type Config struct {
 	//
 	// Known gap: the health surface and the error-pages catch-all register
 	// on the mux through their own modules, so they are served but absent
-	// from the listing; core routes, the realtime stream, and every consumer
+	// from the listing; appkit routes, the realtime stream, and every consumer
 	// route registered through the Service are listed.
 	Endpoints *appkit.EndpointsConfig
 
 	// ReadyCheck passes through to /health/ready.
 	ReadyCheck func() bool
 
-	// Timeouts passes through to the core ServiceConfig.
+	// Timeouts passes through to the appkit ServiceConfig.
 	Timeouts TimeoutsConfig
 
 	// HealthChecks are the probe's named checks. The nil map boots the
@@ -90,7 +90,7 @@ type Config struct {
 	// own dashboard middleware, never replaced by it.
 	DashboardOptions []dashboard.Option
 
-	// Lifecycle hooks pass through to the core ServiceConfig. Consumer
+	// Lifecycle hooks pass through to the appkit ServiceConfig. Consumer
 	// hooks run FIRST in every phase; the preset's spine closures (health
 	// Mounted, realtime hub, otel provider flush) run after, so otel spans
 	// cover app shutdown work.

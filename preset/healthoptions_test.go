@@ -17,7 +17,7 @@ import (
 // TestHealthOptions_ReachEveryReadinessSurface pins that Config.HealthOptions
 // reach the probe after the preset's version stamp: a check named in
 // gohealth.WithCriticalServices turns its failure into a 503 on /readyz and,
-// under NoDashboard where core serves /health/ready itself, on that surface
+// under NoDashboard where appkit serves /health/ready itself, on that surface
 // too, while without the option the same failure stays warn-only on both.
 func TestHealthOptions_ReachEveryReadinessSurface(t *testing.T) {
 	tests := []struct {

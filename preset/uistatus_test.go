@@ -74,7 +74,7 @@ func TestUIContributors_HealthThroughNew(t *testing.T) {
 // TestUIContributors_EndpointsAlone: the endpoints contributor alone, over a
 // planted route table. The Guard answers for the page, AllowUnauthenticated
 // leaves it public, and Basic Auth without a Guard records a link to the
-// listing instead of a page, in core's precedence: the Guard wins.
+// listing instead of a page, in appkit's precedence: the Guard wins.
 
 func TestUIContributors_VersionPill(t *testing.T) {
 	rows := []struct {

@@ -1,5 +1,5 @@
 // Package preset composes the go-appkit family into a one-call service
-// bootstrap: the always-on spine (core Service, sd_notify, health dashboard,
+// bootstrap: the always-on spine (lifecycle Service, sd_notify, health dashboard,
 // error pages, error classification, version stamp) plus opt-in legs
 // (OpenTelemetry, security profiles, realtime SSE, framed UI) driven by
 // five frozen environment switches with explicit-code-wins precedence.

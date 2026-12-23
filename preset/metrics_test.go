@@ -26,7 +26,7 @@ func TestMetrics_NilStaysNil(t *testing.T) {
 	}
 }
 
-// TestMetrics_Passthrough: a set MetricsConfig flows to the core untouched —
+// TestMetrics_Passthrough: a set MetricsConfig flows to appkit untouched —
 // auth-enforced scrape endpoint, 401 without credentials.
 func TestMetrics_Passthrough(t *testing.T) {
 	cfg := testConfig()

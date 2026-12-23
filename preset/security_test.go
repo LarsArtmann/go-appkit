@@ -67,7 +67,7 @@ func registerEcho(mux interface {
 
 // TestSecurity_None_DefaultAddsNothing: absent env, nil leg — the standard
 // profile's production headers (HSTS) and the body limit never join the
-// stack. Core's own basic security headers still apply (nosniff et al).
+// stack. The lifecycle module's own basic security headers still apply (nosniff et al).
 func TestSecurity_None_DefaultAddsNothing(t *testing.T) {
 	svc, err := preset.New(testConfig())
 	if err != nil {

@@ -84,7 +84,7 @@ func applySecurity(svcConfig *appkit.ServiceConfig, secCfg *SecurityConfig, prof
 
 // applyUIGuards appends the UI leg's guard chain when the leg resolved on. It
 // runs after applySecurity wrote the profile's slice: the chain takes the
-// profile's posture and joins that slice, outer to inner, where core runs it
+// profile's posture and joins that slice, outer to inner, where appkit runs it
 // before the mux.
 func applyUIGuards(svcConfig *appkit.ServiceConfig, cfg *Config, legs resolvedLegs) {
 	if !legs.ui {

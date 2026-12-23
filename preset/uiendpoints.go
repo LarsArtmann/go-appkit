@@ -29,7 +29,7 @@ type endpointsContributor struct {
 }
 
 // newEndpointsContributor shapes the routes contribution after the listing's
-// own protection, in core's precedence: the Guard wins, the built-in Basic
+// own protection, in appkit's precedence: the Guard wins, the built-in Basic
 // Auth turns the page into a link, and AllowUnauthenticated leaves it public.
 func newEndpointsContributor(
 	cfg *appkit.EndpointsConfig,

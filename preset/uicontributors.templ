@@ -7,7 +7,7 @@ import (
 
 // statusView is the status page: the verdict as a pill, one sentence on what
 // it is, and the link to the surface that shows the checks: the dashboard
-// with one, core's own health probe without.
+// with one, appkit's own health probe without.
 templ statusView(status gohealth.Status, dashboard bool) {
 	<div class="flex flex-col gap-y-3">
 		<p class="flex flex-wrap items-center gap-x-2 text-sm">

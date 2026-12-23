@@ -154,7 +154,7 @@ func uiContribApp() uiContribConsumer {
 }
 
 // uiContribLegInputs returns what AppkitContributors reads besides the
-// Config: a service that never starts, so its registry holds core's routes,
+// Config: a service that never starts, so its registry holds appkit's routes,
 // and a probe that never starts, which reports pass.
 func uiContribLegInputs(t *testing.T) (*appkit.Service, *health.Mounted) {
 	t.Helper()

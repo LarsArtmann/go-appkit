@@ -112,7 +112,7 @@ func TestConflictMatrix_UI(t *testing.T) {
 	}
 
 	// Every row boots twice: with the dashboard on, which owns /health, and
-	// as a twin with NoDashboard set, which registers core's own /health
+	// as a twin with NoDashboard set, which registers appkit's own /health
 	// family. The leg must hold under either register.
 	twins := make([]matrixRow, 0, len(rows))
 
