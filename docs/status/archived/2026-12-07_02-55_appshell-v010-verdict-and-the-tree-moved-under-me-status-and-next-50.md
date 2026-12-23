@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status report — the appshell verdict, and the tree that moved under me
 
 **Session:** 2026-12-06 ~22:45 → 2026-12-07 02:55 CET (continuous; this is the SECOND report of the same session).

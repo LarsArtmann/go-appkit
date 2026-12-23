@@ -1,15 +1,21 @@
 # go-appkit BuildFlow policy — non-default values ONLY (canonical keys per the
 # buildflow skill; unknown keys warn on every load).
 env:
-  # GOTOOLCHAIN removed 2026-10-07: auto-derived by BuildFlow when the repo
-  # floor (go 1.27.1) exceeds the local go (1.26.7); directive equality
-  # policy is enforced by scripts/check-go-directives.sh, not this env pin.
+  # GOTOOLCHAIN pinned 2026-12-22: the 2026-11-22 owner reset put the root
+  # floor at bare `go 1.27` (major.minor, no patch), so BuildFlow's
+  # auto-derive no longer selects a patched toolchain and the govulncheck
+  # step ran the machine default (go1.27.2), reporting GO-2026-7052 in
+  # every module. go1.27.5 (the 2026-12-15 floor train) clears it —
+  # verified: govulncheck ./... at GOTOOLCHAIN=go1.27.5 is clean, at the
+  # machine default it is not. Directive equality stays with
+  # scripts/check-go-directives.sh, not this env pin.
   # Hermetic per-module resolution: ./integration is NOT a workspace member
   # (pin charter: published tags only), so plain golangci-lint inside it dies
   # with "directory prefix . does not contain modules listed in go.work"
   # (seen live 2026-10-06, 2 of 13 nodes). GOWORK=off is also how consumers
   # resolve every module, making it the more honest lint mode fleet-wide.
   GOWORK: "off"
+  GOTOOLCHAIN: go1.27.5
 tool_options:
   go-version-auto-configure:
     respect_patch_floor: true

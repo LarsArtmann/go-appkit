@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status 2026-12-04 05:15: release claims levelled, the daemon never pushed, the commit hooks are inert, one new guard is red
 
 - **Written:** 2026-12-04 05:15 CET, completed 05:50 CET (owner stop instruction: status now, then wait)

@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Issues #107, #108 and #109 fixed, closed and on origin: the preset stream exemption and option passthrough, the httpx Content-Type order; born-red 6 of 6; one broken intermediate commit reached origin; fleet-lint still running
 
 **Scope.** This report covers ONE session (2026-12-22, about 15:40 to 17:12 CET): the
