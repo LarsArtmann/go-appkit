@@ -6,10 +6,10 @@ switches with explicit-code-wins precedence.
 
 ## What joins the service
 
-**Spine (always on):** core `appkit.Service` (lifecycle, middleware stack),
+**Spine (always on):** the lifecycle module's `appkit.Service` (lifecycle, middleware stack),
 `systemd.Install` sd_notify (no-op outside systemd), health probe + real-time
 dashboard (the dashboard owns the health surface: `/health` + `/healthz`
-`/readyz` `/startupz`; with `Config.NoDashboard` core's own `/health` family
+`/readyz` `/startupz`; with `Config.NoDashboard` the lifecycle module's own `/health` family
 mounts instead), pretty error pages (opt-out via env),
 `appkit.RegisterClassifications()`, and the version stamp (`GET /version` +
 build-info label) when `Config.Version` is set.
@@ -146,7 +146,7 @@ The preset never invents credentials: `Config.Metrics` passes through to
 `Config.Endpoints` passes through the same way (`appkit.ServiceConfig.Endpoints`):
 set it in code to mount `GET /endpoints`, the live route table, behind Basic
 Auth, your own `Guard`, or an explicit `AllowUnauthenticated`. No env switch
-turns it on (the grammar below is frozen). The listing carries core routes,
+turns it on (the grammar below is frozen). The listing carries lifecycle routes,
 the realtime stream, and every route registered through `svc.HandleFunc` /
 `svc.Handle`. Known gap: the health surface and the error-pages catch-all
 register on the mux through their own modules, so they are served but not
