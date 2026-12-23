@@ -69,7 +69,7 @@ htmx is inline by default, Datastar comes through `ScriptHandler()` and `Config.
 `realtime.Mount(mux *http.ServeMux, pattern string, hub *Hub, opts ...MountOption)` (`realtime/handler.go`):
 it registers an SSE endpoint on the mux through `Handler`, the convenience entry point for stdlib mux
 consumers. The quick start form is `realtime.Mount(svc.Mux, "GET /events", hub)`; it works on any
-`*http.ServeMux`, with no appkit core dependency (`realtime/README.md`, Quick start).
+`*http.ServeMux`, with no dependency on the go-appkit lifecycle module (`realtime/README.md`, Quick start).
 
 Push patches with `Hub.BroadcastPatch(p PatchLike)` (`realtime/hub.go`): it converts the patch to an
 `sse.Event` through the patch's `Event()` method and broadcasts it. `PatchLike` is structural, any type

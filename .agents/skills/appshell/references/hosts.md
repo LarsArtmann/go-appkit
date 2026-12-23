@@ -14,10 +14,10 @@ choice, the consequence of each choice, and the one host that needs a stated rea
 | framed handlers        | `Frame`, `Region`, `IsPartial`         | Your handler keeps status and headers.               |
 
 **The appkit `Service`.** Its `Handle(pattern, handler, summary) error` is the one method the shell's
-`Router` asks for, so `shell.Mount(svc)` mounts straight onto a core-hosted app. The doc comment of `Handle`
+`Router` asks for, so `shell.Mount(svc)` mounts straight onto an app hosted on the lifecycle module. The doc comment of `Handle`
 fixes the consequence: a route registered through `Handle` or `HandleFunc` is served AND listed in the
 endpoint listing, so the listing can never omit it; a route registered directly on `Service.Mux` bypasses the
-listing and is served but absent from it. The route methods live in the core README under
+listing and is served but absent from it. The route methods live in the lifecycle module's README under
 [Endpoint listing (opt-in route registry)](../../../../README.md#endpoint-listing-opt-in-route-registry).
 
 **A plain mux.** `appshell.MuxRouter(mux)` adapts a `*http.ServeMux`, or any router with a matching `Handle`

@@ -14,7 +14,7 @@ A request to a page of a shell hosted on the appkit `Service` passes, from the o
    canonical case (go-appkit `config.go`; root README,
    [Middleware](../../../../README.md#middleware)). The preset puts the otel middleware there when
    the `APPKIT_OTEL` leg resolves on (`preset.New`, preset/preset.go).
-2. **The default stack.** Core provides it, in exactly this order: ServerTiming, then Recovery,
+2. **The default stack.** The lifecycle module provides it, in exactly this order: ServerTiming, then Recovery,
    RequestID, Logging, Timeout, SecurityHeaders (`defaultMiddlewareStack` in go-appkit
    `middleware.go`; root README, [Middleware](../../../../README.md#middleware)).
 3. **The nonce and CSP middleware.** You provide it and append it through
@@ -40,7 +40,7 @@ grammar). The preset adds no capability of its own: `securityMiddlewares` compos
 middleware only (preset/security.go). The guard set per profile:
 
 - **`none`:** Recovery, RequestID, Logging, Timeout and the basic SecurityHeaders set, all from the
-  core default stack: `preset.New` sets no `Middlewares` of its own and no security leg joins
+  lifecycle module default stack: `preset.New` sets no `Middlewares` of its own and no security leg joins
   (preset/preset.go, `New`; go-appkit `middleware.go`).
 - **`standard`:** the `none` set plus the security leg, which appends `security.SecurityHeaders`
   with `security.Production` and `security.BodyLimit` (the 1 MiB default) through
