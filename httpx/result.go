@@ -1,6 +1,7 @@
 package httpx
 
 import (
+	"bytes"
 	"encoding/json/v2"
 	"net/http"
 	"reflect"
@@ -123,13 +124,24 @@ func writeResult(ctx *Context, result any) {
 		return
 	}
 
+	var buf bytes.Buffer
+
+	// Serialize before the status is committed: an in-memory value CAN
+	// fail to encode (an unsafe string or any carrying invalid UTF-8),
+	// and only before the header is written is there an honest 500 left
+	// to answer with.
+	if err := json.MarshalWrite(&buf, result); err != nil {
+		WriteError(ctx.ResponseWriter, ctx.Request, errorfamily.NewCorruption(
+			"httpx.result_encode_failed",
+			err,
+		))
+
+		return
+	}
+
 	ctx.ResponseWriter.Header().Set("Content-Type", "application/json")
 	ctx.ResponseWriter.WriteHeader(status)
-
-	// Serialization of an in-memory value cannot fail on valid input; a
-	// failure means the client is gone or the connection broke mid-write.
-	// The status is already committed, so the only honest move is to stop.
-	_ = json.MarshalWrite(ctx.ResponseWriter, result)
+	_, _ = ctx.ResponseWriter.Write(buf.Bytes())
 }
 
 // isNilValue reports whether the happy path carries no payload: an

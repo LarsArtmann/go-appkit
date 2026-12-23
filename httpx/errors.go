@@ -1,8 +1,10 @@
 package httpx
 
 import (
+	"bytes"
 	"encoding/json/v2"
 	"errors"
+	"io"
 	"net/http"
 
 	errorfamily "github.com/larsartmann/go-error-family"
@@ -47,11 +49,21 @@ func WriteError(w http.ResponseWriter, r *http.Request, err error) {
 		resp.Fix = classified.ErrorFamily().DefaultFix()
 	}
 
+	var buf bytes.Buffer
+	encodeErr := json.MarshalWrite(&buf, resp)
+
 	w.Header().Set("Content-Type", "application/json")
 
-	w.WriteHeader(errorfamily.HTTPStatus(err))
+	if encodeErr != nil {
+		// The classified response itself failed to encode (a sanitized
+		// message can still carry invalid UTF-8). Fall back to a static,
+		// always-valid body instead of an empty one.
+		w.WriteHeader(errorfamily.HTTPStatus(err))
+		_, _ = io.WriteString(w, `{"family":"`+family.String()+`"}`)
 
-	// The status line is already committed; an encode failure here means
-	// the client is gone, and there is no honest recovery.
-	_ = json.MarshalWrite(w, resp)
+		return
+	}
+
+	w.WriteHeader(errorfamily.HTTPStatus(err))
+	_, _ = w.Write(buf.Bytes())
 }
