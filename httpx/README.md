@@ -182,7 +182,7 @@ falls back to the request codec when no preference is expressed).
 ## Per-route write deadlines (B7)
 
 `WriteDeadline` extends the connection's write deadline for matching
-prefixes only — the scalpel next to core's `NoTimeout` sledgehammer:
+prefixes only — the scalpel next to the lifecycle module's `NoTimeout` sledgehammer:
 
 ```go
 svc.Handler = httpx.WriteDeadline(3*time.Minute, "/api/agent/")(svc.Mux)
