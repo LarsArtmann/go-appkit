@@ -3,14 +3,14 @@
 # findable by one grep and nothing ran it; this script is that grep, run
 # permanently:
 #
-#   1. The AGENTS.md release line ("ON ORIGIN through **core vX.Y.Z**" or the
-#      "Latest per module: core vX.Y.Z, ..." form) names a tag that actually
+#   1. The AGENTS.md release line ("ON ORIGIN through **lifecycle vX.Y.Z**" or the
+#      "Latest per module: lifecycle vX.Y.Z, ..." form) names a tag that actually
 #      exists (catches: release shipped while AGENTS still named the previous
 #      version).
 #   1b. EVERY module's claim in the "Latest per module" list equals that
 #      module's newest tag, and every tagged module is claimed (catches the
 #      2026-10-06 class — family train shipped while AGENTS still said
-#      "pending" — for all modules, not just core).
+#      "pending" — for all modules, not just the lifecycle module).
 #   2. integration/go.mod pins the LATEST published tag of every go-appkit
 #      family module it requires (catches: release train without the
 #      integration pin bump — integration must always test exactly what a
@@ -393,12 +393,12 @@ tag_state() {
 }
 
 # 1) AGENTS release line vs git tags.
-core_version="$(sed -n 's/.*ON ORIGIN through \*\*core \(v[0-9][0-9.]*\)\*\*.*/\1/p' AGENTS.md | head -n1)"
+core_version="$(sed -n 's/.*ON ORIGIN through \*\*\(core\|lifecycle\) \(v[0-9][0-9.]*\)\*\*.*/\1/p' AGENTS.md | head -n1)"
 if [[ -z "$core_version" ]]; then
-	core_version="$(sed -n 's/.*Latest per module: core \(v[0-9][0-9.]*\),.*/\1/p' AGENTS.md | head -n1)"
+	core_version="$(sed -n 's/.*Latest per module: \(core\|lifecycle\) \(v[0-9][0-9.]*\),.*/\1/p' AGENTS.md | head -n1)"
 fi
 if [[ -z "$core_version" ]]; then
-	fail "AGENTS.md has no 'ON ORIGIN through **core vX.Y.Z**' or 'Latest per module: core vX.Y.Z' release line"
+	fail "AGENTS.md has no 'ON ORIGIN through **lifecycle vX.Y.Z**' or 'Latest per module: lifecycle vX.Y.Z' release line"
 elif git tag -l -- "$core_version" | grep -qxF "$core_version"; then
 	state="$(tag_state "$core_version")"
 	case "$state" in
@@ -420,7 +420,7 @@ fi
 #     same-train release-state rule (Release Ritual step 3) as code.
 tag_pattern() {
 	case "$1" in
-	core) echo "v*" ;;
+	core | lifecycle) echo "v*" ;;
 	cqrs | otel | flightrecorder | health | realtime | docs | errorpages | security | systemd | config | preset | httpx | appshell) echo "$1/v*" ;;
 	frh) echo "flightrecorderhealth/v*" ;;
 	*) return 1 ;;

@@ -7,7 +7,7 @@
 # machine-checked now:
 #
 #   1. AGENTS.md consumer line "setup/vX.Y.Z (date, published-tag verified)
-#      pins core vX.Y.Z": the named consumer tag exists in the sibling
+#      pins lifecycle vX.Y.Z": the named consumer tag exists in the sibling
 #      clone, is PUBLISHED on cqrs-htmx origin, is the NEWEST published
 #      setup/* tag, and its setup/go.mod really requires the claimed
 #      go-appkit version.
@@ -43,9 +43,9 @@ consumer_dir="${CQRS_HTMX_DIR:-$root/../cqrs-htmx}"
 consumer_url="https://github.com/LarsArtmann/cqrs-htmx.git"
 
 # --- 1) Parse the claim anchors ----------------------------------------------
-agents_pair="$(sed -n 's/.*setup\/\(v[0-9][0-9.]*\) ([0-9][0-9-]*, published-tag verified) pins core \(v[0-9][0-9.]*\).*/\1 \2/p' AGENTS.md | head -n1)"
+agents_pair="$(sed -n 's/.*setup\/\(v[0-9][0-9.]*\) ([0-9][0-9-]*, published-tag verified) pins \(core\|lifecycle\) \(v[0-9][0-9.]*\).*/\1 \2/p' AGENTS.md | head -n1)"
 if [[ -z "$agents_pair" ]]; then
-	fail "AGENTS.md consumer line has no parseable 'setup/vX.Y.Z (date, published-tag verified) pins core vX.Y.Z' anchor (format drift — teach the regex)"
+	fail "AGENTS.md consumer line has no parseable 'setup/vX.Y.Z (date, published-tag verified) pins lifecycle vX.Y.Z' anchor (format drift — teach the regex)"
 else
 	ok "AGENTS.md consumer line parsed: setup/$agents_pair"
 fi
@@ -61,7 +61,7 @@ if [[ -z "$features_tag" ]]; then
 	fail "FEATURES.md Consumers block has no parseable 'PUBLISHED \`setup/vX.Y.Z\` tag' anchor"
 fi
 
-security_pin="$(sed -n 's/.*tracks the latest core it needs (pinned \(v[0-9][0-9.]*\).*/\1/p' FEATURES.md | head -n1)"
+security_pin="$(sed -n 's/.*tracks the latest \(core it needs\|lifecycle version it needs\) (pinned \(v[0-9][0-9.]*\).*/\1/p' FEATURES.md | head -n1)"
 if [[ -z "$security_pin" ]]; then
 	fail "FEATURES.md security section has no parseable '(pinned vX.Y.Z' anchor"
 fi
@@ -75,9 +75,9 @@ agents_pin="${agents_pair##* }"
 
 # --- 2) Cross-file consistency ------------------------------------------------
 if [[ "$agents_tag" == "$features_tag" && "$agents_pin" == "$features_pin" ]]; then
-	ok "AGENTS.md and FEATURES.md agree: setup/$agents_tag pins core $agents_pin"
+	ok "AGENTS.md and FEATURES.md agree: setup/$agents_tag pins lifecycle $agents_pin"
 else
-	fail "claim split brain: AGENTS.md says setup/$agents_tag pins core $agents_pin but FEATURES.md says setup/$features_tag / $features_pin"
+	fail "claim split brain: AGENTS.md says setup/$agents_tag pins lifecycle $agents_pin but FEATURES.md says setup/$features_tag / $features_pin"
 fi
 
 # --- 3) Published-tag truth (keyless ls-remote) -------------------------------
@@ -111,7 +111,7 @@ if [[ -z "$tagged_pin" ]]; then
 elif [[ "$tagged_pin" == "$agents_pin" ]]; then
 	ok "setup/$agents_tag really pins go-appkit $tagged_pin"
 else
-	fail "claim says setup/$agents_tag pins core $agents_pin but the tag requires $tagged_pin"
+	fail "claim says setup/$agents_tag pins lifecycle $agents_pin but the tag requires $tagged_pin"
 fi
 
 # --- 5) security example-dep claim vs go.mod -----------------------------------

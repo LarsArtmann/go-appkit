@@ -45,7 +45,7 @@ fi
 # module_dir <short>: the go.work directory for a short name.
 module_dir() {
 	case "$1" in
-	core) echo "." ;;
+	core | lifecycle) echo "." ;;
 	frh) echo "flightrecorderhealth" ;;
 	*) echo "$1" ;;
 	esac
@@ -54,14 +54,14 @@ module_dir() {
 # tag_pattern <short>: identical to tag_pattern() in check-pin-drift.sh.
 tag_pattern() {
 	case "$1" in
-	core) echo "v*" ;;
+	core | lifecycle) echo "v*" ;;
 	cqrs | otel | flightrecorder | health | realtime | docs | errorpages | security | systemd | config | preset | httpx | appshell) echo "$1/v*" ;;
 	frh) echo "flightrecorderhealth/v*" ;;
 	*) return 1 ;;
 	esac
 }
 
-shorts=(core cqrs realtime security otel flightrecorder frh health httpx docs errorpages systemd config preset appshell)
+shorts=(lifecycle cqrs realtime security otel flightrecorder frh health httpx docs errorpages systemd config preset appshell)
 
 rows=""
 for short in "${shorts[@]}"; do
@@ -86,7 +86,7 @@ for short in "${shorts[@]}"; do
 		local_only="$local_latest"
 	fi
 
-	if [[ "$short" == "core" ]]; then
+	if [[ "$short" == core || "$short" == lifecycle ]]; then
 		import="github.com/larsartmann/go-appkit"
 	else
 		import="github.com/larsartmann/go-appkit/$dir"

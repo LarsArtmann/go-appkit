@@ -27,7 +27,7 @@ claims=0
 
 tag_pattern() {
 	case "$1" in
-	core) echo "v*" ;;
+	core | lifecycle) echo "v*" ;;
 	cqrs | otel | flightrecorder | health | realtime | docs | errorpages | security | systemd | config | preset | httpx | appshell) echo "$1/v*" ;;
 	frh) echo "flightrecorderhealth/v*" ;;
 	*) return 1 ;;
@@ -68,7 +68,7 @@ while IFS= read -r line; do
 		continue
 	fi
 	newest="$(visible_tags "$pattern" | sort -V | tail -n1)"
-	newest_version="${newest##*/}" # core: v0.10.0 · satellite: v0.1.0
+	newest_version="${newest##*/}" # lifecycle: v0.10.0 · satellite: v0.1.0
 	if [[ -z "$newest" ]]; then
 		if [[ -n "${CLAIMS_TAG_ALLOWLIST:-}" ]]; then
 			echo "FAIL: FEATURES claims $name v$version but no VISIBLE tag matches $pattern (origin plus this push): push the tag with master, or fix the claim"
