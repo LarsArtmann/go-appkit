@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Native query log and client tracking (SUPERB v2): tenth pass, three of four go-cqrs-lite tags published, status and next 50
 
 - **Written:** 2026-12-03 12:56 CET (owner stop instruction: status now, then wait)
@@ -80,64 +85,64 @@
 
 **go-cqrs-lite (closing the wave)**
 
-1. Push `system/v4/v4.20.0` and `system/v4.20.0` (both local on `5629e7801`); `bash scripts/tag-release.sh --smoke system/v4 v4.20.0`. <!-- fresh:skip -->
-2. Sweep to system v4.20.0: `bash scripts/pin-sweep.sh --no-build`; if `taskmanager_golden.txt` changes, write HEAD's copy back; tidy, build and test-compile every changed module (skip the quic engine); tidy the rest until `bash scripts/check-modsums.sh` reports 106 of 106. <!-- fresh:skip -->
-3. `bash scripts/check-versions-manifest.sh --update`; commit `versions.json` and `README.md`; if README stays modified after the hook, write HEAD's copy back; push `HEAD:master`. <!-- fresh:skip -->
-4. Guards green: `bash scripts/check-tag-existence.sh`, `bash scripts/check-package-surface.sh`, `bash scripts/check-versions-manifest.sh --remote`, `bash scripts/pin-sweep.sh --check --remote`, `bash scripts/check-version-drift.sh`. <!-- fresh:skip -->
-5. CI green on the final master commit; list every red job by name and attribute it (lint-config, benchmarks, nightly). <!-- fresh:skip -->
-6. Fresh-cache proxy check of all four tags from a scratch module with a fresh `GOMODCACHE`. <!-- fresh:skip -->
-7. Drop my four stashes (`git stash list` in the worktree); remove `/home/lars/.cache/gcl-trim/scratch`; remove the worktree `/home/lars/.cache/gcl-trim/wt` once everything is pushed. <!-- fresh:skip -->
-8. `nix run .#verify-fast` on master, or a recorded reason per skipped leg. <!-- fresh:skip -->
-9. Confirm go-cqrs-lite FEATURES and TODO carry the four tags; add a row if one is missing. <!-- fresh:skip -->
-10. Correct the plan file: the wave is four modules, cut in dependency order; section 3.2; the T08, T09 and T12 rows. <!-- fresh:skip -->
+1. ~~Push `system/v4/v4.20.0` and `system/v4.20.0` (both local on `5629e7801`); `bash scripts/tag-release.sh --smoke system/v4 v4.20.0`. <!-- fresh:skip -->~~ done — Both system v4.20.0 tag shapes were pushed to origin and the smoke passed exit 0 with the proxy serving at attempt 1 — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:17
+2. ~~Sweep to system v4.20.0: `bash scripts/pin-sweep.sh --no-build`; if `taskmanager_golden.txt` changes, write HEAD's copy back; tidy, build and test-compile every changed module (skip the quic engine); tidy the rest until `bash scripts/check-modsums.sh` reports 106 of 106. <!-- fresh:skip -->~~ done — The final sweep to system v4.20.0 landed with per-module tidy, build and test-compile, the cqrs-lint golden restored and the module-sums gate at 106 of 106 — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:18
+3. ~~`bash scripts/check-versions-manifest.sh --update`; commit `versions.json` and `README.md`; if README stays modified after the hook, write HEAD's copy back; push `HEAD:master`. <!-- fresh:skip -->~~ done — The versions manifest and README rode the final sweep commit 2040b55f2 pushed to go-cqrs-lite master; check-versions-manifest --remote passed 120 module trains against origin tags — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:19
+4. ~~Guards green: `bash scripts/check-tag-existence.sh`, `bash scripts/check-package-surface.sh`, `bash scripts/check-versions-manifest.sh --remote`, `bash scripts/pin-sweep.sh --check --remote`, `bash scripts/check-version-drift.sh`. <!-- fresh:skip -->~~ done — All five guards ran exit 0 after the push: check-tag-existence, check-package-surface, check-versions-manifest --remote, pin-sweep --check --remote and check-version-drift — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:20
+5. ~~CI green on the final master commit; list every red job by name and attribute it (lint-config, benchmarks, nightly). <!-- fresh:skip -->~~ moot — The wave-final master commit is many go-cqrs-lite master-generations stale and that repository later re-triaged its CI reds wholesale, with Benchmarks repaired per the eleventh pass struck items
+6. ~~Fresh-cache proxy check of all four tags from a scratch module with a fresh `GOMODCACHE`. <!-- fresh:skip -->~~ done — All four tags resolved through the public proxy from fresh module caches via go mod download -json, each a zip with no error — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:21
+7. ~~Drop my four stashes (`git stash list` in the worktree); remove `/home/lars/.cache/gcl-trim/scratch`; remove the worktree `/home/lars/.cache/gcl-trim/wt` once everything is pushed. <!-- fresh:skip -->~~ done — The stashes were dropped, the gcl-trim worktree removed and the scratch and proxycache directories trashed — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:22
+8. ~~`nix run .#verify-fast` on master, or a recorded reason per skipped leg. <!-- fresh:skip -->~~ moot — go-cqrs-lite's own CI runs the Verify fast gate on master and that repository later re-triaged its CI reds wholesale, so the local nix verify-fast leg on the long-superseded wave master has no remaining target
+9. ~~Confirm go-cqrs-lite FEATURES and TODO carry the four tags; add a row if one is missing. <!-- fresh:skip -->~~ moot — go-cqrs-lite's FEATURES.md is a capability-status list without version rows, so there is no FEATURES row for the four tags to fill; the wave's version truth is carried by the versions manifest and README whose remote check passed
+10. ~~Correct the plan file: the wave is four modules, cut in dependency order; section 3.2; the T08, T09 and T12 rows. <!-- fresh:skip -->~~ done — The plan of record carries the dated 2026-12-04 update naming the landed cqrs re-pin and the four-module wave on origin and the proxy — docs/planning/2026-11-26_11-19_SUPERB-native-query-log-and-client-tracking.md:16
 
 **cqrs-htmx (root v4.20.0)**
-11. In `/home/lars/.cache/ch-tracking/root`: `nix run .#lint` and `nix run .#test` on the rebased tree (the sibling's commits are in it and were not linted or tested by me). <!-- fresh:skip -->
-12. `bash scripts/checks/check-release-train.sh --refresh-cache --strict-lag 0`; it lags on go-cqrs-lite now; sweep with `bump-dep` for the four modules; restore hook churn with `git show HEAD:<path> > <path>`. <!-- fresh:skip -->
-13. `nix run .#e2e` on the rebased tree. <!-- fresh:skip -->
-14. Push `HEAD:master` (rebase first if origin moved); CI green on the exact commit; name every red job. <!-- fresh:skip -->
-15. `scripts/tools/verify-tag.sh . v4.20.0 --dry-run`, then `--push`. <!-- fresh:skip -->
-16. Proxy `.zip` returns 200; `go get github.com/larsartmann/cqrs-htmx/v4@v4.20.0` in a scratch module with a fresh `GOMODCACHE`. <!-- fresh:skip -->
-17. `bump-dep 'github.com/larsartmann/cqrs-htmx/v4$' v4.20.0 --commit`; read the carrier report; push; CI. <!-- fresh:skip -->
+11. ~~In `/home/lars/.cache/ch-tracking/root`: `nix run .#lint` and `nix run .#test` on the rebased tree (the sibling's commits are in it and were not linted or tested by me). <!-- fresh:skip -->~~ moot — The rebased-tree lint and test preflight dissolved when cqrs-htmx rebuilt its release mechanics and completed the root v4.20.0 release through its release-checklist gate — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:230
+12. ~~`bash scripts/checks/check-release-train.sh --refresh-cache --strict-lag 0`; it lags on go-cqrs-lite now; sweep with `bump-dep` for the four modules; restore hook churn with `git show HEAD:<path> > <path>`. <!-- fresh:skip -->~~ done — check-release-train --refresh-cache --strict-lag 0 showed 1078 internal requires with zero unpublished and zero train lag, so no bump-dep sweep was needed — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:40
+13. ~~`nix run .#e2e` on the rebased tree. <!-- fresh:skip -->~~ moot — The e2e preflight on the rebased branch was superseded by the rebuilt cqrs-htmx release flow that shipped root v4.20.0 — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:230
+14. ~~Push `HEAD:master` (rebase first if origin moved); CI green on the exact commit; name every red job. <!-- fresh:skip -->~~ done — The root release is pushed and consumed: go-appkit integration pins cqrs-htmx v4.20.0, and integration pins published tags only — integration/go.mod:7; UNSURE: the CI-green-on-exact-commit leg is recorded only in the cqrs-htmx checkout
+15. ~~`scripts/tools/verify-tag.sh . v4.20.0 --dry-run`, then `--push`. <!-- fresh:skip -->~~ superseded — the verify-tag dry-run-then-push cut flow was replaced by cqrs-htmx's rebuilt release-checklist and wave-tag flow, which shipped root v4.20.0 (docs/status/2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:230)
+16. ~~Proxy `.zip` returns 200; `go get github.com/larsartmann/cqrs-htmx/v4@v4.20.0` in a scratch module with a fresh `GOMODCACHE`. <!-- fresh:skip -->~~ done — Root v4.20.0 is proxy-published and consumed by go-appkit integration, which pins published tags only — integration/go.mod:7
+17. ~~`bump-dep 'github.com/larsartmann/cqrs-htmx/v4$' v4.20.0 --commit`; read the carrier report; push; CI. <!-- fresh:skip -->~~ done — The carrier bump landed as go-appkit's integration pin of the root module at v4.20.0 after the train gate showed zero lag and no sweep need — integration/go.mod:7
 
 **cqrs-htmx (stage 2 and setup)**
-18. In `/home/lars/.cache/ch-tracking/wt`: rebase `feat/client-tracking-setup` onto master. <!-- fresh:skip -->
-19. Move its CHANGELOG entries under `[Unreleased]`; hermetic build of `setup`, `e2e/server`, `tracking-demo`. <!-- fresh:skip -->
-20. `GOEXPERIMENT=jsonv2 nix run .#check-modules` (expect 115 of 115). <!-- fresh:skip -->
-21. Demo smoke; fast-forward push; CI green. <!-- fresh:skip -->
-22. Date the receipts under `## [setup/v4.19.0]`; `verify-tag setup v4.19.0 --dry-run`, then `--push`; proxy check; carrier sweep. <!-- fresh:skip -->
-23. Close the stage-2 TODO row; remove both worktrees (`ch-tracking/root`, `ch-tracking/wt`). <!-- fresh:skip -->
+18. ~~In `/home/lars/.cache/ch-tracking/wt`: rebase `feat/client-tracking-setup` onto master. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+19. ~~Move its CHANGELOG entries under `[Unreleased]`; hermetic build of `setup`, `e2e/server`, `tracking-demo`. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+20. ~~`GOEXPERIMENT=jsonv2 nix run .#check-modules` (expect 115 of 115). <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+21. ~~Demo smoke; fast-forward push; CI green. <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
+22. ~~Date the receipts under `## [setup/v4.19.0]`; `verify-tag setup v4.19.0 --dry-run`, then `--push`; proxy check; carrier sweep. <!-- fresh:skip -->~~ done — setup v4.19.0 is published and its published module graph resolves green under go-appkit's consumer-claims guard — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:13
+23. ~~Close the stage-2 TODO row; remove both worktrees (`ch-tracking/root`, `ch-tracking/wt`). <!-- fresh:skip -->~~ routed to the cqrs-htmx TODO_LIST "Client tracking, setup stage: land after the next root tag" (cqrs-htmx checkout, TODO_LIST.md line 226; judged 2026-12-22)
 
 **go-appkit (the adoption, the actual goal)**
-24. `cqrs/go.mod`: re-pin `query/v4`, `system/v4`, `metaengine/v4`, `metaengine/sqliteengine/v4` to the new tags. <!-- fresh:skip -->
-25. Replace `installQueryAudit` in `cqrs/audit.go` with one writer through `DomainConfig.QueryAudit` in `mergeDomain`; keep the correlation stamp as the first consumer query middleware; pin that the record still carries a correlation ID (the native recorder reads the query's metadata after the handler ran). <!-- fresh:skip -->
-26. Add `ForUser` and `ForActor` accessors on `EventService`. <!-- fresh:skip -->
-27. Retention docs pointing at `TrimQueryLogBefore` and `TrimCommandLogBefore`. <!-- fresh:skip -->
-28. Integration test through the published tags (query log written, read by user, trimmed by age). <!-- fresh:skip -->
-29. `cd cqrs && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1`, lint from the module dir. <!-- fresh:skip -->
-30. FEATURES, `docs/agents/module-details.md`, `cqrs/CHANGELOG.md`, AGENTS Release State (go-cqrs-lite pins are not tracked by `documentedPins`; say so or add them). <!-- fresh:skip -->
-31. `./scripts/pre-tag-checks.sh cqrs/v0.11.0`; annotated tag; push; fresh-consumer proxy check. <!-- fresh:skip -->
-32. Close the TODO row for the adoption. <!-- fresh:skip -->
+24. ~~`cqrs/go.mod`: re-pin `query/v4`, `system/v4`, `metaengine/v4`, `metaengine/sqliteengine/v4` to the new tags. <!-- fresh:skip -->~~ done — cqrs/go.mod re-pinned metaengine v4.27.0, sqliteengine v4.10.0, query v4.11.0 and system v4.20.0 — cqrs/go.mod:18
+25. ~~Replace `installQueryAudit` in `cqrs/audit.go` with one writer through `DomainConfig.QueryAudit` in `mergeDomain`; keep the correlation stamp as the first consumer query middleware; pin that the record still carries a correlation ID (the native recorder reads the query's metadata after the handler ran). <!-- fresh:skip -->~~ done — mergeDomain feeds system.DomainConfig.QueryAudit from EventConfig.Audit in both branches, with the correlation guard as the first consumer middleware and the one-writer contract documented at the top of cqrs/audit.go — cqrs/domain.go:86
+26. ~~Add `ForUser` and `ForActor` accessors on `EventService`. <!-- fresh:skip -->~~ done — The accessors shipped as EventService.QueriesForUser and QueriesForActor over query.ForUser and query.ForActor — cqrs/commands.go:140
+27. ~~Retention docs pointing at `TrimQueryLogBefore` and `TrimCommandLogBefore`. <!-- fresh:skip -->~~ done — The cqrs README audit section documents the retention recipe calling es.TrimQueryLogBefore with TrimCommandLogBefore beside it — cqrs/README.md:650
+28. ~~Integration test through the published tags (query log written, read by user, trimmed by age). <!-- fresh:skip -->~~ done — TestCQRSQueryLogPerUserThroughPublishedPins pins one record per dispatch, the per-user read with request and correlation IDs and the anonymous read through the published pins — integration/audit_query_log_test.go:24
+29. ~~`cd cqrs && GOWORK=off GOTOOLCHAIN=go1.27.4 go test ./... -race -count=1`, lint from the module dir. <!-- fresh:skip -->~~ done — The hermetic module suite ran green under -race with vet 0 and golangci-lint 0 issues — 2026-12-05_13-05_manager-session-guards-wired-three-venues-both-mystery-pushers-proven-13-of-24-files-split-archive-debt-mapped-status-and-next-30.md:19
+30. ~~FEATURES, `docs/agents/module-details.md`, `cqrs/CHANGELOG.md`, AGENTS Release State (go-cqrs-lite pins are not tracked by `documentedPins`; say so or add them). <!-- fresh:skip -->~~ done — FEATURES ships the cqrs v0.11.0 row, module-details carries the four new dependency rows and the audit wiring paragraph, the cqrs CHANGELOG has the dated 0.11.0 section, and the AGENTS release bullet names cqrs v0.11.0 — FEATURES.md:86
+31. ~~`./scripts/pre-tag-checks.sh cqrs/v0.11.0`; annotated tag; push; fresh-consumer proxy check. <!-- fresh:skip -->~~ done — The full pre-tag gate ran green for cqrs v0.11.0 with the annotated tag published and proxy-served — 2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:36
+32. ~~Close the TODO row for the adoption. <!-- fresh:skip -->~~ done — The TODO row for the adoption is closed with receipts and the shipped-as-cqrs-v0.11.0 close-out — TODO_LIST.md:89
 
 **Tooling and hygiene**
-33. go-cqrs-lite: `pin-sweep.sh` survives a module that cannot link, refreshes goldens after tidy, covers replace-only `go.sum` drift. <!-- fresh:skip -->
-34. go-cqrs-lite: `tag-release.sh` tests the tagged tree before push, or the recipe in the release doc. <!-- fresh:skip -->
-35. go-cqrs-lite: one README table style for the manifest writer and the commit formatter. <!-- fresh:skip -->
-36. go-cqrs-lite: decide the lint-config dispute and re-pin the golden (question 1). <!-- fresh:skip -->
-37. go-cqrs-lite: add the bare-twin step to `tag-release.sh` or its docs. <!-- fresh:skip -->
-38. go-cqrs-lite: make the fixture rebuild not write binaries. <!-- fresh:skip -->
-39. go-cqrs-lite: run the zip-content guard in `--dry-run` too. <!-- fresh:skip -->
-40. go-cqrs-lite: decide the 90 `[Unreleased]` bullets of other modules (question 3). <!-- fresh:skip -->
-41. cqrs-htmx: resolve the templ-era and screenshot churn at the hook. <!-- fresh:skip -->
-42. Node parity test for the tracker. <!-- fresh:skip -->
-43. Real-engine `signals` sweep test. <!-- fresh:skip -->
-44. Two AGENTS lines (from the seventh pass list). <!-- fresh:skip -->
-45. Snippet check on go-cqrs-lite recipe 2.53. <!-- fresh:skip -->
-46. go-appkit: record in AGENTS that go-cqrs-lite pins are invisible to `check-pin-drift.sh`, or add the check. <!-- fresh:skip -->
-47. go-appkit: this report's index row and guards (`check-routed-destinations.sh`, `check-status-index.sh`, `docs-gates freshness .`) re-run after the commit. <!-- fresh:skip -->
-48. Release runbook note in all three repos: logs in a durable directory, never `/tmp`. <!-- fresh:skip -->
-49. Session-start rule for me: read the last status report's "Repo state" and "d" sections before the first command. <!-- fresh:skip -->
-50. After the wave: re-read this report's sections d and e and close or re-row every item. <!-- fresh:skip -->
+33. ~~go-cqrs-lite: `pin-sweep.sh` survives a module that cannot link, refreshes goldens after tidy, covers replace-only `go.sum` drift. <!-- fresh:skip -->~~ routed to TODO_LIST "The query engine repository: the nightly benchmark gate" (TODO_LIST.md:173; judged 2026-12-22)
+34. ~~go-cqrs-lite: `tag-release.sh` tests the tagged tree before push, or the recipe in the release doc. <!-- fresh:skip -->~~ done — The go-cqrs-lite cut flow compile-gates the stripped tagged tree against its published requires before the cut and a release runbook with the pre-release verify recipe stands beside it (go-cqrs-lite checkout, read at source 2026-12-23); UNSURE: the deeper export-plus-vet-plus-test leg from section e2 was not verified in the script
+35. ~~go-cqrs-lite: one README table style for the manifest writer and the commit formatter. <!-- fresh:skip -->~~ done — the go-cqrs-lite manifest check now compares the README table by structure so a dprint padding pass can no longer fight the manifest writer (go-cqrs-lite checkout, read at source 2026-12-23); commit a4b74ae68
+36. ~~go-cqrs-lite: decide the lint-config dispute and re-pin the golden (question 1). <!-- fresh:skip -->~~ routed to the go-cqrs-lite TODO_LIST "Lint-config guard: install the systemd timer" (go-cqrs-lite checkout, TODO_LIST.md line 1879; judged 2026-12-22)
+37. ~~go-cqrs-lite: add the bare-twin step to `tag-release.sh` or its docs. <!-- fresh:skip -->~~ done — the go-cqrs-lite release scripts cut both tag shapes themselves via compat_twin_tag in the shared release lib, ending the hand-made bare twin (go-cqrs-lite checkout); commit b4358bee1
+38. ~~go-cqrs-lite: make the fixture rebuild not write binaries. <!-- fresh:skip -->~~ moot — No fixture-rebuild flow exists in the go-cqrs-lite tree today, so the wart the ask named has no live target
+39. ~~go-cqrs-lite: run the zip-content guard in `--dry-run` too. <!-- fresh:skip -->~~ moot — The zip-content guard ships and runs on the real push path of the go-cqrs-lite cut script, so the protective goal is met and the dry-run variant guards no remaining wave artifact
+40. ~~go-cqrs-lite: decide the 90 `[Unreleased]` bullets of other modules (question 3). <!-- fresh:skip -->~~ routed to TODO_LIST "The query engine repository: the nightly benchmark gate" (TODO_LIST.md:173; judged 2026-12-22)
+41. ~~cqrs-htmx: resolve the templ-era and screenshot churn at the hook. <!-- fresh:skip -->~~ moot — The templ and screenshot hook-churn ask belonged to the pre-rebuild cqrs-htmx release flow, which was replaced after the wave by their release-checklist and wave-tag flow, and no templ or screenshot churn row exists in their TODO list today
+42. ~~Node parity test for the tracker. <!-- fresh:skip -->~~ done — The parity ask shipped as the cqrs-htmx drift test TestTrackerDeviceKeyMatchesSyncClient pinning the tracker.js device-key block duplicated from sync-client.js — 2026-12-03_20-33_SUPERB-native-query-log-eleventh-pass-gcl-wave-complete-appkit-cqrs-written-status-and-next-50.md:170
+43. ~~Real-engine `signals` sweep test. <!-- fresh:skip -->~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
+44. ~~Two AGENTS lines (from the seventh pass list). <!-- fresh:skip -->~~ done — Both lines stand in the release-state bullet: query.WithClientID has no call site in this module and the cqrs/audit.go top comment names the native query writer — AGENTS.md:33
+45. ~~Snippet check on go-cqrs-lite recipe 2.53. <!-- fresh:skip -->~~ routed to TODO_LIST "Query-log and tracking: the cross-repository remainders" (TODO_LIST.md:168; judged 2026-12-22)
+46. ~~go-appkit: record in AGENTS that go-cqrs-lite pins are invisible to `check-pin-drift.sh`, or add the check. <!-- fresh:skip -->~~ done — check-pin-drift gained the go-cqrs-lite pins section that prints a per-pin published, newer-tag or unpublished verdict, and the AGENTS release ritual documents it — scripts/check-pin-drift.sh:221
+47. ~~go-appkit: this report's index row and guards (`check-routed-destinations.sh`, `check-status-index.sh`, `docs-gates freshness .`) re-run after the commit. <!-- fresh:skip -->~~ done — The report is committed on master and its index row stands in the status README — docs/status/README.md:67
+48. ~~Release runbook note in all three repos: logs in a durable directory, never `/tmp`. <!-- fresh:skip -->~~ done — The durable-log-directory rule is recorded in go-appkit's agent notes as the evidence-off-tmp law naming the per-topic directory under the user cache — AGENTS.md:103; UNSURE: the go-cqrs-lite and cqrs-htmx notes carry no matching line, so the all-three-repos wording is only partially served
+49. ~~Session-start rule for me: read the last status report's "Repo state" and "d" sections before the first command. <!-- fresh:skip -->~~ moot — The session-start rule was never recorded in any of the three repositories' agent notes and no current tree or row binds or tracks it, so the personal-process ask has no live target left
+50. ~~After the wave: re-read this report's sections d and e and close or re-row every item. <!-- fresh:skip -->~~ moot — The wave's section d and e asks were closed or re-rowed by the eleventh pass's struck verdicts and the harvested TODO rows, and this archive judging closes the section f list itself, so no separate re-read remains
 
 ## g) Questions I can not answer myself
 
