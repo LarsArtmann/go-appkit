@@ -267,7 +267,7 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-48. go-appkit: the tenth-pass report's "next" list beyond the release chain (client tracking quality items) is not re-harvested here; harvest after the tags.
+48. ~~go-appkit: the tenth-pass report's "next" list beyond the release chain (client tracking quality items) is not re-harvested here; harvest after the tags.~~ done — the tags landed, the tenth-pass report is judged and archived with every section-f item carrying a verdict, and its client-tracking quality items were routed to the cqrs-htmx stage-2 row and the go-appkit cross-repo remainders row (2026-12-23 archive judging)
 
 <!-- fresh:skip -->
 
