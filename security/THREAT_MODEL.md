@@ -16,7 +16,7 @@ through stored or reflected content, protocol downgrade of browser
 connections.
 
 **Out of scope (deliberate):** user identity/session management (shared-key
-auth only — no user database), TLS termination (core has no TLS; put a
+auth only — no user database), TLS termination (the lifecycle module has no TLS; put a
 reverse proxy in front), WAF-grade request inspection, multi-service
 topology (mTLS, service mesh).
 
