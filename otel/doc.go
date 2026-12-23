@@ -4,8 +4,8 @@
 //
 //	import appkitotel "github.com/larsartmann/go-appkit/otel"
 //
-// The package has no go-appkit core dependency: every piece works on plain
-// net/http. In an appkit service, three wiring points make a fully traced,
+// The package has no dependency on the go-appkit lifecycle module: every piece
+// works on plain net/http. In an appkit service, three wiring points make a fully traced,
 // metric-emitting, correctly-flushed service:
 //
 //	provider, err := appkitotel.Setup(
@@ -104,7 +104,7 @@
 // logged without a span in their context pass through unchanged.
 //
 // The request-COMPLETION line is the one record the Logging middleware in
-// core's default stack emits WITHOUT the request context. Since httputil
+// appkit's default stack emits WITHOUT the request context. Since httputil
 // v1.6.0 the fix ships: swap that default entry for
 // [httputil.LoggingFromContext] via cfg.Middlewares — the README's
 // "Correlating the request-completion line" recipe mirrors the default

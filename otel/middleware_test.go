@@ -93,7 +93,7 @@ func TestMiddleware_SatisfiesHttputilMiddleware(t *testing.T) {
 	t.Parallel()
 
 	// The explicit type makes the contract assertion readable: Middleware
-	// must remain assignable to the middleware type core's config expects.
+	// must remain assignable to the middleware type appkit's config expects.
 	var middleware httputil.Middleware = Middleware() //nolint:staticcheck // QF1011: the explicit type IS the assertion
 	_ = middleware
 }
