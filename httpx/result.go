@@ -133,7 +133,7 @@ func writeResult(ctx *Context, result any) {
 	if err := json.MarshalWrite(&buf, result); err != nil {
 		WriteError(ctx.ResponseWriter, ctx.Request, errorfamily.NewCorruption(
 			"httpx.result_encode_failed",
-			err,
+			err.Error(),
 		))
 
 		return
