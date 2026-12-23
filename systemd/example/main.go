@@ -11,7 +11,7 @@
 //	ExecStart=/usr/local/bin/example
 //
 // PORT overrides the listen port (dev machines often have 8080 occupied —
-// same convention as the core and otel examples).
+// same convention as the root-module and otel examples).
 package main
 
 import (
