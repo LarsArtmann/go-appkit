@@ -14,7 +14,7 @@
 //	curl -X POST 'http://localhost:8080/debug/flightrecorder/snapshot?download=1' -OJ
 //	ctrl-C                                     # graceful shutdown; Close drains async captures
 //
-// The demo uses published core only: the recorder starts in StartHooks
+// The demo uses the published lifecycle module only: the recorder starts in StartHooks
 // (after the listener binds, before serving — a Start failure fails the
 // whole start and the listener closes again) and closes in ShutdownHooks.
 package main
