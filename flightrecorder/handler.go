@@ -136,8 +136,14 @@ type snapshotResponse struct {
 }
 
 func writeSnapshotResponse(w http.ResponseWriter, code int, status, detail string) {
+	var buf bytes.Buffer
+
+	if err := json.MarshalWrite(&buf, snapshotResponse{Status: status, Detail: detail}); err != nil {
+		buf.Reset()
+		buf.WriteString(`{"status":"error"}`)
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
-
-	_ = json.MarshalWrite(w, snapshotResponse{Status: status, Detail: detail})
+	_, _ = w.Write(buf.Bytes())
 }
