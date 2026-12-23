@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-23 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Manager session status 2026-12-15 05:13: floor train go1.27.5 in flight, nightly govulncheck red since 12-12 on six stdlib vulnerabilities, recipes proven, three interrupted resumptions
 
 Run: `date` → 2026-12-15 05:13:24 CET (load average 163 on 32 cores at report time).
@@ -200,50 +205,50 @@ What to still improve:
 
 ## f) Up to 50 things to do next
 
-1. Wait for the `go1.27.5` sweep (log above) and read every module's verdict; fix whatever is red.
-2. Lint on `go1.27.5` (one module first, then the fleet loop): if `2.15.0 built with go1.27.4` refuses the target,
-   build the pin with `GOLANGCI_LINT_BIN` on `go1.27.5`.
-3. `./scripts/check-templ-fresh.sh` on `go1.27.5`: the generator's output must not change with the toolchain patch.
+1. ~~Wait for the `go1.27.5` sweep (log above) and read every module's verdict; fix whatever is red.~~ done — the go1.27.5 sweep finished green: verify-all --skip-lint ran all 16 modules plus templ-fresh PASS and exit 0 on 2026-12-15 04:50-06:55 CET — 2026-12-16_04-11_manager-second-report-floor-train-on-origin-ci-green-on-go1275-govulncheck-14-of-16-then-x-net-swept-train-undocumented-tip-red-pin-drift-art-dupl-status-and-next-28.md:68
+2. ~~Lint on `go1.27.5` (one module first, then the fleet loop): if `2.15.0 built with go1.27.4` refuses the target,~~ done — lint proved green on go1.27.5 without needing the rebuild: the fleet-lint CI job built the pinned v2.15.0 on the new toolchain and passed 16 of 16 — 2026-12-16_04-11_manager-second-report-floor-train-on-origin-ci-green-on-go1275-govulncheck-14-of-16-then-x-net-swept-train-undocumented-tip-red-pin-drift-art-dupl-status-and-next-28.md:73
+   ~~build the pin with `GOLANGCI_LINT_BIN` on `go1.27.5`.~~
+3. ~~`./scripts/check-templ-fresh.sh` on `go1.27.5`: the generator's output must not change with the toolchain patch.~~ done — check-templ-fresh.sh ran on go1.27.5 inside the same sweep and passed, so the generator output did not change with the toolchain patch — 2026-12-16_04-11_manager-second-report-floor-train-on-origin-ci-green-on-go1275-govulncheck-14-of-16-then-x-net-swept-train-undocumented-tip-red-pin-drift-art-dupl-status-and-next-28.md:69
 4. ~~The integration README test (`integration/main_test.go` pins the belt of the README command): run it hermetically.~~ done — The integration suite (guarded by main_test.go's hermetic contract) ran hermetically green: full suite 7.8s at the cqrs-htmx v4.20.0 re-pin and -race through published preset/v0.2.0 — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:3
-5. Local govulncheck on `go1.27.5` over the 15 module dirs: expect zero "Your code is affected" lines; record the
-   run in `AGENTS.md` line 47 (the sentence is drafted, it waits for the proof).
-6. Push master (two daemon commits plus the train) once the hooks pass; read CI back on the pushed sha: the matrix
-   on `go1.27.5` ("Attempting to download 1.27.5" or the toolcache line of every job) and a dispatched
-   `govulncheck` run green on 15 of 15.
-7. `CHANGELOG.md` (root): open `## [Unreleased]` with the toolchain belt, the dependency sweep (`httputil v1.9.1`,
-   `httputil/endpoints v0.2.0`), the example route listing and `skill_refs_test.go`.
-8. Satellite CHANGELOG `[Unreleased]` sweep entries: cqrs (go-flightrecorder `v0.2.2`, the package split of 12-04),
-   errorpages, flightrecorder, flightrecorderhealth, health (go-health `v0.11.0`, dashboard `v0.15.0`), httpx
-   (`go 1.27.4`, errorpages `v0.1.4`), otel, security, systemd (new bullets under the existing sections).
-9. The preset sweep entry goes to its owner: one ask sentence on the onramp row of `TODO_LIST.md` (a-h/templ
-   `v0.3.1118`, go-health `v0.11.0`, httputil `v1.9.1`, `httputil/endpoints v0.2.0`, the dashboard and datastar
-   indirects).
-10. The TODO row of the floor train: a claim now, a struck done-row with the evidence after the CI read-back;
-    docs-gates pre-flight before it lands.
-11. Merge the dependabot PRs 127 to 131 (owner): they carry the `x/net` `v0.64.0`+ bump that removes the
-    informational GO-2026-7051 finding; this train touches no go.mod, so nothing conflicts.
+5. ~~Local govulncheck on `go1.27.5` over the 15 module dirs: expect zero "Your code is affected" lines; record the~~ not-do — the govulncheck record still claims the 2026-11-13 train; the 1.27.5 clearance is on record only in AGENTS.md:7 and the 12-16 report, and no TODO row owns the rewrite — declined on record 2026-12-23 (AGENTS.md:47)
+   ~~run in `AGENTS.md` line 47 (the sentence is drafted, it waits for the proof).~~
+6. ~~Push master (two daemon commits plus the train) once the hooks pass; read CI back on the pushed sha: the matrix~~ done — the train was pushed to origin by a sync at 06:35 CET on 2026-12-15 and the pushed tip read back green on go1.27.5 (run 49472223546: 48 success, only the designed ci-preflight red) — 2026-12-16_04-11_manager-second-report-floor-train-on-origin-ci-green-on-go1275-govulncheck-14-of-16-then-x-net-swept-train-undocumented-tip-red-pin-drift-art-dupl-status-and-next-28.md:67
+   ~~on `go1.27.5` ("Attempting to download 1.27.5" or the toolcache line of every job) and a dispatched~~
+   ~~`govulncheck` run green on 15 of 15.~~
+7. ~~`CHANGELOG.md` (root): open `## [Unreleased]` with the toolchain belt, the dependency sweep (`httputil v1.9.1`,~~ superseded — the root Unreleased section exists again carrying the 2026-12-16 Shutdown race fix while the belt record went to the AGENTS.md:7 train history, and the sweep bullets live in the satellite CHANGELOGs per the split-brain note (CHANGELOG.md:3)
+   ~~`httputil/endpoints v0.2.0`), the example route listing and `skill_refs_test.go`.~~
+8. ~~Satellite CHANGELOG `[Unreleased]` sweep entries: cqrs (go-flightrecorder `v0.2.2`, the package split of 12-04),~~ not-do — only otel, security and systemd carry Unreleased sweep bullets; the modules the ask named with deltas carry none and no TODO row owns the remainder — declined on record 2026-12-23 (otel/CHANGELOG.md:3)
+   ~~errorpages, flightrecorder, flightrecorderhealth, health (go-health `v0.11.0`, dashboard `v0.15.0`), httpx~~
+   ~~(`go 1.27.4`, errorpages `v0.1.4`), otel, security, systemd (new bullets under the existing sections).~~
+9. ~~The preset sweep entry goes to its owner: one ask sentence on the onramp row of `TODO_LIST.md` (a-h/templ~~ done — the owner's session documented the sweep itself: preset v0.2.0 shipped 2026-12-19 with a dependency-sweep bullet covering core v0.14.0, errorpages v0.1.4, health v0.4.0, otel v0.4.1, realtime v0.2.1, security v0.3.1 and systemd v0.2.1 — preset/CHANGELOG.md:118
+   ~~`v0.3.1118`, go-health `v0.11.0`, httputil `v1.9.1`, `httputil/endpoints v0.2.0`, the dashboard and datastar~~
+   ~~indirects).~~
+10. ~~The TODO row of the floor train: a claim now, a struck done-row with the evidence after the CI read-back;~~ superseded — the train's permanent record landed as the AGENTS.md toolchain train-history line (1.27.5 floor 2026-12-15, with the six GO IDs) instead of a TODO_LIST row (AGENTS.md:55)
+    ~~docs-gates pre-flight before it lands.~~
+11. ~~Merge the dependabot PRs 127 to 131 (owner): they carry the `x/net` `v0.64.0`+ bump that removes the~~ done — the x/net exposure is gone repo-wide: the five modules that resolved x/net now pin the fixed v0.64.0 and the other five go.mods no longer resolve it at all, clearing the GO-2026-7051 finding — otel/go.mod:59
+    ~~informational GO-2026-7051 finding; this train touches no go.mod, so nothing conflicts.~~
 12. ~~`scripts/check-toolchain-belts.sh`: one belt source, a guard in pre-commit and CI (section e, item 2).~~ routed to TODO_LIST "Toolchain belt, four legs" (TODO_LIST.md:155; judged 2026-12-22)
-13. A loud nightly: an issue or summary step on a failing scheduled scan (section e, item 3).
-14. Fix the claim timestamp of `TODO_LIST.md` row 57 (23:12, not 22:50) at its next edit.
-15. The API-diff check of release ritual step 1 as `scripts/check-api-diff.sh`.
-16. `scripts/purge-module-cache.sh` for the stale-cache repair of the re-tag gotcha.
-17. A release close-out checklist file under `docs/recipes/`.
-18. A metrics byte-identity assertion for `AggregatesOnly: false`.
-19. appshell benchmarks (frame, region, `Shell.Nav`) under `scripts/quiet-run.sh`, recorded in AGENTS.md.
+13. ~~A loud nightly: an issue or summary step on a failing scheduled scan (section e, item 3).~~ not-do — the nightly still has only checkout, setup-go, install and scan steps, no issue creation or job summary, and no TODO row owns the loudness ask — declined on record 2026-12-23 (.github/workflows/govulncheck.yml:66)
+14. ~~Fix the claim timestamp of `TODO_LIST.md` row 57 (23:12, not 22:50) at its next edit.~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-22)
+15. ~~The API-diff check of release ritual step 1 as `scripts/check-api-diff.sh`.~~ routed to TODO_LIST "Release ritual step 1: file the `go doc -all` diff" (TODO_LIST.md:55; judged 2026-12-22)
+16. ~~`scripts/purge-module-cache.sh` for the stale-cache repair of the re-tag gotcha.~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-22)
+17. ~~A release close-out checklist file under `docs/recipes/`.~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-22)
+18. ~~A metrics byte-identity assertion for `AggregatesOnly: false`.~~ routed to TODO_LIST "Metrics: a byte-identity assertion for `AggregatesOnly: fals" (TODO_LIST.md:175; judged 2026-12-22)
+19. ~~appshell benchmarks (frame, region, `Shell.Nav`) under `scripts/quiet-run.sh`, recorded in AGENTS.md.~~ not-do — no Benchmark functions exist anywhere under appshell/ and no TODO row owns the frame/region/Shell.Nav benchmark ask — declined on record 2026-12-23 (appshell/README.md:1)
 20. ~~The mount composition (cqrs-htmx) E2E in integration.~~ routed to TODO_LIST "integration: a cqrs-htmx mount-composition E2E" (TODO_LIST.md:183; judged 2026-12-22)
-21. The fleet: every repository pinned at `go1.27.4` belts carries the same six findings; one floor train per repo
-    (the template first: `go-service-template` stamp and belts).
-22. `go-service-template`: bump its stamp for appshell `v0.1.1` and core `v0.14.0` while there.
-23. Re-verify the `preset` UI leg against `go1.27.5` once the onramp session resumes (its tests ran on 1.27.4).
-24. After the judge session finishes the 21:18 report: archive it per the ritual (banner, manifest row, index).
-25. `docs-gates freshness . --audit-all` once the judge session's strikes are committed.
-26. The stale-cache gotcha in AGENTS.md: add the local re-cut variant (one sentence, next AGENTS edit).
-27. The decision record for the format pass (report 21:18 item 16): the CI step and `check-templ-fresh.sh` are the
-    accepted net.
-28. Re-run the appshell golden tests on `go1.27.5` only if the templ-fresh check of item 3 moves anything.
-29. Record in `docs/agents/module-details.md` that httpx sits at `go 1.27.4` (if that file carries the count).
-30. Check the two lint pins of `ci.yml` (`go install ...golangci-lint@v2.15.0`) on the new runner toolchain: the
-    job built with 1.27.5, the local binary with 1.27.4; align `scripts/lib/golangci.sh` if item 2 says so.
+21. ~~The fleet: every repository pinned at `go1.27.4` belts carries the same six findings; one floor train per repo~~ not-do — only the template-first leg is on record; the per-repo belt trains across the rest of the fleet are foreign checkouts with no in-repo evidence — declined on record 2026-12-23 (docs/status/archived/2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:16)
+    ~~(the template first: `go-service-template` stamp and belts).~~
+22. ~~`go-service-template`: bump its stamp for appshell `v0.1.1` and core `v0.14.0` while there.~~ done — the go-service-template stamp was bumped past the asked appshell v0.1.1 and core v0.14.0 pins to preset v0.2.0, their go.mod moved onto the new tag, build and tests green — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:16
+23. ~~Re-verify the `preset` UI leg against `go1.27.5` once the onramp session resumes (its tests ran on 1.27.4).~~ done — the preset UI leg was re-verified on the go1.27.5 belts: the release-train gate battery and the -race integration suite, including the new preset UI E2E through the published tag, ran green at the preset v0.2.0 train — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:8
+24. ~~After the judge session finishes the 21:18 report: archive it per the ritual (banner, manifest row, index).~~ done — the 21-18 report is archived with its live-remainder banner and its manifest row in the status index — docs/status/README.md:298
+25. ~~`docs-gates freshness . --audit-all` once the judge session's strikes are committed.~~ done — the audit ran after the judge strikes committed: docs-gates on 2026-12-15 07:28 recorded freshness PASS with annotate CLEAN and routing PASS — 2026-12-15_07-48_full-status-judge-session-147-strikes-harvest-batch-landed-562-citations-repaired-self-review-and-next-34.md:17
+26. ~~The stale-cache gotcha in AGENTS.md: add the local re-cut variant (one sentence, next AGENTS edit).~~ routed to TODO_LIST "Release tooling, four remainders" (TODO_LIST.md:174; judged 2026-12-22)
+27. ~~The decision record for the format pass (report 21:18 item 16): the CI step and `check-templ-fresh.sh` are the~~ done — the CI-net decision was taken and recorded: templ-fresh in CI runs templ fmt -fail before regenerating with check-templ-fresh.sh as the local format leg — 2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:260
+    ~~accepted net.~~
+28. ~~Re-run the appshell golden tests on `go1.27.5` only if the templ-fresh check of item 3 moves anything.~~ moot — the condition never fired: the sweep's templ-fresh leg passed on go1.27.5 (16 PASS, templ-fresh PASS, exit 0), so nothing moved and no golden re-run was owed
+29. ~~Record in `docs/agents/module-details.md` that httpx sits at `go 1.27.4` (if that file carries the count).~~ moot — docs/agents/module-details.md carries no per-module go-directive count (its only floor prose is errorpages history), so the conditional recording ask has no anchor
+30. ~~Check the two lint pins of `ci.yml` (`go install ...golangci-lint@v2.15.0`) on the new runner toolchain: the~~ done — the check ran: the fleet-lint job built the pinned v2.15.0 on go1.27.5 and passed 16 of 16, and both pins still agree at v2.15.0 — .github/workflows/ci.yml:404
+    ~~job built with 1.27.5, the local binary with 1.27.4; align `scripts/lib/golangci.sh` if item 2 says so.~~
 
 ## g) Questions I cannot answer myself
 
