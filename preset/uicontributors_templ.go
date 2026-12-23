@@ -16,7 +16,7 @@ import (
 
 // statusView is the status page: the verdict as a pill, one sentence on what
 // it is, and the link to the surface that shows the checks: the dashboard
-// with one, core's own health probe without.
+// with one, appkit's own health probe without.
 func statusView(status gohealth.Status, dashboard bool) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
