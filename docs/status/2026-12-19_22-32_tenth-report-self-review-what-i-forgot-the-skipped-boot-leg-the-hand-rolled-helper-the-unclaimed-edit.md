@@ -37,7 +37,7 @@ Stands as the ninth report records (the two tip reds fixed, preset v0.2.0 shippe
 1. **Run the template's boot + graceful-stop probe** (the skipped ritual half) and record it — one command, closes the overstated claim.
 2. **Swap the E2E's `getBody` for the testkit helpers** (`HTTPGetURL`/`HTTPGetContext`) at the next touch of `integration/preset_ui_e2e_test.go` — or consciously accept it with an art-dupl accept note if the helper's header-map shape does not fit.
 3. **Re-run `--land-parity` and read the full output** to settle whether all three TODO rows are parity-pinned or only one (the "1 recorded line(s)" question).
-4. **`scripts/dogfood-template.sh`** (the ritual as a script; item e2).
+4. ~~**`scripts/dogfood-template.sh`** (the ritual as a script; item e2).~~ routed to TODO_LIST "Scaffold decision + template" (TODO_LIST.md:102; judged 2026-12-22)
 5. **The integration README's two-line pre-push checklist** (item e1).
 6. Add the **testkit-helper sentence** to the right doc home (item e5).
 7. The ninth report's f1-f15 stand unchanged (PR 112 + Q3, the SSH secret, the nextd ask's landing, tonight's nightly, the archive cadence).

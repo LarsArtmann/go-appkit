@@ -94,11 +94,11 @@
 21. F2 timing battery sketch (sequenced after 20 — shared duration source).
 22. Run govulncheck on health + security (needs a networked machine).
 23. Browser CSP pass over the dashboard's `DashboardHardenedPreset` (chromedp/Chrome needed).
-24. otel benchstat re-baseline with real benchstat when an optimization candidate exists.
+24. ~~otel benchstat re-baseline with real benchstat when an optimization candidate exists.~~ done — otel benchmark re-baselined with real benchstat, n=10 under the quiet-gate protocol, re-run 2026-10-13 and 2026-10-18 — otel/README.md:398
 25. Graduate the core v1.0.0 exit-criteria draft when consumer count grows.
 
 **P2 — hardening/polish**
-26. Extend `check-dependabot-parity.sh` to also assert the `github-actions` ecosystem entry.
+26. ~~Extend `check-dependabot-parity.sh` to also assert the `github-actions` ecosystem entry.~~ routed to TODO_LIST "check-dependabot-parity.sh: assert the github-actions ecosys" (TODO_LIST.md:179; judged 2026-12-22)
 27. Add a one-command "verify" recipe (3 guards + affected-module tests) to AGENTS.md.
 28. ~~Cross-link the security×realtime integration test from the realtime module README.~~ done — realtime README composition section added (2026-09-28 pass)
 29. ~~Security README: add the example to the quick-start section.~~ done — security README quick-start section links example + THREAT_MODEL (2026-09-28 pass)

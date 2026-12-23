@@ -202,7 +202,7 @@ the close-out remainder).
 
 **Hygiene**
 
-37. Move the six scripts of this pass into the repos as selftests.
+37. ~~Move the six scripts of this pass into the repos as selftests.~~ routed to TODO_LIST "Six 2026-11-28 session scripts get homes in their owning rep" (TODO_LIST.md:181; judged 2026-12-22)
 38. Re-run the go-cqrs-lite snippet check on the landed recipe. <!-- fresh:skip -->
 39. Confirm that go-appkit CI has nothing to run on this docs-only push (paths-ignore), or read the
     run if one starts.

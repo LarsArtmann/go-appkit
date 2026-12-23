@@ -228,8 +228,8 @@ the annotated designed red).
    fixture that would have caught §d-1).
 9. Pin golangci-lint in the fleet-lint CI job (kill the machine-drift
    class; bump = deliberate ritual).
-10. Ratify the `annotate_max` ratchet-down semantics (see g-3) — pin 0
-    vs a small buffer.
+10. ~~Ratify the `annotate_max` ratchet-down semantics (see g-3) — pin 0~~ done — Ratified at the strict end: annotate_max was drained to zero, pinned 255→0 and still pins 0 today, so no buffer was adopted — .docs-gates.json:2
+    ~~vs a small buffer.~~
 11. Per-lib errata for dashboard v0.12.2 + templ-components a11y
     (issue54 item 18, the one micro-backlog straggler untouched).
 12. Machine ops batch (owner present): /tmp sweep policy, quiet-run

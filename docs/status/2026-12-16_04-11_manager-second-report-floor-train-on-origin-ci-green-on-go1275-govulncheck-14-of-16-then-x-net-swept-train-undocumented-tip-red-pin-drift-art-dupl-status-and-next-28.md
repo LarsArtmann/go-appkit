@@ -142,19 +142,19 @@ What to still improve:
 6. `pin-drift`: integration onto cqrs-htmx `v4.20.0` (`go get`, tidy, the `documentedPins` fixture, the
    gosum-canonical pass).
 7. `art-dupl-gate`: the two new clone groups of the preset UI contributors, extracted or baselined with a reason.
-8. Push the tip once items 6 and 7 are green and read the run back.
-9. `scripts/check-toolchain-belts.sh`: one belt source, pre-commit and CI.
+8. ~~Push the tip once items 6 and 7 are green and read the run back.~~ done — Both gating reds were fixed (art-dupl triaged to a 20-group baseline; pin-drift re-pinned onto cqrs-htmx v4.20.0 via da5acf17a) and the pushed tip read back CI-green on 709574012, run 50540503191 — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:3
+9. ~~`scripts/check-toolchain-belts.sh`: one belt source, pre-commit and CI.~~ routed to TODO_LIST "Toolchain belt, four legs" (TODO_LIST.md:155; judged 2026-12-22)
 10. A loud nightly: issue or summary on a failing scheduled scan.
 11. `scripts/check-api-diff.sh` for release ritual step 1 (with a self-test).
 12. `scripts/purge-module-cache.sh` for the stale-cache repair.
 13. The release close-out checklist under `docs/recipes/`.
 14. The metrics byte-identity assertion for `AggregatesOnly: false`.
 15. The appshell benchmarks under `scripts/quiet-run.sh`.
-16. The mount composition (cqrs-htmx) E2E in integration.
+16. ~~The mount composition (cqrs-htmx) E2E in integration.~~ routed to TODO_LIST "integration: a cqrs-htmx mount-composition E2E" (TODO_LIST.md:183; judged 2026-12-22)
 17. Dispatch items 11 to 16 as six one-file prompts (glm-5.4 for the Go tests and the API-diff script).
 18. x/net in the modules the 15:28 sweep did not touch: cqrs, httpx and docs resolve `v0.62.0`, appshell and
     errorpages `v0.59.0` (below the fixed `v0.64.0`; informational in the dispatched run, those jobs were green).
-19. `check-latest: true` on the setup-go step of `flake.yml` (line 25), the one belt of the train still open.
+19. ~~`check-latest: true` on the setup-go step of `flake.yml` (line 25), the one belt of the train still open.~~ done — Fixed in-tree 2026-12-22: flake.yml's setup-go step now carries check-latest: true with the belt rationale comment, matching ci.yml and govulncheck.yml — .github/workflows/flake.yml:28
 20. The linter pin: the PATH binary is `2.16.0 built with go1.27.4` since 12-15, the pin is `2.15.0` in `ci.yml`
     (two `go install` lines) and `scripts/lib/golangci.sh`; decide the bump train.
 21. The template repository: its stamp (appshell `v0.1.1`, core `v0.14.0`) and its own toolchain belts.

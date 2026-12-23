@@ -287,8 +287,8 @@ Ranked by impact. Items 1 and 2 close this train; 3 and 4 are decisions only the
    ~~Medium, S, Quality. **→ TODO P2 — appshell after the first tag**~~
 9. ~~Audit the guards for a `PATH` binary against the CI pin (cqrs-lint, go-structure-linter,~~ done — the PATH audit ran; cqrs-lint and govulncheck have no guard to move, structure-linter has no CI pin to move to (2026-12-08_19-35_fix-it-all-release-flag-repaired-live-claims-guard-widened-golangci-pin-unproven-status-and-next-22.md:45)
    ~~govulncheck) and move each to its pin. Medium, S, Quality.~~
-10. Harvest the 10 open section f items of the 21:18 report (the claiming session's). Medium, M,
-    Documentation.
+10. ~~Harvest the 10 open section f items of the 21:18 report (the claiming session's). Medium, M,~~ done — The manager-judge session of 2026-12-15 landed the harvest batch and names this item among the meta-harvest items its report proves — 2026-12-15_07-25_manager-judge-session-142-strikes-harvest-batch-landed-stale-citations-repointed-parallel-manager-owns-the-floor-train-status-and-next-40.md:94
+    ~~Documentation.~~
 11. ~~Update the "half done" wording of the push-order item in the claimed P2 row once item 2 has~~ routed to TODO_LIST "appshell after the first tag: the open follow-ups" (TODO_LIST.md:57; judged 2026-12-08)
     ~~its log. Low, S, Documentation. **→ TODO P2 — appshell after the first tag**~~
 12. ~~Investigate the daemon's 11.5-hour commit stall in the automation repository (the build gate~~ routed to TODO_LIST "Automation asks, six legs" (TODO_LIST.md:169; judged 2026-12-15)

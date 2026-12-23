@@ -102,7 +102,7 @@ Ranked by impact. Items 1 to 3 need the owner; the rest do not unless marked.
 14. Trash the spike scratch (448 MB, exported at `bf091fd8c`) and the session's scratch directories (142 entries); `trash`, never `rm`. Low, S, Cleanup.
 15. Read back CI for the twelve pushed commits. Medium, S, Cleanup.
 16. Index this report in `docs/status/README.md`; run the status-index, routed-destinations and freshness gates. Medium, S, Documentation.
-17. Update the plan doc's progress table. Low, S, Documentation.
+17. ~~Update the plan doc's progress table. Low, S, Documentation.~~ done — The plan doc's §5 Progress table is now filled: bay plus all 22 items done with per-file evidence, landing done 2026-12-05 — docs/planning/2026-12-04_appshell-implementation-plan.md:63
 18. Record the new manager rules in the crush-config notes (TODO row 69): two large-model writers at most, scratch-first module development, a pinned banner classification, lint between waves. Medium, S, Documentation.
 19. The first migration of browser-history, after the module's first tag (gate 2). High, L, Feature.
 20. The follow-up spikes on copies (TODO row 72): the prototype rebuilt from v4.1, CV's write answers through `Shell.Region`, dnsblockd with `Runtimes: none` (gate 3), webphone, `dashboardui` behind `Frame`. High, L, Quality.
@@ -117,7 +117,7 @@ Ranked by impact. Items 1 to 3 need the owner; the rest do not unless marked.
 29. Decide the five PROPOSED contract rows at the next note revision, after the spikes: `SlotTail` after the main element, `RegionAttrs`, a per-page detector, `Config.Banner`, `BodyClass` appending. Low, M, Feature.
 30. The ROADMAP fuel of the previous report stands (its items 29 to 36): a reverse-route table, the CSS tokens note, canonical icon names in adopting apps, a performance baseline, an integration E2E, consumer pin bumps, a by-value query detector. Low, M, Feature.
 31. Pin by test what a page with a method other than GET means: today it derives no href and mounts as declared. Low, S, Quality.
-32. Decide whether a non-GET page pattern is a `Build` Rejection. Low, S, Decision.
+32. ~~Decide whether a non-GET page pattern is a `Build` Rejection. Low, S, Decision.~~ done — Decided and shipped: a non-GET pattern is not itself a Build Rejection — it derives no href, and only a listed page without any supplied or derivable href rejects — docs/planning/2026-12-03_ui-composition-shell-design-note.md:579
 33. Add to note section 4.5 the row that `PageMeta` answers `appshell.invalid` for an unknown ID. Low, S, Documentation.
 34. Add to note section 4.5 that a malformed pattern is reported at `Build` and not only at `Mount`. Low, S, Documentation.
 35. Make the note's two one-line struct placeholders gofmt-shaped. Low, S, Documentation.

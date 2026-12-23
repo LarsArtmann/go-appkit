@@ -133,8 +133,8 @@
 5. Add the cqrs-htmx TODO row (P3, beside the `examples/basic` row): the setup stage of client
    tracking lands after root `v4.20.0`.
 6. Fast-forward master in the main checkout; `nix run .#push-and-watch`; read the run job by job.
-7. Run `nix run .#check-modules` on the pushed tip in parallel to CI; fix forward anything of mine.
-8. Delete `backup/client-tracking-af3d7d95` and `backup/client-tracking-ba1ed0b6`.
+7. ~~Run `nix run .#check-modules` on the pushed tip in parallel to CI; fix forward anything of mine.~~ done — check-modules ran on the pushed tips: the two "mine" reds (corpus, branching-flow) were fixed in stage 1, and the run on pushed tip ebd71bbe shows only the six designed pre-tag reds — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:43
+8. ~~Delete `backup/client-tracking-af3d7d95` and `backup/client-tracking-ba1ed0b6`.~~ done — Both backup branches were deleted together with the merged feature branches after the no-file-changed check — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:46
 
 **cqrs-htmx: finish stage 2**
 
@@ -142,7 +142,7 @@
 10. The remaining gates: service methods, large files, branching-flow, corpus, root-files strict,
     re-export strict, release train, the kill-strays self-test (5 of 5).
 11. Clear the battery ports, then the Chromium battery (expect 122 passed).
-12. The Firefox tracker spec (`nix run .#e2e-firefox -- --project=firefox tracker.spec.ts`).
+12. ~~The Firefox tracker spec (`nix run .#e2e-firefox -- --project=firefox tracker.spec.ts`).~~ done — The Firefox tracker spec passed 3 in 11.1s on the rebuilt pushed tip ebd71bbe — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:42
 13. Demo smoke on port 8094: boot, probe `/`, `/-/tracker.js`, `/signals`, stop.
 14. `nix run .#check-modules` on stage 2: expect exactly the six pre-tag reds.
 15. Rebase stage 2 onto the landed stage 1; push the branch `feat/client-tracking-setup` to origin
@@ -162,7 +162,7 @@
 21. Wait for the concurrent session's commit, then rebase: regenerate `docs/api_surface.txt`
     (`cd cmd/api-stability/v4 && GOWORK=off go run . --update`) and the doc-check catalog instead
     of hand-merging them.
-22. Re-run the tests of the five touched modules, `TestMirrorLockstep`, the doc-check.
+22. ~~Re-run the tests of the five touched modules, `TestMirrorLockstep`, the doc-check.~~ done — Re-run on the final rebase tip 9d5d3014c: -race suites of the five touched modules, TestMirrorLockstep(+Bites) and doc-check (1,446 refs) all green — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:49
 23. Land inside one daemon cycle: fast-forward master in the main checkout, push, read CI.
 24. Delete `backup/query-audit-trail-35fa58baf` and `backup/query-audit-trail-a76ded1c7`; remove the
     worktree.

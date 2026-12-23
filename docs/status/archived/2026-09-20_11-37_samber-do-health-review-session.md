@@ -131,7 +131,7 @@ Session-caused fucked-up count: **0**. Near-misses (caught pre-publication): 2 �
 | ~~28~~ | ~~☑ Implement + test the adapter~~ done — doadapter implemented + tested (T15) | ~~Medium~~ | ~~M~~ | ~~Feature~~ |
 | ~~29~~ | ~~☑ `Register`: `do.ProvideNamedValue` refactor~~ done — executed (T14) | ~~Low~~ | ~~S~~ | ~~Cleanup~~ |
 | ~~30~~ | ~~☑ Document `Register` duplicate-name panic~~ done — panic contract documented + pinned (T14) | ~~Low~~ | ~~S~~ | ~~Docs~~ |
-| 31 | samber-do-auditlog wiring example | Low | M | Feature |
+| 31 | ~~samber-do-auditlog wiring example~~ routed to TODO_LIST "samber/do items (both owner-gated, ruled 2026-11-02)" (TODO_LIST.md:233; judged 2026-12-22) | Low | M | Feature |
 
 **Cluster F — session-noticed, unfixed**
 | ~~32~~ | ~~`Mounted.Start`: reset `started` when `dashboard.Start` fails (C1) — test first~~ done — Mounted.Start rollback fix + retry test (T12) | ~~High~~ | ~~S/M~~ | ~~Bug~~ |
@@ -149,7 +149,7 @@ Session-caused fucked-up count: **0**. Near-misses (caught pre-publication): 2 �
 **Cluster G — process/meta**
 | 43 | Add session-start toolchain sanity ritual to AGENTS Gotchas (in-place) | Medium | S | Process |
 | ~~44~~ | ~~Run `check-pin-drift.sh` now to validate today's AGENTS edit~~ done — ran in the train; green again 2026-09-28 | ~~Medium~~ | ~~S~~ | ~~Quality~~ |
-| 45 | Decide indexing convention for architecture-understanding reports | Low | S | Process |
+| 45 | ~~Decide indexing convention for architecture-understanding reports~~ done — Convention decided (2026-11-13, SUPERB v16 M9): docs/architecture-understanding is a flat always-live tree, reviews annotated in place, never archived/moved — AGENTS.md:180 | Low | S | Process |
 | 46 | Upstream ask (USER-gated): do-v2 doc note on lazy-healthy semantics | Low | S | Upstream |
 | ~~47~~ | ~~AGENTS Integration table: add health/frh rows once pins land (F2)~~ done — AGENTS integration table carries the health-stack rows | ~~Medium~~ | ~~S~~ | ~~Docs~~ |
 | ~~48~~ | ~~Verify CI matrix + dependabot parity slots for health/frh~~ done — CI matrix + dependabot parity verified (T16) | ~~Medium~~ | ~~S~~ | ~~Quality~~ |

@@ -79,36 +79,36 @@ wiped overnight and rebuilt everything from scratch.
 4. Land batch 1 on master: integration pin v1.9.1 + `documentedPins` + CI fix + shfmt quoting (fixes the two standing reds).
 5. Land batch 2: dependency wave + health/preset fixes + AGENTS table + CHANGELOGs.
 6. Land batch 3: integration wave + hold removal.
-7. Land batch 4: #84, batch 5: #61, batch 6: #60, batch 7: #59, each with its CHANGELOG.
+7. ~~Land batch 4: #84, batch 5: #61, batch 6: #60, batch 7: #59, each with its CHANGELOG.~~ done — 76-file landing carries all four fixes + 14 module CHANGELOGs; shipped in the 2026-12-07 tag wave; commit 7adc8f3
 8. Watch the CI run of the final pushed commit; rerun on the known post-tag race class.
 9. Close #98, #104, #103, #102, #101, #100, #96, #95, #94, #87, #63, #105 with "landed in `<sha>`" comments.
-10. Close #97 after the integration batch is on origin.
-11. Close #99: floor shipped via #106, the rest landed in batch 1.
-12. Close #85, #84, #61, #60, #59 with fix commit and test names.
-13. `nextd done` for each closed item.
+10. ~~Close #97 after the integration batch is on origin.~~ done — Issue #97 closed on GitHub 2026-11-29 as superseded-by-master once the integration pin wave (httputil v1.9.1, cqrs-htmx v4.19.1, go-sse v0.7.0) landed in 7adc8f3 on origin — 2026-11-29_07-03_fix-all-close-out-what-shipped-what-went-wrong-and-next-30.md:28
+11. ~~Close #99: floor shipped via #106, the rest landed in batch 1.~~ done — PR/issue #99 closed as superseded: the otel Go floor shipped through merged PR #106 (2026-11-28), the non-floor hunks rode master in 7adc8f3 — 2026-11-29_07-03_fix-all-close-out-what-shipped-what-went-wrong-and-next-30.md:29
+12. ~~Close #85, #84, #61, #60, #59 with fix commit and test names.~~ done — All five issues closed on GitHub 2026-11-29 with named fixes and tests (TestNew_NoDashboard, TestSecurity_EnvStrict_RejectsWithoutOrigins, TestResultHandler_WithStatus*, TestMetrics_AggregatesOnly, TestWithStrictReadiness_*), each verified present in the tree — 2026-11-29_07-03_fix-all-close-out-what-shipped-what-went-wrong-and-next-30.md:32
+13. ~~`nextd done` for each closed item.~~ done — Close-out row 13 records `nextd done` on the six issues; today's nextd queue holds no trace of the six, consistent with closure — 2026-11-29_07-03_fix-all-close-out-what-shipped-what-went-wrong-and-next-30.md:40
 14. Issue #83: load the go-cqrs-lite skill, read `cqrs/commands.go`, `system/v4` stores, the v5 audit blueprint.
 15. #83: command-audit middleware first in `DefaultCommandMiddleware`.
 16. #83: correlation/request ID source order; causation only when real.
 17. #83: query-audit middleware with Metadata default, Full opt-in.
-18. #83: expose the stores; cross-check `cqrs-lint` (zero-tracing, passive-store rules).
+18. ~~#83: expose the stores; cross-check `cqrs-lint` (zero-tracing, passive-store rules).~~ done — The audit stores are exposed as EventService.CommandStore()/QueryStore() (since f63f771cf, 2026-11-24) and the cqrs-lint cross-check ran clean ("No findings") — cqrs/commands.go:118
 19. #83: race test + CHANGELOG + README cookbook; `cqrs-lint scorecard` delta.
 20. FEATURES.md: rows for `WithStatus`, `AggregatesOnly`, `WithStrictReadiness`, preset fixes.
-21. TODO_LIST: drop rows for #59/#60/#61/#83/#84/#85.
-22. Annotate the #84 draft as resolved.
+21. ~~TODO_LIST: drop rows for #59/#60/#61/#83/#84/#85.~~ done — TODO_LIST carries no open row for any of the six issues; the only mentions left are the [x]-done route-registry row and the release-wave header note — TODO_LIST.md:49
+22. ~~Annotate the #84 draft as resolved.~~ done — The #84 draft doc carries a RESOLVED 2026-11-29 header naming go-appkit#84 and preset v0.1.2, added in commit 9c7ac95 — docs/drafts/strict-env-degrades-to-standard.md:3
 23. Update FEATURES/dashboard notes for go-health v0.10.0 (method-qualified probe routes).
 24. Check preset README for the strict-env wording.
-25. Add `md-go-validator` and `shfmt` to CI or pre-commit (they were red unattended).
+25. ~~Add `md-go-validator` and `shfmt` to CI or pre-commit (they were red unattended).~~ routed to TODO_LIST "md-go-validator and shfmt wired into CI or the pre-commit ho" (TODO_LIST.md:180; judged 2026-12-22)
 26. Wire `check-module-inventory` into CI now that it is deterministic.
 27. Decide the `file-size-check` backlog row PR #99 drafted (21 Go files over 350 lines) — verify, then add to TODO_LIST or drop.
 28. PR #99's "RE-MEASURED docs-gates" TODO sentence: re-measure, do not copy.
-29. Root README: check the metrics doc block still validates (`md-go-validator`).
+29. ~~Root README: check the metrics doc block still validates (`md-go-validator`).~~ done — The root README metrics block (incl. AggregatesOnly and status_class) validates: md-go-validator README.md re-run 2026-12-22 gives 17 valid fences, 0 errors — README.md:287
 30. Release trains for the touched modules (health, preset, httpx, core) — owner's call; every fix is unreleased until tagged.
 31. Template-repo stamp bump after any core/preset train (standing ritual).
 32. Re-run `docs-gates` and the status-index guard after this report.
 33. Health: consider a stamped-probe accessor so `Mounted` can show the version without `WithVersion` plumbing.
 34. Preset: an env-carried origins list was declined (frozen grammar); revisit if a consumer asks.
 35. httpx: `WithStatus` on `ResultHandlerWithValidation` (should work unchanged; add a test).
-36. httpx: document `Status[T]` in README's bind section.
+36. ~~httpx: document `Status[T]` in README's bind section.~~ done — Status[T]/WithStatus are documented in httpx/README.md as the "Success status" section directly after the bind section, with example, 2xx rules and pinning tests — httpx/README.md:62
 37. Metrics: `status_class` naming vs webphone's `webphone_http_requests_total{status_class}` — confirm shape parity in a review.
 38. Health strict readiness: add a godoc Example.
 39. Integration: drop `versionlessProbeRoutes` once health's next tag ships the new default.
@@ -122,7 +122,7 @@ wiped overnight and rebuilt everything from scratch.
 47. Record the "daemon commits in worktrees" fact in AGENTS.md Gotchas.
 48. Record "pin-drift red blocks every PR's merge ref" as a triage first step.
 49. govulncheck on the bumped graph (nightly covers it; spot-check preset).
-50. Ask the owner about commit authorization for branch-and-PR landings (see Q1).
+50. ~~Ask the owner about commit authorization for branch-and-PR landings (see Q1).~~ done — The ask stayed open until the owner granted a standing authorization covering commit, push and PR creation for branch-and-PR landings, recorded in the 2026-12-15 onramp report and used by PR #112 and later PRs — 2026-12-15_03-25_seventh-report-t18-done-pr112-conflicting-on-changelog-master-moved-govulncheck-red-four-idle-days.md:58
 
 ## g) Questions
 

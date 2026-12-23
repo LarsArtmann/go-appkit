@@ -211,7 +211,7 @@ are marked [row] — the list lives in TODO_LIST now; this section adds what is 
 46. Fleet-audit refresh trigger: re-run the 12-lib audit when httpx lands (go-codec/go-etag/server_timing verdicts flip). I:Low E:S C:Documentation **→ TODO P3 — Battery program waves W3-W5 (fleet-audit refresh trigger when httpx lands) <!-- fresh:skip: routed in TODO_LIST -->**
 47. ROADMAP: v1.0.0 criteria check against the new default-stack surface (Server-Timing in the stability contract?). I:Medium E:S C:Documentation **→ TODO P2 — core v1.0.0 exit criteria (Server-Timing in the stability contract question) <!-- fresh:skip: routed in TODO_LIST -->**
 48. Security module: document that `BodyLimit` 413 mapping now has a fleet-default classification path. I:Low E:S C:Documentation
-49. Consider `ServerTimingMiddlewareWhen` for a debug-only mode (query/header gate) as a documented recipe. I:Low E:S C:Documentation
+49. ~~Consider `ServerTimingMiddlewareWhen` for a debug-only mode (query/header gate) as a documented recipe. I:Low E:S C:Documentation~~ routed to TODO_LIST "ServerTimingMiddlewareWhen debug recipe — consider or declin" (TODO_LIST.md:248; judged 2026-12-22)
 50. Retire the `recover-rewind` pattern risk: note in AGENTS gotchas that intentional rewrites should pre-create the safety branch (this round's working pattern). I:Low E:S C:Documentation
 
 ## g) Three questions I cannot figure out myself

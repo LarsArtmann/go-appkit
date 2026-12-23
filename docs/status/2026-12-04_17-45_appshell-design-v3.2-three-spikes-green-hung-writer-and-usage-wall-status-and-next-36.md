@@ -134,7 +134,7 @@ Ranked by impact. Items 1 to 6, 17, 19, 25, 27 and 28 need the owner; the rest d
 16. `dashboardui` behind `Frame` on a copy (the integration E2E of note §9), after note v4. Medium, M, Quality.
 17. bank-sync (repo: bank-sync): `TestChartGapMonthsGolden` fails at the committed HEAD `5c00976e`; the fix sits uncommitted in that repo's working tree; get it committed. Medium, S, Bug.
 18. Resolve the mixed `## a)` table of the 20-31 report (one struck row of ten; the standalone `check-rows` gate is red on that file): strike the other nine rows with their `done at` evidence or record why they stay bare. Low, S, Documentation.
-19. Close the 20-31 report items 20, 21, 40 and 50 when their owner gates resolve, then archive the report. Low, S, Documentation.
+19. ~~Close the 20-31 report items 20, 21, 40 and 50 when their owner gates resolve, then archive the report. Low, S, Documentation.~~ done — All four are struck with evidence in the 20-31 report (20 done, 21 done, 40 routed, 50 done at the first tag appshell/v0.1.0) and that report is now archived — 2026-12-03_20-31_appshell-ui-composition-shell-design-session-status-and-next-50.md:159
 20. Mechanize the byte-exact TODO row landing as a repo script (generate, pre-flight, apply, land-parity), under the report-close script of the status-hygiene row. Medium, S, Quality.
 21. Record the three process rules in the crush-config cross-project notes: subagent liveness, quota-aware dispatch with a findings file first, and verify-every-lead. Medium, S, Documentation.
 22. The archive ritual for the 40 unarchived status reports and the 94 unharvested lines in 26 older reports (the two red gates of the battery; none appshell). Medium, L, Cleanup.
@@ -143,7 +143,7 @@ Ranked by impact. Items 1 to 6, 17, 19, 25, 27 and 28 need the owner; the rest d
 25. After note v4: add one dated errata line to the HTML brief naming v4 (annotate, never rewrite the snapshot). Low, S, Documentation.
 26. TODO rows 66 and 68 (the HTML report kit self-check in the SKILLS repo; the docs-gates upstream asks) stay open and untouched. Low, S, Quality.
 27. Module-bay extras and first-tag docs at the first tag of the module (TODO row 61). Medium, M, Documentation.
-28. The appshell module itself: zero code until the owner's go on the five gates. Critical, L, Feature.
+28. ~~The appshell module itself: zero code until the owner's go on the five gates. Critical, L, Feature.~~ done — The owner closed the five gates and gave the go on 2026-12-04; the module was built and shipped: appshell/v0.1.0 is on origin, resolves via proxy.golang.org, CI green — 2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:11
 29. ROADMAP fuel: re-check the page-scoped-regions trigger (§6) once a second module must contribute a tile. Low, M, Feature.
 30. ROADMAP fuel: reconsider a reverse-route table (plugmarket's `routes.Links`) at note v4, since bank-sync derives hrefs from its own spec table. Low, S, Feature.
 31. ROADMAP fuel: an adoption note for the library shell's CSS tokens (`--tc-sidebar-*`, `--tc-header-*`), which bank-sync's stylesheet does not define. Low, S, Documentation.

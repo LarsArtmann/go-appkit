@@ -290,15 +290,15 @@ them in place.
 42. Add a `SetStarted`/drain-latch regression test if one is missing.
 43. Consider `samber/lo` usage review in `NewProbe` (lo.MapEntries in a hot
     constructor — measure, or revert to the explicit loop if it allocates).
-44. Re-run the art-dupl baseline check after new helpers land.
+44. ~~Re-run the art-dupl baseline check after new helpers land.~~ done — Re-run: baseline check re-baselined 2026-12-06 (19 entries) with snapshots through 2026-12-06, and the art-dupl-gate CI job re-runs it on every push — scripts/art-dupl-gate-snapshot-2026-12-06.txt:6
 45. Add release-window awareness to the pma daemon (see §e-10).
-46. Note the version-count drift on the module inventory in FEATURES/AGENTS.
+46. ~~Note the version-count drift on the module inventory in FEATURES/AGENTS.~~ superseded — hand-kept FEATURES/AGENTS version inventory replaced by the generated origin-truth inventory + check-module-inventory guard (landed SUPERB v17 2026-11-21, AGENTS.md:154; "As of 2026-12-19") (docs/MODULE_INVENTORY.md:3)
 47. Verify `preset` still builds against health v0.3.1 in a scratch module
     before its next tag.
 48. Add the "probe `.zip`, not `.info`" trick to the release skill notes
     (crush-config `references/lessons.md` is the generalizable home).
-49. Close out the `docs/status/README.md` "Current" section: archive the
-    pre-November reports still sitting there.
+49. ~~Close out the `docs/status/README.md` "Current" section: archive the~~ done — All pre-November reports now sit in docs/status/archived/ (2026-06-12 through 2026-11-23; directory listing verified) and docs/status/ root holds only 2026-11-26+ reports — docs/status/README.md:32
+    ~~pre-November reports still sitting there.~~
 50. Schedule the next health train (LICENSE + optional upstream sweep) so the
     deferred items do not become a second pseudo-version report.
 

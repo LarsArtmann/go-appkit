@@ -50,7 +50,7 @@
 5. BuildFlow repo: the tailwind provider `--minify` fix (TODO #125) — root cure for the css-lane tug-of-war.
 6. T22-T24 per the plan of record (next onramp items).
 7. Verify tonight's govulncheck nightly confirms the x/net sweep (five modules at v0.64.0).
-8. Post-merge housekeeping: drop `stash@{0}`; trash `~/.cache/go-appkit/ui-onramp-2026-12-09/exec/t10-backup-2026-12-10-0530/` and `.../t10-backup-2026-12-11-0045/`.
+8. ~~Post-merge housekeeping: drop `stash@{0}`; trash `~/.cache/go-appkit/ui-onramp-2026-12-09/exec/t10-backup-2026-12-10-0530/` and `.../t10-backup-2026-12-11-0045/`.~~ routed to TODO_LIST "t10-backup dirs and the tc-css-companion stash: cleanup once" (TODO_LIST.md:250; judged 2026-12-22)
 9. Confirm the example-smoke CI leg on the next go-appkit push carries the reworked example green.
 10. The go-service-template stamp (standing ritual): bump it on the preset-touching train (T21) and re-run the dogfood probe.
 11. Re-run the adoption-census script at the next six-month gate (~2027-05; standing).

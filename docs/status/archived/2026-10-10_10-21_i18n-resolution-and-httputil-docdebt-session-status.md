@@ -123,7 +123,7 @@ script-class locale).
 httputil leg sweeps to v1.6.0).
 5. go-appkit: decide + optionally build the `Language()`-through-appkit **→ gated on the v1.6.0 tag — composition-gap watchlist row (TODO)**
 composition E2E leg (composition-gap watchlist).
-6. dnsblockd F96 i18n needs-check (15 min). **→ dnsblockd repo**
+6. ~~dnsblockd F96 i18n needs-check (15 min). **→ dnsblockd repo**~~ moot — Foreign-repo ask: dnsblockd owns the F96 i18n needs-check (the item itself routes "→ dnsblockd repo"); nothing owed by this repo
 7. docs-site lane: sell `Language()` + `LanguageSpecs()`. **→ their repos (docs-site lane; server_timing coordination)**
 8. server_timing coordinated tag if versioned together. **→ their repos (docs-site lane; server_timing coordination)**
 9. Post-tag: collapse ROADMAP §42 to point at CHANGELOG only; pkg.go.dev **→ gated on the v1.6.0 tag (TODO row 55)**

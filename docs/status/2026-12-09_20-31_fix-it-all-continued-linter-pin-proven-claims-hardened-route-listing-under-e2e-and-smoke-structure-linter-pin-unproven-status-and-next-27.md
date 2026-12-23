@@ -95,8 +95,8 @@ Ranked. 1 to 4 close what this leg opened; nothing here needs a push, a tag or a
 18. The integration E2E does not cover `Guard` (the service's own middleware) or `AllowUnauthenticated`; both are covered in the root module's tests only. Add two cases if the composition-level proof is wanted. Low, S, Feature.
 19. `scripts/probe` prints its usage to stderr twice on a missing colon (once per check); one line. Low, S, Quality.
 20. Owner decisions carried over unchanged: GitHub Releases policy, preset leg timing, `ci-preflight`, dependabot `#120`, `#126`, `#122`. Decision.
-21. The failed user unit `go-cqrs-nightly-bench.service` (the 11:48 report's item 13). Low, S, Process; the other session's.
-22. The other session's nine open section f items of the 21:18 report. Medium, M, Documentation; the other session's.
+21. ~~The failed user unit `go-cqrs-nightly-bench.service` (the 11:48 report's item 13). Low, S, Process; the other session's.~~ routed to TODO_LIST "The query engine repository: the nightly benchmark gate" (TODO_LIST.md:173; judged 2026-12-22)
+22. ~~The other session's nine open section f items of the 21:18 report. Medium, M, Documentation; the other session's.~~ done — The 21:18 report's open section-f items all carry verdicts now: judge passes struck items 1-17 on 2026-12-15 with done/routed/moot dispositions — 2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:244
 23. Re-run `./scripts/count-adopters.sh --baseline` is not due before 2027-05; no action, listed so nobody re-derives it. None.
 24. Re-baseline art-dupl only if the next clone sweep finds a group; the two groups this leg could add (the two listing GET tests) were not reported by the gate. None.
 25. The `golangci-config-verify` CI job installs v2.15.0 before calling the script, which now makes the PATH leg the pin there; drop nothing, write that fact into the job's comment. Low, S, Documentation.

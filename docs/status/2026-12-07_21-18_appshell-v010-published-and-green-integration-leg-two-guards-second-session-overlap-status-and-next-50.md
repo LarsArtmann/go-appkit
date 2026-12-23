@@ -259,23 +259,23 @@ behind; the tree is clean.
 19. `scripts/check-structure-linter.sh` locally; record the verdict. Low, S.
 20. `govulncheck` at the released tree, appshell included. Medium, S.
 21. docs-gates `--audit-all` after the strikes; drain or pin the count. Medium, M.
-22. Decide `ci-preflight` (the designed red) so one run can be green. Owner.
+22. ~~Decide `ci-preflight` (the designed red) so one run can be green. Owner.~~ routed to TODO_LIST "CI: restore the" (TODO_LIST.md:61; judged 2026-12-22)
 23. Land the API-diff check of release ritual step 1 as a repo script. Medium, S.
 24. `scripts/purge-module-cache.sh` for the stale-cache repair. Low, S.
-25. Audit the scripts for `GOFLAGS=-mod=mod`. Low, S.
+25. ~~Audit the scripts for `GOFLAGS=-mod=mod`. Low, S.~~ done — The audit is recorded: scripts/, .githooks/ and .github/ carry no mod=mod anywhere and every script clears GOFLAGS itself — 2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:34
 26. Extend the stale-cache gotcha with the local re-cut variant. Low, S.
 27. A release close-out checklist file. Low, S.
 28. Make the daemon's go-mod-update step write CHANGELOG lines (BuildFlow repo). Medium.
-29. Dependabot PR #122. Low, S.
-30. Refresh integration's cqrs-htmx and go-cqrs-lite pins when their next tags land. Medium.
-31. `example-smoke` against the new `Endpoints` config. Low, S.
+29. ~~Dependabot PR #122. Low, S.~~ done — Dependabot PR #122 was closed unmerged on 2026-12-07 (gh-verified state CLOSED, closedAt 2026-12-07T14:16:38Z, not merged), recorded in the dependabot truth line — TODO_LIST.md:166
+30. ~~Refresh integration's cqrs-htmx and go-cqrs-lite pins when their next tags land. Medium.~~ routed to TODO_LIST "integration: re-pin the decider/v4 dependency onto v4.8.1" (TODO_LIST.md:182; judged 2026-12-22)
+31. ~~`example-smoke` against the new `Endpoints` config. Low, S.~~ done — example/main.go sets the Endpoints config with Basic Auth and scripts/example-smoke.sh probes /endpoints 401 without and 200 with credentials, all eight examples green — 2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:39
 32. A metrics byte-identity assertion for `AggregatesOnly: false`. Low, S.
 33. Trash the template's `result*` links (the vulnix poison class). Low, S.
-34. Add appshell to the go-service-template tuple once a consumer needs it. Low, S.
+34. ~~Add appshell to the go-service-template tuple once a consumer needs it. Low, S.~~ done — The go-service-template tuple now pins appshell v0.1.1, added 2026-12-19 by commit 91a9130 and on origin master — /home/lars/projects/go-service-template/go.mod:9
 35. Re-run the adoption census when a consumer pins appshell. Low, S.
 36. appshell performance baseline under `scripts/quiet-run.sh` (frame, region, `Shell.Nav`).
     Medium, S.
-37. A `GET /endpoints` E2E in integration. Low, S.
+37. ~~A `GET /endpoints` E2E in integration. Low, S.~~ done — integration/endpoints_e2e_test.go landed with five tests (401 challenge, 200 JSON listing, mux-only route, HTML table, config rejection), hermetic -race green — 2026-12-09_20-31_fix-it-all-continued-linter-pin-proven-claims-hardened-route-listing-under-e2e-and-smoke-structure-linter-pin-unproven-status-and-next-27.md:39
 38. README recipes for `WithStrictReadiness` and `WithStatus`. Low, S.
 39. `appshell/README.md`: point "Testing your shell" at the integration E2E as the reference for
     a shell on a core `Service`. Low, S.

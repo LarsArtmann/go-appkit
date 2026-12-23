@@ -204,7 +204,7 @@ What to still improve:
 2. Lint on `go1.27.5` (one module first, then the fleet loop): if `2.15.0 built with go1.27.4` refuses the target,
    build the pin with `GOLANGCI_LINT_BIN` on `go1.27.5`.
 3. `./scripts/check-templ-fresh.sh` on `go1.27.5`: the generator's output must not change with the toolchain patch.
-4. The integration README test (`integration/main_test.go` pins the belt of the README command): run it hermetically.
+4. ~~The integration README test (`integration/main_test.go` pins the belt of the README command): run it hermetically.~~ done — The integration suite (guarded by main_test.go's hermetic contract) ran hermetically green: full suite 7.8s at the cqrs-htmx v4.20.0 re-pin and -race through published preset/v0.2.0 — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:3
 5. Local govulncheck on `go1.27.5` over the 15 module dirs: expect zero "Your code is affected" lines; record the
    run in `AGENTS.md` line 47 (the sentence is drafted, it waits for the proof).
 6. Push master (two daemon commits plus the train) once the hooks pass; read CI back on the pushed sha: the matrix
@@ -222,7 +222,7 @@ What to still improve:
     docs-gates pre-flight before it lands.
 11. Merge the dependabot PRs 127 to 131 (owner): they carry the `x/net` `v0.64.0`+ bump that removes the
     informational GO-2026-7051 finding; this train touches no go.mod, so nothing conflicts.
-12. `scripts/check-toolchain-belts.sh`: one belt source, a guard in pre-commit and CI (section e, item 2).
+12. ~~`scripts/check-toolchain-belts.sh`: one belt source, a guard in pre-commit and CI (section e, item 2).~~ routed to TODO_LIST "Toolchain belt, four legs" (TODO_LIST.md:155; judged 2026-12-22)
 13. A loud nightly: an issue or summary step on a failing scheduled scan (section e, item 3).
 14. Fix the claim timestamp of `TODO_LIST.md` row 57 (23:12, not 22:50) at its next edit.
 15. The API-diff check of release ritual step 1 as `scripts/check-api-diff.sh`.
@@ -230,7 +230,7 @@ What to still improve:
 17. A release close-out checklist file under `docs/recipes/`.
 18. A metrics byte-identity assertion for `AggregatesOnly: false`.
 19. appshell benchmarks (frame, region, `Shell.Nav`) under `scripts/quiet-run.sh`, recorded in AGENTS.md.
-20. The mount composition (cqrs-htmx) E2E in integration.
+20. ~~The mount composition (cqrs-htmx) E2E in integration.~~ routed to TODO_LIST "integration: a cqrs-htmx mount-composition E2E" (TODO_LIST.md:183; judged 2026-12-22)
 21. The fleet: every repository pinned at `go1.27.4` belts carries the same six findings; one floor train per repo
     (the template first: `go-service-template` stamp and belts).
 22. `go-service-template`: bump its stamp for appshell `v0.1.1` and core `v0.14.0` while there.

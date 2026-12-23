@@ -194,7 +194,7 @@ The session 5 report says "go test ./... -race -count=1 — ok (3.5s)" and "lint
 ### High priority (correctness & upstream)
 
 1. File cqrs-lint issue: E014 suggests phantom `host.Sync()`/`host.Drain()` APIs (source: `go-cqrs-lite/cmd/cqrs-lint`).
-2. File cqrs-lint issue: V003 fabricates flightrecorder/v4 v4.3.x (only v4.0.0 tagged).
+2. ~~File cqrs-lint issue: V003 fabricates flightrecorder/v4 v4.3.x (only v4.0.0 tagged).~~ won't implement — V003 deliberately disabled in the consumer config (cqrs/.cqrs-lint.json:30) with a documented reason instead of filing upstream (docs/status/archived/2026-08-16_10-19_cqrs-lint-triage-and-resolution.md:87)
 3. File go-cqrs-lite issue: storage/v4.7.0 shipped with a build bug — consider retracting v4.7.0 in go.mod.
 4. File go-cqrs-lite issue: flightrecorder/v4 needs re-tagging (frozen at v4.0.0, other modules at v4.3–v4.7).
 5. Consider filing: D005 false positive on prose version mentions (parser too aggressive).
@@ -247,7 +247,7 @@ The session 5 report says "go test ./... -race -count=1 — ok (3.5s)" and "lint
 ### go-cqrs-lite investigation follow-up
 
 33. Check if projectionhost has a newer version (v4.4.0+?) that adds `Sync`/`Drain` — would change the E014 suppression.
-34. Investigate whether go-cqrs-lite's `system/v4` composition root (ADR-002 trigger) would change appkit/cqrs's API surface.
+34. ~~Investigate whether go-cqrs-lite's `system/v4` composition root (ADR-002 trigger) would change appkit/cqrs's API surface.~~ done — Investigated and decided as ADR-002: EventService stays sqlite-first, system/v4 adopted only on trigger T1-T3 with accessors as delegating shims so the public API is unchanged — docs/planning/design-decisions.md:239
 35. Check if storage/v4.7.0 should be retracted in go-cqrs-lite's go.mod (broken tag in the module proxy).
 
 ### Process improvements
@@ -270,7 +270,7 @@ The session 5 report says "go test ./... -race -count=1 — ok (3.5s)" and "lint
 
 ### Documentation polish
 
-45. Verify the cqrs/CHANGELOG "Changed" section accurately reflects the preset change (added this session).
+45. ~~Verify the cqrs/CHANGELOG "Changed" section accurately reflects the preset change (added this session).~~ done — The [0.3.0] - 2026-08-16 "Changed" section documents the session's preset change (library → library-framework plus the pinned feature profile) — cqrs/CHANGELOG.md:438
 46. Verify the AGENTS.md dependency table now matches go.mod exactly (9 direct deps — verified this session, but re-check after any future dep change).
 47. Add a note to AGENTS.md about the auto-git daemon's lack of build verification (process risk).
 48. Consider adding a "Testing close-failure paths" note to AGENTS.md cqrs section (the `failingCloser` pattern).
@@ -278,7 +278,7 @@ The session 5 report says "go test ./... -race -count=1 — ok (3.5s)" and "lint
 ### Lint polish
 
 49. Consider whether `docs-mod/.cqrs-lint.json` should use `library-framework` instead of `library` (docs-mod is not a framework, but it's also not a plain library — it's a documentation tool). Low priority — `library` works.
-50. Run `cqrs-lint doctor` in `docs-mod` to verify its config loads correctly (only ran `cqrs-lint --adoption` there, not `doctor`).
+50. ~~Run `cqrs-lint doctor` in `docs-mod` to verify its config loads correctly (only ran `cqrs-lint --adoption` there, not `doctor`).~~ moot — The docs-mod scratch module no longer exists (commit 6451573eb deleted docs-mod/*, hash verified; no docs-mod dir in the tree), so there is no config left to doctor
 
 ---
 

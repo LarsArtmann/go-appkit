@@ -60,20 +60,20 @@
 1. **Triage the 3 new clone groups** in the preset UI lane (`r12-appkit-dupl.log` has the groups) — extract where a real shared function exists, accept the templ-DSL shapes with an ADR-0009 entry and re-baseline with the pinned binary; master's `art-dupl-gate` stays red until this lands.
 2. **Re-pin integration onto cqrs-htmx v4.20.0** (the tip's pin-drift red; ride the T21 wave if it lands this week).
 3. **T21 — the preset release train** (`preset/v0.2.0`): date the CHANGELOG, tag, gate, push, proxy wait, the integration re-pin carrying the held E2E, release-state updates, drop the unreleased markers — pending the owner's answer to question 1.
-4. **Owner: merge PR 112** (`5e8fe7bc`, all checks green).
+4. ~~**Owner: merge PR 112** (`5e8fe7bc`, all checks green).~~ routed to TODO_LIST "UI stylesheet inventory adoption across the consumer fleet" (TODO_LIST.md:189; judged 2026-12-22)
 5. **Owner: cut the templ-components release** (Q3) after the merge; then the companion-inventory consumers can `tc css sync` against the real tag.
 6. Land the held E2E into `integration/` at the re-pin; run `check-pin-drift` + `check-gosum-canonical` after.
 7. TODO_LIST P1: the `Endpoints`/realtime re-apply (`f3338d2`..`54370ac` recipe) — same wave as 6 if the owner wants one train.
 8. Confirm tonight's govulncheck nightly clears otel/preset (x/net at `v0.64.0`).
 9. Confirm the example-smoke CI leg on the next go-appkit push (the reworked example).
-10. Post-merge housekeeping: drop `stash@{0}`; trash `~/.cache/go-appkit/ui-onramp-2026-12-09/exec/t10-backup-2026-12-10-0530/` and `.../t10-backup-2026-12-11-0045/`.
+10. ~~Post-merge housekeeping: drop `stash@{0}`; trash `~/.cache/go-appkit/ui-onramp-2026-12-09/exec/t10-backup-2026-12-10-0530/` and `.../t10-backup-2026-12-11-0045/`.~~ routed to TODO_LIST "t10-backup dirs and the tc-css-companion stash: cleanup once" (TODO_LIST.md:250; judged 2026-12-22)
 11. Bump the go-service-template stamp + re-run the dogfood probe (the preset-touching-train ritual, T21).
-12. T22-T24 per the plan of record.
+12. ~~T22-T24 per the plan of record.~~ done — T22 (nextd ask reconciled), T23 (three living rows landed with land-parity) and T24 (plan close-out) are complete — the plan's progress table shows the T22-to-T24 tier at 100% — docs/planning/2026-12-09_00-33_SUPERB-ui-ux-onramp.md:154
 13. Investigate the edit-tool silent-failure class (three "Applied" messages without persistence; daemon-dprint race vs tool bug).
-14. Owner/host: fix the box clock (2026-12-18 vs 2026-12-16).
+14. ~~Owner/host: fix the box clock (2026-12-18 vs 2026-12-16).~~ moot — The skew premise dissolved: date reads 2026-12-22 21:32 CET, agreeing with GitHub runs created 2026-12-22T16:11Z and today's local commits (17:18-18:30 +0100)
 15. Improve `utils.TestDocsCountDrift`: assert all three files at once, name pattern + match position.
 16. Propose the tiny appshell page helper (the `ComponentFunc` boilerplate killer) — appshell API surface, so it rides a design-note revision, not a silent addition.
-17. Annotate the seventh report's open templ-CI row (the "no CI on PRs" uncertainty — resolved here as queue lag).
+17. ~~Annotate the seventh report's open templ-CI row (the "no CI on PRs" uncertainty — resolved here as queue lag).~~ done — Annotated 2026-12-22: the seventh report's templ-CI uncertainty row is struck with the queue-lag resolution — 2026-12-15_03-25_seventh-report-t18-done-pr112-conflicting-on-changelog-master-moved-govulncheck-red-four-idle-days.md:13
 18. Check the docs/status live-report count against the docs-gates cadence threshold (15 reports / oldest 21 days) and archive per the ritual.
 19. Compile the README recipes through the consumer script once the preset tag exists (T20 step 6, held).
 20. The CI-run minutes question for templ-components (private repo): check the Actions usage/billing page if queue lag recurs (owner-visible, not session-visible).

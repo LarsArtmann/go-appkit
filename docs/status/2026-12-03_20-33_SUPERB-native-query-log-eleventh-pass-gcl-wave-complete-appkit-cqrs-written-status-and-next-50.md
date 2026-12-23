@@ -219,7 +219,7 @@ The go-cqrs-lite half of the wave is **complete and on origin**: all four tags a
 
 <!-- fresh:skip -->
 
-36. go-appkit: CI check on the final pushed code-bearing commit after the release.
+36. ~~go-appkit: CI check on the final pushed code-bearing commit after the release.~~ done — After the release wave the final pushed commit's CI was read job by job: run 47337433114 on 7b41b9fba, 46 jobs, 44 green, only the designed ci-preflight red — 2026-12-04_14-23_pre-tag-gate-pushed-tags-itself-hooks-rewired-tag-guards-live-gate-and-ci-green-status-and-next-26.md:23
 
 <!-- fresh:skip -->
 

@@ -142,7 +142,7 @@ How I work, concretely:
 
 20. Heavy gates on `41fd3a0d1`: `#verify-fast`, `#check-coverage`, `#erraudit`, `#check-gosec`, `#check-test-runtime`, `#verify` (serial, exclusive).
 21. Rebase if master moved; re-run the 25 checks of parts 1 and 2.
-22. Fast-forward master, push, read CI (T13.8).
+22. ~~Fast-forward master, push, read CI (T13.8).~~ done — go-cqrs-lite T13.8 landed: pure fast-forward push 9e1c62d7f..9d5d3014c to origin master, CI read job by job — 2026-11-28_19-17_SUPERB-native-query-log-landing-and-close-out-pass-status-and-next-50.md:53
 23. Delete both backup branches and the worktree.
 24. Foreign, your call (question 3): add `go-atomic-write` and `go-health` to the depguard allow list and refresh the config hash golden.
 25. Foreign, your call: give `projectionhost.dlq_corrupt_failed_at` and `projectionhost.dlq_corrupt_event_id` a test, or a baseline row.
@@ -160,7 +160,7 @@ How I work, concretely:
 31. Trash the scratch files under `/tmp` (`ch-*`, `gcl-t13-*`, `snippet-check`).
 32. One AGENTS line per repo about the pre-tag window class (which checks go red, what heals them).
 33. Re-run the go-cqrs-lite snippet check after its rebase (the scratch workspace was rebuilt today).
-34. Index and tail-budget check for this report and the previous one.
+34. ~~Index and tail-budget check for this report and the previous one.~~ done — Both reports are indexed in the status index (fifth at :90, fourth at :91) — docs/status/README.md:90
 
 ## g) Questions I cannot answer myself
 

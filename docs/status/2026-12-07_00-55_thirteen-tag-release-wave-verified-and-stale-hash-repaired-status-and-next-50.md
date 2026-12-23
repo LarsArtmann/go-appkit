@@ -133,13 +133,13 @@ Every module with an `[Unreleased]` section was cut in one wave:
 13. Tag appshell v0.1.0 once `g` is answered; before that, land design-note §11.3 → v5.
 14. Add `authed GET /endpoints` coverage to integration (consumer-visible surface, currently unit-only).
 15. Document `WithStrictReadiness` in `health/README.md` with a two-line recipe.
-16. Refresh integration's cqrs-htmx/go-cqrs-lite pins against upstream tags.
+16. ~~Refresh integration's cqrs-htmx/go-cqrs-lite pins against upstream tags.~~ done — Integration now pins cqrs-htmx v4.20.0 (the newest published tag) and current go-cqrs-lite tags; the re-pin landed 2026-12-19 in da5acf17a — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:7
 17. Reconcile Dependabot PR #122 against the new pins (close or rebase).
 18. Retire or fix `ci-preflight` (secret restore vs job split).
-19. Verify the next master CI run is green end-to-end and record the run id.
-20. Re-run the full pre-tag gate on the now-pushed tree for a green record on the final commit.
+19. ~~Verify the next master CI run is green end-to-end and record the run id.~~ routed to TODO_LIST "CI: restore the" (TODO_LIST.md:61; judged 2026-12-22)
+20. ~~Re-run the full pre-tag gate on the now-pushed tree for a green record on the final commit.~~ done — The full 19-guard pre-tag gate printed PRE-TAG GATE GREEN at 13:43 on the final tree that was then tagged appshell/v0.1.0 and pushed — 2026-12-07_21-18_appshell-v010-published-and-green-integration-leg-two-guards-second-session-overlap-status-and-next-50.md:25
 21. Harvest this report's items into TODO_LIST (with `--pre-flight` on every line).
-22. Update `docs/status/README.md` index + `archived/MANIFEST.md` consistency after this report ages out.
+22. ~~Update `docs/status/README.md` index + `archived/MANIFEST.md` consistency after this report ages out.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
 23. Measure and record the docs-gates state (`annotate`, `audit-all`, `cadence`) — untouched this session.
 24. Clean the template's stray `result`, `result-1`, `result-2` links (the vulnix-poison class AGENTS warns about).
 25. Update the template's `Generated: 2026-12-03` stamp line if it is meant to track the last generated scaffold.
@@ -150,7 +150,7 @@ Every module with an `[Unreleased]` section was cut in one wave:
 30. Check whether `example-smoke` exercises the new `Endpoints` config (it was green; coverage unclear).
 31. Add `check-go-tidy-stable` for all modules to the pre-commit path (currently staged-set only).
 32. Document the correct purge recipe for a poisoned shared `GOMODCACHE` as a script (`scripts/purge-module-cache.sh <module> <version>`).
-33. Audit whether any other script exports `GOFLAGS=-mod=mod`.
+33. ~~Audit whether any other script exports `GOFLAGS=-mod=mod`.~~ done — The audit is recorded: scripts/, .githooks/ and .github/ carry no mod=mod anywhere and every script clears GOFLAGS itself — 2026-12-10_03-37_manager-session-15-fourteen-judge-passes-applied-154-strikes-three-reports-archived-p1-row-closed-citation-audit-verify-all-read-harvest-batch-written-not-landed-status-self-review-and-next-50.md:34
 34. Add a `--date` assertion to `check-tagged-changelogs` naming the local clock in the failure text.
 35. Record this session's incident timeline in AGENTS gotchas in one line (re-cut → sums → canonical check).
 36. Verify `preset/v0.1.2`'s README release-state block matches its two fixes (I updated CHANGELOG + FEATURES only).
@@ -159,7 +159,7 @@ Every module with an `[Unreleased]` section was cut in one wave:
 39. Decide whether `Status[T]`'s `SuccessStatus()` being exported is intended (it is documented as an internal seam but is exported).
 40. Re-verify the four satellite modules whose `go` directive sits above the floor (1.27.4) are tidy-forced, not hand-raised (guard says tidy is the authority).
 41. Add a release-wave tag-message convention to AGENTS (one sentence per tag, semantic delta, module prefix) — this wave wrote them ad hoc.
-42. Consider a single wave-level `git tag` helper that takes a version map instead of 26 positional arguments.
+42. ~~Consider a single wave-level `git tag` helper that takes a version map instead of 26 positional arguments.~~ routed to TODO_LIST "Wave tag helper: consider or decline" (TODO_LIST.md:249; judged 2026-12-22)
 43. Re-check `docs/MODULE_INVENTORY.md` renders the 15 rows correctly after the second regeneration.
 44. Add the proxycheck invocation used here to the release recipe as the default last step.
 45. Decide whether appshell should appear in CI's proxy-smoke matrix at first tag (it is in the test matrix already).

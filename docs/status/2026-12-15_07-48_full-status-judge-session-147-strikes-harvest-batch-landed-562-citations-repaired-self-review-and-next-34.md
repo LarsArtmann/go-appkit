@@ -147,10 +147,10 @@ Nothing destructive happened: no file of another session was edited, no push, no
 25. `docs/agents/status-report-judge-pipeline.md`: add the budget rule of e5 and the heavy-loop claim of e4.
 26. Move the manager tools to a durable home the next session finds without this report (today they are found through the 07-25 report and this one).
 27. Re-run `audit_strikes.py` with a new seed after the next landing and compare the unresolved count (120 today).
-28. Archive `2026-12-08_19-35` when its last item is closed.
+28. ~~Archive `2026-12-08_19-35` when its last item is closed.~~ routed to TODO_LIST "Docs-gates hygiene pair" (TODO_LIST.md:129; judged 2026-12-22)
 29. Read the parallel manager's next report before any further harvest of its items; it owns the floor train row and the agent-notes record.
 30. Confirm on origin that the nightly `govulncheck` of 2026-12-16 is green on the floor train before anyone closes the four advisories.
-31. Keep `TODO_LIST.md:227` (the toolchain watch) at the truth of the floor train once it is committed.
+31. ~~Keep `TODO_LIST.md:227` (the toolchain watch) at the truth of the floor train once it is committed.~~ done — The toolchain-watch row (drifted to line 230) carries the floor-train truth — "the go1.27.5 belt still clears GO-2026-6859/6809" — set 2026-12-15 06:12 and read at truth today — TODO_LIST.md:230
 32. Strike this report's own items as they close (its section f is 34 lines long and will be judged like any other).
 33. After the sweep reaches the 12-09 reports, re-run the full battery and compare against the 07:28 line of the verification record.
 

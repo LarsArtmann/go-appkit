@@ -10,7 +10,7 @@ What I forgot:
 
 1. **PR 112 sat unmonitored for four idle days.** Master moved three commits under a green PR and the PR went CONFLICTING on 2026-12-1x. I never set a monitor (`gh event listen --timeout`) or a re-check cadence; the conflict surfaced only when this report's fact gathering looked. A green PR is not a merged PR.
 2. **My preset README edit has sat uncommitted for four days.** Every other daemon sweep landed within minutes during the 12-11 night; this one never did, and I never asked why. I have no explanation, only the fact (`git status`: `M preset/README.md`, HEAD `24cafa72`).
-3. **I never verified whether templ-components' own CI runs on pull requests.** PR 112 shows exactly three checks (GitGuardian, CodeRabbit, DontMergeMeYet); no ci.yaml or website.yml run ever appeared. If those workflows trigger on master pushes only, the merge commit is the first code proof the repo's CI gives, and my local ritual is the only pre-merge code gate.
+3. ~~**I never verified whether templ-components' own CI runs on pull requests.**~~ done — resolved 2026-12-16 as Actions queue lag, not a trigger gap: the close-outs record the check appearing late and the PR going green after the wait (2026-12-16_05-23_eighth-report-t19-done-pr112-green-three-master-tip-drifts-repaired-t20-docs-e2e-held.md:13, 2026-12-16_08-25_manager-session-report-t19-done-pr112-green-master-tip-red-on-my-clone-groups-what-i-forgot.md:14); annotated 2026-12-22. **I never verified whether templ-components' own CI runs on pull requests.** PR 112 shows exactly three checks (GitGuardian, CodeRabbit, DontMergeMeYet); no ci.yaml or website.yml run ever appeared. If those workflows trigger on master pushes only, the merge commit is the first code proof the repo's CI gives, and my local ritual is the only pre-merge code gate.
 
 What could have been done better:
 
@@ -84,20 +84,20 @@ What to still improve:
 ## f) Up to 50 things to do next
 
 1. Resolve PR 112's CHANGELOG.md conflict: merge `origin/master` into `feat/tc-css-companion-inventories` (a merge commit, plain push, no force-push), keep both `[Unreleased]` bullet sets, needs your go (question 1).
-2. Re-run the full ritual at the resolved tip before pushing.
+2. ~~Re-run the full ritual at the resolved tip before pushing.~~ done — The full ritual was re-run at the resolved tip: PR 112's final head 5e8fe7bc carries every check green (11 pass / 0 fail) — 2026-12-16_05-23_eighth-report-t19-done-pr112-green-three-master-tip-drifts-repaired-t20-docs-e2e-held.md:8
 3. You rebase-merge PR 112 per the repo's house flow once green.
 4. You cut the templ-components release (Q3); I record the tag the moment it exists (T11 step 5).
 5. After the merge: drop `stash@{0}` ("T10 css companion WIP") in the worktree.
-6. After the merge: trash the two T10 backup directories under the evidence tree.
+6. ~~After the merge: trash the two T10 backup directories under the evidence tree.~~ routed to TODO_LIST "t10-backup dirs and the tc-css-companion stash: cleanup once" (TODO_LIST.md:250; judged 2026-12-22)
 7. T14: the shipped-companion work the tag unblocks (per the plan's definition).
 8. Resume dispatching (z.ai reset 2026-12-12 03:40): T19, one agent per file.
 9. T19: `preset/uicontributors.go` (the design note's appkit pages: status page, routes page, version pill).
 10. T19 test: `preset/uicontributors_test.go` (each contributor alone and together, NoDashboard, without Version, with Endpoints).
-11. `appshelltest.TestPartialsScriptFree` over every preset page.
-12. T20: `integration/preset_ui_e2e_test.go` after T21's re-pin.
-13. T21: the integration re-pin wave (published tags only).
-14. T12 claims: the preset UI leg claims ride the preset tag (note section 6: claims follow the tag).
-15. T13, T15, T23, T24 per the plan of record.
+11. ~~`appshelltest.TestPartialsScriptFree` over every preset page.~~ done — preset/uicompose_test.go runs appshelltest.TestPartialsScriptFree over the composed shell after asserting both appkit pages exist — preset/uicompose_test.go:103
+12. ~~T20: `integration/preset_ui_e2e_test.go` after T21's re-pin.~~ done — T20's held E2E landed after the re-pin: integration/preset_ui_e2e_test.go green through the published preset/v0.2.0 tag — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:9
+13. ~~T21: the integration re-pin wave (published tags only).~~ done — The integration re-pin wave landed: integration re-pinned onto cqrs-htmx v4.20.0 (da5acf17a) with the fixture bumped together — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:7
+14. ~~T12 claims: the preset UI leg claims ride the preset tag (note section 6: claims follow the tag).~~ done — The preset UI claims rode the tag: AGENTS release state + Latest-per-module at v0.2.0, unreleased markers dropped, 26 claims green — 2026-12-19_22-20_ninth-report-preset-v020-shipped-tip-greens-e2e-landed-plan-closed-to-t24.md:8
+15. ~~T13, T15, T23, T24 per the plan of record.~~ routed to TODO_LIST "Scaffold decision + template" (TODO_LIST.md:102; judged 2026-12-22)
 16. Triage the go-appkit govulncheck red on `24cafa72` (run 49206148815): which finding, stdlib or dependency, callable or not (question 2).
 17. Verify whether templ-components ci.yaml/website.yml run on pull_request at all (PR 112 showed only three non-CI checks); if merge-time CI is the first code proof, say so in the merge checklist.
 18. Investigate why the auto-commit daemon never swept `preset/README.md` in four days (journal first, per the go-appkit gotcha).
@@ -108,7 +108,7 @@ What to still improve:
 23. Re-run `scripts/count-adopters.sh --baseline` at the six-month gate (2027-05; standing ritual, not this quarter).
 24. The preset.New complexity budget (sixth report f-12): still at 12 of 12, revisit after T19 lands.
 25. An eval of the appshell skill (sixth report f-13).
-26. The seven open dependabot PRs on go-appkit (113, 120, 127-131): yours, per the sixth report.
+26. ~~The seven open dependabot PRs on go-appkit (113, 120, 127-131): yours, per the sixth report.~~ routed to TODO_LIST "Dependabot's open updates against the pins of 2026-12-07" (TODO_LIST.md:166; judged 2026-12-22)
 27. Check whether preset/UIConfig needs a CSRF override test pinning `Secure: true` as the default (vera's entry omitted the detail; the tests cover the guard, not the cookie attributes).
 28. The invalid-env-with-non-nil-code row: read-from-code only today (uma's line 5); decide whether env_test.go gains it (nora left it out deliberately).
 29. `TestUI_OtelSpanKeepsPattern` depends on one exported span after shutdown; pin it against core's middleware forks in a follow-up if the assumption ever breaks.
@@ -128,7 +128,7 @@ What to still improve:
 43. Consider pinning the exact Rejection codes in conflict_test's env rows as part of T19's test wave (consistency with ui_test.go).
 44. The T18 docs' UI leg section shows `appshell.Contributor` in the recipe; verify the import path renders correctly in the rendered docs once docs are regenerated.
 45. Decide whether preset's README should carry the nonce/policy/CSRF guard order diagram from the note (section 3.3) or keep the compact bullets it has now.
-46. Sweep the sixth report's f list (items 14-50) against this list and retire duplicates after this report's items 1-15 land.
+46. ~~Sweep the sixth report's f list (items 14-50) against this list and retire duplicates after this report's items 1-15 land.~~ done — The 2026-12-22 full-corpus sweep judged every unharvested item of the sixth (2026-12-11_00-39) and seventh (2026-12-15_03-25) reports and closed the duplicate-retirement ask by superset: every open §f item of both reports now carries a verdict, so no open duplicate remains — 2026-12-11_00-39_superb-ui-ux-onramp-sixth-report-t10-green-and-uncommitted-waiting-for-three-answers-status-self-review-and-next-50.md:133
 47. Re-check `git status` of the go-appkit tree at next session start: the daemon skipped `preset/README.md` for four days; if it is still uncommitted, commit it in the next authorized train or investigate the daemon.
 48. When the preset release train opens, run the module-inventory refresh so MODULE_INVENTORY lands with the new tags (the post-push deferred-leg slot).
 49. Keep the evidence tree (`~/.cache/go-appkit/ui-onramp-2026-12-09/exec/`) as the single proof location; all logs cited above live there (r10-*, r11-mergetree2.log).

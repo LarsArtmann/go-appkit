@@ -160,7 +160,7 @@
     once landed; re-pin `cqrs` at the tag wave.
 20. TODO row: re-pin `cqrs` onto the go-cqrs-lite tags that carry T08 to T12 and adopt them; a
     real-engine sweep test for signals.
-21. The final report of this session; go-appkit CI on the final pushed commit.
+21. ~~The final report of this session; go-appkit CI on the final pushed commit.~~ done — The session's final report is the 19:17 close-out itself, and go-appkit master CI was read green on the next session's close-out tip (9c7ac95: 44 jobs green) — 2026-11-29_05-30_fix-all-prs-and-issues-status-and-next-50.md:3
 
 **Hygiene and follow-ups**
 
