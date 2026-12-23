@@ -127,8 +127,8 @@ type Contributor interface {
 	Mount(b *Builder) // records only; problems surface in Build, attributed to Name
 }
 
-// Router is how the shell registers a page. Core's unreleased *appkit.Service has this
-// exact method (routes.go:19); MuxRouter adapts a plain *http.ServeMux.
+// Router is how the shell registers a page. The lifecycle module's *appkit.Service has
+// had this exact method since v0.14.0 (routes.go); MuxRouter adapts a plain *http.ServeMux.
 type Router interface {
 	Handle(pattern string, handler http.Handler, summary string) error
 }
