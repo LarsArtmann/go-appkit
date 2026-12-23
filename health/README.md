@@ -240,5 +240,5 @@ golangci-lint run ./...        # from this directory
 hermetic: the module resolves exactly what its own go.mod pins,
 via the module proxy — how consumers resolve it.
 
-The `example/` demo runs against PUBLISHED core (no replace directives);
+The `example/` demo runs against PUBLISHED lifecycle tags (no replace directives);
 `PORT` env overrides the port, `-hardened` switches the dashboard preset.
