@@ -129,13 +129,14 @@ the composition mission ("make it easy for my apps to smartly use all my libs
 together", 2026-11-03) lives one level up. pkg.go.dev shows the lifecycle
 module as the framework's landing page.
 
-**What the adoption data says (2026-12-22, `project-dependency-graph who-uses
-"go-appkit*"`).** The path by itself does not suppress submodule use. Of the 47
-consumers of the root module (18 direct, 29 indirect), 13 of the 18 direct also
-import a submodule; 19 repos import a submodule directly, 6 of them without the
-root; 23 apps get the root only through cqrs-htmx `setup`, and only
-summit-planner among them imports a submodule directly. The direct consumers
-that stop at the root are Rolls-Royce-mtuGoHelpCenter-golang, bimi-lens,
+**What the adoption data says (2026-12-24, `project-dependency-graph who-uses
+"go-appkit*"`, indirect consumers included).** The path by itself does not
+suppress submodule use. Of the 47 consumers of the root module (18 direct, 29
+indirect), 13 of the 18 direct also import a submodule; 20 repos import a
+submodule directly, 7 of them without the root; 22 apps get the root only
+through cqrs-htmx, and only summit-planner among them imports a submodule
+directly. The direct consumers that stop at the root are
+Rolls-Royce-mtuGoHelpCenter-golang, bimi-lens,
 cqrs-htmx, google-domain-detector and legal-graph-ai-system. A move alters
 the signal, not an observed habit.
 
