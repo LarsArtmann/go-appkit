@@ -10,8 +10,8 @@ version: "2"
 # Deliberate divergences from the root config:
 #   - depguard: appshell imports no sibling module of this repository (the Router
 #     interface is structural, so the shell stays usable by apps with or without
-#     core), and cqrs-htmx/setup/v4 must never be imported (setup consumes appkit,
-#     never the reverse)
+#     the lifecycle module), and cqrs-htmx/setup/v4 must never be imported (setup
+#     consumes appkit, never the reverse)
 #   - ireturn allows templ.Component: every frame, region and hook returns it
 run:
   timeout: 5m
@@ -146,7 +146,7 @@ linters:
           list-mode: lax
           deny:
             - pkg: github\.com/larsartmann/go-appkit
-              desc: appshell imports no sibling module of this repository; the Router interface is structural, so core satisfies it without an import
+              desc: appshell imports no sibling module of this repository; the Router interface is structural, so the lifecycle module satisfies it without an import
           allow:
             - github.com/larsartmann/go-appkit/appshell
     cyclop:
