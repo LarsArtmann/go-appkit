@@ -4,9 +4,10 @@
   // Keep this file's disable set in lockstep with cqrs/.cqrs-lint.json.
   //
   // No preset and no feature pin here on purpose: this scan spans the whole
-  // fleet (core has no go-cqrs-lite at all; integration DISPATCHES commands in
-  // its E2Es), so the cqrs module's feature profile must not be applied
-  // repo-wide. Only permanent framework-wrapper properties are disabled.
+  // fleet (the lifecycle module has no go-cqrs-lite at all; integration
+  // DISPATCHES commands in its E2Es), so the cqrs module's feature profile must
+  // not be applied repo-wide. Only permanent framework-wrapper properties are
+  // disabled.
   "rules": {
     "disable": [
       // Idempotency is deliberately not a framework default
