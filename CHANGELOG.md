@@ -18,6 +18,16 @@
   edge covers the pair); observed as the `-race` failure in
   company-master-data's drain E2E.
 
+### Changed
+
+- **The README leads with `preset`, and the root module has a name (2026-12-23).**
+  The Quick start is a complete `preset.New` program now (dashboard,
+  sd_notify, error pages, `/version`, route registry); the bare
+  `appkit.NewService` tour that used to be the front door follows as the
+  second way. The root module is the **lifecycle module** in prose (package
+  `appkit`, import path `github.com/larsartmann/go-appkit`, bare `vX.Y.Z`
+  tags); "core" is retired as its name everywhere but in history.
+
 ## [0.14.0] - 2026-12-07
 
 Module changes live in their module CHANGELOGs (the 2026-11-13 split-brain
