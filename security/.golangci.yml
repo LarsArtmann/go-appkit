@@ -4,8 +4,9 @@ version: "2"
 #
 # Why module-local: the ROOT config's depguard allowlist is structurally
 # wrong for non-root modules (this module only needs go-error-family and
-# the stdlib, but the root list governs core, not satellites). Each module
-# lints itself with `cd <module> && golangci-lint run ./...`.
+# the stdlib, but the root list governs the lifecycle module, not
+# satellites). Each module lints itself with
+# `cd <module> && golangci-lint run ./...`.
 #
 # Deliberate divergences from the root config:
 #   - depguard (deny-only): cqrs-htmx/setup/v4 must never be imported —
